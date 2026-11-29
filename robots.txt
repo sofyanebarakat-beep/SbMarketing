@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard/
+Disallow: /auth/
+
+User-agent: GPTBot
+Allow: /boucheries/
+
+User-agent: ChatGPT-User
+Allow: /boucheries/
+
+User-agent: PerplexityBot
+Allow: /boucheries/
+
+Sitemap: https://butcher.sbmarketing.fr/sitemap.xml

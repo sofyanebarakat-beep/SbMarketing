@@ -1,22 +1,272 @@
-const cityData={
-nice:{name:'Nice',shops:[['Maison Salvetti','Boucherie traditionnelle','Vieux-Nice','Traditionnelle','4,9','boucherie.webp'],['Les Garçons Bouchers','Artisan & charcutier','Libération','Charcuterie','4,8','etal.jpg'],['Boucherie Riviera','Viandes certifiées','Riquier','Halal','4,7','produits.webp'],['Volailles du Sud','Volaille fermière','Cimiez','Volailles','4,8','artisan.jpg']],products:[['Côte de bœuf maturée','Origine France · 4 semaines','boucherie.webp'],['Poulet fermier','Élevé en plein air','artisan.jpg'],['Merguez maison','Préparées chaque matin','etal.jpg'],["Carré d’agneau",'Sélection de l’artisan','produits.webp']],offers:[['-20%','Maison Salvetti','Sur la côte de bœuf','Jusqu’à samedi'],['3 + 1','Les Garçons Bouchers','Saucisses artisanales','Cette semaine'],['9,90 €','Boucherie Riviera','Le kilo de cuisses de poulet','Vendredi & samedi']]},
-paris:{name:'Paris',shops:[['Boucherie des Batignolles','Boucherie traditionnelle','17e arrondissement','Traditionnelle','4,9','boucherie.webp'],['Maison Saint-Paul','Charcutier artisan','Le Marais','Charcuterie','4,8','etal.jpg'],['Boucherie Al Baraka','Viandes certifiées','Belleville','Halal','4,7','produits.webp'],['La Ferme Parisienne','Volaille fermière','Montmartre','Volailles','4,8','artisan.jpg']],products:[['Entrecôte française','Maturée sur place','boucherie.webp'],['Jambon blanc maison','Sans nitrites ajoutés','etal.jpg'],['Poulet de Bresse','AOP · plein air','artisan.jpg'],["Gigot d’agneau",'Préparé à la demande','produits.webp']],offers:[['-15%','Boucherie des Batignolles','Sur les pièces à griller','Ce week-end'],['2 + 1','Maison Saint-Paul','Terrines de campagne','Jusqu’à dimanche'],['12,90 €','Boucherie Al Baraka','Le kilo de côtelettes','Vendredi & samedi']]},
-lyon:{name:'Lyon',shops:[['Maison Vessière','Artisan de tradition','Croix-Rousse','Traditionnelle','4,9','boucherie.webp'],['Charcuterie des Halles','Recettes lyonnaises','Part-Dieu','Charcuterie','4,8','etal.jpg'],['Boucherie du Rhône','Viandes certifiées','Guillotière','Halal','4,7','produits.webp'],['Volailles des Canuts','Volaille fermière','Croix-Rousse','Volailles','4,8','artisan.jpg']],products:[['Rosette de Lyon','Affinage traditionnel','etal.jpg'],['Côte de veau','Élevage français','boucherie.webp'],['Volaille fermière','Origine Ain','artisan.jpg'],['Saucisson à cuire','Recette lyonnaise','produits.webp']],offers:[['-20%','Maison Vessière','Sur le rôti de veau','Jusqu’à samedi'],['5,90 €','Charcuterie des Halles','Le saucisson à cuire','Cette semaine'],['2 + 1','Boucherie du Rhône','Brochettes maison','Vendredi & samedi']]},
-marseille:{name:'Marseille',shops:[['Maison Castellane','Boucherie traditionnelle','Castellane','Traditionnelle','4,8','boucherie.webp'],['Boucherie du Panier','Spécialités provençales','Le Panier','Charcuterie','4,7','etal.jpg'],['Boucherie Massilia','Viandes certifiées','Noailles','Halal','4,8','produits.webp'],['Volailles du Vieux-Port','Volaille fermière','Vieux-Port','Volailles','4,7','artisan.jpg']],products:[["Côtelettes d’agneau",'Préparées minute','boucherie.webp'],['Poulet aux herbes','Marinade provençale','artisan.jpg'],['Daube de bœuf','Morceaux sélectionnés','produits.webp'],['Chipolatas maison','Herbes de Provence','etal.jpg']],offers:[['-15%','Maison Castellane',"Sur l’agneau français",'Ce week-end'],['10,90 €','Boucherie du Panier','Le kilo de daube','Cette semaine'],['3 + 1','Boucherie Massilia','Brochettes marinées','Vendredi & samedi']]},
-bordeaux:{name:'Bordeaux',shops:[['Maison des Chartrons','Artisan boucher','Chartrons','Traditionnelle','4,9','boucherie.webp'],["L’Étal Bordelais",'Boucher-charcutier','Saint-Michel','Charcuterie','4,8','etal.jpg'],['Boucherie Garonne','Viandes certifiées','Bastide','Halal','4,7','produits.webp'],['Volailles de Gironde','Volaille fermière','Caudéran','Volailles','4,8','artisan.jpg']],products:[['Entrecôte bordelaise','Race à viande française','boucherie.webp'],['Grenier médocain','Spécialité girondine','etal.jpg'],['Canard fermier','Élevé dans le Sud-Ouest','artisan.jpg'],['Rôti de bœuf','Ficelé à la main','produits.webp']],offers:[['-20%','Maison des Chartrons',"Sur l’entrecôte",'Jusqu’à samedi'],['8,90 €',"L’Étal Bordelais",'La terrine maison','Cette semaine'],['2 + 1','Boucherie Garonne','Steaks hachés minute','Vendredi & samedi']]},
-lille:{name:'Lille',shops:[['Boucherie du Beffroi','Maison familiale','Vieux-Lille','Traditionnelle','4,9','boucherie.webp'],["Au Cochon d’Or",'Charcutier-traiteur','Wazemmes','Charcuterie','4,8','etal.jpg'],['Boucherie des Flandres','Viandes certifiées','Fives','Halal','4,7','produits.webp'],['Volailles du Nord','Volaille fermière','Vauban','Volailles','4,8','artisan.jpg']],products:[['Carbonnade de bœuf','Morceaux prêts à mijoter','produits.webp'],['Potjevleesch maison','Recette des Flandres','etal.jpg'],['Poulet de Licques','Label Rouge','artisan.jpg'],['Filet mignon','Porc français','boucherie.webp']],offers:[['-15%','Boucherie du Beffroi','Sur le bœuf à mijoter','Ce week-end'],['3 + 1',"Au Cochon d’Or",'Saucisses maison','Cette semaine'],['9,50 €','Boucherie des Flandres','Le kilo de poulet','Vendredi & samedi']]}
-};
-let currentCity=localStorage.getItem('bonne-boucherie-city')||'nice';
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-function shops(items){return items.map(x=>`<article class="listing-card"><div class="listing-image"><img src="assets/images/${x[5]}" alt="${x[0]}" loading="lazy"><button class="heart" type="button" aria-label="Ajouter ${x[0]} aux favoris">♡</button></div><span class="tag">${x[3]}</span><h3>${x[0]}</h3><div class="rating"><span>${x[4]}</span><span class="rating-dots">●●●●●</span><span>(avis)</span></div><p>${x[1]} · ${x[2]}</p></article>`).join('')}
-function products(items){return items.map(x=>`<article class="listing-card"><div class="listing-image"><img src="assets/images/${x[2]}" alt="${x[0]}" loading="lazy"><button class="heart" type="button" aria-label="Ajouter ${x[0]} aux favoris">♡</button></div><h3>${x[0]}</h3><div class="rating"><span class="rating-dots">●●●●●</span></div><p>${x[1]}</p></article>`).join('')}
-function offers(items){return items.map(x=>`<article class="offer-card"><small>${x[1]}</small><strong>${x[0]}</strong><h3>${x[2]}</h3><p>${x[3]}</p></article>`).join('')}
-function render(city,announce=false){currentCity=city;const d=cityData[city];$$('[data-city-name]').forEach(el=>el.textContent=d.name);$('#city-select').value=city;$('#butcher-grid').innerHTML=shops(d.shops);$('#product-grid').innerHTML=products(d.products);$('#offer-grid').innerHTML=offers(d.offers);$$('[data-city]').forEach(b=>b.classList.toggle('active',b.dataset.city===city));localStorage.setItem('bonne-boucherie-city',city);bindHearts();if(announce)toast(`Les meilleures adresses de ${d.name} sont affichées`)}
-function toast(text){const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2500)}
-function bindHearts(){$$('.heart').forEach(b=>b.addEventListener('click',()=>{b.textContent=b.textContent==='♡'?'♥':'♡';b.style.color=b.textContent==='♥'?'#b51f2e':''}))}
-$('#city-select').addEventListener('change',e=>render(e.target.value,true));
-$$('[data-city]').forEach(b=>b.addEventListener('click',()=>{render(b.dataset.city,true);$('#boucheries').scrollIntoView({behavior:'smooth'})}));
-$$('[data-category]').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.category,d=cityData[currentCity],found=d.shops.filter(x=>x[3]===type);$('#butcher-grid').innerHTML=found.length?shops(found):`<div class="empty-state">Aucune adresse dans cette catégorie pour le moment.</div>`;bindHearts();$('#boucheries').scrollIntoView({behavior:'smooth'});toast(type)}));
-$('[data-show-all]').addEventListener('click',()=>render(currentCity));
-$('#search-form').addEventListener('submit',e=>{e.preventDefault();const q=$('#search-input').value.trim().toLowerCase();if(!q){toast('Saisissez une boucherie, un produit ou une ville');return}const city=Object.entries(cityData).find(([,d])=>d.name.toLowerCase()===q);if(city){render(city[0],true);$('#boucheries').scrollIntoView({behavior:'smooth'});return}const d=cityData[currentCity],s=d.shops.filter(x=>x.join(' ').toLowerCase().includes(q)),p=d.products.filter(x=>x.join(' ').toLowerCase().includes(q));if(s.length){$('#butcher-grid').innerHTML=shops(s);bindHearts();$('#boucheries').scrollIntoView({behavior:'smooth'});toast(`${s.length} adresse trouvée${s.length>1?'s':''}`)}else if(p.length){$('#product-grid').innerHTML=products(p);bindHearts();$('#product-grid').scrollIntoView({behavior:'smooth'});toast(`${p.length} produit trouvé${p.length>1?'s':''}`)}else toast(`Aucun résultat pour « ${q} »`)});
-const menu=$('.menu-button');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open))});$$('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('menu-open')));$('#year').textContent=new Date().getFullYear();render(cityData[currentCity]?currentCity:'nice');
+(function () {
+  "use strict";
+  var $ = function (s) {
+      return document.querySelector(s);
+    },
+    $$ = function (s) {
+      return [].slice.call(document.querySelectorAll(s));
+    };
+  var base = location.hostname === "butcher.sbmarketing.fr" ? "" : "/butcher",
+    cities = {},
+    records = [],
+    current = localStorage.getItem("bonne-boucherie-city") || "nice";
+  function safe(v) {
+    return String(v || "").replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[c];
+    });
+  }
+  function toast(text) {
+    var el = $("#toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2500);
+  }
+  function empty(label) {
+    return (
+      '<div class="empty-state">Aucun ' +
+      label +
+      " publié dans cette ville pour le moment.</div>"
+    );
+  }
+  function shopCards(items) {
+    return items.length
+      ? items
+          .map(function (x) {
+            return (
+              '<article class="listing-card"><div class="listing-image"><img src="' +
+              safe(x.image_url || "assets/images/boucherie.webp") +
+              '" alt="' +
+              safe(x.business_name) +
+              '" loading="lazy"></div><span class="tag">' +
+              safe(x.category) +
+              "</span><h3>" +
+              safe(x.business_name) +
+              "</h3><p>" +
+              safe(x.address) +
+              " · " +
+              safe(x.postal_code) +
+              " " +
+              safe(x.city) +
+              '</p><a href="' +
+              base +
+              "/boucheries/" +
+              safe(x.city_slug) +
+              "/" +
+              safe(x.slug) +
+              '">Voir la fiche</a></article>'
+            );
+          })
+          .join("")
+      : empty("établissement");
+  }
+  function productCards(items) {
+    return items.length
+      ? items
+          .map(function (x) {
+            return (
+              '<article class="listing-card"><div class="listing-image"><img src="' +
+              safe(x.image_url || "assets/images/produits.webp") +
+              '" alt="' +
+              safe(x.name) +
+              '" loading="lazy"></div><h3>' +
+              safe(x.name) +
+              "</h3><p>" +
+              safe(x.description) +
+              (x.price
+                ? " · " +
+                  Number(x.price).toLocaleString("fr-FR", {
+                    style: "currency",
+                    currency: "EUR",
+                  })
+                : "") +
+              "</p><small>" +
+              safe(x.shop) +
+              "</small></article>"
+            );
+          })
+          .join("")
+      : empty("produit");
+  }
+  function offerCards(items) {
+    return items.length
+      ? items
+          .map(function (x) {
+            return (
+              '<article class="offer-card"><small>' +
+              safe(x.shop) +
+              "</small><strong>" +
+              safe(
+                x.price
+                  ? Number(x.price).toLocaleString("fr-FR", {
+                      style: "currency",
+                      currency: "EUR",
+                    })
+                  : "Offre",
+              ) +
+              "</strong><h3>" +
+              safe(x.title) +
+              "</h3><p>" +
+              safe(x.description) +
+              "</p></article>"
+            );
+          })
+          .join("")
+      : empty("promotion");
+  }
+  function render() {
+    var info = cities[current],
+      products = [],
+      offers = [];
+    records.forEach(function (s) {
+      (s.products || []).forEach(function (p) {
+        products.push(Object.assign({ shop: s.business_name }, p));
+      });
+      (s.promotions || []).forEach(function (o) {
+        offers.push(Object.assign({ shop: s.business_name }, o));
+      });
+    });
+    $$("[data-city-name]").forEach(function (el) {
+      el.textContent = info.name;
+    });
+    $("#city-select").value = current;
+    $("#butcher-grid").innerHTML = shopCards(records);
+    $("#product-grid").innerHTML = productCards(products);
+    $("#offer-grid").innerHTML = offerCards(offers);
+    $$("[data-city]").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.city === current);
+    });
+    localStorage.setItem("bonne-boucherie-city", current);
+  }
+  async function load(city, announce) {
+    current = city;
+    var cfg = window.BUTCHER_SUPABASE,
+      res = [];
+    if (cfg) {
+      try {
+        var response = await fetch(
+          cfg.url + "/rest/v1/rpc/get_public_butcher_directory",
+          {
+            method: "POST",
+            headers: {
+              apikey: cfg.key,
+              Authorization: "Bearer " + cfg.key,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              p_city_slug: city,
+              p_postal_code: null,
+              p_butcher_slug: null,
+            }),
+          },
+        );
+        if (response.ok) res = await response.json();
+      } catch (e) {
+        res = [];
+      }
+    }
+    records = Array.isArray(res) ? res : [];
+    render();
+    if (announce) toast("Résultats publiés pour " + cities[city].name);
+  }
+  async function boot() {
+    var response = await fetch(base + "/config/cities.json"),
+      config = await response.json();
+    cities = config.cities || config;
+    if (!cities[current]) current = "nice";
+    $("#city-select").innerHTML = Object.keys(cities)
+      .map(function (slug) {
+        return (
+          '<option value="' +
+          slug +
+          '">' +
+          safe(cities[slug].name) +
+          "</option>"
+        );
+      })
+      .join("");
+    $("#city-grid").innerHTML = Object.keys(cities)
+      .map(function (slug, i) {
+        return (
+          '<button data-city="' +
+          slug +
+          '"><img src="assets/images/' +
+          (i ? "artisan.jpg" : "boucherie.webp") +
+          '" alt=""><strong>' +
+          safe(cities[slug].name) +
+          "</strong><small>" +
+          cities[slug].postal_codes.length +
+          " codes postaux</small></button>"
+        );
+      })
+      .join("");
+    $("#city-select").addEventListener("change", function (e) {
+      load(e.target.value, true);
+    });
+    $$("[data-city]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        load(b.dataset.city, true);
+        $("#boucheries").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+    $$("[data-category]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var matches = records.filter(function (x) {
+          return x.category === b.dataset.category;
+        });
+        $("#butcher-grid").innerHTML = shopCards(matches);
+        $("#boucheries").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+    $("[data-show-all]").addEventListener("click", render);
+    await load(current, false);
+  }
+  $("#search-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = $("#search-input").value.trim(),
+      lower = q.toLowerCase(),
+      target = null,
+      postal = null;
+    Object.keys(cities).some(function (slug) {
+      var c = cities[slug];
+      if (slug === lower || c.name.toLowerCase() === lower) {
+        target = slug;
+        return true;
+      }
+      if (c.postal_codes.indexOf(q) >= 0) {
+        target = slug;
+        postal = q;
+        return true;
+      }
+      return false;
+    });
+    if (target) {
+      location.href =
+        base + "/boucheries/" + target + (postal ? "/" + postal : "");
+      return;
+    }
+    location.href = base + "/boucheries/?q=" + encodeURIComponent(q);
+  });
+  var menu = $(".menu-button");
+  menu.addEventListener("click", function () {
+    var open = document.body.classList.toggle("menu-open");
+    menu.setAttribute("aria-expanded", String(open));
+  });
+  $$(".mobile-nav a").forEach(function (a) {
+    a.addEventListener("click", function () {
+      document.body.classList.remove("menu-open");
+    });
+  });
+  $("#year").textContent = new Date().getFullYear();
+  boot().catch(function () {
+    toast("Impossible de charger les données locales");
+  });
+})();

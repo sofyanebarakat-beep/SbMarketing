@@ -1,0 +1,16 @@
+{
+  "nice": {
+    "name": "Nice",
+    "preposition": "à Nice",
+    "postal_codes": ["06000", "06100", "06200", "06300"],
+    "intro": "Retrouvez les artisans bouchers publiés à Nice, leurs spécialités, produits disponibles et offres en cours. Les informations proviennent directement des établissements inscrits.",
+    "areas": "Centre-ville, Libération, Riquier, Magnan et les quartiers niçois couverts par les codes postaux 06000, 06100, 06200 et 06300."
+  },
+  "le-mans": {
+    "name": "Le Mans",
+    "preposition": "au Mans",
+    "postal_codes": ["72000", "72100"],
+    "intro": "Consultez les boucheries publiées au Mans, leurs coordonnées, produits et promotions actives. Chaque fiche est alimentée par l’artisan concerné.",
+    "areas": "Le centre du Mans et les quartiers couverts par les codes postaux 72000 et 72100."
+  }
+}
