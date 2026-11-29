@@ -1,231 +1,72 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
-    <meta name="theme-color" content="#571017" />
-    <title>Tableau de bord — La Bonne Boucherie</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../assets/css/dashboard.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../assets/js/supabase-config.js"></script>
-    <script defer src="../assets/js/dashboard.js"></script>
-  </head>
-  <body>
-    <div class="dashboard-loading" data-loading>
-      <span class="loader-mark">LB</span>
-      <p>Ouverture de votre espace…</p>
-    </div>
-    <div class="dashboard-shell" data-dashboard hidden>
-      <aside class="sidebar" data-sidebar>
-        <a class="brand" href="../"
-          ><span class="brand-mark">LB</span
-          ><span>La Bonne<br /><strong>Boucherie</strong></span></a
-        >
-        <nav aria-label="Navigation du tableau de bord">
-          <a class="active" href="#accueil" data-nav="accueil"
-            ><span>⌂</span>Accueil</a
-          >
-          <a href="#profil" data-nav="profil"><span>♙</span>Mon profil</a>
-          <a href="#aide" data-nav="aide"><span>?</span>Aide</a>
-        </nav>
-        <div class="sidebar-bottom">
-          <div class="mini-profile">
-            <span data-initial>BD</span>
-            <div>
-              <strong data-business-mini>Boucherie</strong
-              ><small data-city-mini>Votre ville</small>
-            </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#8f1622">
+  <title>Tableau de bord — Butcher by SB Marketing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/dashboard.css?v=4">
+  <script defer src="../assets/js/dashboard.js?v=4"></script>
+</head>
+<body>
+  <div class="dashboard-shell">
+    <aside class="sidebar" data-sidebar>
+      <div class="sidebar-head"><a class="brand" href="../"><span class="brand-mark">LB</span><span class="brand-copy">La Bonne <strong>Boucherie</strong><small>by SB Marketing</small></span></a><button class="collapse-button" type="button" data-collapse aria-label="Réduire le menu">‹</button></div>
+      <div class="establishment"><span>BD</span><div><strong>Boucherie Démo</strong><small>Nice · Aperçu</small></div></div>
+      <nav aria-label="Navigation du tableau de bord">
+        <a href="./" data-route=""><span class="nav-icon">⌂</span><span class="nav-label">Tableau de bord</span></a>
+        <a href="carte-fidelite" data-route="carte-fidelite"><span class="nav-icon">◇</span><span class="nav-label">Carte de fidélité</span></a>
+        <a href="clients" data-route="clients"><span class="nav-icon">◎</span><span class="nav-label">Mes clients</span></a>
+        <a href="parrainage" data-route="parrainage"><span class="nav-icon">♧</span><span class="nav-label">Parrainage</span></a>
+        <a href="catalogue" data-route="catalogue"><span class="nav-icon">▦</span><span class="nav-label">Catalogue</span></a>
+        <a href="promotions" data-route="promotions"><span class="nav-icon">%</span><span class="nav-label">Promotions</span></a>
+        <a href="etablissement" data-route="etablissement"><span class="nav-icon">⌂</span><span class="nav-label">Mon établissement</span></a>
+        <a href="avis-google" data-route="avis-google"><span class="nav-icon">★</span><span class="nav-label">Avis Google</span></a>
+        <a href="site-internet" data-route="site-internet"><span class="nav-icon">◉</span><span class="nav-label">Mon site internet</span></a>
+        <a href="statistiques" data-route="statistiques"><span class="nav-icon">↗</span><span class="nav-label">Statistiques</span></a>
+        <a href="marketing" data-route="marketing"><span class="nav-icon">✦</span><span class="nav-label">Marketing</span></a>
+        <span class="nav-separator"></span>
+        <a href="abonnement" data-route="abonnement"><span class="nav-icon">▣</span><span class="nav-label">Abonnement et facturation</span></a>
+        <a href="parametres" data-route="parametres"><span class="nav-icon">⚙</span><span class="nav-label">Paramètres</span></a>
+        <a href="support" data-route="support"><span class="nav-icon">?</span><span class="nav-label">Support</span></a>
+      </nav>
+      <div class="preview-note"><b>Aperçu design</b><span>Données de démonstration</span></div>
+    </aside>
+    <button class="sidebar-backdrop" type="button" data-backdrop aria-label="Fermer le menu"></button>
+    <div class="dashboard-main">
+      <header class="topbar">
+        <div class="topbar-left"><button class="mobile-menu" type="button" data-menu aria-label="Ouvrir le menu"><i></i><i></i><i></i></button><div><small>ESPACE CLIENT</small><strong data-page-title>Tableau de bord</strong></div></div>
+        <div class="topbar-actions"><span class="demo-badge">Mode démonstration</span><button class="icon-button" type="button" data-notifications aria-label="Notifications"><span>♢</span><i>3</i></button><div class="profile-menu"><button type="button" data-profile><span>BD</span><div><strong>Boucherie Démo</strong><small>Administrateur</small></div><b>⌄</b></button><div class="profile-dropdown" data-profile-dropdown><span>demo@butcher.example</span><a href="../">Voir le site public</a><button type="button" disabled>Se déconnecter</button></div></div></div>
+      </header>
+      <main>
+        <section class="dashboard-view" data-overview>
+          <div class="page-intro"><div><p>Dimanche 29 novembre 2026</p><h1>Bonjour, Boucherie Démo</h1><span>Voici un aperçu de l’activité de votre établissement.</span></div><label class="date-filter">Période<select aria-label="Choisir la période"><option>30 derniers jours</option><option>7 derniers jours</option><option>Cette année</option></select></label></div>
+          <div class="stats-grid">
+            <article><span class="stat-icon red">◎</span><div><small>Nombre de clients</small><strong>1 248</strong><em class="up">+12,4 %</em></div></article>
+            <article><span class="stat-icon rose">◉</span><div><small>Clients actifs</small><strong>834</strong><em class="up">+8,2 %</em></div></article>
+            <article><span class="stat-icon amber">◆</span><div><small>Points distribués</small><strong>48 620</strong><em class="up">+18,6 %</em></div></article>
+            <article><span class="stat-icon violet">◇</span><div><small>Récompenses utilisées</small><strong>326</strong><em>26,1 %</em></div></article>
+            <article><span class="stat-icon blue">▦</span><div><small>Produits au catalogue</small><strong>42</strong><em>Démo</em></div></article>
+            <article><span class="stat-icon green">%</span><div><small>Promotions actives</small><strong>5</strong><em class="up">+2 ce mois</em></div></article>
+            <article><span class="stat-icon cyan">◉</span><div><small>Visites du site internet</small><strong>3 892</strong><em class="up">+21,3 %</em></div></article>
+            <article><span class="stat-icon orange">↗</span><div><small>Vues de la fiche établissement</small><strong>2 417</strong><em class="up">+15,7 %</em></div></article>
           </div>
-          <button type="button" data-logout>Se déconnecter</button>
-        </div>
-      </aside>
-      <div class="dashboard-main">
-        <header class="topbar">
-          <button
-            class="menu-button"
-            type="button"
-            data-menu
-            aria-label="Ouvrir le menu"
-            aria-expanded="false"
-          >
-            <i></i><i></i>
-          </button>
-          <div class="topbar-copy">
-            <small>ESPACE PROFESSIONNEL</small
-            ><strong data-topbar-title>Vue d’ensemble</strong>
+          <div class="dashboard-grid">
+            <article class="panel chart-panel"><div class="panel-head"><div><h2>Évolution de l’activité</h2><p>Clients actifs et visites du site — données de démonstration</p></div><div class="legend"><span><i class="clients"></i>Clients actifs</span><span><i class="visits"></i>Visites</span></div></div><div class="chart-wrap"><svg viewBox="0 0 760 260" role="img" aria-label="Graphique de démonstration de janvier à décembre"><g class="grid-lines"><path d="M45 25H740M45 80H740M45 135H740M45 190H740M45 235H740"/></g><path class="area" d="M45 201 C100 188 110 169 165 174 S240 142 285 151 S363 110 405 122 S485 83 525 93 S610 60 645 68 S705 35 740 44 L740 235 L45 235Z"/><path class="line-visits" d="M45 201 C100 188 110 169 165 174 S240 142 285 151 S363 110 405 122 S485 83 525 93 S610 60 645 68 S705 35 740 44"/><path class="line-clients" d="M45 216 C100 207 118 198 165 201 S240 180 285 186 S360 158 405 165 S482 140 525 148 S600 123 645 128 S704 105 740 110"/><g class="axis"><text x="45" y="255">Jan.</text><text x="165" y="255">Mars</text><text x="285" y="255">Mai</text><text x="405" y="255">Juil.</text><text x="525" y="255">Sept.</text><text x="645" y="255">Nov.</text></g></svg></div></article>
+            <article class="panel loyalty-panel"><div class="panel-head"><div><h2>Programme fidélité</h2><p>Répartition des membres</p></div></div><div class="donut" style="position:relative" aria-label="67 pour cent de clients actifs"><span><strong>67 %</strong><small>actifs</small></span></div><dl><div><dt><i class="dot active"></i>Clients actifs</dt><dd>834</dd></div><div><dt><i class="dot inactive"></i>Clients inactifs</dt><dd>414</dd></div></dl></article>
           </div>
-          <a href="../" target="_blank" rel="noopener">Voir le site public</a>
-        </header>
-        <main>
-          <section class="dashboard-view active" data-view="accueil">
-            <div class="welcome">
-              <div>
-                <p class="eyebrow">
-                  Bonjour, <span data-business-name>artisan</span>
-                </p>
-                <h1>Bienvenue dans votre espace.</h1>
-                <p>
-                  Votre tableau de bord est prêt. Les prochains outils seront
-                  ajoutés ici, étape par étape.
-                </p>
-              </div>
-              <span class="status-pill">Compte actif</span>
-            </div>
-            <div class="overview-grid">
-              <article class="profile-summary">
-                <div class="card-heading">
-                  <span>Votre établissement</span><small>Profil</small>
-                </div>
-                <h2 data-card-business>Boucherie</h2>
-                <dl>
-                  <div>
-                    <dt>Ville</dt>
-                    <dd data-card-city>—</dd>
-                  </div>
-                  <div>
-                    <dt>Catégorie</dt>
-                    <dd data-card-category>—</dd>
-                  </div>
-                  <div>
-                    <dt>E-mail</dt>
-                    <dd data-card-email>—</dd>
-                  </div>
-                </dl>
-                <button type="button" data-go-profile>Voir mon profil</button>
-              </article>
-              <article class="next-card">
-                <span class="next-icon">✦</span>
-                <p class="eyebrow">Prochaine étape</p>
-                <h2>Votre vitrine arrive bientôt.</h2>
-                <p>
-                  Vous pourrez prochainement compléter votre fiche, ajouter vos
-                  produits et publier vos offres locales.
-                </p>
-                <div class="progress"><i></i></div>
-                <small>Fondations du compte terminées</small>
-              </article>
-            </div>
-            <div class="placeholder-row">
-              <article>
-                <span>01</span>
-                <h3>Ma boucherie</h3>
-                <p>Informations, horaires et photos.</p>
-                <small>Bientôt disponible</small>
-              </article>
-              <article>
-                <span>02</span>
-                <h3>Mes produits</h3>
-                <p>Votre sélection et vos spécialités.</p>
-                <small>Bientôt disponible</small>
-              </article>
-              <article>
-                <span>03</span>
-                <h3>Mes offres</h3>
-                <p>Promotions visibles dans votre ville.</p>
-                <small>Bientôt disponible</small>
-              </article>
-            </div>
-          </section>
-          <section class="dashboard-view" data-view="profil">
-            <div class="page-heading">
-              <p class="eyebrow">Informations du compte</p>
-              <h1>Mon profil</h1>
-              <p>
-                Complétez les informations publiques de votre établissement.
-              </p>
-            </div>
-            <form class="profile-form" data-profile-form>
-              <label
-                >Nom de la boucherie<input
-                  name="business_name"
-                  required
-                  maxlength="120"
-              /></label>
-              <div class="form-grid">
-                <label
-                  >Catégorie<select name="category" required>
-                    <option>Boucherie halal</option>
-                    <option>Boucherie traditionnelle</option>
-                    <option>Charcuterie</option>
-                    <option>Volailles</option>
-                  </select></label
-                ><label
-                  >Ville<select name="city" data-city-select required></select
-                ></label>
-              </div>
-              <div class="form-grid">
-                <label
-                  >Code postal<select
-                    name="postal_code"
-                    data-postal-select
-                    required
-                  ></select></label
-                ><label
-                  >Téléphone<input name="phone" type="tel" maxlength="30"
-                /></label>
-              </div>
-              <label
-                >Adresse<input
-                  name="address"
-                  autocomplete="street-address"
-                  maxlength="180"
-                  required /></label
-              ><label
-                >Description<textarea
-                  name="description"
-                  rows="4"
-                  maxlength="1000"
-                  placeholder="Présentez votre savoir-faire et vos spécialités."
-                ></textarea></label
-              ><label
-                >Site internet<input
-                  name="website"
-                  type="url"
-                  placeholder="https://" /></label
-              ><label class="check-label"
-                ><input name="published" type="checkbox" /><span
-                  >Publier ma fiche dans l’annuaire local</span
-                ></label
-              ><label
-                >Adresse e-mail<input
-                  name="email"
-                  type="email"
-                  disabled /></label
-              ><button type="submit">Enregistrer les modifications</button>
-              <p
-                class="form-message"
-                data-profile-message
-                aria-live="polite"
-              ></p>
-            </form>
-          </section>
-          <section class="dashboard-view" data-view="aide">
-            <div class="page-heading">
-              <p class="eyebrow">Besoin d’aide ?</p>
-              <h1>Nous sommes à vos côtés.</h1>
-              <p>
-                Une question sur votre compte ou la plateforme ? Écrivez-nous.
-              </p>
-            </div>
-            <a
-              class="support-card"
-              href="mailto:contact@sbmarketing.fr?subject=Aide%20plateforme%20boucher"
-              ><span>@</span>
-              <div>
-                <strong>contact@sbmarketing.fr</strong
-                ><small>Réponse sous 1 à 2 jours ouvrés</small>
-              </div></a
-            >
-          </section>
-        </main>
-      </div>
+          <div class="lower-grid">
+            <article class="panel quick-panel"><div class="panel-head"><div><h2>Actions rapides</h2><p>Ces outils seront activés lors des prochaines phases.</p></div></div><div class="quick-actions"><button disabled><span>＋</span>Ajouter un produit<small>Bientôt</small></button><button disabled><span>%</span>Créer une promotion<small>Bientôt</small></button><button disabled><span>▦</span>Télécharger mon QR code<small>Bientôt</small></button><button disabled><span>↗</span>Voir ma fiche publique<small>Bientôt</small></button><button disabled><span>⌁</span>Partager mon catalogue<small>Bientôt</small></button></div></article>
+            <article class="panel activity-panel"><div class="panel-head"><div><h2>Activité récente</h2><p>Exemples de notifications</p></div><button type="button" disabled>Tout voir</button></div><ul><li><span class="activity-icon">◎</span><div><strong>Nouveau client inscrit</strong><small>Camille D. a rejoint votre programme fidélité.</small></div><time>Il y a 12 min</time></li><li><span class="activity-icon">◆</span><div><strong>Points attribués</strong><small>120 points distribués après un passage en caisse.</small></div><time>Il y a 1 h</time></li><li><span class="activity-icon">%</span><div><strong>Promotion consultée</strong><small>Votre offre « Weekend barbecue » a reçu 48 vues.</small></div><time>Il y a 3 h</time></li><li><span class="activity-icon">★</span><div><strong>Nouvel avis Google</strong><small>Un exemple d’avis apparaîtra dans ce flux.</small></div><time>Hier</time></li></ul></article>
+          </div>
+        </section>
+        <section class="dashboard-view empty-module" data-placeholder hidden><span class="empty-icon">◇</span><p>Module</p><h1 data-placeholder-title></h1><p>Cette section est prête dans la navigation. Son contenu sera développé lors d’une prochaine phase.</p><a href="./" data-route-link>Retour au tableau de bord</a></section>
+      </main>
     </div>
-  </body>
+  </div>
+</body>
 </html>
