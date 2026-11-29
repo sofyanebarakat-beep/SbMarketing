@@ -1,0 +1,53 @@
+<?php
+declare(strict_types=1);
+
+const SITE_URL = 'https://butcher.sbmarketing.fr';
+const SUPABASE_URL = 'https://juoyoqcmpqkcwsdtanhv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Wn1V8FZCZ1C05UdtYopqvA_K5PpKPEN';
+
+function cities_config(): array {
+    static $cities;
+    if ($cities === null) {
+        $json = file_get_contents(__DIR__ . '/../config/cities.json');
+        $cities = json_decode($json ?: '{}', true, 512, JSON_THROW_ON_ERROR);
+    }
+    return $cities;
+}
+
+function esc(?string $value): string { return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function canonical(string $path = '/'): string { return SITE_URL . ($path === '/' ? '/' : '/' . ltrim($path, '/')); }
+function is_postal(string $value): bool { return preg_match('/^\d{5}$/', $value) === 1; }
+
+function supabase_rpc(array $params = []): array {
+    $url = SUPABASE_URL . '/rest/v1/rpc/get_public_butcher_directory';
+    $payload = json_encode($params, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    $headers = [
+        'apikey: ' . SUPABASE_KEY,
+        'Authorization: Bearer ' . SUPABASE_KEY,
+        'Content-Type: application/json',
+        'Accept: application/json'
+    ];
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8]);
+        $body = curl_exec($ch); $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    } else {
+        $context = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $headers), 'content' => $payload, 'timeout' => 8, 'ignore_errors' => true]]);
+        $body = @file_get_contents($url, false, $context); $status = $body === false ? 500 : 200;
+    }
+    if ($status < 200 || $status >= 300 || !is_string($body)) return [];
+    $decoded = json_decode($body, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+function directory_data(?string $city = null, ?string $postal = null, ?string $butcher = null): array {
+    return supabase_rpc(['p_city_slug' => $city, 'p_postal_code' => $postal, 'p_butcher_slug' => $butcher]);
+}
+
+function org_schema(): array {
+    return ['@type' => 'Organization', '@id' => SITE_URL . '/#organization', 'name' => 'La Bonne Boucherie', 'url' => SITE_URL . '/', 'email' => 'contact@sbmarketing.fr'];
+}
+
+function json_ld(array $data): string {
+    return '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@graph' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';
+}
