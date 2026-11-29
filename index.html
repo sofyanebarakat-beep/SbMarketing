@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Découvrez les meilleures boucheries, produits et offres près de chez vous.">
+  <meta name="theme-color" content="#7d1721">
+  <title>La Bonne Boucherie — Vos artisans près de chez vous</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header" id="accueil">
+    <div class="header-inner shell">
+      <a class="brand" href="#accueil" aria-label="La Bonne Boucherie — Accueil">
+        <span class="brand-mark" aria-hidden="true">LB</span>
+        <span>La Bonne<br><strong>Boucherie</strong></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Navigation principale">
+        <a href="#boucheries">Boucheries</a>
+        <a href="#produits">Produits</a>
+        <a href="#offres">Offres</a>
+        <a href="#villes">Villes</a>
+      </nav>
+      <div class="header-actions">
+        <label class="city-control" for="city-select">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6-5.1 6-12a6 6 0 1 0-12 0c0 6.9 6 12 6 12Z"/><circle cx="12" cy="9" r="2"/></svg>
+          <span class="sr-only">Votre ville</span>
+          <select id="city-select" aria-label="Sélectionner votre ville">
+            <option value="nice">Nice</option>
+            <option value="paris">Paris</option>
+            <option value="lyon">Lyon</option>
+            <option value="marseille">Marseille</option>
+            <option value="bordeaux">Bordeaux</option>
+            <option value="lille">Lille</option>
+          </select>
+        </label>
+        <a class="button button-small" href="#professionnels">Je suis boucher</a>
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Navigation mobile">
+      <a href="#boucheries">Boucheries</a><a href="#produits">Produits</a><a href="#offres">Offres</a><a href="#villes">Villes</a><a href="#professionnels">Espace bouchers</a>
+    </nav>
+  </header>
+
+  <main id="contenu">
+    <section class="hero">
+      <div class="hero-photo" role="img" aria-label="Artisan boucher préparant une belle pièce de viande"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-content shell reveal">
+        <p class="eyebrow eyebrow-light">L'artisanat local, à portée de main</p>
+        <h1>Découvrez les meilleures boucheries <em>près de chez vous.</em></h1>
+        <p class="hero-intro">Artisans passionnés, produits de qualité et bonnes adresses sélectionnées dans votre ville.</p>
+        <form class="search-bar" id="search-form" role="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <label class="sr-only" for="search-input">Rechercher</label>
+          <input id="search-input" type="search" placeholder="Une boucherie, un produit ou une ville…" autocomplete="off">
+          <button type="submit">Rechercher</button>
+        </form>
+        <p class="search-hint">Exemples : côte de bœuf, halal, poulet fermier</p>
+      </div>
+      <a class="scroll-cue" href="#boucheries" aria-label="Découvrir les boucheries"><span>Explorer</span><i></i></a>
+    </section>
+
+    <section class="section shell" id="boucheries">
+      <div class="section-heading reveal">
+        <div><p class="eyebrow">À <span data-city-name>Nice</span></p><h2>Boucheries près de chez vous</h2></div>
+        <p>Des artisans choisis pour leur savoir-faire, la qualité de leurs produits et leur accueil à <span data-city-name>Nice</span>.</p>
+      </div>
+      <div class="card-grid butcher-grid" id="butcher-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="section categories-section" id="categories">
+      <div class="shell">
+        <div class="section-heading compact reveal"><div><p class="eyebrow">Selon vos envies</p><h2>Catégories</h2></div></div>
+        <div class="category-grid">
+          <button class="category-card reveal" type="button" data-category="Halal"><span class="category-number">01</span><span class="category-icon">حلال</span><strong>Boucheries halal</strong><small>Viandes certifiées &amp; savoir-faire</small></button>
+          <button class="category-card reveal" type="button" data-category="Traditionnelle"><span class="category-number">02</span><span class="category-icon">✦</span><strong>Boucheries traditionnelles</strong><small>Le goût du métier bien fait</small></button>
+          <button class="category-card reveal" type="button" data-category="Charcuterie"><span class="category-number">03</span><span class="category-icon">◒</span><strong>Charcuteries</strong><small>Recettes artisanales de la maison</small></button>
+          <button class="category-card reveal" type="button" data-category="Volailles"><span class="category-number">04</span><span class="category-icon">♧</span><strong>Volailles</strong><small>Fermières, élevées avec soin</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section products-section shell" id="produits">
+      <div class="section-heading reveal">
+        <div><p class="eyebrow">À votre table</p><h2>Nos produits du moment</h2></div>
+        <p>Une sélection disponible chez les artisans de <span data-city-name>Nice</span>, selon les arrivages.</p>
+      </div>
+      <div class="horizontal-grid" id="product-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="story-band">
+      <div class="story-image reveal"></div>
+      <div class="story-copy reveal">
+        <p class="eyebrow eyebrow-light">Du bon, du vrai, du local</p>
+        <h2>Chaque artisan a une histoire à raconter.</h2>
+        <p>Nous mettons en lumière celles et ceux qui sélectionnent, découpent et conseillent avec passion. Parce qu'une bonne viande commence toujours par une vraie rencontre.</p>
+        <a class="text-link light" href="#boucheries">Rencontrer les artisans</a>
+      </div>
+    </section>
+
+    <section class="section offers-section" id="offres">
+      <div class="shell">
+        <div class="section-heading reveal">
+          <div><p class="eyebrow">Les bons plans locaux</p><h2>Offres du moment à <span data-city-name>Nice</span></h2></div>
+          <p>Des offres proposées directement par vos boucheries de quartier.</p>
+        </div>
+        <div class="offers-grid" id="offer-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section cities-section shell" id="villes">
+      <div class="city-intro reveal"><p class="eyebrow">Partout en France</p><h2>Découvrez votre ville</h2><p>Les meilleures adresses, quartier par quartier.</p></div>
+      <div class="city-list" id="city-list">
+        <button type="button" data-city="nice"><span>Nice</span><small>24 adresses</small></button>
+        <button type="button" data-city="paris"><span>Paris</span><small>118 adresses</small></button>
+        <button type="button" data-city="lyon"><span>Lyon</span><small>46 adresses</small></button>
+        <button type="button" data-city="marseille"><span>Marseille</span><small>53 adresses</small></button>
+        <button type="button" data-city="bordeaux"><span>Bordeaux</span><small>31 adresses</small></button>
+        <button type="button" data-city="lille"><span>Lille</span><small>27 adresses</small></button>
+      </div>
+    </section>
+
+    <section class="pro-cta shell" id="professionnels">
+      <div class="pro-copy reveal">
+        <p class="eyebrow eyebrow-light">Vous êtes artisan boucher ?</p>
+        <h2>Faites découvrir votre savoir-faire à toute votre ville.</h2>
+        <p>Présentez votre boutique, vos produits et vos offres à de nouveaux clients proches de chez vous.</p>
+        <a class="button button-cream" href="mailto:contact@sbmarketing.fr?subject=Rejoindre%20La%20Bonne%20Boucherie">Rejoindre la plateforme</a>
+      </div>
+      <div class="pro-image" role="img" aria-label="Boucher derrière son étal"></div>
+      <div class="pro-stamp" aria-hidden="true">100%<br><span>artisans</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-main">
+      <div class="footer-brand"><a class="brand brand-light" href="#accueil"><span class="brand-mark">LB</span><span>La Bonne<br><strong>Boucherie</strong></span></a><p>Le meilleur de vos artisans bouchers, près de chez vous.</p></div>
+      <div><h3>Explorer</h3><a href="#boucheries">Boucheries</a><a href="#produits">Produits</a><a href="#offres">Offres</a><a href="#villes">Villes</a></div>
+      <div><h3>Professionnels</h3><a href="#professionnels">Rejoindre la plateforme</a><a href="mailto:contact@sbmarketing.fr">Nous contacter</a></div>
+      <div><h3>Suivez-nous</h3><a href="#" aria-label="Instagram">Instagram</a><a href="#" aria-label="Facebook">Facebook</a><a href="#" aria-label="TikTok">TikTok</a></div>
+    </div>
+    <div class="shell footer-bottom"><span>© <span id="year"></span> La Bonne Boucherie</span><div><a href="#">Mentions légales</a><a href="#">Confidentialité</a></div><span>Un projet SB Marketing</span></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
