@@ -94,7 +94,7 @@
     scrollTrigger: {
       trigger: "#hero",
       start: "top top",
-      end: function () { return "+=" + window.innerHeight * 6; },
+      end: function () { return "+=" + window.innerHeight * 9; },
       pin: true,
       scrub: 1.2,
       anticipatePin: 1,
@@ -129,12 +129,84 @@
     .to("#steps", { opacity: 1, duration: 0.3 }, "detail+=0.9")
     .to({}, { duration: 0.6 }); // hold on the dirty car before the next stage
 
+  // Stage 2 — snow foam ----------------------------------------------------
+  // Generated elements stay light: fewer on small screens.
+  var small = window.matchMedia("(max-width: 767px)").matches;
+  var rand = gsap.utils.random;
+
+  // Drips along the hood edge and the lower bumper (photo coordinates).
+  var svgNS = "http://www.w3.org/2000/svg";
+  var dripSvg = document.getElementById("foamDrips");
+  var dripRows = [
+    { n: small ? 6 : 11, x: [450, 1230], y: [598, 625], len: [45, 95] },
+    { n: small ? 7 : 13, x: [370, 1320], y: [698, 728], len: [30, 75] }
+  ];
+  var drips = [];
+  dripRows.forEach(function (row) {
+    for (var k = 0; k < row.n; k++) {
+      var x = rand(row.x[0], row.x[1], 1), y = rand(row.y[0], row.y[1], 1);
+      var line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", x); line.setAttribute("x2", x);
+      line.setAttribute("y1", y); line.setAttribute("y2", y);
+      line.setAttribute("stroke-width", rand(4, 9, 0.5));
+      line.dataset.end = y + rand(row.len[0], row.len[1], 1);
+      dripSvg.appendChild(line);
+      drips.push(line);
+    }
+  });
+  drips.sort(function (a, b) { return a.getAttribute("x1") - b.getAttribute("x1"); });
+
+  // Foam particles over the bodywork, ordered left → right with the foam front.
+  var pWrap = document.getElementById("foamParticles");
+  var particles = [];
+  for (var n = 0; n < (small ? 12 : 26); n++) {
+    var dot = document.createElement("i");
+    var size = rand(3, 10, 0.5);
+    dot.style.width = dot.style.height = size + "px";
+    dot.style.left = rand(24, 78, 0.1) + "%";
+    dot.style.top = rand(30, 78, 0.1) + "%";
+    pWrap.appendChild(dot);
+    particles.push(dot);
+  }
+  particles.sort(function (a, b) { return parseFloat(a.style.left) - parseFloat(b.style.left); });
+  var mists = $$(".foam__mist span");
+
+  var zoomFoam = function () { return reduced ? 1 : (isPortrait() ? 1.31 : 1.28); };
+
+  scrollTl
+    .addLabel("foam")
+    // previous text leaves first
+    .to("#detail", { autoAlpha: 0, y: -24, duration: 0.5 }, "foam")
+    // subtle extra push-in, same centre and angle
+    .to(camera, { scale: zoomFoam, duration: 3, ease: "power1.inOut" }, "foam")
+    // foam sweeps across from left to right
+    .to("#foamImg", { "--fp": "114%", duration: 2.2, ease: "power1.inOut" }, "foam+=0.25")
+    // cleaning mist travels with the foam front, then settles
+    .fromTo(mists,
+      { xPercent: -110, opacity: 0 },
+      { xPercent: 150, opacity: 0.4, duration: 2.2, stagger: 0.18, ease: "power1.inOut", immediateRender: false }, "foam+=0.25")
+    .to(mists, { opacity: 0.12, duration: 0.8 }, "foam+=2.6")
+    // particles appear as the front passes, then float up slightly
+    .fromTo(particles,
+      { opacity: 0, y: 14 },
+      { opacity: function () { return rand(0.45, 0.95); }, y: function () { return rand(-30, -8); },
+        duration: 1.1, stagger: 1.9 / particles.length, ease: "power1.out", immediateRender: false }, "foam+=0.4")
+    // drips run down the bodywork behind the front
+    .to(drips, {
+      attr: { y2: function (i, el) { return el.dataset.end; } },
+      opacity: 1, duration: 1.4, stagger: 1.8 / drips.length, ease: "power1.in"
+    }, "foam+=0.7")
+    // stage 2 headline
+    .fromTo("#foamCopy", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, "foam+=1.4")
+    .to("#foamCopy .detail__title .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "foam+=1.4")
+    .to("#foamCopy .detail__sub .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "foam+=1.65")
+    .to({}, { duration: 0.6 }); // hold on the foamed car
+
   // Upcoming stages (one unit each, empty for now).
-  //  foam     → snow foam application, rendered into #foam inside .fx (same frame/perspective)
-  //  water    → pressure rinse
-  //  cleaning → contact wash / decontamination, fade #dirty back out
+  //  water    → pressure rinse (not implemented yet)
+  //  cleaning → contact wash / decontamination
   //  finish   → clean, glossy reveal
-  ["foam", "water", "cleaning", "finish"].forEach(function (name) {
+  ["water", "cleaning", "finish"].forEach(function (name) {
     scrollTl.addLabel(name).to({}, { duration: 1 });
   });
 

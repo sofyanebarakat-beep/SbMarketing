@@ -66,7 +66,26 @@
 
           <!-- Reserved for the upcoming foam / water / cleaning stages -->
           <div class="fx" id="fx" aria-hidden="true">
-            <div class="fx__foam" id="foam"></div>
+            <!-- Scroll stage 2: snow foam (aligned foam photo, revealed left → right) -->
+            <div class="fx__foam" id="foam">
+              <div class="foam__img" id="foamImg">
+                <img class="shot" src="images/ferrari-296-foam-1672.webp"
+                     srcset="images/ferrari-296-foam-1000.webp 1000w, images/ferrari-296-foam-1672.webp 1672w"
+                     sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt=""
+                     decoding="async" fetchpriority="low">
+              </div>
+              <svg class="foam__drips" id="foamDrips" viewBox="0 0 1672 941" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="g-drip" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+                    <stop offset=".75" stop-color="#eef1f5" stop-opacity=".85"/>
+                    <stop offset="1" stop-color="#fff" stop-opacity=".55"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="foam__mist"><span></span><span></span><span></span></div>
+              <div class="foam__particles" id="foamParticles"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -101,6 +120,14 @@
           <span class="line"><span>Ogni dettaglio conta.</span></span>
         </h2>
         <p class="detail__sub"><span class="line"><span>Una pulizia profonda, studiata per ogni superficie.</span></span></p>
+      </div>
+
+      <!-- Scroll stage 2 headline -->
+      <div class="hero__detail" id="foamCopy">
+        <h2 class="detail__title">
+          <span class="line"><span>Pulizia profonda.</span></span>
+        </h2>
+        <p class="detail__sub"><span class="line"><span>Ogni superficie, ogni dettaglio.</span></span></p>
       </div>
 
       <a class="scroll-cue" id="scrollCue" href="#after-hero">

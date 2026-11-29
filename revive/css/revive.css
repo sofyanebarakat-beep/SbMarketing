@@ -90,7 +90,32 @@ body {
 }
 
 .fx { position: absolute; inset: 0; pointer-events: none; }
-.fx__foam { position: absolute; inset: 0; opacity: 0; } /* next stage: snow foam */
+/* Stage 2 — snow foam */
+.fx__foam { position: absolute; inset: 0; }
+.foam__img {
+  --fp: 0%;
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(var(--fp) - 14%), transparent var(--fp));
+          mask-image: linear-gradient(90deg, #000 0%, #000 calc(var(--fp) - 14%), transparent var(--fp));
+}
+.foam__drips { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.foam__drips line { stroke: url(#g-drip); stroke-linecap: round; opacity: 0; }
+.foam__mist span {
+  position: absolute; top: 34%; left: 0;
+  width: 46%; aspect-ratio: 2 / 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(235, 240, 248, .55), rgba(220, 228, 240, .18) 55%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.foam__mist span:nth-child(2) { top: 52%; width: 38%; }
+.foam__mist span:nth-child(3) { top: 22%; width: 30%; }
+.foam__particles i {
+  position: absolute; display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, rgba(255,255,255,.75) 45%, rgba(255,255,255,0) 72%);
+  opacity: 0;
+}
 
 /* ---------- Overlays ---------- */
 .shade {
@@ -184,6 +209,13 @@ body {
   text-align: center;
   pointer-events: none;
   visibility: hidden;
+}
+.hero__detail::before {
+  content: ""; position: absolute; z-index: -1;
+  left: 50%; top: 50%; width: min(900px, 110%); height: 260%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,.55) 55%, transparent);
+  pointer-events: none;
 }
 .hero__detail .line { display: block; overflow: hidden; padding-bottom: .08em; }
 .hero__detail .line > span { display: inline-block; transform: translateY(110%); }
