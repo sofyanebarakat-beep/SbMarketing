@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#571017">
+  <title>Tableau de bord — La Bonne Boucherie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../assets/js/supabase-config.js"></script><script defer src="../assets/js/dashboard.js"></script>
+</head>
+<body>
+  <div class="dashboard-loading" data-loading><span class="loader-mark">LB</span><p>Ouverture de votre espace…</p></div>
+  <div class="dashboard-shell" data-dashboard hidden>
+    <aside class="sidebar" data-sidebar>
+      <a class="brand" href="../"><span class="brand-mark">LB</span><span>La Bonne<br><strong>Boucherie</strong></span></a>
+      <nav aria-label="Navigation du tableau de bord">
+        <a class="active" href="#accueil" data-nav="accueil"><span>⌂</span>Accueil</a>
+        <a href="#profil" data-nav="profil"><span>♙</span>Mon profil</a>
+        <a href="#aide" data-nav="aide"><span>?</span>Aide</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="mini-profile"><span data-initial>BD</span><div><strong data-business-mini>Boucherie</strong><small data-city-mini>Votre ville</small></div></div><button type="button" data-logout>Se déconnecter</button></div>
+    </aside>
+    <div class="dashboard-main">
+      <header class="topbar"><button class="menu-button" type="button" data-menu aria-label="Ouvrir le menu" aria-expanded="false"><i></i><i></i></button><div class="topbar-copy"><small>ESPACE PROFESSIONNEL</small><strong data-topbar-title>Vue d’ensemble</strong></div><a href="../" target="_blank" rel="noopener">Voir le site public</a></header>
+      <main>
+        <section class="dashboard-view active" data-view="accueil">
+          <div class="welcome"><div><p class="eyebrow">Bonjour, <span data-business-name>artisan</span></p><h1>Bienvenue dans votre espace.</h1><p>Votre tableau de bord est prêt. Les prochains outils seront ajoutés ici, étape par étape.</p></div><span class="status-pill">Compte actif</span></div>
+          <div class="overview-grid">
+            <article class="profile-summary"><div class="card-heading"><span>Votre établissement</span><small>Profil</small></div><h2 data-card-business>Boucherie</h2><dl><div><dt>Ville</dt><dd data-card-city>—</dd></div><div><dt>Catégorie</dt><dd data-card-category>—</dd></div><div><dt>E-mail</dt><dd data-card-email>—</dd></div></dl><button type="button" data-go-profile>Voir mon profil</button></article>
+            <article class="next-card"><span class="next-icon">✦</span><p class="eyebrow">Prochaine étape</p><h2>Votre vitrine arrive bientôt.</h2><p>Vous pourrez prochainement compléter votre fiche, ajouter vos produits et publier vos offres locales.</p><div class="progress"><i></i></div><small>Fondations du compte terminées</small></article>
+          </div>
+          <div class="placeholder-row"><article><span>01</span><h3>Ma boucherie</h3><p>Informations, horaires et photos.</p><small>Bientôt disponible</small></article><article><span>02</span><h3>Mes produits</h3><p>Votre sélection et vos spécialités.</p><small>Bientôt disponible</small></article><article><span>03</span><h3>Mes offres</h3><p>Promotions visibles dans votre ville.</p><small>Bientôt disponible</small></article></div>
+        </section>
+        <section class="dashboard-view" data-view="profil"><div class="page-heading"><p class="eyebrow">Informations du compte</p><h1>Mon profil</h1><p>Ces informations ont été renseignées lors de votre inscription.</p></div><form class="profile-form" data-profile-form><label>Nom de la boucherie<input name="business_name" required maxlength="120"></label><div class="form-grid"><label>Catégorie<select name="category" required><option>Boucherie halal</option><option>Boucherie traditionnelle</option><option>Charcuterie</option><option>Volailles</option></select></label><label>Ville<input name="city" required maxlength="100"></label></div><label>Adresse e-mail<input name="email" type="email" disabled></label><button type="submit">Enregistrer les modifications</button><p class="form-message" data-profile-message aria-live="polite"></p></form></section>
+        <section class="dashboard-view" data-view="aide"><div class="page-heading"><p class="eyebrow">Besoin d’aide ?</p><h1>Nous sommes à vos côtés.</h1><p>Une question sur votre compte ou la plateforme ? Écrivez-nous.</p></div><a class="support-card" href="mailto:contact@sbmarketing.fr?subject=Aide%20plateforme%20boucher"><span>@</span><div><strong>contact@sbmarketing.fr</strong><small>Réponse sous 1 à 2 jours ouvrés</small></div></a></section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
