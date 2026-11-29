@@ -94,13 +94,18 @@
     scrollTrigger: {
       trigger: "#hero",
       start: "top top",
-      end: function () { return "+=" + window.innerHeight * 9; },
+      end: function () { return "+=" + window.innerHeight * 12; },
       pin: true,
       scrub: 1.2,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: function (self) {
         if (self.progress > 0.005 && intro.progress() < 1) intro.progress(1);
+        // run the water-flow loop only while the bodywork is wet
+        if (typeof waterStart === "number") {
+          var t = scrollTl.time();
+          rinse.classList.toggle("is-wet", t > waterStart + 1 && t < waterStart + 5.4);
+        }
         var label = scrollTl.currentLabel();
         steps.forEach(function (li) { li.classList.toggle("is-active", li.dataset.step === label); });
       }
@@ -202,11 +207,139 @@
     .to("#foamCopy .detail__sub .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "foam+=1.65")
     .to({}, { duration: 0.6 }); // hold on the foamed car
 
-  // Upcoming stages (one unit each, empty for now).
-  //  water    → pressure rinse (not implemented yet)
-  //  cleaning → contact wash / decontamination
-  //  finish   → clean, glossy reveal
-  ["water", "cleaning", "finish"].forEach(function (name) {
+  // Stage 3 — pressure rinse ----------------------------------------------
+  // One scroll-driven value (wash.p 0→1) moves the jet impact point from
+  // right to left; everything else (mask front --wx, jet, splash, mist)
+  // is derived from it, so it stays in sync forwards and in reverse.
+  var frame = document.getElementById("frame");
+  var rinse = document.getElementById("rinse");
+  var jetCone = document.getElementById("jetCone");
+  var jetCore = document.getElementById("jetCore");
+  var splash = document.getElementById("splash");
+  var waterMists = $$(".water__mist span");
+  var lance = document.getElementById("lance");
+  var jetEl = document.getElementById("jet");
+  var gJet = document.getElementById("g-jet");
+  var gJetCore = document.getElementById("g-jet-core");
+  var TIP = { x: 0.08, y: 0.89 };               // nozzle tip inside the lance cut-out
+  var W = 1672, H = 941;
+
+  // Nozzle position (screen) → photo coordinates of the (zoomed) frame
+  function nozzleInPhoto() {
+    var lr = lance.getBoundingClientRect(), fr = frame.getBoundingClientRect();
+    return {
+      x: (lr.left + lr.width * TIP.x - fr.left) / fr.width * W,
+      y: (lr.top + lr.height * TIP.y - fr.top) / fr.height * H
+    };
+  }
+
+  // Splash droplets (CSS-animated loop, only running while the jet is on)
+  for (var s = 0; s < (small ? 12 : 28); s++) {
+    var d = document.createElement("i");
+    var sz = rand(2, 6, 0.5);
+    var ang = rand(-170, -10) * Math.PI / 180;    // mostly upwards / sideways
+    var dist = rand(30, small ? 70 : 140);
+    d.style.width = d.style.height = sz + "px";
+    d.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+    d.style.setProperty("--dy", (Math.sin(ang) * dist * 0.7 + rand(10, 40)).toFixed(1) + "px");
+    d.style.setProperty("--d", rand(0.5, 1.1).toFixed(2) + "s");
+    d.style.setProperty("--delay", rand(0, 0.9).toFixed(2) + "s");
+    splash.appendChild(d);
+  }
+
+  // Water running down the rinsed bodywork (dash-animated lines)
+  var flowSvg = document.getElementById("waterFlow");
+  var flowRows = [
+    { n: small ? 5 : 11, x: [420, 1250], y: [420, 470], len: [60, 130] },
+    { n: small ? 5 : 11, x: [370, 1320], y: [600, 650], len: [50, 110] }
+  ];
+  flowRows.forEach(function (row) {
+    for (var k = 0; k < row.n; k++) {
+      var fx = rand(row.x[0], row.x[1], 1), fy = rand(row.y[0], row.y[1], 1);
+      var fl = document.createElementNS(svgNS, "line");
+      fl.setAttribute("x1", fx); fl.setAttribute("x2", fx + rand(-6, 6, 1));
+      fl.setAttribute("y1", fy); fl.setAttribute("y2", fy + rand(row.len[0], row.len[1], 1));
+      fl.setAttribute("stroke-width", rand(1.5, 3.5, 0.5));
+      fl.style.animationDelay = rand(0, 0.9).toFixed(2) + "s";
+      flowSvg.appendChild(fl);
+    }
+  });
+
+  var wash = { p: 0 };
+  function renderWash() {
+    var p = wash.p;
+    var wx = 112 - p * 127;                                  // front: 112% → -15%
+    var tx = gsap.utils.clamp(330, 1300, (wx - 2) / 100 * W); // impact point on the car
+    var ty = 455 + Math.sin(p * Math.PI) * 25 + p * 45;
+    frame.style.setProperty("--wx", wx.toFixed(2) + "%");
+
+    // jet cone: narrow at the nozzle, fanning out towards the impact
+    var N = nozzleInPhoto();
+    var dx = tx - N.x, dy = ty - N.y, len = Math.hypot(dx, dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    jetCone.setAttribute("points", [
+      (N.x + nx * 2) + "," + (N.y + ny * 2),
+      (tx + nx * 30) + "," + (ty + ny * 30),
+      (tx - nx * 30) + "," + (ty - ny * 30),
+      (N.x - nx * 2) + "," + (N.y - ny * 2)
+    ].join(" "));
+    jetCore.setAttribute("x1", N.x); jetCore.setAttribute("y1", N.y);
+    jetCore.setAttribute("x2", tx);  jetCore.setAttribute("y2", ty);
+    [gJet, gJetCore].forEach(function (g) {
+      g.setAttribute("x1", N.x); g.setAttribute("y1", N.y);
+      g.setAttribute("x2", tx);  g.setAttribute("y2", ty);
+    });
+
+    var left = (tx / W * 100) + "%", top = (ty / H * 100) + "%";
+    splash.style.left = left; splash.style.top = top;
+    waterMists.forEach(function (m, i) { m.style.left = (tx / W * 100 - (i ? 8 : 20)) + "%"; });
+    splash.classList.toggle("is-on", p > 0.002 && p < 0.998);
+  }
+
+  // Keep the jet attached to the nozzle while the camera drifts between scroll updates
+  gsap.ticker.add(function () {
+    if (parseFloat(gsap.getProperty(jetEl, "opacity")) > 0.01) renderWash();
+  });
+
+  var zoomWash = function () { return reduced ? 1 : (isPortrait() ? 1.33 : 1.3); };
+  var waterStart;
+
+  scrollTl
+    .addLabel("water")
+    // previous text out
+    .to("#foamCopy", { autoAlpha: 0, y: -24, duration: 0.5 }, "water")
+    // pressure washer enters from the upper-right corner
+    .fromTo("#lance", { xPercent: 22, yPercent: -40, opacity: 0 },
+      { xPercent: 0, yPercent: 0, opacity: 1, duration: 0.8, ease: "power2.out", immediateRender: false }, "water+=0.1")
+    .to(camera, { scale: zoomWash, duration: 4.4, ease: "power1.inOut" }, "water")
+    // jet on
+    .fromTo("#jet", { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, "water+=0.85")
+    .fromTo(splash, { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, "water+=0.85")
+    .fromTo(waterMists, { opacity: 0 }, { opacity: 0.45, duration: 0.6, stagger: 0.2, immediateRender: false }, "water+=0.9")
+    .fromTo("#waterFlow", { opacity: 0 }, { opacity: 0.85, duration: 0.8, immediateRender: false }, "water+=1.1")
+    // the jet sweeps right → left, foam is washed away behind it
+    .to(wash, { p: 1, duration: 3, ease: "none", onUpdate: renderWash }, "water+=0.9")
+    .addLabel("cleaning", "water+=2.4")
+    // metallic reflections build up on the rinsed paint
+    .to("#rinseGloss", { opacity: 0.32, duration: 2.6, ease: "power1.in" }, "water+=1.6")
+    .fromTo("#rinseSheen", { xPercent: 190, opacity: 0 },
+      { xPercent: -110, opacity: 1, duration: 1.8, ease: "power1.inOut", immediateRender: false }, "water+=3.2")
+    // jet off, washer leaves, water drains away
+    .to(["#jet", splash], { opacity: 0, duration: 0.25 }, "water+=3.9")
+    .to(waterMists, { opacity: 0, duration: 1 }, "water+=3.9")
+    .to("#lance", { xPercent: 22, yPercent: -40, opacity: 0, duration: 0.8, ease: "power2.in" }, "water+=4.0")
+    .to("#waterFlow", { opacity: 0, duration: 1.2 }, "water+=4.2")
+    // stage 3 headline
+    .fromTo("#rinseCopy", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, "water+=1.6")
+    .to("#rinseCopy .detail__title .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "water+=1.6")
+    .to("#rinseCopy .detail__sub .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "water+=1.85")
+    .to({}, { duration: 0.6 }); // hold on the clean, glossy car
+
+  waterStart = scrollTl.labels.water;
+
+  // Next stage (empty for now):
+  //  finish → drying & final finishing (not implemented yet)
+  ["finish"].forEach(function (name) {
     scrollTl.addLabel(name).to({}, { duration: 1 });
   });
 

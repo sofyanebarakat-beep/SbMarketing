@@ -98,6 +98,13 @@ body {
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(var(--fp) - 14%), transparent var(--fp));
           mask-image: linear-gradient(90deg, #000 0%, #000 calc(var(--fp) - 14%), transparent var(--fp));
 }
+/* --wx = position of the water front (% of photo width), driven by GSAP */
+.frame { --wx: 112%; }
+.foam__fx {
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(96deg, #000 calc(var(--wx) - 6%), transparent calc(var(--wx) + 4%));
+          mask-image: linear-gradient(96deg, #000 calc(var(--wx) - 6%), transparent calc(var(--wx) + 4%));
+}
 .foam__drips { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .foam__drips line { stroke: url(#g-drip); stroke-linecap: round; opacity: 0; }
 .foam__mist span {
@@ -200,6 +207,72 @@ body {
 .flag i:nth-child(2) { background: var(--it-white); }
 .flag i:nth-child(3) { background: var(--it-red); }
 
+/* Stage 3 — pressure rinse */
+.rinse {
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(96deg, transparent calc(var(--wx) - 6%), #000 calc(var(--wx) + 4%));
+          mask-image: linear-gradient(96deg, transparent calc(var(--wx) - 6%), #000 calc(var(--wx) + 4%));
+}
+.rinse__gloss { mix-blend-mode: screen; opacity: 0; }
+.rinse__sheen {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 55%;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%);
+  mix-blend-mode: screen;
+  transform: translateX(190%);
+  opacity: 0;
+}
+.water__flow { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.water__flow line {
+  stroke: rgba(230, 240, 255, .3);
+  stroke-linecap: round;
+  stroke-dasharray: 18 46;
+  animation: flow 1.1s linear infinite paused;
+}
+.is-wet .water__flow line { animation-play-state: running; }
+@keyframes flow { to { stroke-dashoffset: -64; } }
+
+.lance {
+  position: absolute; z-index: 1;
+  right: 0; top: 8vh;
+  width: clamp(220px, 24vw, 440px);
+  aspect-ratio: 287 / 195;
+  clip-path: polygon(6.97% 84.6%, 10.45% 93.3%, 19.16% 87.2%, 40.07% 70.8%, 60.98% 56.4%, 74.4% 74.4%, 100% 76.9%,
+                     100% 5.1%, 88.85% 15.4%, 74.9% 25.6%, 64.5% 28.2%, 40.07% 56.4%, 19.16% 71.8%, 10.45% 81%);
+  opacity: 0;
+}
+.lance img { display: block; width: 100%; height: 100%; }
+
+.jet { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; mix-blend-mode: screen; }
+.jet__cone { fill: url(#g-jet); }
+.jet__core { stroke: url(#g-jet-core); stroke-width: 1.6; stroke-linecap: round; }
+
+.splash {
+  position: absolute; left: 85%; top: 50%;
+  width: 0; height: 0;
+  opacity: 0;
+}
+.splash__mist, .water__mist span {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(235, 242, 252, .55), rgba(220, 230, 245, .18) 55%, transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.splash__mist { width: 22vw; height: 12vw; max-width: 340px; max-height: 190px; transform: translate(-50%, -60%); }
+.splash i {
+  position: absolute; left: 0; top: 0;
+  border-radius: 50%;
+  background: rgba(240, 246, 255, .9);
+  opacity: 0;
+  animation: drop var(--d, .8s) cubic-bezier(.2, .6, .4, 1) var(--delay, 0s) infinite paused;
+}
+.splash.is-on i { animation-play-state: running; }
+@keyframes drop {
+  0%   { transform: translate(0, 0) scale(1); opacity: .95; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; }
+}
+.water__mist span { opacity: 0; width: 40%; aspect-ratio: 2 / 1; top: 20%; left: 40%; }
+.water__mist span:nth-child(2) { width: 30%; top: 8%; left: 55%; }
+
 /* Stage 1 headline */
 .hero__detail {
   position: absolute; z-index: 4;
@@ -295,6 +368,7 @@ body {
   .detail__sub { font-size: 14px; max-width: 22em; margin-left: auto; margin-right: auto; }
   .hero__location { justify-content: center; flex-wrap: wrap; letter-spacing: .26em; gap: 10px; }
   .logo__sub { letter-spacing: .32em; padding-left: .32em; }
+  .lance { top: 34svh; width: 46vw; }
   .steps { display: none; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
@@ -305,5 +379,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain, .scroll-cue__line span { animation: none; }
+  .grain, .scroll-cue__line span, .water__flow line, .splash i { animation: none; }
 }
