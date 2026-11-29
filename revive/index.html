@@ -11,199 +11,62 @@
   <meta property="og:title" content="REVIVE Car Detailing Studio | Modena">
   <meta property="og:description" content="La cura dell'auto senza compromessi. Modena · Motor Valley · Italia.">
   <meta property="og:url" content="https://www.sbmarketing.fr/revive/">
+  <meta property="og:image" content="https://www.sbmarketing.fr/revive/images/ferrari-296-studio-1672.webp">
   <meta name="theme-color" content="#000000">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
+        imagesizes="(max-aspect-ratio: 1/1) 165vw, 100vw">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/revive.css">
 </head>
 <body>
 
-  <!-- ===================== HERO (cinematic) ===================== -->
+  <!-- ===================== HERO (cinematic foundation) ===================== -->
   <section class="hero" id="hero" aria-label="REVIVE Car Detailing Studio">
     <div class="hero__stage">
 
-      <!-- Camera wrapper: everything inside moves together (push-in / drift) -->
+      <!-- Camera: drift + scroll zoom are applied here -->
       <div class="camera" id="camera">
+        <!-- Frame keeps the photo's aspect ratio so the light masks line up with the car -->
+        <div class="frame" id="frame">
+          <img class="shot shot--base"
+               src="images/ferrari-296-studio-1672.webp"
+               srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
+               sizes="(max-aspect-ratio: 1/1) 165vw, 100vw"
+               width="1672" height="941" alt="Ferrari 296 GTB nera nello studio di detailing REVIVE" fetchpriority="high">
 
-        <!-- Studio environment -->
-        <div class="studio" aria-hidden="true">
-          <div class="studio__ceiling">
-            <span class="lightbar"></span><span class="lightbar"></span><span class="lightbar"></span>
-            <span class="lightbar"></span><span class="lightbar"></span>
+          <!-- Darkness that lifts as the studio is illuminated -->
+          <div class="dark" id="dark" aria-hidden="true"></div>
+
+          <!-- Masked lighting: studio ceiling lights -->
+          <div class="lit lit--ceiling" id="litCeiling" aria-hidden="true">
+            <img class="shot" src="images/ferrari-296-studio-1672.webp"
+                 srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
+                 sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="">
           </div>
-          <div class="studio__wall"></div>
-          <div class="studio__floor"></div>
-          <div class="studio__haze"></div>
-        </div>
 
-        <!-- Ferrari 296 GTB (front view, black) -->
-        <div class="car" id="car" aria-hidden="true">
+          <!-- Masked lighting: headlights -->
+          <div class="lit lit--headlights" id="litHeadlights" aria-hidden="true">
+            <img class="shot" src="images/ferrari-296-studio-1672.webp"
+                 srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
+                 sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="">
+          </div>
+          <span class="bloom bloom--l" aria-hidden="true"></span>
+          <span class="bloom bloom--r" aria-hidden="true"></span>
 
-          <svg class="car__svg" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ferrari 296 GTB nera">
-            <defs>
-              <linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#34373e"/>
-                <stop offset=".22" stop-color="#16171b"/>
-                <stop offset=".7" stop-color="#0a0a0c"/>
-                <stop offset="1" stop-color="#030303"/>
-              </linearGradient>
-              <radialGradient id="g-body-side" cx=".5" cy=".35" r=".6">
-                <stop offset="0" stop-color="#000" stop-opacity="0"/>
-                <stop offset=".75" stop-color="#000" stop-opacity="0"/>
-                <stop offset="1" stop-color="#000" stop-opacity=".7"/>
-              </radialGradient>
-              <linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#2c2f35"/>
-                <stop offset="1" stop-color="#0b0c0e"/>
-              </linearGradient>
-              <linearGradient id="g-glass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#262c35"/>
-                <stop offset=".45" stop-color="#0b0e12"/>
-                <stop offset="1" stop-color="#020203"/>
-              </linearGradient>
-              <linearGradient id="g-tyre" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#040404"/>
-                <stop offset=".5" stop-color="#141414"/>
-                <stop offset="1" stop-color="#040404"/>
-              </linearGradient>
-              <linearGradient id="g-rim" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-                <stop offset=".45" stop-color="#fff" stop-opacity=".45"/>
-                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="g-sweep" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-                <stop offset=".5" stop-color="#fff" stop-opacity=".35"/>
-                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-              </linearGradient>
-              <pattern id="p-mesh" width="14" height="10" patternUnits="userSpaceOnUse">
-                <path d="M0 5 L7 0 L14 5 L7 10 Z" fill="none" stroke="#25262a" stroke-width="1.2"/>
-              </pattern>
-
-              <filter id="f-blur-s" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="10"/></filter>
-              <filter id="f-blur-l" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="22"/></filter>
-
-              <!-- Dirt textures: fine dust, vertical grime streaks, road splash -->
-              <filter id="f-dust" x="0" y="0" width="100%" height="100%">
-                <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="11"/>
-                <feColorMatrix type="matrix" values="0 0 0 0 .50  0 0 0 0 .43  0 0 0 0 .34  1.25 0 0 0 -.52"/>
-              </filter>
-              <filter id="f-streak" x="0" y="0" width="100%" height="100%">
-                <feTurbulence type="fractalNoise" baseFrequency=".07 .006" numOctaves="3" seed="4"/>
-                <feColorMatrix type="matrix" values="0 0 0 0 .36  0 0 0 0 .31  0 0 0 0 .25  1.8 0 0 0 -.95"/>
-              </filter>
-              <filter id="f-splash" x="0" y="0" width="100%" height="100%">
-                <feTurbulence type="fractalNoise" baseFrequency=".045 .11" numOctaves="4" seed="3"/>
-                <feColorMatrix type="matrix" values="0 0 0 0 .33  0 0 0 0 .27  0 0 0 0 .19  2.4 0 0 0 -1.15"/>
-              </filter>
-              <linearGradient id="g-splash-fade" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-                <stop offset=".5" stop-color="#fff" stop-opacity=".7"/>
-                <stop offset="1" stop-color="#fff" stop-opacity="1"/>
-              </linearGradient>
-              <mask id="m-splash"><rect y="270" width="1000" height="120" fill="url(#g-splash-fade)"/></mask>
-
-              <!-- Car silhouette (clip for dirt + light sweep) -->
-              <clipPath id="c-body">
-                <path d="M118 372 C96 360 88 330 90 300 C92 262 118 226 170 212 C210 202 270 200 318 206 C360 212 400 226 440 229 L560 229 C600 226 640 212 682 206 C730 200 790 202 830 212 C882 226 908 262 910 300 C912 330 904 360 882 372 Z"/>
-                <path d="M330 222 C372 128 420 108 500 106 C580 108 628 128 670 222 Z"/>
-              </clipPath>
-            </defs>
-
-            <!-- headlight light pools on the floor -->
-            <ellipse class="pool" cx="290" cy="440" rx="170" ry="18" fill="#cfe0ff" filter="url(#f-blur-l)"/>
-            <ellipse class="pool" cx="710" cy="440" rx="170" ry="18" fill="#cfe0ff" filter="url(#f-blur-l)"/>
-
-            <!-- floor contact shadow -->
-            <ellipse cx="500" cy="396" rx="430" ry="16" fill="#000" opacity=".95" filter="url(#f-blur-s)"/>
-
-            <!-- tyres -->
-            <rect x="122" y="318" width="92" height="84" rx="14" fill="url(#g-tyre)"/>
-            <rect x="786" y="318" width="92" height="84" rx="14" fill="url(#g-tyre)"/>
-
-            <g id="car-body">
-              <!-- greenhouse -->
-              <path d="M330 222 C372 128 420 108 500 106 C580 108 628 128 670 222 Z" fill="#0b0c0e"/>
-              <path d="M350 222 C390 140 430 122 500 120 C570 122 610 140 650 222 Z" fill="url(#g-glass)"/>
-              <path d="M402 150 C428 132 458 125 500 124" stroke="#fff" stroke-opacity=".16" stroke-width="2" fill="none"/>
-              <path d="M560 128 L520 214 M590 136 L556 214" stroke="#fff" stroke-opacity=".05" stroke-width="10"/>
-
-              <!-- mirrors -->
-              <path d="M296 200 C280 182 286 168 316 170 L344 178 L342 202 Z" fill="#0e0f12"/>
-              <path d="M704 200 C720 182 714 168 684 170 L656 178 L658 202 Z" fill="#0e0f12"/>
-
-              <!-- main body -->
-              <path d="M118 372 C96 360 88 330 90 300 C92 262 118 226 170 212 C210 202 270 200 318 206 C360 212 400 226 440 229 L560 229 C600 226 640 212 682 206 C730 200 790 202 830 212 C882 226 908 262 910 300 C912 330 904 360 882 372 Z" fill="url(#g-body)"/>
-              <path d="M118 372 C96 360 88 330 90 300 C92 262 118 226 170 212 C210 202 270 200 318 206 C360 212 400 226 440 229 L560 229 C600 226 640 212 682 206 C730 200 790 202 830 212 C882 226 908 262 910 300 C912 330 904 360 882 372 Z" fill="url(#g-body-side)"/>
-
-              <!-- hood -->
-              <path d="M372 224 C420 234 580 234 628 224 L612 284 C565 292 435 292 388 284 Z" fill="url(#g-hood)"/>
-              <path d="M392 230 L380 282 M608 230 L620 282" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
-              <!-- studio light reflections on the hood -->
-              <path class="refl" d="M410 244 C460 248 540 248 590 244" stroke="#fff" stroke-width="2.5" stroke-opacity=".14" fill="none"/>
-              <path class="refl" d="M418 258 C465 262 535 262 582 258" stroke="#fff" stroke-width="1.5" stroke-opacity=".08" fill="none"/>
-
-              <!-- fender crest highlights -->
-              <path d="M104 262 C120 232 160 214 220 205 C262 200 300 201 336 210" stroke="url(#g-rim)" stroke-width="2" fill="none"/>
-              <path d="M896 262 C880 232 840 214 780 205 C738 200 700 201 664 210" stroke="url(#g-rim)" stroke-width="2" fill="none"/>
-              <path d="M98 312 C140 300 200 296 260 298" stroke="#fff" stroke-opacity=".06" stroke-width="2" fill="none"/>
-              <path d="M902 312 C860 300 800 296 740 298" stroke="#fff" stroke-opacity=".06" stroke-width="2" fill="none"/>
-
-              <!-- headlight housings -->
-              <path d="M150 250 C200 236 290 236 352 252 L346 272 C290 260 210 262 158 276 Z" fill="#050506"/>
-              <path d="M850 250 C800 236 710 236 648 252 L654 272 C710 260 790 262 842 276 Z" fill="#050506"/>
-
-              <!-- lower grille -->
-              <path d="M290 300 C380 290 620 290 710 300 L684 354 C600 362 400 362 316 354 Z" fill="#040405"/>
-              <path d="M290 300 C380 290 620 290 710 300 L684 354 C600 362 400 362 316 354 Z" fill="url(#p-mesh)"/>
-              <!-- brake ducts -->
-              <path d="M124 298 L244 302 L256 346 L120 348 Z" fill="#040405"/>
-              <path d="M876 298 L756 302 L744 346 L880 348 Z" fill="#040405"/>
-
-              <!-- splitter -->
-              <path d="M118 372 L882 372 L868 386 L132 386 Z" fill="#020202"/>
-              <path d="M140 386 L860 386" stroke="#fff" stroke-opacity=".05" stroke-width="1"/>
-
-              <!-- badge -->
-              <path d="M493 238 L507 238 L507 254 C507 259 500 263 500 263 C500 263 493 259 493 254 Z" fill="#e8b800" opacity=".9"/>
-              <path d="M497.5 243 L502.5 243 L501 256 L499 256 Z" fill="#111"/>
-            </g>
-
-            <!-- Dirty bodywork (target for upcoming foam / water animations) -->
-            <g id="dirt" class="dirt" clip-path="url(#c-body)">
-              <rect class="dirt__dust" width="1000" height="440" filter="url(#f-dust)"/>
-              <rect class="dirt__streak" width="1000" height="440" filter="url(#f-streak)"/>
-              <rect class="dirt__splash" width="1000" height="440" filter="url(#f-splash)" mask="url(#m-splash)"/>
-            </g>
-
-            <!-- Light sweep revealing the bodywork -->
-            <g clip-path="url(#c-body)">
-              <rect id="sweep" x="-260" y="0" width="200" height="440" fill="url(#g-sweep)" transform="skewX(-18)"/>
-            </g>
-
-            <!-- Headlights -->
-            <ellipse class="bloom" cx="252" cy="256" rx="120" ry="16" fill="#dbe8ff" filter="url(#f-blur-s)"/>
-            <ellipse class="bloom" cx="748" cy="256" rx="120" ry="16" fill="#dbe8ff" filter="url(#f-blur-s)"/>
-            <g id="headlights" class="headlights">
-              <path class="led" d="M168 266 C215 254 285 254 336 262"/>
-              <path class="led" d="M832 266 C785 254 715 254 664 262"/>
-              <path class="drl" d="M164 256 C214 243 290 243 344 254"/>
-              <path class="drl" d="M836 256 C786 243 710 243 656 254"/>
-            </g>
-          </svg>
-
-          <div class="car__reflection" aria-hidden="true"></div>
+          <!-- Reserved for the upcoming foam / water / cleaning stages -->
+          <div class="fx" id="fx" aria-hidden="true"></div>
         </div>
       </div>
 
-      <!-- Vignette + grain -->
-      <div class="vignette" aria-hidden="true"></div>
+      <div class="shade" aria-hidden="true"></div>
       <div class="grain" aria-hidden="true"></div>
 
       <!-- REVIVE logo
-           Original REVIVE logo: replace the inner markup of .logo__mark with the
-           brand's SVG (e.g. <img src="images/revive-logo.svg" alt="REVIVE">). -->
+           Replace the content of .logo__mark with the original logo file, e.g.
+           <img src="images/revive-logo.svg" alt="REVIVE" width="220" height="40"> -->
       <div class="logo" id="logo">
         <div class="logo__mark" aria-label="REVIVE">
           <span>R</span><span>E</span><span>V</span><span>I</span><span>V</span><span>E</span>
@@ -211,13 +74,15 @@
         <div class="logo__sub">Car Detailing Studio</div>
       </div>
 
-      <!-- Copy -->
-      <div class="hero__copy">
-        <h1 class="hero__title" id="title">
+      <div class="hero__copy" id="copy">
+        <h1 class="hero__title">
           <span class="line"><span>La cura dell'auto</span></span>
-          <span class="line"><span>senza compromessi.</span></span>
+          <span class="line"><span class="silver">senza compromessi.</span></span>
         </h1>
-        <p class="hero__location" id="location">Modena <i>·</i> Motor Valley <i>·</i> Italia</p>
+        <p class="hero__location" id="location">
+          <span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Modena <b>·</b> Motor Valley <b>·</b> Italia</span>
+        </p>
       </div>
 
       <a class="scroll-cue" id="scrollCue" href="#after-hero">
@@ -225,12 +90,11 @@
         <span class="scroll-cue__line"><span></span></span>
       </a>
 
-      <!-- Progress readout for the upcoming cleaning steps -->
       <ol class="steps" id="steps" aria-hidden="true">
         <li data-step="foam">01</li>
-        <li data-step="rinse">02</li>
-        <li data-step="dry">03</li>
-        <li data-step="shine">04</li>
+        <li data-step="water">02</li>
+        <li data-step="cleaning">03</li>
+        <li data-step="finish">04</li>
       </ol>
     </div>
   </section>
