@@ -41,7 +41,19 @@ function supabase_rpc(array $params = []): array {
 }
 
 function directory_data(?string $city = null, ?string $postal = null, ?string $butcher = null): array {
-    return supabase_rpc(['p_city_slug' => $city, 'p_postal_code' => $postal, 'p_butcher_slug' => $butcher]);
+    $records = supabase_rpc(['p_city_slug' => $city, 'p_postal_code' => $postal, 'p_butcher_slug' => $butcher]);
+    $file = __DIR__ . '/../config/featured-businesses.json';
+    $featured = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+    $known = array_column($records, 'slug');
+    foreach (is_array($featured) ? $featured : [] as $business) {
+        if (in_array($business['slug'] ?? '', $known, true)) continue;
+        if ($city !== null && ($business['city_slug'] ?? '') !== $city) continue;
+        if ($postal !== null && ($business['postal_code'] ?? '') !== $postal) continue;
+        if ($butcher !== null && ($business['slug'] ?? '') !== $butcher) continue;
+        $records[] = $business;
+    }
+    usort($records, static fn(array $a, array $b): int => strcmp((string) ($a['business_name'] ?? ''), (string) ($b['business_name'] ?? '')));
+    return $records;
 }
 
 function org_schema(): array {

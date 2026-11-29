@@ -148,30 +148,14 @@
   }
   async function load(city, announce) {
     current = city;
-    var cfg = window.BUTCHER_SUPABASE,
+    var res = [];
+    try {
+      var response = await fetch(
+        base + "/boucheries/data.php?city=" + encodeURIComponent(city),
+      );
+      if (response.ok) res = await response.json();
+    } catch (e) {
       res = [];
-    if (cfg) {
-      try {
-        var response = await fetch(
-          cfg.url + "/rest/v1/rpc/get_public_butcher_directory",
-          {
-            method: "POST",
-            headers: {
-              apikey: cfg.key,
-              Authorization: "Bearer " + cfg.key,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              p_city_slug: city,
-              p_postal_code: null,
-              p_butcher_slug: null,
-            }),
-          },
-        );
-        if (response.ok) res = await response.json();
-      } catch (e) {
-        res = [];
-      }
     }
     records = Array.isArray(res) ? res : [];
     render();
