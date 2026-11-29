@@ -80,7 +80,17 @@ body {
 .bloom--l { left: var(--hl-lx); }
 .bloom--r { left: var(--hl-rx); }
 
+/* Dirty bodywork: same framing as the clean photo, revealed from the car outwards */
+.dirty {
+  --dw: 0%; --dh: 0%;
+  position: absolute; inset: 0;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(var(--dw) var(--dh) at 50% 56%, #000 0%, #000 55%, transparent 100%);
+          mask-image: radial-gradient(var(--dw) var(--dh) at 50% 56%, #000 0%, #000 55%, transparent 100%);
+}
+
 .fx { position: absolute; inset: 0; pointer-events: none; }
+.fx__foam { position: absolute; inset: 0; opacity: 0; } /* next stage: snow foam */
 
 /* ---------- Overlays ---------- */
 .shade {
@@ -165,6 +175,37 @@ body {
 .flag i:nth-child(2) { background: var(--it-white); }
 .flag i:nth-child(3) { background: var(--it-red); }
 
+/* Stage 1 headline */
+.hero__detail {
+  position: absolute; z-index: 4;
+  left: 0; right: 0;
+  bottom: clamp(36px, 7vh, 80px);
+  padding: 0 6vw;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+}
+.hero__detail .line { display: block; overflow: hidden; padding-bottom: .08em; }
+.hero__detail .line > span { display: inline-block; transform: translateY(110%); }
+.detail__title {
+  margin: 0;
+  font-weight: 200;
+  font-size: clamp(30px, 3.4vw, 58px);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+}
+.detail__title .line > span {
+  background: linear-gradient(100deg, #9a9ea6 0%, #f6f7f8 45%, #b3b6bc 75%, #eceef0 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.detail__sub {
+  margin: 1em 0 0;
+  font-size: clamp(13px, 1.05vw, 16px);
+  font-weight: 300;
+  letter-spacing: .04em;
+  color: var(--silver);
+}
+
 .scroll-cue {
   position: absolute; z-index: 5;
   left: 50%; transform: translateX(-50%);
@@ -217,6 +258,9 @@ body {
     max-width: none; text-align: center;
   }
   .hero__title { font-size: clamp(29px, 8.6vw, 44px); }
+  .hero__detail { top: 17%; bottom: auto; padding: 0 7vw; }
+  .detail__title { font-size: clamp(30px, 9vw, 46px); }
+  .detail__sub { font-size: 14px; max-width: 22em; margin-left: auto; margin-right: auto; }
   .hero__location { justify-content: center; flex-wrap: wrap; letter-spacing: .26em; gap: 10px; }
   .logo__sub { letter-spacing: .32em; padding-left: .32em; }
   .steps { display: none; }

@@ -5,6 +5,8 @@
  * 2. Subtle camera drift (+ pointer parallax on desktop).
  * 3. Pinned, scrubbed scroll timeline: zoom towards the Ferrari, then empty
  *    labelled stages for the upcoming foam / water / cleaning transformation.
+ *    Stage 1 (dirt): aligned dirty-car layer revealed with a mask + opacity,
+ *    headline "Ogni dettaglio conta."
  *
  * Public handle: window.REVIVE = { intro, scrollTl, addStage }
  *   REVIVE.addStage("foam", tl => tl.to("#fx .foam", { opacity: 1 }));
@@ -92,7 +94,7 @@
     scrollTrigger: {
       trigger: "#hero",
       start: "top top",
-      end: function () { return "+=" + window.innerHeight * 4; },
+      end: function () { return "+=" + window.innerHeight * 6; },
       pin: true,
       scrub: 1.2,
       anticipatePin: 1,
@@ -105,17 +107,33 @@
     }
   });
 
-  scrollTl
-    .addLabel("zoom")
-    .fromTo("#copy", { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.5, immediateRender: false }, "zoom")
-    .fromTo("#scrollCue", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, "zoom")
-    .to(camera, {
-      scale: function () { return reduced ? 1 : (isPortrait() ? 1.45 : 1.65); },
-      duration: 1.5, ease: "power1.inOut"
-    }, "zoom")
-    .to("#steps", { opacity: 1, duration: 0.3 }, "zoom+=1.2");
+  var zoomTo = function () { return reduced ? 1 : (isPortrait() ? 1.25 : 1.22); };
 
-  // Empty stages (one unit each) for the upcoming transformation.
+  scrollTl
+    // Stage 0 — intro copy leaves, slow push-in towards the Ferrari
+    .addLabel("zoom")
+    .fromTo("#copy", { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.6, immediateRender: false }, "zoom")
+    .fromTo("#scrollCue", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, "zoom")
+    .to(camera, { scale: zoomTo, duration: 3.2, ease: "power1.inOut" }, "zoom")
+
+    // Stage 1 — dust, dirt and road residue spread over the bodywork
+    .addLabel("dirt", "zoom+=0.6")
+    .to("#dirty", { opacity: 1, duration: 1.4, ease: "power1.inOut" }, "dirt")
+    .to("#dirty", { "--dw": "64%", "--dh": "60%", duration: 2.2, ease: "power1.inOut" }, "dirt")
+
+    // Stage 1 headline
+    .addLabel("detail", "dirt+=1.3")
+    .fromTo("#detail", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, "detail")
+    .to("#detail .detail__title .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "detail")
+    .to("#detail .detail__sub .line > span", { y: "0%", duration: 1, ease: "power3.out" }, "detail+=0.25")
+    .to("#steps", { opacity: 1, duration: 0.3 }, "detail+=0.9")
+    .to({}, { duration: 0.6 }); // hold on the dirty car before the next stage
+
+  // Upcoming stages (one unit each, empty for now).
+  //  foam     → snow foam application, rendered into #foam inside .fx (same frame/perspective)
+  //  water    → pressure rinse
+  //  cleaning → contact wash / decontamination, fade #dirty back out
+  //  finish   → clean, glossy reveal
   ["foam", "water", "cleaning", "finish"].forEach(function (name) {
     scrollTl.addLabel(name).to({}, { duration: 1 });
   });

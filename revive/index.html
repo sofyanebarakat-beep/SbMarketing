@@ -53,11 +53,21 @@
                  srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
                  sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="">
           </div>
+          <!-- Scroll stage 1: aligned dirty-car layer, revealed through a mask -->
+          <div class="dirty" id="dirty" aria-hidden="true">
+            <img class="shot" src="images/ferrari-296-dirty-1672.webp"
+                 srcset="images/ferrari-296-dirty-1000.webp 1000w, images/ferrari-296-dirty-1672.webp 1672w"
+                 sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt=""
+                 decoding="async" fetchpriority="low">
+          </div>
+
           <span class="bloom bloom--l" aria-hidden="true"></span>
           <span class="bloom bloom--r" aria-hidden="true"></span>
 
           <!-- Reserved for the upcoming foam / water / cleaning stages -->
-          <div class="fx" id="fx" aria-hidden="true"></div>
+          <div class="fx" id="fx" aria-hidden="true">
+            <div class="fx__foam" id="foam"></div>
+          </div>
         </div>
       </div>
 
@@ -83,6 +93,14 @@
           <span class="flag" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>Modena <b>·</b> Motor Valley <b>·</b> Italia</span>
         </p>
+      </div>
+
+      <!-- Scroll stage 1 headline -->
+      <div class="hero__detail" id="detail">
+        <h2 class="detail__title">
+          <span class="line"><span>Ogni dettaglio conta.</span></span>
+        </h2>
+        <p class="detail__sub"><span class="line"><span>Una pulizia profonda, studiata per ogni superficie.</span></span></p>
       </div>
 
       <a class="scroll-cue" id="scrollCue" href="#after-hero">
