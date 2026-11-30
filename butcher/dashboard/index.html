@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/assets/css/loyalty-qr.css?v=1"><link rel="stylesheet" href="/assets/css/loyalty-intro.css?v=2"><link rel="stylesheet" href="/assets/css/loyalty-data.css?v=2"><link rel="stylesheet" href="/assets/css/catalogue-reader.css?v=1"><link rel="stylesheet" href="/assets/css/catalogue-admin.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/supabase-config.js"></script>
-  <script defer src="/assets/js/dashboard.js?v=9"></script>
+  <script defer src="/assets/js/dashboard.js?v=11"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="/assets/js/loyalty.js?v=4"></script>
   <script defer src="/assets/js/loyalty-intro.js?v=1"></script>
@@ -22,6 +22,8 @@
   <script defer src="/assets/js/catalogue-render.js?v=1"></script>
   <script defer src="/assets/js/catalogue-reader.js?v=1"></script>
   <script defer src="/assets/js/catalogue-admin.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/css/website-order.css?v=1">
+  <script defer src="/assets/js/website-order.js?v=1"></script>
 </head>
 <body>
   <div class="dashboard-shell">
@@ -42,6 +44,7 @@
           <a href="/dashboard/catalogue" data-route="catalogue" data-sub>Mes produits <b data-cat-count="products" hidden></b></a>
           <a href="/dashboard/catalogue/catalogues" data-route="catalogue/catalogues" data-sub>Mes catalogues <b data-cat-count="catalogues" hidden></b></a>
         </div>
+        <a href="/dashboard/mon-site" data-route="mon-site"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg></span><span class="nav-label">Mon site</span></a>
         <span class="nav-separator"></span>
         <a href="/dashboard/abonnement" data-route="abonnement"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-label">Abonnement et facturation</span></a>
         <a href="/dashboard/parametres" data-route="parametres"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H10v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3V10h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3H14v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.15.38.37.72.66 1 .3.27.68.4 1.08.4H21V14h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg></span><span class="nav-label">Paramètres</span></a>
@@ -164,6 +167,19 @@
           <div class="ld-notice" data-cv-notice hidden></div>
           <div data-cv-body></div>
         </section>
+        <section class="dashboard-view ws" data-website hidden>
+          <header class="ws-head"><p>Mon site internet</p><h1>Créez ou améliorez votre site</h1><span>Commandez votre site en 5 étapes. Vos choix sont enregistrés automatiquement.</span></header>
+          <div class="ws-card">
+            <div class="ws-bar"><span data-ws-progress></span></div>
+            <ol class="ws-steps" data-ws-steps aria-label="Étapes de la commande"></ol>
+            <div class="ws-body" data-ws-body aria-live="polite"></div>
+            <footer class="ws-foot" data-ws-foot><button type="button" class="ws-prev" data-ws-prev>← Précédent</button><span data-ws-label>Étape 1 sur 5</span><button type="button" class="ws-next" data-ws-next>Suivant →</button></footer>
+          </div>
+        </section>
+        <div class="ws-modal" data-ws-modal role="dialog" aria-modal="true" aria-label="Aperçu du modèle" hidden>
+          <div class="ws-modal-bar"><b data-ws-modal-title>Aperçu</b><div class="ws-devices" role="group" aria-label="Appareil"><button type="button" data-device="desktop" aria-pressed="true">🖥 Ordinateur</button><button type="button" data-device="mobile" aria-pressed="false">📱 Mobile</button></div><div class="ws-modal-actions"><button type="button" class="ws-btn-red" data-ws-choose>Choisir ce modèle</button><button type="button" class="ws-close" data-ws-close aria-label="Fermer l’aperçu">×</button></div></div>
+          <div class="ws-stage" data-ws-stage data-device="desktop"><iframe title="Aperçu du modèle de site" sandbox="allow-same-origin"></iframe></div>
+        </div>
         <section class="dashboard-view empty-module" data-placeholder hidden><span class="empty-icon">◇</span><p>Module</p><h1 data-placeholder-title></h1><p>Cette section est prête dans la navigation. Son contenu sera développé lors d’une prochaine phase.</p><a href="./" data-route-link>Retour au tableau de bord</a></section>
       </main>
     </div>
