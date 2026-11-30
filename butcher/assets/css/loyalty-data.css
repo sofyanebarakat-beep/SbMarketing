@@ -1,6 +1,6 @@
 /* Sidebar sub-menu under "Carte de fidélité" */
 .subnav{display:none;flex-direction:column;gap:2px;margin:2px 0 6px 22px;padding-left:14px;border-left:1.5px solid #eee}
-body.in-loyalty .subnav{display:flex}
+body.in-loyalty .subnav[data-subnav]{display:flex}
 .sidebar nav .subnav a{min-height:40px;padding:9px 12px;font-size:13.5px;font-weight:500;border-radius:9px;justify-content:space-between}
 .sidebar nav .subnav a.active{background:#f3e7e9;color:var(--red-dark);font-weight:650}
 .subnav b{min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:#efefef;color:#444;font-size:11px;display:inline-grid;place-items:center}

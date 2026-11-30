@@ -9,6 +9,9 @@ RewriteRule ^fidelite/([a-fA-F0-9]{48})/?$ fidelite/index.php?token=$1 [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^dashboard/(.+?)/?$ dashboard/index.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^catalogue/([a-fA-F0-9]{32})/?$ catalogue/index.php?token=$1 [L,QSA]
 RewriteRule ^boucheries/?$ boucheries/index.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

@@ -40,6 +40,16 @@ function supabase_rpc(array $params = []): array {
     return is_array($decoded) ? $decoded : [];
 }
 
+function supabase_call(string $fn, array $params = []) {
+    $ch = curl_init(SUPABASE_URL . '/rest/v1/rpc/' . $fn);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+        CURLOPT_HTTPHEADER => ['apikey: ' . SUPABASE_KEY, 'Authorization: Bearer ' . SUPABASE_KEY, 'Content-Type: application/json', 'Accept: application/json'],
+        CURLOPT_POSTFIELDS => json_encode($params, JSON_UNESCAPED_UNICODE)]);
+    $body = curl_exec($ch); $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    if ($status < 200 || $status >= 300 || !is_string($body)) return null;
+    return json_decode($body, true);
+}
+
 function directory_data(?string $city = null, ?string $postal = null, ?string $butcher = null): array {
     $records = supabase_rpc(['p_city_slug' => $city, 'p_postal_code' => $postal, 'p_butcher_slug' => $butcher]);
     $file = __DIR__ . '/../config/featured-businesses.json';
