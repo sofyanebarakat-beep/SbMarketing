@@ -6,22 +6,23 @@
   <meta name="robots" content="noindex,nofollow"><meta name="build" content="2026-11-30-autodeploy">
   <meta name="theme-color" content="#8f1622">
   <title>Tableau de bord — Butcher by SB Marketing</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preload" as="image" href="/assets/images/loyalty-purchase-960.webp" imagesrcset="/assets/images/loyalty-purchase-600.webp 600w, /assets/images/loyalty-purchase-960.webp 960w" imagesizes="(max-width:760px) 92vw, 560px"><link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/dashboard.css?v=7">
-  <link rel="stylesheet" href="../assets/css/loyalty.css?v=1">
-  <link rel="stylesheet" href="../assets/css/loyalty-qr.css?v=1">
+  <link rel="stylesheet" href="/assets/css/dashboard.css?v=7">
+  <link rel="stylesheet" href="/assets/css/loyalty.css?v=1">
+  <link rel="stylesheet" href="/assets/css/loyalty-qr.css?v=1"><link rel="stylesheet" href="/assets/css/loyalty-intro.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../assets/js/supabase-config.js"></script>
-  <script defer src="../assets/js/dashboard.js?v=6"></script>
+  <script src="/assets/js/supabase-config.js"></script>
+  <script defer src="/assets/js/dashboard.js?v=7"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script defer src="../assets/js/loyalty.js?v=2"></script>
+  <script defer src="/assets/js/loyalty.js?v=3"></script>
+  <script defer src="/assets/js/loyalty-intro.js?v=1"></script>
 </head>
 <body>
   <div class="dashboard-shell">
     <aside class="sidebar" data-sidebar>
-      <div class="sidebar-head"><a class="brand" href="../"><span class="brand-mark">LB</span><span class="brand-copy">La Bonne <strong>Boucherie</strong><small>by SB Marketing</small></span></a><button class="collapse-button" type="button" data-collapse aria-label="Réduire le menu">‹</button></div>
+      <div class="sidebar-head"><a class="brand" href="/"><span class="brand-mark">LB</span><span class="brand-copy">La Bonne <strong>Boucherie</strong><small>by SB Marketing</small></span></a><button class="collapse-button" type="button" data-collapse aria-label="Réduire le menu">‹</button></div>
       <div class="establishment"><span data-account-initials>BD</span><div><strong data-account-name>Boucherie Démo</strong><small data-account-sub>Nice · Aperçu</small></div></div>
       <nav aria-label="Navigation du tableau de bord">
         <a href="./" data-route=""><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></span><span class="nav-label">Tableau de bord</span></a>
@@ -38,7 +39,7 @@
     <div class="dashboard-main">
       <header class="topbar">
         <div class="topbar-left"><button class="mobile-menu" type="button" data-menu aria-label="Ouvrir le menu"><i></i><i></i><i></i></button><div><small>ESPACE CLIENT</small><strong data-page-title>Tableau de bord</strong></div></div>
-        <div class="topbar-actions"><label class="dashboard-search"><span>⌕</span><input type="search" placeholder="Rechercher dans l’espace client…" aria-label="Rechercher dans l’espace client" disabled></label><span class="demo-badge">Mode démonstration</span><button class="icon-button" type="button" data-notifications aria-label="Notifications"><span>♢</span><i>3</i></button><div class="profile-menu"><button type="button" data-profile><span data-account-initials>BD</span><div><strong data-account-name>Boucherie Démo</strong><small>Administrateur</small></div><b>⌄</b></button><div class="profile-dropdown" data-profile-dropdown><span data-account-email>demo@butcher.example</span><a href="../">Voir le site public</a><button type="button" data-logout data-logout-label>Se déconnecter</button></div></div></div>
+        <div class="topbar-actions"><label class="dashboard-search"><span>⌕</span><input type="search" placeholder="Rechercher dans l’espace client…" aria-label="Rechercher dans l’espace client" disabled></label><span class="demo-badge">Mode démonstration</span><button class="icon-button" type="button" data-notifications aria-label="Notifications"><span>♢</span><i>3</i></button><div class="profile-menu"><button type="button" data-profile><span data-account-initials>BD</span><div><strong data-account-name>Boucherie Démo</strong><small>Administrateur</small></div><b>⌄</b></button><div class="profile-dropdown" data-profile-dropdown><span data-account-email>demo@butcher.example</span><a href="/">Voir le site public</a><button type="button" data-logout data-logout-label>Se déconnecter</button></div></div></div>
       </header>
       <main>
         <section class="dashboard-view" data-overview>
@@ -63,13 +64,67 @@
           </div>
         </section>
         <section class="dashboard-view loyalty-view" data-loyalty hidden>
-          <div class="loyalty-onboarding" data-loyalty-onboarding>
-            <div class="loyalty-copy"><span class="loyalty-eyebrow">Programme de fidélité digital</span><h1>Fidélisez vos clients,<br>simplement.</h1><p>Transformez chaque visite en récompense grâce à une carte de fidélité digitale, accessible directement depuis le smartphone de vos clients.</p><button class="loyalty-primary" type="button" data-loyalty-start>Activer ma carte de fidélité <span>→</span></button><small><i></i>Configuration enregistrée automatiquement</small></div>
-            <div class="loyalty-visual" aria-label="Illustration d’une carte de fidélité digitale"><div class="loyalty-card-demo"><div class="card-demo-head"><span>BD</span><div><b>Boucherie Démo</b><small>Carte de fidélité</small></div></div><div class="stamp-grid"><i class="filled">✓</i><i class="filled">✓</i><i class="filled">✓</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i></div><p>Encore 7 visites avant votre récompense</p></div><div class="loyalty-phone"><span class="phone-speaker"></span><div class="phone-qr"><b></b><b></b><b></b><b></b></div><strong>QR code détecté</strong><small>+1 point de fidélité</small><i class="scan-line"></i></div><span class="loyalty-point">+1</span></div>
-            <div class="benefit-grid"><article><span>⌁</span><b>Un QR code unique</b><p>Permanent et prêt à imprimer.</p></article><article><span>▣</span><b>Aucune application</b><p>Accessible depuis le smartphone.</p></article><article><span>＋</span><b>Collecte des points</b><p>Un point par visite éligible.</p></article><article><span>◇</span><b>Récompenses sur mesure</b><p>Adaptez-les à votre activité.</p></article><article><span>◎</span><b>Gestion des clients</b><p>Suivez votre communauté.</p></article><article><span>↗</span><b>Statistiques en temps réel</b><p>Pilotez votre fidélisation.</p></article></div>
+          <div class="lp" data-loyalty-onboarding>
+            <header class="lp-hero">
+              <span class="lp-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="22" rx="4"/><rect x="5" y="13" width="38" height="9" rx="3"/><path d="M24 13v29"/><path class="lp-bow" d="M24 13c-3-7-12-8-12-2 0 3 6 3 12 2Zm0 0c3-7 12-8 12-2 0 3-6 3-12 2Z"/></svg><i></i><i></i><i></i></span>
+              <span class="loyalty-eyebrow">Programme de fidélité digital</span>
+              <h1>Fidélisez vos clients, simplement.</h1>
+              <p>Transformez chaque visite en récompense grâce à votre carte de fidélité digitale. Un simple QR code suffit pour fidéliser vos clients et les encourager à revenir.</p>
+            </header>
+
+            <section class="lp-carousel" data-carousel aria-roledescription="carrousel" aria-label="Comment fonctionne la carte de fidélité" tabindex="0">
+              <div class="lp-viewport" data-carousel-viewport aria-live="off">
+                <article class="lp-slide is-active" data-slide role="group" aria-roledescription="diapositive" aria-label="1 sur 4">
+                  <div class="lp-media"><img src="/assets/images/loyalty-purchase-960.webp" srcset="/assets/images/loyalty-purchase-600.webp 600w, /assets/images/loyalty-purchase-960.webp 960w" sizes="(max-width:760px) 92vw, 560px" width="960" height="720" alt="Un artisan boucher prépare la commande d’un client au comptoir" fetchpriority="high">
+                    <div class="lp-chip lp-chip--receipt"><b>Achat validé</b><span>Ticket n° 0427 · 34,90 €</span></div>
+                  </div>
+                  <div class="lp-text"><span class="lp-step">01</span><h2>Votre client effectue un achat</h2><p>Votre client réalise ses achats dans votre boucherie, comme à son habitude.</p></div>
+                </article>
+                <article class="lp-slide" data-slide role="group" aria-roledescription="diapositive" aria-label="2 sur 4" aria-hidden="true">
+                  <div class="lp-media"><img src="/assets/images/loyalty-qr-scan-960.webp" srcset="/assets/images/loyalty-qr-scan-600.webp 600w, /assets/images/loyalty-qr-scan-960.webp 960w" sizes="(max-width:760px) 92vw, 560px" width="960" height="720" alt="Comptoir de boucherie où le client scanne le QR code" loading="lazy">
+                    <div class="lp-phone lp-phone--scan"><span class="lp-notch"></span><div class="lp-qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z" fill="#171717"/><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z" fill="#fff"/><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h2v2H9zM12 4h1v3h-1zM8 6h2v1H8zM0 8h2v1H0zM3 8h3v1H3zM7 8h2v2H7zM10 8h3v1h-3zM14 8h1v2h-1zM16 8h3v1h-3zM20 9h1v2h-1zM1 10h2v2H1zM4 10h2v1H4zM9 10h2v2H9zM12 10h1v1h-1zM15 11h3v1h-3zM0 12h1v1H0zM6 11h2v2H6zM11 12h3v2h-3zM17 13h2v1h-2zM8 14h2v1H8zM12 15h2v2h-2zM15 15h1v1h-1zM18 15h3v1h-3zM8 16h3v1H8zM16 17h2v2h-2zM9 18h2v3H9zM12 18h3v1h-3zM19 18h2v3h-2zM13 20h4v1h-4z" fill="#171717"/></svg><i class="lp-scanline"></i></div><span class="lp-phone-label">Scannez pour rejoindre</span></div>
+                    <div class="lp-chip lp-chip--ok"><b>✓</b><span>QR code détecté</span></div>
+                  </div>
+                  <div class="lp-text"><span class="lp-step">02</span><h2>Il scanne votre QR code</h2><p>Votre client scanne votre QR code unique avec son smartphone pour accéder à sa carte de fidélité digitale.</p></div>
+                </article>
+                <article class="lp-slide" data-slide role="group" aria-roledescription="diapositive" aria-label="3 sur 4" aria-hidden="true">
+                  <div class="lp-media"><img src="/assets/images/loyalty-points-960.webp" srcset="/assets/images/loyalty-points-600.webp 600w, /assets/images/loyalty-points-960.webp 960w" sizes="(max-width:760px) 92vw, 560px" width="960" height="720" alt="Intérieur d’une boucherie artisanale" loading="lazy" class="lp-blur">
+                    <div class="lp-phone lp-phone--card"><span class="lp-notch"></span><div class="lp-card"><small>Ma carte de fidélité</small><b>Boucherie du Port</b><div class="lp-stamps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="lp-new"></i><i></i><i></i><i></i></div><div class="lp-progress"><span></span></div><em>7 / 10 points</em></div></div>
+                    <div class="lp-chip lp-chip--point"><b>+1</b><span>point ajouté</span></div>
+                  </div>
+                  <div class="lp-text"><span class="lp-step">03</span><h2>Il cumule ses points</h2><p>Après validation de sa visite, votre client reçoit un point de fidélité directement sur son smartphone.</p><span class="lp-pill">Un point par jour et par client.</span></div>
+                </article>
+                <article class="lp-slide" data-slide role="group" aria-roledescription="diapositive" aria-label="4 sur 4" aria-hidden="true">
+                  <div class="lp-media"><img src="/assets/images/loyalty-reward-960.webp" srcset="/assets/images/loyalty-reward-600.webp 600w, /assets/images/loyalty-reward-960.webp 960w" sizes="(max-width:760px) 92vw, 560px" width="960" height="720" alt="Pièces de viande offertes en récompense" loading="lazy">
+                    <div class="lp-reward"><span class="lp-gift" aria-hidden="true">🎁</span><div><b>Récompense débloquée</b><span>5 € offerts sur votre prochain achat</span></div><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                  <div class="lp-text"><span class="lp-step">04</span><h2>Il profite de sa récompense</h2><p>Une fois le nombre de points nécessaire atteint, votre client débloque sa récompense et peut en profiter lors de son passage en caisse.</p><span class="lp-pill lp-pill--red">Votre fidélité récompensée&nbsp;!</span></div>
+                </article>
+              </div>
+              <div class="lp-controls">
+                <button type="button" class="lp-arrow" data-carousel-prev aria-label="Étape précédente">←</button>
+                <div class="lp-dots" role="tablist" aria-label="Choisir une étape"><button type="button" role="tab" aria-label="Étape 1" aria-selected="true" class="is-active"><i></i></button><button type="button" role="tab" aria-label="Étape 2" aria-selected="false"><i></i></button><button type="button" role="tab" aria-label="Étape 3" aria-selected="false"><i></i></button><button type="button" role="tab" aria-label="Étape 4" aria-selected="false"><i></i></button></div>
+                <button type="button" class="lp-arrow" data-carousel-next aria-label="Étape suivante">→</button>
+                <button type="button" class="lp-play" data-carousel-toggle aria-label="Mettre en pause le diaporama" aria-pressed="false"><span class="lp-pause-icon"></span></button>
+              </div>
+            </section>
+
+            <ul class="lp-benefits">
+              <li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><div><b>Un QR code unique</b><p>Un seul QR code permanent pour votre boucherie.</p></div></li>
+              <li><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>Sans application</b><p>Vos clients utilisent directement leur smartphone.</p></div></li>
+              <li><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Simple et automatique</b><p>Les points sont enregistrés après validation de la visite.</p></div></li>
+            </ul>
+
+            <div class="lp-cta">
+              <button class="loyalty-primary lp-activate" type="button" data-loyalty-start><span class="lp-activate-label">Activer ma carte de fidélité</span> <span aria-hidden="true">→</span></button>
+              <small>Configurez votre carte de fidélité en quelques étapes.</small>
+              <p class="lp-error" data-loyalty-error role="alert" hidden></p>
+            </div>
           </div>
-          <div class="loyalty-wizard" data-loyalty-wizard hidden>
+          
+<div class="loyalty-wizard" data-loyalty-wizard hidden>
             <header><div><button type="button" class="wizard-close" data-wizard-close aria-label="Fermer">←</button><span>Configuration de votre programme</span></div><b data-draft-status>Brouillon enregistré</b></header>
+            <div class="setup-intro"><span class="setup-badge">Configuration en cours</span><h1>Configurez votre QR code</h1><p>Créez le QR code unique de votre boucherie et commencez à fidéliser vos clients.</p></div>
             <ol class="wizard-steps" aria-label="Étapes de configuration"><li class="active"><i>1</i><span>Fonctionnement</span></li><li><i>2</i><span>Récompense</span></li><li><i>3</i><span>Sécurité</span></li><li><i>4</i><span>QR code</span></li><li><i>5</i><span>Test</span></li></ol>
             <form data-loyalty-form>
               <section class="wizard-panel active" data-step="1"><span class="step-kicker">Étape 1 sur 5</span><h2>Comment ça marche&nbsp;?</h2><p>Une expérience simple pour vous et vos clients.</p><div class="process-grid"><article><i>1</i><b>Achat effectué</b><span>Votre client passe en caisse.</span></article><article><i>2</i><b>QR code scanné</b><span>Il ouvre votre carte digitale.</span></article><article><i>3</i><b>Point ajouté</b><span>La visite éligible est validée.</span></article><article><i>4</i><b>Récompense débloquée</b><span>Vous validez son utilisation.</span></article></div><button type="button" class="demo-button" data-demo-point>Essayer la démonstration <span data-demo-count>0 point</span></button></section>
