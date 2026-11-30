@@ -116,3 +116,5 @@ body.ws-modal-open{overflow:hidden}
   .ws-modal-bar b{flex-basis:100%;order:-1}
   .ws-stage{padding:10px}
 }
+.ws-error{margin:10px 0 0;padding:10px 14px;border-radius:9px;background:#fbeaec;color:#9f2030;font-size:13px}
+.ws-error a{color:inherit;font-weight:600}
