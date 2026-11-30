@@ -17,7 +17,6 @@ if (preg_match('/^[a-f0-9]{48}$/', $token)) {
     ]);
     $response = curl_exec($request);
     $status = (int) curl_getinfo($request, CURLINFO_HTTP_CODE);
-    curl_close($request);
     if ($status === 200 && is_string($response)) {
         $decoded = json_decode($response, true);
         $programme = is_array($decoded) && isset($decoded['business_name']) ? $decoded : null;
@@ -46,7 +45,7 @@ $isAvailable = $programme['status'] !== 'unavailable';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/fidelite.css?v=1">
+  <link rel="stylesheet" href="/assets/css/fidelite.css?v=2">
 </head>
 <body data-public-token="<?= e($token) ?>">
   <main class="public-loyalty">
@@ -67,7 +66,7 @@ $isAvailable = $programme['status'] !== 'unavailable';
 
       <section class="customer-panel" data-auth-panel>
         <div data-registration>
-          <span class="panel-icon">♥</span><h2>Créez votre carte</h2><p>Inscrivez-vous gratuitement. Aucun téléchargement d’application n’est nécessaire.</p>
+          <span class="panel-icon">♥</span><h2>Créez votre carte</h2><p>Inscription gratuite en quelques secondes. Aucune application, aucune confirmation par e-mail&nbsp;: votre carte est créée immédiatement.</p>
           <form data-enrolment-form>
             <label>Prénom <input name="first_name" autocomplete="given-name" required maxlength="80" placeholder="Votre prénom"></label>
             <label>Nom <span>facultatif</span><input name="last_name" autocomplete="family-name" maxlength="80" placeholder="Votre nom"></label>
@@ -78,17 +77,24 @@ $isAvailable = $programme['status'] !== 'unavailable';
             <button type="submit">Créer ma carte de fidélité <span>→</span></button>
             <p class="form-status" data-form-status role="status" aria-live="polite"></p>
           </form>
-          <aside><b>Vos données restent protégées.</b><p>Vos informations servent à créer et gérer votre carte. La géolocalisation ne sera demandée que lors d’une demande de point et ne fait pas l’objet d’un suivi continu. Les consentements marketing sont facultatifs.</p></aside>
+          <aside><b>Vos données restent protégées.</b><p>Vos informations servent uniquement à créer et gérer votre carte chez <?= e($business) ?>. Votre carte est mémorisée sur ce téléphone&nbsp;: à votre prochaine visite, scannez simplement le QR code. Les consentements marketing sont facultatifs.</p></aside>
         </div>
-        <div class="member-view" data-member hidden><span class="success-icon">✓</span><h2>Votre carte est prête</h2><p>Bonjour <b data-member-name></b>, votre carte est enregistrée sur cet appareil.</p><button type="button" disabled>Ajouter mon point <span>Prochaine étape</span></button><small>La collecte sécurisée des points sera disponible après validation en caisse.</small></div>
+        <div class="member-view" data-member hidden>
+          <span class="success-icon" data-member-icon>✓</span>
+          <h2 data-member-title>Votre carte est prête</h2>
+          <p data-member-message></p>
+          <div class="member-reward" data-member-reward hidden><span>🎁</span><div><b>Récompense disponible</b><small>Présentez cet écran en caisse pour en profiter.</small></div></div>
+          <p class="member-mail" data-member-mail hidden></p>
+          <div class="member-next"><b>À votre prochaine visite</b><p>Rien à installer&nbsp;: scannez le QR code en caisse et votre point est ajouté automatiquement (un point par jour).</p></div>
+        </div>
       </section>
       <footer>Programme proposé par <b>Butcher by SB Marketing</b></footer>
     <?php endif; ?>
   </main>
   <?php if ($isAvailable): ?>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../assets/js/supabase-config.js"></script>
-  <script defer src="../assets/js/fidelite.js?v=1"></script>
+  <script src="/assets/js/supabase-config.js"></script>
+  <script defer src="/assets/js/fidelite.js?v=2"></script>
   <?php endif; ?>
 </body>
 </html>
