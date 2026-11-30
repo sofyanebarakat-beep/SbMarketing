@@ -1,1 +1,30 @@
-.directory-header{height:72px;border-bottom:1px solid #e5e5e5;box-shadow:none}.directory-header .nav-wrap{height:72px;gap:28px}.directory-header .logo-icon{background:#b51f2e;border-color:#b51f2e;color:#fff}.directory-header .logo b{color:#b51f2e}.directory-header .nav-wrap>nav{display:flex;align-items:center;gap:28px;margin-left:auto}.directory-header .nav-wrap>nav a{font-size:14px;font-weight:700}.directory-header .nav-wrap>nav a:hover{color:#b51f2e}.directory-header .nav-actions{display:flex;align-items:center;gap:12px}.directory-header .login-link{display:inline-flex;font-size:14px}.directory-header .join-button{display:inline-flex;align-items:center;background:#171717;padding:11px 17px;white-space:nowrap}@media(max-width:950px){.directory-header .nav-wrap>nav{display:flex}.directory-header .login-link,.directory-header .join-button{display:inline-flex}}@media(max-width:800px){.directory-header .nav-wrap>nav{display:none}.directory-header .nav-actions{margin-left:auto}}@media(max-width:560px){.directory-header{height:64px}.directory-header .nav-wrap{height:64px;gap:10px}.directory-header .logo{font-size:15px}.directory-header .logo-icon{width:34px;height:34px}.directory-header .login-link{display:none}.directory-header .join-button{font-size:12px;padding:9px 12px}.directory-header .nav-actions{gap:0}}
+/* Directory header — self-contained (does not rely on style.css, which CDN edges may serve stale) */
+.directory-header{position:sticky;top:0;z-index:50;height:auto;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid #ececea;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.directory-header .shell{width:min(1160px,calc(100% - 48px));margin:0 auto}
+.directory-header .nav-wrap{display:flex;align-items:center;gap:32px;height:72px}
+.directory-header .logo{display:inline-flex;align-items:center;gap:10px;font-family:'DM Sans',system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;color:#1e1e1e;text-decoration:none;white-space:nowrap}
+.directory-header .logo-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#b51f2e;border:0;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.03em;box-shadow:0 4px 12px rgba(181,31,46,.25)}
+.directory-header .logo b{color:#b51f2e;font-weight:700}
+.directory-header .nav-wrap>nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.directory-header .nav-wrap>nav a{position:relative;padding:8px 12px;border-radius:99px;font-size:14px;font-weight:600;color:#3a3a3a;text-decoration:none;transition:background .2s,color .2s}
+.directory-header .nav-wrap>nav a:hover{background:#f6eeee;color:#b51f2e}
+.directory-header .nav-actions{display:flex;align-items:center;gap:10px}
+.directory-header .login-link{display:inline-flex;align-items:center;padding:10px 14px;border-radius:99px;font-size:14px;font-weight:600;color:#1e1e1e;text-decoration:none;transition:background .2s}
+.directory-header .login-link:hover{background:#f4f4f2}
+.directory-header .join-button{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:99px;background:#b51f2e;color:#fff;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px rgba(181,31,46,.22);transition:background .2s,transform .2s}
+.directory-header .join-button:hover{background:#821420;transform:translateY(-1px)}
+@media(max-width:900px){
+  .directory-header .nav-wrap{flex-wrap:wrap;height:auto;padding:12px 0 0;gap:12px}
+  .directory-header .logo{flex:1 1 auto;min-width:0}.directory-header .nav-actions{margin-left:auto;flex:none}
+  .directory-header .nav-wrap>nav{order:3;width:100%;margin:0;padding:0 0 10px;overflow-x:auto;scrollbar-width:none}
+  .directory-header .nav-wrap>nav::-webkit-scrollbar{display:none}
+}
+@media(max-width:560px){
+  .directory-header .shell{width:calc(100% - 28px)}
+  .directory-header .logo{font-size:15px;gap:8px;margin:0}.directory-header .logo>span:last-child{overflow:hidden;text-overflow:ellipsis}
+  .directory-header .logo-icon{width:34px;height:34px;font-size:11px}
+  .directory-header .login-link{display:none}
+  .directory-header .join-button{padding:9px 14px;font-size:12.5px}
+  .directory-header .nav-wrap>nav a{font-size:13.5px;padding:7px 12px;background:#f4f4f2}
+}
+@media(max-width:380px){.directory-header .nav-wrap{flex-wrap:wrap}.directory-header .join-button{font-size:0;padding:9px 14px}.directory-header .join-button::after{content:"S’inscrire";font-size:12.5px}}
