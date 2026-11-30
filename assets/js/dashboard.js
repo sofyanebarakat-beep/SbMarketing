@@ -38,6 +38,7 @@
     signedIn=true;
     setAll('[data-logout-label]',function(el){el.textContent='Se déconnecter'});
     setAll('[data-account-email]',function(el){el.textContent=session.user.email});
+    client.rpc('is_platform_admin').then(function(r){if(r.data===true)setAll('[data-admin-link]',function(el){el.hidden=false})});
     var badge=document.querySelector('.demo-badge');if(badge)badge.hidden=true;
     var note=document.querySelector('.preview-note');if(note)note.hidden=true;
     var profile=await client.from('butcher_profiles').select('business_name,city,postal_code').eq('id',session.user.id).maybeSingle();

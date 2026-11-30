@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#8f1622">
+  <title>Super admin — La Bonne Boucherie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabase-config.js"></script>
+  <script defer src="/assets/js/admin.js?v=1"></script>
+</head>
+<body>
+  <header class="ad-top">
+    <a class="ad-brand" href="/admin/"><span>LB</span><b>Super admin</b></a>
+    <div class="ad-top-right"><a href="/dashboard/">Tableau de bord boucher</a><span data-ad-email></span><button type="button" data-ad-logout hidden>Se déconnecter</button></div>
+  </header>
+  <div class="ad-gate" data-ad-gate><p>Chargement…</p></div>
+  <div class="ad-app" data-ad-app hidden>
+    <nav class="ad-tabs" data-ad-tabs aria-label="Sections"></nav>
+    <main class="ad-main">
+      <div class="ad-head"><h1 data-ad-title></h1><div class="ad-tools"><input type="search" data-ad-search placeholder="Rechercher…" aria-label="Rechercher"><button type="button" data-ad-export>Exporter CSV</button><button type="button" data-ad-refresh>↻ Actualiser</button></div></div>
+      <p class="ad-msg" data-ad-msg role="status" hidden></p>
+      <div data-ad-body></div>
+    </main>
+  </div>
+</body>
+</html>

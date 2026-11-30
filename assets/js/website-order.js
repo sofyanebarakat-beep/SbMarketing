@@ -62,7 +62,7 @@
     var rows=[['Votre site',state.hasSite==='yes'?'Site existant · '+esc(state.url):'Nouveau site'],['Formule',esc(p.name)+' — '+esc(p.label)],['Modèle',needsTemplate()&&t?esc(t.name):'Non requis'],['Maintenance',esc(m.name)+' — '+esc(m.label)]];
     var total=(p.price||0);
     return '<h2>Récapitulatif</h2><p class="ws-lead">Vérifiez vos choix avant de confirmer.</p><div class="ws-summary"><dl>'+rows.map(function(r,i){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd><button type="button" class="ws-edit" data-goto="'+(i+1)+'">Modifier</button></div>'}).join('')+'</dl><div class="ws-total"><span>Total</span><strong>'+(total?total+' €':'Gratuit')+'</strong>'+(m.price?'<small>puis '+m.price+' €/mois pour la maintenance</small>':'<small>Aucun abonnement mensuel</small>')+'</div>'+
-      (state.confirmed?'<div class="ws-done" role="status"><b>✓ Commande confirmée</b><p>Vos choix sont enregistrés. Le paiement et la mise en production seront disponibles prochainement.</p><button type="button" class="ws-btn-ghost" data-ws-reset>Recommencer</button></div>':'<button type="button" class="ws-btn-red ws-confirm" data-ws-confirm>Confirmer ma commande</button>')+'</div>';
+      (state.confirmed?'<div class="ws-done" role="status"><b>✓ Commande confirmée</b><p>Votre commande a bien été transmise à notre équipe. Nous vous recontacterons rapidement pour la suite. Aucun paiement n’est demandé pour le moment.</p><button type="button" class="ws-btn-ghost" data-ws-reset>Recommencer</button></div>':'<button type="button" class="ws-btn-red ws-confirm" data-ws-confirm>Confirmer ma commande</button>')+'</div>';
   }
 
   function render(){
@@ -85,9 +85,22 @@
     if(b.dataset.preview){openPreview(b.dataset.preview);return}
     if(b.dataset.maint){state.maintenance=b.dataset.maint;state.confirmed=false;save();render();return}
     if(b.dataset.goto){go(+b.dataset.goto);return}
-    if('wsConfirm' in b.dataset){state.confirmed=true;save();render();return}
+    if('wsConfirm' in b.dataset){submitOrder(b);return}
     if('wsReset' in b.dataset){state=blank();save();render()}
   });
+  var db=window.supabase&&window.BUTCHER_SUPABASE?window.supabase.createClient(window.BUTCHER_SUPABASE.url,window.BUTCHER_SUPABASE.key,{auth:{persistSession:true}}):null;
+  async function submitOrder(btn){
+    var err=body.querySelector('[data-ws-error]');if(err)err.remove();
+    function fail(text){btn.disabled=false;btn.textContent='Confirmer ma commande';btn.insertAdjacentHTML('afterend','<p class="ws-error" data-ws-error role="alert">'+text+'</p>')}
+    btn.disabled=true;btn.textContent='Envoi en cours…';
+    try{
+      var s=db&&(await db.auth.getSession()).data.session;
+      if(!s){fail('Connectez-vous à votre compte boucherie pour envoyer votre commande. <a href="/auth/">Se connecter</a>');return}
+      var r=await db.from('website_orders').insert({butcher_id:s.user.id,has_site:state.hasSite==='yes',site_url:state.hasSite==='yes'?state.url:null,package:state.pack,template:needsTemplate()?state.template:null,maintenance:state.maintenance});
+      if(r.error)throw r.error;
+      state.confirmed=true;save();render();
+    }catch(e){fail('L’envoi a échoué. Veuillez réessayer.')}
+  }
   body.addEventListener('input',function(e){if(!e.target.matches('[data-ws-url]'))return;state.url=e.target.value.trim();state.confirmed=false;save();next.disabled=!stepValid(1);var h=body.querySelector('[data-ws-url-hint]');if(h)h.hidden=!state.url||validUrl(state.url)});
   prev.addEventListener('click',function(){if(state.step>1)go(state.step-1)});
   next.addEventListener('click',function(){if(stepValid(state.step)&&state.step<5)go(state.step+1)});
