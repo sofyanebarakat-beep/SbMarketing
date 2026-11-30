@@ -169,3 +169,6 @@
 .setup-demo-reset{display:inline-block;margin-top:12px;border:0;background:none;color:#9f2030;font:600 12.5px Outfit,Arial,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
 @media(max-width:360px){.lp-cta .loyalty-primary{font-size:14.5px;padding:0 16px;gap:8px;min-height:52px}.lp-cta small{font-size:12px}.lp-cta{gap:8px;padding-top:10px}}
 .lp-cta .loyalty-primary .lp-activate-label{font-size:inherit}
+.pdf-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px;text-align:left}.pdf-fields label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:#555}.pdf-fields input{height:42px;padding:0 12px;border:1px solid #e2e2e2;border-radius:10px;font:500 13.5px Outfit,Arial,sans-serif;color:#171717;background:#fff}.pdf-fields input:focus{outline:2px solid rgba(159,32,48,.3);border-color:#9f2030}
+.qr-actions .qr-pdf{background:#9f2030!important;color:#fff!important;border-color:#9f2030!important}
+@media(max-width:560px){.pdf-fields{grid-template-columns:1fr}}

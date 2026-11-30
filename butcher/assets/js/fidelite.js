@@ -2,14 +2,78 @@
   'use strict';
   var token=document.body.dataset.publicToken,config=window.BUTCHER_SUPABASE;
   if(!token||!config||!window.supabase)return;
-  var client=window.supabase.createClient(config.url,config.key),form=document.querySelector('[data-enrolment-form]'),status=document.querySelector('[data-form-status]'),registration=document.querySelector('[data-registration]'),member=document.querySelector('[data-member]'),storageKey='butcher-loyalty-enrolment-'+token;
+  var client=window.supabase.createClient(config.url,config.key,{auth:{persistSession:false}}),
+      form=document.querySelector('[data-enrolment-form]'),status=document.querySelector('[data-form-status]'),
+      registration=document.querySelector('[data-registration]'),member=document.querySelector('[data-member]'),
+      memberKey='butcher-loyalty-member-'+token,draftKey='butcher-loyalty-enrolment-'+token;
+
   function setStatus(message,type){status.textContent=message||'';status.className='form-status '+(type||'')}
-  function draft(){var values=new FormData(form);return{first_name:String(values.get('first_name')||''),last_name:String(values.get('last_name')||''),email:String(values.get('email')||''),phone:String(values.get('phone')||''),email_marketing:values.get('email_marketing')==='on',sms_marketing:values.get('sms_marketing')==='on'}}
-  function restore(){try{var value=JSON.parse(localStorage.getItem(storageKey)||'null');if(!value)return;Object.keys(value).forEach(function(key){if(!form.elements[key])return;if(form.elements[key].type==='checkbox')form.elements[key].checked=!!value[key];else form.elements[key].value=value[key]||''})}catch(e){}}
-  function showCard(card){registration.hidden=true;member.hidden=false;document.querySelector('[data-member-name]').textContent=card.first_name||'';var points=Number(card.points_balance||0),required=Number(card.points_required||0);document.querySelector('[data-points]').textContent=points+' point'+(points>1?'s':'');document.querySelector('[data-progress]').textContent=points>=required?'Votre récompense est disponible':'Encore '+Math.max(required-points,0)+' visite'+(required-points>1?'s':'')+' avant votre récompense';[].slice.call(document.querySelectorAll('[data-stamps] i')).forEach(function(stamp,index){stamp.classList.toggle('filled',index<points)})}
-  async function loadCard(){var result=await client.rpc('get_my_loyalty_card',{p_public_token:token});if(result.error)throw result.error;if(result.data){showCard(result.data);localStorage.removeItem(storageKey);return true}return false}
-  async function enrol(){var data=draft(),result=await client.rpc('enroll_in_loyalty_program',{p_public_token:token,p_first_name:data.first_name,p_last_name:data.last_name||null,p_phone:data.phone||null,p_email_marketing:data.email_marketing,p_sms_marketing:data.sms_marketing,p_policy_version:'2026-11-30'});if(result.error)throw result.error;await loadCard()}
-  form.addEventListener('submit',async function(event){event.preventDefault();var button=form.querySelector('button');button.disabled=true;setStatus('Envoi du lien sécurisé…');var data=draft();localStorage.setItem(storageKey,JSON.stringify(data));try{var current=await client.auth.getSession();if(current.data.session){await enrol();return}var result=await client.auth.signInWithOtp({email:data.email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});if(result.error)throw result.error;setStatus('Consultez votre e-mail puis cliquez sur le lien reçu pour confirmer votre adresse et ouvrir votre carte.','success')}catch(error){setStatus(error.message||'Impossible de créer la carte pour le moment.','error')}finally{button.disabled=false}});
-  client.auth.onAuthStateChange(function(event,session){if(session&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'))setTimeout(async function(){try{if(!(await loadCard())&&localStorage.getItem(storageKey))await enrol()}catch(error){setStatus(error.message||'Inscription impossible.','error')}},0)});
-  restore();client.auth.getSession().then(async function(result){if(result.data.session){try{if(!(await loadCard())&&localStorage.getItem(storageKey))await enrol()}catch(error){setStatus(error.message||'Inscription impossible.','error')}}});
+  function getMember(){try{return localStorage.getItem(memberKey)}catch(e){return null}}
+  function setMember(v){try{if(v)localStorage.setItem(memberKey,v);else localStorage.removeItem(memberKey)}catch(e){}
+    // cookie backup (1 year) in case localStorage is cleared
+    document.cookie=memberKey+'='+(v||'')+';path=/fidelite;max-age='+(v?31536000:0)+';SameSite=Lax;Secure'}
+  function cookieMember(){var m=document.cookie.match(new RegExp('(?:^|; )'+memberKey+'=([a-f0-9]{48})'));return m?m[1]:null}
+  function draft(){var v=new FormData(form);return{first_name:String(v.get('first_name')||'').trim(),last_name:String(v.get('last_name')||'').trim(),email:String(v.get('email')||'').trim(),phone:String(v.get('phone')||'').trim(),email_marketing:v.get('email_marketing')==='on',sms_marketing:v.get('sms_marketing')==='on'}}
+  function restore(){try{var value=JSON.parse(localStorage.getItem(draftKey)||'null');if(!value)return;Object.keys(value).forEach(function(k){if(!form.elements[k])return;if(form.elements[k].type==='checkbox')form.elements[k].checked=!!value[k];else form.elements[k].value=value[k]||''})}catch(e){}}
+
+  function plural(n,w){return n+' '+w+(n>1?'s':'')}
+  function showCard(card,opts){
+    opts=opts||{};registration.hidden=true;member.hidden=false;
+    var points=Number(card.points_balance||0),required=Number(card.points_required||0),rewards=Number(card.available_rewards||0),
+        visit=card.visit||{},result=visit.result,icon=member.querySelector('[data-member-icon]'),
+        title=member.querySelector('[data-member-title]'),msg=member.querySelector('[data-member-message]');
+    document.querySelector('[data-points]').textContent=plural(points,'point');
+    document.querySelector('[data-progress]').textContent=rewards>0?'Votre récompense est disponible':'Encore '+plural(Math.max(required-points,0),'visite')+' avant votre récompense';
+    [].slice.call(document.querySelectorAll('[data-stamps] i')).forEach(function(stamp,i){stamp.classList.toggle('filled',i<points);stamp.classList.toggle('is-new',result==='approved'&&i===points-1)});
+    var name=card.first_name?card.first_name:'';icon.className='success-icon';icon.textContent='✓';
+    if(visit.reward_unlocked){icon.textContent='🎁';title.textContent='Bravo '+name+', récompense débloquée !';msg.textContent='Votre carte repart à zéro et votre récompense vous attend.'}
+    else if(result==='approved'){title.textContent=opts.isNew?'Bienvenue '+name+' !':'+1 point, merci '+name+' !';msg.textContent=opts.isNew?'Votre carte est créée et votre premier point est déjà ajouté.':'Votre point du jour a bien été ajouté à votre carte.'}
+    else if(result==='pending'){icon.className='success-icon is-wait';icon.textContent='⏳';title.textContent=opts.isNew?'Bienvenue '+name+' !':'Point en attente';msg.textContent='Votre point sera ajouté après validation en caisse.'}
+    else if(result==='already_today'){title.textContent='Bonjour '+name+' !';msg.textContent='Vous avez déjà reçu votre point aujourd’hui. À très bientôt !'}
+    else{title.textContent='Bonjour '+name+' !';msg.textContent='Voici votre carte de fidélité.'}
+    icon.classList.add('is-pop');
+    member.querySelector('[data-member-reward]').hidden=!(rewards>0);
+  }
+
+  function sendWelcome(memberToken,email){
+    var mail=member.querySelector('[data-member-mail]');
+    fetch('/fidelite/welcome.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member_token:memberToken})})
+      .then(function(r){return r.json()}).then(function(d){if(d&&d.sent){mail.textContent='✉️ Votre carte vous a aussi été envoyée par e-mail à '+email+'.';mail.hidden=false}}).catch(function(){});
+  }
+
+  function errorText(error){var m=(error&&error.message)||'';
+    if(m.indexOf('invalid_email')>-1)return'Adresse e-mail invalide. Vérifiez-la puis réessayez.';
+    if(m.indexOf('first_name_required')>-1)return'Indiquez votre prénom.';
+    if(m.indexOf('programme_unavailable')>-1)return'Cette carte de fidélité n’est pas disponible pour le moment.';
+    return'Impossible de créer la carte pour le moment. Réessayez dans un instant.'}
+
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();var button=form.querySelector('button[type="submit"],button');button.disabled=true;setStatus('Création de votre carte…');
+    var d=draft();try{localStorage.setItem(draftKey,JSON.stringify(d))}catch(e){}
+    try{
+      var r=await client.rpc('public_enroll_loyalty',{p_public_token:token,p_first_name:d.first_name,p_email:d.email,p_last_name:d.last_name||null,p_phone:d.phone||null,p_email_marketing:d.email_marketing,p_sms_marketing:d.sms_marketing,p_policy_version:'2026-11-30'});
+      if(r.error)throw r.error;
+      setMember(r.data.member_token);try{localStorage.removeItem(draftKey)}catch(e){}
+      setStatus('');showCard(r.data,{isNew:r.data.is_new});
+      if(r.data.is_new)sendWelcome(r.data.member_token,d.email);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }catch(error){setStatus(errorText(error),'error')}finally{button.disabled=false}
+  });
+
+  async function start(){
+    // link from the welcome e-mail: show the card on this device without adding a point
+    var params=new URLSearchParams(location.search),fromMail=params.get('m');
+    if(fromMail&&/^[a-f0-9]{48}$/.test(fromMail)){setMember(fromMail);history.replaceState(null,'',location.pathname);
+      var v=await client.rpc('public_loyalty_card',{p_public_token:token,p_member_token:fromMail});
+      if(!v.error&&v.data){showCard(v.data);return}}
+    var known=getMember()||cookieMember();
+    if(known){
+      // returning customer scanning the QR code: add today's point automatically
+      var s=await client.rpc('public_loyalty_scan',{p_public_token:token,p_member_token:known});
+      if(!s.error&&s.data){setMember(known);showCard(s.data);return}
+      if(!s.error&&!s.data)setMember(null);
+    }
+    restore();
+  }
+  start().catch(function(){restore()});
 })();
