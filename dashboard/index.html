@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/dashboard.css?v=6">
+  <link rel="stylesheet" href="../assets/css/dashboard.css?v=7">
   <link rel="stylesheet" href="../assets/css/loyalty.css?v=1">
   <link rel="stylesheet" href="../assets/css/loyalty-qr.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/js/supabase-config.js"></script>
-  <script defer src="../assets/js/dashboard.js?v=5"></script>
+  <script defer src="../assets/js/dashboard.js?v=6"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="../assets/js/loyalty.js?v=2"></script>
 </head>
@@ -22,7 +22,7 @@
   <div class="dashboard-shell">
     <aside class="sidebar" data-sidebar>
       <div class="sidebar-head"><a class="brand" href="../"><span class="brand-mark">LB</span><span class="brand-copy">La Bonne <strong>Boucherie</strong><small>by SB Marketing</small></span></a><button class="collapse-button" type="button" data-collapse aria-label="Réduire le menu">‹</button></div>
-      <div class="establishment"><span>BD</span><div><strong>Boucherie Démo</strong><small>Nice · Aperçu</small></div></div>
+      <div class="establishment"><span data-account-initials>BD</span><div><strong data-account-name>Boucherie Démo</strong><small data-account-sub>Nice · Aperçu</small></div></div>
       <nav aria-label="Navigation du tableau de bord">
         <a href="./" data-route=""><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></span><span class="nav-label">Tableau de bord</span></a>
         <a href="carte-fidelite" data-route="carte-fidelite"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 14h4M16 13v4M14 15h4"/></svg></span><span class="nav-label">Carte de fidélité</span></a>
@@ -32,12 +32,13 @@
         <a href="support" data-route="support"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 3.4 2.18c-.7.36-1.1.82-1.1 1.82M12 17h.01"/></svg></span><span class="nav-label">Support</span></a>
       </nav>
       <div class="preview-note"><b>Aperçu design</b><span>Données de démonstration</span></div>
+      <button class="sidebar-logout" type="button" data-logout><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg></span><span class="nav-label" data-logout-label>Se déconnecter</span></button>
     </aside>
     <button class="sidebar-backdrop" type="button" data-backdrop aria-label="Fermer le menu"></button>
     <div class="dashboard-main">
       <header class="topbar">
         <div class="topbar-left"><button class="mobile-menu" type="button" data-menu aria-label="Ouvrir le menu"><i></i><i></i><i></i></button><div><small>ESPACE CLIENT</small><strong data-page-title>Tableau de bord</strong></div></div>
-        <div class="topbar-actions"><label class="dashboard-search"><span>⌕</span><input type="search" placeholder="Rechercher dans l’espace client…" aria-label="Rechercher dans l’espace client" disabled></label><span class="demo-badge">Mode démonstration</span><button class="icon-button" type="button" data-notifications aria-label="Notifications"><span>♢</span><i>3</i></button><div class="profile-menu"><button type="button" data-profile><span>BD</span><div><strong>Boucherie Démo</strong><small>Administrateur</small></div><b>⌄</b></button><div class="profile-dropdown" data-profile-dropdown><span>demo@butcher.example</span><a href="../">Voir le site public</a><button type="button" disabled>Se déconnecter</button></div></div></div>
+        <div class="topbar-actions"><label class="dashboard-search"><span>⌕</span><input type="search" placeholder="Rechercher dans l’espace client…" aria-label="Rechercher dans l’espace client" disabled></label><span class="demo-badge">Mode démonstration</span><button class="icon-button" type="button" data-notifications aria-label="Notifications"><span>♢</span><i>3</i></button><div class="profile-menu"><button type="button" data-profile><span data-account-initials>BD</span><div><strong data-account-name>Boucherie Démo</strong><small>Administrateur</small></div><b>⌄</b></button><div class="profile-dropdown" data-profile-dropdown><span data-account-email>demo@butcher.example</span><a href="../">Voir le site public</a><button type="button" data-logout data-logout-label>Se déconnecter</button></div></div></div>
       </header>
       <main>
         <section class="dashboard-view" data-overview>
