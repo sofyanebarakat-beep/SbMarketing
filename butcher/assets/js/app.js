@@ -74,7 +74,7 @@
           .map(function (x) {
             return (
               '<article class="listing-card"><div class="listing-image"><img src="' +
-              safe(x.image_url || "assets/images/produits.webp") +
+              safe(x.image_url && !/produits\.webp$/.test(x.image_url) ? x.image_url : "assets/images/etal.jpg") +
               '" alt="' +
               safe(x.name) +
               '" loading="lazy"></div><h3>' +
@@ -183,7 +183,7 @@
           '<button data-city="' +
           slug +
           '"><img src="assets/images/' +
-          (i ? "artisan.jpg" : "boucherie.webp") +
+          (i ? "artisan.jpg" : "loyalty-points-600.webp") +
           '" alt=""><strong>' +
           safe(cities[slug].name) +
           "</strong><small>" +
