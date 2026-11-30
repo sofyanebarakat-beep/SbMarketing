@@ -5,6 +5,9 @@ RewriteEngine On
 RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^fidelite/([a-fA-F0-9]{48})/?$ fidelite/index.php?token=$1 [L,QSA]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^dashboard/(.+?)/?$ dashboard/index.html [L]
 RewriteRule ^boucheries/?$ boucheries/index.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
