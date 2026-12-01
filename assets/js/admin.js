@@ -110,7 +110,7 @@
       overview=await q(db.rpc('admin_butcher_overview'));emails=overview.emails||{};renderTabs();
       if(!Object.keys(shops).length)await loadShops();
       if(t.overview){renderOverview();return}
-      if(t.custom&&window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}
+      if(t.custom){for(var w=0;!window.ButcherAdminModules&&w<100;w++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}}
       rows=await t.load()||[];renderTable();
     }catch(e){body.innerHTML='<p class="ad-empty">Impossible de charger les données : '+esc(e.message||e)+'</p>'}
   }
