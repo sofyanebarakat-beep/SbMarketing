@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/assets/css/loyalty-qr.css?v=1"><link rel="stylesheet" href="/assets/css/loyalty-intro.css?v=2"><link rel="stylesheet" href="/assets/css/loyalty-data.css?v=2"><link rel="stylesheet" href="/assets/css/catalogue-reader.css?v=1"><link rel="stylesheet" href="/assets/css/catalogue-admin.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/supabase-config.js"></script>
-  <script defer src="/assets/js/dashboard.js?v=13"></script>
+  <script defer src="/assets/js/dashboard.js?v=14"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="/assets/js/loyalty.js?v=4"></script>
   <script defer src="/assets/js/loyalty-intro.js?v=1"></script>
@@ -23,7 +23,9 @@
   <script defer src="/assets/js/catalogue-reader.js?v=1"></script>
   <script defer src="/assets/js/catalogue-admin.js?v=1"></script>
   <link rel="stylesheet" href="/assets/css/website-order.css?v=2">
-  <script defer src="/assets/js/website-order.js?v=2"></script>
+  <script defer src="/assets/js/website-order.js?v=3"></script>
+  <link rel="stylesheet" href="/assets/css/catalogue-integration.css?v=1">
+  <script defer src="/assets/js/catalogue-integration.js?v=1"></script>
 </head>
 <body>
   <div class="dashboard-shell">
@@ -45,6 +47,7 @@
           <a href="/dashboard/catalogue/catalogues" data-route="catalogue/catalogues" data-sub>Mes catalogues <b data-cat-count="catalogues" hidden></b></a>
         </div>
         <a href="/dashboard/mon-site" data-route="mon-site"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg></span><span class="nav-label">Mon site</span></a>
+        <a href="/dashboard/integration-gratuite" data-route="integration-gratuite"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9 4 12l4 3M16 9l4 3-4 3M14 5l-4 14"/><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></span><span class="nav-label">Intégration gratuite</span></a>
         <span class="nav-separator"></span>
         <a href="/dashboard/abonnement" data-route="abonnement"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-label">Abonnement et facturation</span></a>
         <a href="/dashboard/parametres" data-route="parametres"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H10v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3V10h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3H14v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.15.38.37.72.66 1 .3.27.68.4 1.08.4H21V14h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg></span><span class="nav-label">Paramètres</span></a>
@@ -175,6 +178,34 @@
             <div class="ws-body" data-ws-body aria-live="polite"></div>
             <footer class="ws-foot" data-ws-foot><button type="button" class="ws-prev" data-ws-prev>← Précédent</button><span data-ws-label>Étape 1 sur 5</span><button type="button" class="ws-next" data-ws-next>Suivant →</button></footer>
           </div>
+        </section>
+        <section class="dashboard-view ci" data-catalogue-integration hidden>
+          <header class="ci-head"><div><p>Intégration gratuite</p><h1>Votre catalogue, directement sur votre site.</h1><span>Synchronisez vos produits par API et adaptez leur présentation à votre identité, sans abonnement.</span></div><span class="ci-free">100 % gratuit</span></header>
+          <div class="ci-choice" aria-label="Choisir une solution">
+            <article class="is-active"><span>01</span><div><small>J’ai déjà un site internet</small><h2>Intégrer mon catalogue gratuitement</h2><p>Configurez l’affichage ci-dessous, testez la connexion puis transmettez la documentation à votre développeur.</p></div><b>Configuration active</b></article>
+            <a href="/dashboard/mon-site" data-route="mon-site"><span>02</span><div><small>Je souhaite créer un site internet</small><h2>Créer un site professionnel</h2><p>Choisissez une formule et confiez la création de votre site à SB Marketing.</p></div><b>Voir les offres →</b></a>
+          </div>
+          <div class="ci-workspace">
+            <aside class="ci-config">
+              <div class="ci-config-head"><span>Configurateur</span><b>Personnalisez votre catalogue</b></div>
+              <label>Catalogue à synchroniser<select data-ci-catalogue aria-label="Catalogue à synchroniser"></select></label>
+              <fieldset><legend>Mise en page</legend><div class="ci-segment"><button type="button" data-ci-layout="grid" aria-pressed="true">Grille</button><button type="button" data-ci-layout="list" aria-pressed="false">Liste</button><button type="button" data-ci-layout="compact" aria-pressed="false">Compact</button></div></fieldset>
+              <fieldset><legend>Informations visibles</legend><label class="ci-toggle"><input type="checkbox" data-ci-prices checked><span></span>Afficher les prix</label><label class="ci-toggle"><input type="checkbox" data-ci-promos checked><span></span>Mettre en avant les promotions</label></fieldset>
+              <fieldset><legend>Catégories</legend><div class="ci-categories" data-ci-categories></div></fieldset>
+              <label>Action principale<select data-ci-cta><option value="whatsapp">Commander sur WhatsApp</option><option value="phone">Appeler la boucherie</option><option value="reservation">Réserver</option><option value="link">Lien personnalisé</option><option value="none">Aucun bouton</option></select></label>
+              <label data-ci-custom hidden>URL personnalisée<input type="url" data-ci-custom-url placeholder="https://www.monsite.fr/reserver"></label>
+              <label>Couleur principale<input type="color" data-ci-color value="#9f2030"></label>
+            </aside>
+            <section class="ci-preview-panel">
+              <header><div><small>Aperçu en direct</small><b data-ci-preview-title>Catalogue synchronisé</b></div><div class="ci-devices"><button type="button" data-ci-device="desktop" aria-pressed="true">Ordinateur</button><button type="button" data-ci-device="mobile" aria-pressed="false">Mobile</button></div></header>
+              <div class="ci-preview-stage" data-ci-stage data-device="desktop"><div class="ci-widget" data-ci-widget></div></div>
+            </section>
+          </div>
+          <section class="ci-actions"><div><span>Prêt à connecter votre site ?</span><h2>Testez l’API avant l’intégration.</h2><p>Le test vérifie l’accès au catalogue publié et ne modifie aucune donnée.</p></div><button type="button" data-ci-test>Tester l’intégration</button><p data-ci-status role="status" aria-live="polite"></p></section>
+          <section class="ci-docs">
+            <header><div><p>Documentation API</p><h2>Une intégration simple et sécurisée</h2></div><button type="button" data-ci-copy>Copier le code</button></header>
+            <div class="ci-doc-grid"><nav aria-label="Documentation"><button type="button" data-ci-doc="quick" aria-pressed="true">Démarrage rapide</button><button type="button" data-ci-doc="api" aria-pressed="false">Référence API</button><button type="button" data-ci-doc="security" aria-pressed="false">Sécurité</button></nav><div data-ci-doc-body></div></div>
+          </section>
         </section>
         <div class="ws-modal" data-ws-modal role="dialog" aria-modal="true" aria-label="Aperçu du modèle" hidden>
           <div class="ws-modal-bar"><b data-ws-modal-title>Aperçu</b><div class="ws-devices" role="group" aria-label="Appareil"><button type="button" data-device="desktop" aria-pressed="true">🖥 Ordinateur</button><button type="button" data-device="mobile" aria-pressed="false">📱 Mobile</button></div><div class="ws-modal-actions"><button type="button" class="ws-btn-red" data-ws-choose>Choisir ce modèle</button><button type="button" class="ws-close" data-ws-close aria-label="Fermer l’aperçu">×</button></div></div>
