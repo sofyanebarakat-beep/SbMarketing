@@ -84,7 +84,7 @@ $data = $catalogue ? array_merge($catalogue, ['public_url' => $url]) : null;
     <button type="button" data-close>Fermer</button></div></div>
   <script id="catalogue-data" type="application/json"><?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="/assets/js/catalogue-render.js?v=1"></script>
+  <script src="/assets/js/catalogue-render.js?v=2"></script>
   <script src="/assets/js/catalogue-reader.js?v=1"></script>
   <script>
   (async function(){
