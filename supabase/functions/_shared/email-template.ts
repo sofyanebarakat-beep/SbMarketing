@@ -734,3 +734,60 @@ export function renderCustomEmail(input: CustomEmailInput): { subject: string; h
 
   return { subject: input.subject, html };
 }
+
+// ── Content approval (butcher content calendar) ─────────────────────
+export interface ApprovalPost {
+  title: string;
+  when?: string; // already formatted, e.g. "vendredi 12 décembre · 18:00"
+  platforms?: string;
+  format?: string;
+  caption?: string;
+  imageUrl?: string;
+}
+export interface ContentApprovalEmailInput {
+  businessName: string;
+  contactName?: string;
+  subject?: string;
+  introText?: string;
+  ctaLabel?: string;
+  ctaUrl: string;
+  closingText?: string;
+  posts: ApprovalPost[];
+  branding?: Branding;
+}
+
+export function renderContentApprovalEmail(input: ContentApprovalEmailInput): { subject: string; html: string } {
+  const n = input.posts.length;
+  const greetName = input.contactName?.trim() || input.businessName;
+  const subject = input.subject?.trim() || (n > 1 ? `${n} contenus attendent votre validation` : `Un contenu attend votre validation`);
+  const intro = input.introText?.trim()
+    ? escapeHtml(input.introText.trim()).replace(/\n/g, "<br>")
+    : n > 1
+      ? `Nous avons préparé <strong>${n} publications</strong> pour <strong>${escapeHtml(input.businessName)}</strong>. Vous pouvez les valider, demander une modification ou les refuser en un clic.`
+      : `Nous avons préparé une publication pour <strong>${escapeHtml(input.businessName)}</strong>. Vous pouvez la valider, demander une modification ou la refuser en un clic.`;
+  const cards = input.posts.slice(0, 6).map((p) => {
+    const caption = (p.caption || "").length > 160 ? (p.caption || "").slice(0, 157).trimEnd() + "…" : (p.caption || "");
+    const img = p.imageUrl
+      ? `<td width="96" valign="top" style="padding:0 14px 0 0;"><img src="${escapeHtml(p.imageUrl)}" width="96" height="96" alt="" style="display:block;width:96px;height:96px;object-fit:cover;border-radius:10px;border:0;"></td>`
+      : "";
+    const meta = [p.when, [p.platforms, p.format].filter(Boolean).join(" · ")].filter(Boolean).map((x) => escapeHtml(x!)).join("<br>");
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border:1px solid #e5e7eb;border-radius:14px;"><tr><td style="padding:14px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${img}<td valign="top">
+        <div style="font-size:15px;font-weight:700;color:#111c2b;margin:0 0 4px;">${escapeHtml(p.title)}</div>
+        ${meta ? `<div style="font-size:12px;color:#6b7280;line-height:1.5;margin:0 0 6px;">${meta}</div>` : ""}
+        ${caption ? `<div style="font-size:13px;color:#374151;line-height:1.5;">${escapeHtml(caption)}</div>` : ""}
+      </td></tr></table></td></tr></table>`;
+  }).join("");
+  const more = n > 6 ? `<p style="font-size:13px;color:#6b7280;margin:0 0 12px;">+ ${n - 6} autre(s) contenu(s) dans votre calendrier.</p>` : "";
+  const closing = input.closingText?.trim()
+    ? escapeHtml(input.closingText.trim()).replace(/\n/g, "<br>")
+    : "Sans retour de votre part, nous vous relancerons avant la date de publication.";
+  const bodyHtml = `
+    <h1 style="margin:0 0 16px;font-size:22px;color:#111c2b;">${escapeHtml(TIP_COPY.fr.greeting(greetName))}</h1>
+    <p style="font-size:15px;line-height:1.65;color:#374151;margin:0 0 20px;">${intro}</p>
+    ${cards}${more}
+    ${ctaHtml(input.ctaLabel?.trim() || "Voir et valider mes contenus", input.ctaUrl)}
+    <p style="font-size:14px;line-height:1.6;color:#6b7280;margin:28px 0 0;">${closing}</p>`;
+  const html = renderShell({ lang: "fr", eyebrow: "Calendrier de contenu", preheader: subject, bodyHtml, branding: input.branding, preparedFor: input.businessName });
+  return { subject, html };
+}

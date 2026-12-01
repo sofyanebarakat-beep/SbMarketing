@@ -9,7 +9,7 @@
     if(r.data&&r.data.error)throw new Error(r.data.error);
     return r.data;
   }
-  function overlay(html){var o=document.createElement('div');o.className='am-overlay';o.innerHTML=html;document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-am-close]'))o.remove()});return o}
+  function overlay(html){var o=document.createElement('div');o.className='am-overlay';o.innerHTML=html;document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-am-close],[data-am-cancel]'))o.remove()});return o}
   function busy(btn,text){btn.dataset.label=btn.dataset.label||btn.textContent;btn.disabled=!!text;btn.textContent=text||btn.dataset.label}
 
   function addClient(){
@@ -19,7 +19,7 @@
       '<div class="am-form-row"><label>Adresse<input name="address" maxlength="200"></label><label>Code postal<input name="postal_code" maxlength="10"></label><label>Ville<input name="city" maxlength="100"></label></div>'+
       '<label>Description<textarea name="description" rows="3" maxlength="2000"></textarea></label>'+
       '<label class="ac-check"><input type="checkbox" name="send_email" checked> Envoyer l’e-mail de bienvenue avec un lien d’accès direct (valable 7 jours)</label>'+
-      '<p class="ac-error" data-ac-error hidden></p><footer><button data-am-close type="button">Annuler</button><button class="ad-btn" type="submit">Créer le compte</button></footer></form>');
+      '<p class="ac-error" data-ac-error hidden></p><footer><button data-am-cancel type="button">Annuler</button><button class="ad-btn" type="submit">Créer le compte</button></footer></form>');
     var f=o.querySelector('form');f.elements.business_name.focus();
     f.onsubmit=async function(e){
       e.preventDefault();var btn=f.querySelector('[type=submit]'),err=f.querySelector('[data-ac-error]');err.hidden=true;busy(btn,'Création…');
@@ -56,7 +56,7 @@
         '<button type="button" class="am-link" data-reset-texts>Rétablir le texte par défaut</button>'+
         '<p class="ac-note">Les chiffres, la comparaison avec le mois précédent et « Ce qu’il faut améliorer » sont ajoutés automatiquement depuis le rapport.</p>'+
         '</form><div class="ac-mail-preview"><div class="ac-mail-subject"><small>Objet</small><b data-preview-subject>'+esc(p.subject)+'</b></div><iframe class="ac-preview" title="Aperçu de l’e-mail" sandbox></iframe></div></div>'+
-        '<p class="ac-error" data-ac-error hidden></p><footer><button data-am-close type="button">Annuler</button><button class="ad-btn" data-confirm-send>✉ Envoyer le rapport</button></footer></div>');
+        '<p class="ac-error" data-ac-error hidden></p><footer><button data-am-cancel type="button">Annuler</button><button class="ad-btn" data-confirm-send>✉ Envoyer le rapport</button></footer></div>');
       var f=o.querySelector('[data-mail-form]'),frame=o.querySelector('iframe'),timer=null,seq=0;
       frame.srcdoc=p.html;
       function texts(){return{subject:f.elements.subject.value,intro:f.elements.intro.value,cta_label:f.elements.cta_label.value,closing:f.elements.closing.value}}

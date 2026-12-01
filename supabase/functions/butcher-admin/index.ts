@@ -4,7 +4,7 @@
 //   send_report    : e-mail the monthly analytics report with a one-click link to the dashboard
 // Callable only by a signed-in platform admin (checked with public.is_platform_admin()).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { renderCustomEmail, renderReportEmail, type MetricGroup, type Branding } from "../_shared/email-template.ts";
+import { renderCustomEmail, renderReportEmail, renderContentApprovalEmail, type MetricGroup, type Branding } from "../_shared/email-template.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -91,9 +91,21 @@ const DEFAULT_TEXTS: ReportTexts = {
   cta_label: "Voir mon rapport complet",
   closing: "Une question sur ces chiffres ? Répondez simplement à cet e-mail, nous vous répondrons rapidement.",
 };
-async function loadTexts(admin: SupabaseClient): Promise<ReportTexts> {
-  const { data } = await admin.from("butcher_email_templates").select("subject,intro,cta_label,closing").eq("key", "report").maybeSingle();
-  return { ...DEFAULT_TEXTS, ...(data || {}) };
+const DEFAULT_CONTENT_TEXTS: ReportTexts = {
+  subject: "{boucherie} — Vos contenus à valider",
+  intro: "Nous avons préparé vos prochaines publications. Vous pouvez les valider, demander une modification ou les refuser en un clic.",
+  cta_label: "Voir et valider mes contenus",
+  closing: "Sans retour de votre part, nous vous relancerons avant la date de publication.",
+};
+async function loadTexts(admin: SupabaseClient, key = "report"): Promise<ReportTexts> {
+  const { data } = await admin.from("butcher_email_templates").select("subject,intro,cta_label,closing").eq("key", key).maybeSingle();
+  return { ...(key === "content" ? DEFAULT_CONTENT_TEXTS : DEFAULT_TEXTS), ...(data || {}) };
+}
+const FORMAT_LABEL: Record<string, string> = { post: "Post", carousel: "Carrousel", reel: "Reel", story: "Story", article: "Article", promotion: "Promotion", email: "E-mail", google_business: "Google Business" };
+function postWhen(iso: string | null) {
+  if (!iso) return "Date à définir";
+  const d = new Date(iso);
+  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }) + " · " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 }
 function cleanTexts(t: Partial<ReportTexts> | undefined, base: ReportTexts): ReportTexts {
   return {
@@ -226,6 +238,42 @@ Deno.serve(async (req) => {
       await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "report", recipient: b.email, subject: m.subject, month, resend_id: rid, sent_by: who.user.id });
       await admin.from("butcher_notifications").insert({ butcher_id: b.id, type: "report", title: `Rapport ${monthLabel(month)} disponible`, body: "Vos statistiques du mois sont en ligne.", link: "/dashboard/analytics" });
       return json({ ok: true, to: b.email });
+    }
+
+    if (body.action === "send_content") {
+      const b = await loadButcher(admin, clean(body.butcher_id, 40));
+      const ids: string[] = Array.isArray(body.content_ids) ? body.content_ids.filter((x: unknown) => typeof x === "string").slice(0, 50) : [];
+      if (!ids.length) return json({ error: "Choisissez au moins un contenu" }, 400);
+      const { data: items, error: ierr } = await admin.from("butcher_content_items").select("*").eq("butcher_id", b.id).in("id", ids).order("publish_at", { ascending: true, nullsFirst: false });
+      if (ierr) throw ierr;
+      if (!items?.length) return json({ error: "Contenus introuvables" }, 404);
+      const stored = await loadTexts(admin, "content");
+      const texts = body.texts ? cleanTexts(body.texts, stored) : stored;
+      if (body.save_default) {
+        const { error: terr } = await admin.from("butcher_email_templates").upsert({ key: "content", ...texts, updated_at: new Date().toISOString() }, { onConflict: "key" });
+        if (terr) throw terr;
+      }
+      const month = new Date().toISOString().slice(0, 8) + "01";
+      const posts = items.map((i) => ({
+        title: i.title, when: postWhen(i.publish_at), platforms: (i.platforms || [i.platform]).filter(Boolean).join(", "),
+        format: FORMAT_LABEL[i.content_type] || i.content_type, caption: i.caption || "",
+        imageUrl: (i.media || []).find((m: { type?: string; url?: string }) => m?.url && !String(m.type || "").startsWith("video"))?.url,
+      }));
+      const path = `/dashboard/calendrier?contenu=${items[0].id}`;
+      const render = (url: string) => renderContentApprovalEmail({
+        businessName: b.business_name, contactName: b.contact_name || undefined, posts, branding: BRANDING, ctaUrl: url,
+        subject: fill(texts.subject, b, month), introText: fill(texts.intro, b, month), ctaLabel: fill(texts.cta_label, b, month), closingText: fill(texts.closing, b, month),
+      });
+      if (body.preview) { const m = render(`${SITE}${path}`); return json({ ok: true, to: b.email, texts: stored, defaults: DEFAULT_CONTENT_TEXTS, count: items.length, ...m }); }
+      const link = await accessLink(admin, b.id, "content", path, who.user.id);
+      const m = render(link);
+      const rid = await sendEmail(b.email, m.subject, m.html);
+      const now = new Date().toISOString();
+      await admin.from("butcher_content_items").update({ status: "awaiting_approval", client_visible: true, sent_for_approval_at: now, decided_at: null, updated_at: now })
+        .in("id", items.filter((i) => !["published", "scheduled"].includes(i.status)).map((i) => i.id));
+      await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "content", recipient: b.email, subject: m.subject, resend_id: rid, sent_by: who.user.id });
+      await admin.from("butcher_notifications").insert({ butcher_id: b.id, type: "content_approval", title: items.length > 1 ? `${items.length} contenus attendent votre validation` : "Un contenu attend votre validation", body: items.map((i) => i.title).join(", ").slice(0, 300), link: path });
+      return json({ ok: true, to: b.email, count: items.length });
     }
 
     return json({ error: "Action inconnue" }, 400);
