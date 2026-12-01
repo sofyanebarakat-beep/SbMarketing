@@ -32,6 +32,7 @@
     analytics:{label:'Analytics',custom:true},
     calendrier:{label:'Calendrier de contenu',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
+      ['Logo',function(r){return '<div class="ac-logo-cell">'+(r.logo_url?'<img src="'+esc(r.logo_url)+'" alt="">':'<span>'+esc((r.business_name||'?').charAt(0).toUpperCase())+'</span>')+'<button type="button" class="am-link" data-edit-logo="'+r.id+'">'+(r.logo_url?'Changer':'Ajouter')+'</button></div>'},function(r){return r.logo_url?'oui':''}],
       ['Boucherie',function(r){return '<b>'+esc(r.business_name)+'</b><small>'+esc([r.contact_name,r.category].filter(Boolean).join(' · '))+'</small>'},function(r){return r.business_name}],
       ['E-mail',function(r){return esc(emails[r.id]||'—')},function(r){return emails[r.id]||''}],
       ['Ville',function(r){return esc([r.city,r.postal_code].filter(Boolean).join(' '))},function(r){return r.city}],

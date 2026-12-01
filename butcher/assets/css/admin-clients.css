@@ -19,3 +19,5 @@
 .ac-mail-subject small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
 .ac-mail-preview .ac-preview{border-radius:0 0 12px 12px;height:66vh}
 @media(max-width:900px){.ac-mail-grid{grid-template-columns:1fr}.ac-mail-preview{position:static}.ac-mail-preview .ac-preview{height:60vh}}
+
+.ac-logo-cell{display:flex;align-items:center;gap:8px}.ac-logo-cell img,.ac-logo-cell span{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:1px solid #eee}.ac-logo-cell span{display:grid;place-items:center;background:#1d1d1f;color:#fff;font-weight:700;font-size:13px}
