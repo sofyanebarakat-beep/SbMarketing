@@ -190,3 +190,10 @@
 
 .pv-avatar--img{padding:0;overflow:hidden;background:#fff}.pv-avatar--img img{width:100%;height:100%;object-fit:cover;display:block}
 .pv-media video{background:#000}
+
+/* Show the whole photo / video (no cropping) in calendar cards and social previews */
+.ccv-media:not(.ccv-media--empty),.ccv-card .ccv-media:not(.ccv-media--empty){aspect-ratio:auto;background:#111}
+.ccv-media img,.ccv-media video{height:auto;max-height:420px;object-fit:contain;margin:0 auto}
+.pv-media:not(.pv-media--empty),.pv--facebook .pv-media:not(.pv-media--empty){aspect-ratio:auto}
+.pv-media img,.pv-media video{height:auto;max-height:75vh;object-fit:contain}
+.pv--story .pv-media img,.pv--story .pv-media video{height:100%;max-height:none}
