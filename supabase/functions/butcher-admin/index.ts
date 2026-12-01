@@ -95,20 +95,25 @@ async function reportEmail(admin: SupabaseClient, b: { id: string; business_name
   const w = web?.metrics || {}, wp = get(prevMonth, "website")?.metrics || {};
   const e = mail?.metrics || {}, ep = get(prevMonth, "email")?.metrics || {};
   const groups: MetricGroup[] = [
-    { title: "Site internet", metrics: [
+    { title: "Fréquentation du site", metrics: [
       { label: "Visites", metric: metric(w, wp, "visits") },
-      { label: "Visiteurs uniques", metric: metric(w, wp, "unique_visitors") },
       { label: "Pages vues", metric: metric(w, wp, "page_views") },
-      { label: "Taux de rebond", metric: metric(w, wp, "bounce_rate", " %"), lowerIsBetter: true },
     ] },
-    { title: "Contacts générés", metrics: [
-      { label: "Clics téléphone", metric: metric(w, wp, "phone_clicks") },
-      { label: "Clics WhatsApp", metric: metric(w, wp, "whatsapp_clicks") },
-      { label: "Formulaires reçus", metric: metric(w, wp, "contact_submissions") },
+    { title: "D’où viennent les visiteurs", metrics: [
+      { label: "Google", metric: metric(w, wp, "source_google") },
+      { label: "Direct", metric: metric(w, wp, "source_direct") },
+      { label: "Facebook", metric: metric(w, wp, "source_facebook") },
     ] },
-    { title: "Google", metrics: [
-      { label: "Impressions", metric: metric(w, wp, "google_impressions") },
+    { title: "Appareils", metrics: [
+      { label: "Mobile", metric: metric(w, wp, "device_mobile") },
+      { label: "Ordinateur", metric: metric(w, wp, "device_desktop") },
+      { label: "Tablette", metric: metric(w, wp, "device_tablet") },
+    ] },
+    { title: "Google (résultats de recherche)", metrics: [
       { label: "Clics", metric: metric(w, wp, "google_clicks") },
+      { label: "Affichages", metric: metric(w, wp, "google_impressions") },
+      { label: "Taux de clic", metric: metric(w, wp, "google_ctr", " %") },
+      { label: "Position moyenne", metric: metric(w, wp, "average_position"), lowerIsBetter: true },
     ] },
     { title: "E-mailing", metrics: [
       { label: "Abonnés", metric: metric(e, ep, "subscribers") },
@@ -116,8 +121,9 @@ async function reportEmail(admin: SupabaseClient, b: { id: string; business_name
       { label: "Taux de clic", metric: metric(e, ep, "click_rate", " %") },
     ] },
   ];
+  const tips = String(web?.recommendations || "").split("\n").map((t: string) => t.replace(/^[-•*\d.)\s]+/, "").trim()).filter(Boolean);
   const summary = [web?.summary, mail?.summary].filter(Boolean).join("\n\n")
-    + (web?.next_priorities ? `\n\nPriorités du mois prochain :\n${web.next_priorities}` : "");
+    + (tips.length ? `\n\nCe qu’il faut améliorer :\n${tips.map((t: string, i: number) => `${i + 1}. ${t}`).join("\n")}` : "");
   const label = monthLabel(month);
   const r = renderReportEmail({
     businessName: b.business_name, contactName: b.contact_name || undefined, language: "fr", monthLabel: label,
