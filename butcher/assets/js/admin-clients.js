@@ -44,9 +44,26 @@
     busy(btn,'Préparation…');
     try{
       var p=await call(Object.assign({preview:true},payload));busy(btn);
-      var o=overlay('<div class="am-dialog am-dialog-wide"><header><div><small>Rapport mensuel · aperçu</small><h2>'+esc(p.subject)+'</h2><p class="ac-to">Destinataire : <b>'+esc(p.to)+'</b> — le bouton du mail ouvrira directement son tableau de bord Analytics, sans mot de passe (lien valable 7 jours).</p></div><button data-am-close type="button" aria-label="Fermer">×</button></header><iframe class="ac-preview" title="Aperçu de l’e-mail" sandbox></iframe><p class="ac-error" data-ac-error hidden></p><footer><button data-am-close type="button">Annuler</button><button class="ad-btn" data-confirm-send>✉ Envoyer le rapport</button></footer></div>');
-      o.querySelector('iframe').srcdoc=p.html;
-      o.querySelector('[data-confirm-send]').onclick=async function(){var b=this,err=o.querySelector('[data-ac-error]');busy(b,'Envoi…');try{var r=await call(payload);o.remove();ctx().note('Rapport envoyé à '+r.to+'.')}catch(x){err.textContent=x.message;err.hidden=false;busy(b)}};
+      var t=p.texts||{},d=p.defaults||{};
+      var o=overlay('<div class="am-dialog ac-mail"><header><div><small>Rapport mensuel par e-mail</small><h2>Personnaliser et envoyer</h2><p class="ac-to">Destinataire : <b>'+esc(p.to)+'</b> · Le bouton ouvre directement son tableau de bord Analytics, sans mot de passe (lien valable 7 jours).</p></div><button data-am-close type="button" aria-label="Fermer">×</button></header>'+
+        '<div class="ac-mail-grid"><form class="ac-mail-form" data-mail-form>'+
+        '<p class="ac-vars">Variables : <code>{boucherie}</code> <code>{contact}</code> <code>{mois}</code></p>'+
+        '<label>Objet de l’e-mail<input name="subject" maxlength="200" value="'+esc(t.subject||'')+'"></label>'+
+        '<label>Message d’introduction<textarea name="intro" rows="5" maxlength="2000">'+esc(t.intro||'')+'</textarea></label>'+
+        '<label>Texte du bouton<input name="cta_label" maxlength="60" value="'+esc(t.cta_label||'')+'"></label>'+
+        '<label>Message de fin<textarea name="closing" rows="3" maxlength="1000">'+esc(t.closing||'')+'</textarea></label>'+
+        '<label class="ac-check"><input type="checkbox" name="save_default"> Enregistrer ces textes comme modèle pour les prochains envois</label>'+
+        '<button type="button" class="am-link" data-reset-texts>Rétablir le texte par défaut</button>'+
+        '<p class="ac-note">Les chiffres, la comparaison avec le mois précédent et « Ce qu’il faut améliorer » sont ajoutés automatiquement depuis le rapport.</p>'+
+        '</form><div class="ac-mail-preview"><div class="ac-mail-subject"><small>Objet</small><b data-preview-subject>'+esc(p.subject)+'</b></div><iframe class="ac-preview" title="Aperçu de l’e-mail" sandbox></iframe></div></div>'+
+        '<p class="ac-error" data-ac-error hidden></p><footer><button data-am-close type="button">Annuler</button><button class="ad-btn" data-confirm-send>✉ Envoyer le rapport</button></footer></div>');
+      var f=o.querySelector('[data-mail-form]'),frame=o.querySelector('iframe'),timer=null,seq=0;
+      frame.srcdoc=p.html;
+      function texts(){return{subject:f.elements.subject.value,intro:f.elements.intro.value,cta_label:f.elements.cta_label.value,closing:f.elements.closing.value}}
+      async function refresh(){var my=++seq;try{var r=await call(Object.assign({preview:true,texts:texts()},payload));if(my!==seq)return;var y=frame.contentWindow?frame.contentWindow.scrollY:0;frame.srcdoc=r.html;frame.onload=function(){try{frame.contentWindow.scrollTo(0,y)}catch(e){}};o.querySelector('[data-preview-subject]').textContent=r.subject}catch(x){}}
+      f.addEventListener('input',function(e){if(e.target.name==='save_default')return;clearTimeout(timer);timer=setTimeout(refresh,600)});
+      o.querySelector('[data-reset-texts]').onclick=function(){['subject','intro','cta_label','closing'].forEach(function(k){if(d[k]!=null)f.elements[k].value=d[k]});refresh()};
+      o.querySelector('[data-confirm-send]').onclick=async function(){var b=this,err=o.querySelector('[data-ac-error]');err.hidden=true;busy(b,'Envoi…');try{var r=await call(Object.assign({texts:texts(),save_default:f.elements.save_default.checked},payload));o.remove();ctx().note('Rapport envoyé à '+r.to+(f.elements.save_default.checked?' · modèle enregistré':'')+'.')}catch(x){err.textContent=x.message;err.hidden=false;busy(b)}};
     }catch(x){busy(btn);ctx().note(x.message,true)}
   }
 

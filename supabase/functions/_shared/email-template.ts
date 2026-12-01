@@ -569,6 +569,11 @@ export interface ReportEmailInput {
   branding?: Branding;
   referral?: Referral;
   extras?: EmailExtras;
+  // Optional overrides (plain text, newlines kept) — used by the butcher super admin's editable template
+  subject?: string;
+  introText?: string;
+  ctaLabel?: string;
+  closingText?: string;
 }
 
 const REPORT_COPY = {
@@ -593,7 +598,9 @@ export function renderReportEmail(input: ReportEmailInput): { subject: string; h
   // Preview calls can arrive with no month set yet — fall back to
   // something readable rather than letting "undefined" show up.
   const monthLabel = input.monthLabel || (lang === "en" ? "this month" : "ce mois-ci");
-  const subject = lang === "en" ? `${input.businessName} — ${monthLabel} report` : `${input.businessName} — Rapport ${monthLabel}`;
+  const subject = input.subject?.trim() || (lang === "en" ? `${input.businessName} — ${monthLabel} report` : `${input.businessName} — Rapport ${monthLabel}`);
+  const introHtml = input.introText?.trim() ? escapeHtml(input.introText.trim()).replace(/\n/g, "<br>") : t.intro(monthLabel, input.businessName);
+  const closingHtml = input.closingText?.trim() ? escapeHtml(input.closingText.trim()).replace(/\n/g, "<br>") : t.closing;
 
   const tldrLabel = lang === "en" ? "TL;DR" : "En bref";
   const summaryHtml = input.summary
@@ -610,12 +617,12 @@ export function renderReportEmail(input: ReportEmailInput): { subject: string; h
 
   const bodyHtml = `
     <h1 style="margin:0 0 16px;font-size:22px;color:#111c2b;">${escapeHtml(t.greeting(greetName))}</h1>
-    <p style="font-size:15px;line-height:1.65;color:#374151;margin:0 0 20px;">${t.intro(monthLabel, input.businessName)}</p>
+    <p style="font-size:15px;line-height:1.65;color:#374151;margin:0 0 20px;">${introHtml}</p>
     ${summaryHtml}
     ${groupsHtml}
     ${customHtml}
-    ${ctaHtml(t.cta, input.reportUrl)}
-    <p style="font-size:14px;line-height:1.6;color:#6b7280;margin:28px 0 0;">${t.closing}</p>`;
+    ${ctaHtml(input.ctaLabel?.trim() || t.cta, input.reportUrl)}
+    <p style="font-size:14px;line-height:1.6;color:#6b7280;margin:28px 0 0;">${closingHtml}</p>`;
 
   const html = renderShell({
     lang,

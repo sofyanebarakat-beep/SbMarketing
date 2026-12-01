@@ -84,7 +84,7 @@
       '<fieldset><legend><i>5</i>Principales recherches</legend>'+rowsEditor('kw',row.top_keywords)+'</fieldset>'+
       '<fieldset><legend><i>6</i>Pages avec le plus de clics Google</legend>'+rowsEditor('pg',row.top_pages)+'</fieldset>'+
       '<fieldset><legend><i>7</i>Ce qu’il faut améliorer</legend><label class="wr-field">Une recommandation par ligne<textarea name="recommendations" rows="5" placeholder="Ajouter des photos de vos produits sur la page « Boucherie halal Le Mans »&#10;Demander des avis Google à vos clients fidèles&#10;Publier un article de blog par mois">'+esc(row.recommendations||'')+'</textarea></label><label class="wr-field">Résumé du mois <small class="wr-hint">facultatif, affiché en haut du rapport et dans l’e-mail</small><textarea name="summary" rows="2" placeholder="Bon mois : plus de visites venant de Google.">'+esc(row.summary||'')+'</textarea></label></fieldset>'+
-      '<div class="wr-save"><span data-wr-status></span><button class="ad-btn" type="submit">Enregistrer le rapport</button></div></form>';
+      '<div class="wr-save"><span data-wr-status></span><button class="wr-btn-ghost" type="submit" data-save-only>Enregistrer</button><button class="ad-btn" type="submit" data-save-send>Enregistrer et envoyer par e-mail ✉</button></div></form>';
   }
   function readRows(form,kind){
     return[].slice.call(form.querySelectorAll('[data-rows="'+kind+'"] .wr-row')).map(function(r){var o={},has=false;[].slice.call(r.querySelectorAll('[data-col]')).forEach(function(i){var v=i.value.trim();if(v==='')return;has=true;o[i.dataset.col]=i.type==='number'?Number(v.replace(',','.')):v});return has&&(o.keyword||o.name)?o:null}).filter(Boolean);

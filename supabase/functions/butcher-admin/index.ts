@@ -1,4 +1,4 @@
-// La Bonne Boucherie — super admin actions that need the service role:
+// Les Artisans Bouchers — super admin actions that need the service role:
 //   create_client  : create a butcher account (no password) + profile, optionally e-mail the access link
 //   send_access    : e-mail a one-click dashboard access link
 //   send_report    : e-mail the monthly analytics report with a one-click link to the dashboard
@@ -11,13 +11,13 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const FROM = "La Bonne Boucherie <admin@partners.sbmarketing.fr>";
+const FROM = "Les Artisans Bouchers <admin@partners.sbmarketing.fr>";
 const REPLY_TO = ["contact@sbmarketing.fr"];
 const SITE = "https://butcher.sbmarketing.fr";
 const LINK_DAYS = 7;
 const ADMIN_EMAIL = "sofyanebarakat@gmail.com";
 const CATEGORIES = ["Boucherie halal", "Boucherie traditionnelle", "Charcuterie", "Volailles"];
-const BRANDING: Branding = { companyName: "La Bonne Boucherie · SB Marketing", websiteUrl: SITE, footerTaglineFr: "Votre espace boucherie : fidélité, catalogue, site internet et analytics" };
+const BRANDING: Branding = { companyName: "Les Artisans Bouchers · SB Marketing", websiteUrl: SITE, footerTaglineFr: "Votre espace boucherie : fidélité, catalogue, site internet et analytics" };
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -66,8 +66,8 @@ async function loadButcher(admin: SupabaseClient, id: string) {
 
 function accessEmail(b: { business_name: string; contact_name?: string | null }, url: string, welcome: boolean) {
   const body = welcome
-    ? `Votre espace La Bonne Boucherie est prêt.\n\nVous y retrouverez votre carte de fidélité digitale, votre catalogue, votre site internet, vos demandes et vos statistiques mensuelles.\n\nCliquez sur le bouton ci-dessous pour y accéder directement, sans mot de passe. Ce lien est valable ${LINK_DAYS} jours. Vous pourrez ensuite définir un mot de passe depuis la page de connexion (« Mot de passe oublié »).`
-    : `Voici votre lien d’accès direct à votre espace La Bonne Boucherie.\n\nIl est valable ${LINK_DAYS} jours et vous connecte sans mot de passe.`;
+    ? `Votre espace Les Artisans Bouchers est prêt.\n\nVous y retrouverez votre carte de fidélité digitale, votre catalogue, votre site internet, vos demandes et vos statistiques mensuelles.\n\nCliquez sur le bouton ci-dessous pour y accéder directement, sans mot de passe. Ce lien est valable ${LINK_DAYS} jours. Vous pourrez ensuite définir un mot de passe depuis la page de connexion (« Mot de passe oublié »).`
+    : `Voici votre lien d’accès direct à votre espace Les Artisans Bouchers.\n\nIl est valable ${LINK_DAYS} jours et vous connecte sans mot de passe.`;
   return renderCustomEmail({
     businessName: b.business_name, contactName: b.contact_name || undefined, language: "fr",
     subject: welcome ? `Bienvenue — votre espace ${b.business_name} est prêt` : `Votre accès à votre espace ${b.business_name}`,
@@ -84,7 +84,30 @@ function monthLabel(month: string) {
   return new Date(month + "T12:00:00Z").toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-async function reportEmail(admin: SupabaseClient, b: { id: string; business_name: string; contact_name?: string | null }, month: string, url?: string) {
+type ReportTexts = { subject: string; intro: string; cta_label: string; closing: string };
+const DEFAULT_TEXTS: ReportTexts = {
+  subject: "{boucherie} — Votre rapport de {mois}",
+  intro: "Voici les résultats de votre site internet pour {mois}, comparés au mois précédent.",
+  cta_label: "Voir mon rapport complet",
+  closing: "Une question sur ces chiffres ? Répondez simplement à cet e-mail, nous vous répondrons rapidement.",
+};
+async function loadTexts(admin: SupabaseClient): Promise<ReportTexts> {
+  const { data } = await admin.from("butcher_email_templates").select("subject,intro,cta_label,closing").eq("key", "report").maybeSingle();
+  return { ...DEFAULT_TEXTS, ...(data || {}) };
+}
+function cleanTexts(t: Partial<ReportTexts> | undefined, base: ReportTexts): ReportTexts {
+  return {
+    subject: clean(t?.subject, 200) || base.subject,
+    intro: clean(t?.intro, 2000),
+    cta_label: clean(t?.cta_label, 60) || base.cta_label,
+    closing: clean(t?.closing, 1000),
+  };
+}
+function fill(text: string, b: { business_name: string; contact_name?: string | null }, month: string) {
+  return text.replace(/\{boucherie\}/g, b.business_name).replace(/\{contact\}/g, b.contact_name || b.business_name).replace(/\{mois\}/g, monthLabel(month));
+}
+
+async function reportEmail(admin: SupabaseClient, b: { id: string; business_name: string; contact_name?: string | null }, month: string, url: string | undefined, texts: ReportTexts) {
   const prevDate = new Date(month + "T12:00:00Z"); prevDate.setUTCMonth(prevDate.getUTCMonth() - 1);
   const prevMonth = prevDate.toISOString().slice(0, 8) + "01";
   const { data: rows, error } = await admin.from("butcher_analytics_monthly").select("*").eq("butcher_id", b.id).in("month", [month, prevMonth]);
@@ -128,8 +151,9 @@ async function reportEmail(admin: SupabaseClient, b: { id: string; business_name
   const r = renderReportEmail({
     businessName: b.business_name, contactName: b.contact_name || undefined, language: "fr", monthLabel: label,
     groups, summary: summary.trim() || undefined, reportUrl: url || `${SITE}/dashboard/analytics`, branding: BRANDING,
+    subject: fill(texts.subject, b, month), introText: fill(texts.intro, b, month), ctaLabel: fill(texts.cta_label, b, month), closingText: fill(texts.closing, b, month),
   });
-  return { ...r, html: r.html.replace("Voir le rapport complet", "Voir mon tableau de bord") };
+  return r;
 }
 
 Deno.serve(async (req) => {
@@ -189,9 +213,15 @@ Deno.serve(async (req) => {
       const month = clean(body.month, 10);
       if (!/^\d{4}-\d{2}-01$/.test(month)) return json({ error: "Mois invalide" }, 400);
       const b = await loadButcher(admin, clean(body.butcher_id, 40));
-      if (body.preview) { const m = await reportEmail(admin, b, month, `${SITE}/dashboard/analytics`); return json({ ok: true, to: b.email, ...m }); }
+      const stored = await loadTexts(admin);
+      const texts = body.texts ? cleanTexts(body.texts, stored) : stored;
+      if (body.save_default) {
+        const { error: terr } = await admin.from("butcher_email_templates").upsert({ key: "report", ...texts, updated_at: new Date().toISOString() }, { onConflict: "key" });
+        if (terr) throw terr;
+      }
+      if (body.preview) { const m = await reportEmail(admin, b, month, `${SITE}/dashboard/analytics?mois=${month.slice(0, 7)}`, texts); return json({ ok: true, to: b.email, texts: stored, defaults: DEFAULT_TEXTS, ...m }); }
       const link = await accessLink(admin, b.id, "report", `/dashboard/analytics?mois=${month.slice(0, 7)}`, who.user.id);
-      const m = await reportEmail(admin, b, month, link);
+      const m = await reportEmail(admin, b, month, link, texts);
       const rid = await sendEmail(b.email, m.subject, m.html);
       await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "report", recipient: b.email, subject: m.subject, month, resend_id: rid, sent_by: who.user.id });
       await admin.from("butcher_notifications").insert({ butcher_id: b.id, type: "report", title: `Rapport ${monthLabel(month)} disponible`, body: "Vos statistiques du mois sont en ligne.", link: "/dashboard/analytics" });

@@ -61,3 +61,4 @@
 @media(max-width:560px){.wr-grid-3{grid-template-columns:1fr 1fr}.wr-kpis strong{font-size:24px}.wr-rows-head{display:none}.wr-row,[data-rows=pg] .wr-row{grid-template-columns:1fr 1fr 1fr 34px}.wr-row input:first-child{grid-column:1/-1}}
 /* Hidden sidebar entries */
 .sidebar nav a[hidden]{display:none!important}
+.wr-btn-ghost{min-height:40px;padding:0 16px;border:1px solid #ddd;border-radius:9px;background:#fff;font:600 13px Outfit,sans-serif;cursor:pointer}
