@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#8f1622">
+  <title>Connexion super admin — La Bonne Boucherie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/admin-login.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabase-config.js"></script>
+  <script defer src="/assets/js/admin-auth.js?v=1"></script>
+</head>
+<body>
+  <main class="admin-login">
+    <section class="admin-login__intro">
+      <a class="admin-brand" href="/"><span>LB</span><strong>La Bonne Boucherie</strong></a>
+      <div>
+        <p class="eyebrow">Administration de la plateforme</p>
+        <h1>Un espace réservé à l’équipe SB Marketing.</h1>
+        <p>Gérez les boucheries, les programmes de fidélité, les commandes et les données de la plateforme depuis un tableau de bord indépendant.</p>
+      </div>
+      <small>Accès sécurisé · Comptes administrateurs uniquement</small>
+    </section>
+    <section class="admin-login__panel">
+      <form class="admin-login__card" data-admin-login-form>
+        <div class="admin-login__mark">LB</div>
+        <p class="eyebrow">Super admin</p>
+        <h2>Connexion administrateur</h2>
+        <p class="admin-login__copy">Utilisez votre compte administrateur pour continuer.</p>
+        <label>Adresse e-mail<input name="email" type="email" autocomplete="username" placeholder="admin@sbmarketing.fr" required></label>
+        <label>Mot de passe<span class="password-field"><input name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required><button type="button" data-password-toggle aria-label="Afficher le mot de passe">Afficher</button></span></label>
+        <button class="admin-login__submit" type="submit">Accéder au tableau de bord</button>
+        <p class="admin-login__message" data-admin-login-message role="alert" aria-live="polite"></p>
+        <a class="admin-login__back" href="/">← Retour au site</a>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
