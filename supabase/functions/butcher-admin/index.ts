@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
       if (!/^\d{4}-\d{2}-01$/.test(month)) return json({ error: "Mois invalide" }, 400);
       const b = await loadButcher(admin, clean(body.butcher_id, 40));
       if (body.preview) { const m = await reportEmail(admin, b, month, `${SITE}/dashboard/analytics`); return json({ ok: true, to: b.email, ...m }); }
-      const link = await accessLink(admin, b.id, "report", "/dashboard/analytics", who.user.id);
+      const link = await accessLink(admin, b.id, "report", `/dashboard/analytics?mois=${month.slice(0, 7)}`, who.user.id);
       const m = await reportEmail(admin, b, month, link);
       const rid = await sendEmail(b.email, m.subject, m.html);
       await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "report", recipient: b.email, subject: m.subject, month, resend_id: rid, sent_by: who.user.id });
