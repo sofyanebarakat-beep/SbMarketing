@@ -45,16 +45,25 @@
     if(!window.BUTCHER_ADMIN_AS){try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k)})}catch(e){}}
     location.replace(window.BUTCHER_ADMIN_AS?'/admin/#boucheries':'/auth/');
   })});
+  function showLogo(url){window.BUTCHER_LOGO=url||'';setAll('[data-account-initials]',function(el){var img=el.querySelector('img');if(url){if(!img){img=document.createElement('img');img.alt='';el.appendChild(img)}img.src=url;el.classList.add('has-logo')}else{if(img)img.remove();el.classList.remove('has-logo')}})}
+  function pickLogo(session){var input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.onchange=async function(){var f=input.files[0];if(!f)return;if(f.size>5*1024*1024){alert('Le logo ne doit pas dépasser 5 Mo.');return}
+      setAll('[data-edit-logo]',function(b){b.disabled=true;b.textContent='Envoi du logo…'});
+      try{var path=session.user.id+'/logo/'+Date.now()+'-'+f.name.replace(/[^a-z0-9._-]/gi,'-');var up=await client.storage.from('butcher-media').upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error;
+        var url=client.storage.from('butcher-media').getPublicUrl(path).data.publicUrl,r=await client.from('butcher_profiles').update({logo_url:url}).eq('id',session.user.id);if(r.error)throw r.error;showLogo(url)}
+      catch(e){alert('Impossible d’enregistrer le logo : '+(e.message||e))}
+      finally{setAll('[data-edit-logo]',function(b){b.disabled=false;b.textContent='Modifier mon logo'})}};input.click()}
   client.auth.getSession().then(async function(result){
     var session=result.data.session;if(!session){location.replace('/auth/');return}
+    setAll('[data-edit-logo]',function(b){b.addEventListener('click',function(e){e.stopPropagation();pickLogo(session)})});
     signedIn=true;
     setAll('[data-logout-label]',function(el){el.textContent='Se déconnecter'});
     setAll('[data-account-email]',function(el){el.textContent=session.user.email});
     var date=document.querySelector('[data-current-date]');if(date)date.textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
-    var profile=await client.from('butcher_profiles').select('business_name,city,postal_code').eq('id',session.user.id).maybeSingle();
+    var profile=await client.from('butcher_profiles').select('business_name,city,postal_code,logo_url').eq('id',session.user.id).maybeSingle();
     var p=profile.data;loadRealOverview();if(!p)return;
     setAll('[data-account-name]',function(el){el.textContent=p.business_name});
     setAll('[data-account-initials]',function(el){el.textContent=initials(p.business_name)});
+    showLogo(p.logo_url);
     setAll('[data-account-sub]',function(el){el.textContent=[p.city,p.postal_code].filter(Boolean).join(' · ')});
   });
 })();

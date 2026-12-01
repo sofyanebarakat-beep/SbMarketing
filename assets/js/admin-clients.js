@@ -54,6 +54,17 @@
     }catch(x){try{w.close()}catch(e){}ctx().note('Erreur : '+x.message,true);busy(btn)}
   }
 
+  function editLogo(btn){
+    var id=btn.dataset.editLogo,input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';
+    input.onchange=async function(){var f=input.files[0];if(!f)return;if(f.size>5*1024*1024){ctx().note('Le logo ne doit pas dépasser 5 Mo.',true);return}
+      busy(btn,'Envoi…');
+      try{var db=ctx().db,path=id+'/logo/'+Date.now()+'-'+f.name.replace(/[^a-z0-9._-]/gi,'-'),up=await db.storage.from('butcher-media').upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error;
+        var url=db.storage.from('butcher-media').getPublicUrl(path).data.publicUrl,r=await db.from('butcher_profiles').update({logo_url:url}).eq('id',id);if(r.error)throw r.error;
+        if(ctx().shops[id])ctx().shops[id].logo_url=url;ctx().note('Logo enregistré.');busy(btn);window.dispatchEvent(new HashChangeEvent('hashchange'))}
+      catch(x){ctx().note('Erreur : '+x.message,true);busy(btn)}};
+    input.click();
+  }
+
   async function sendReport(btn){
     var client=document.querySelector('[data-an-client]'),month=document.querySelector('[data-an-month]');
     if(!client||!client.value||!month||!month.value){ctx().note('Choisissez une boucherie et un mois.',true);return}
@@ -94,6 +105,7 @@
   document.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled||!ctx())return;
     if('addClient' in b.dataset){e.preventDefault();addClient()}
+    else if(b.dataset.editLogo){e.preventDefault();e.stopPropagation();editLogo(b)}
     else if(b.dataset.openDashboard){e.preventDefault();e.stopPropagation();openDashboard(b)}
     else if(b.dataset.sendAccess){e.preventDefault();e.stopPropagation();sendAccess(b)}
     else if('sendReport' in b.dataset){e.preventDefault();e.stopPropagation();sendReport(b)}
