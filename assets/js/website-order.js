@@ -4,7 +4,6 @@
   var root=document.querySelector('[data-website]');if(!root)return;
   var KEY='butcher-website-order';
   var PACKS={
-    integration:{name:'Intégration',price:0,label:'Gratuit',desc:'Intégrez la carte de fidélité et le catalogue digital à votre site existant.',features:['Carte de fidélité intégrée','Catalogue digital intégré','Installation guidée'],needsSite:true},
     essential:{name:'Essential',price:249,label:'249 €',desc:'Un site professionnel pour votre boucherie, avec toutes les fonctionnalités intégrées.',features:['Site vitrine jusqu’à 5 pages','Carte de fidélité et catalogue','Adapté mobile','Formulaire de contact'],popular:true},
     signature:{name:'Signature',price:499,label:'499 €',desc:'Un site premium avec un design sur mesure et des animations soignées.',features:['Tout Essential inclus','Design personnalisé','Animations et effets','Pages illimitées']}
   };
@@ -18,16 +17,16 @@
   var MAINT={none:{name:'Sans maintenance',price:0,label:'Gratuit'},monthly:{name:'Avec maintenance',price:20,label:'20 €/mois'}};
   var STEPS=['Votre site','Formule','Modèle','Maintenance','Récapitulatif'];
   var state=load();
-  function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')return Object.assign(blank(),s)}catch(e){}return blank()}
+  function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){s=Object.assign(blank(),s);if(!PACKS[s.pack])s.pack=null;return s}}catch(e){}return blank()}
   function blank(){return{step:1,hasSite:null,url:'',pack:null,template:null,maintenance:null,confirmed:false}}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function validUrl(u){return /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test((u||'').trim())}
-  function needsTemplate(){return state.pack&&state.pack!=='integration'}
+  function needsTemplate(){return !!state.pack}
   function tpl(id){return TEMPLATES.filter(function(t){return t.id===id})[0]}
   function stepValid(n){
     if(n===1)return state.hasSite==='no'||(state.hasSite==='yes'&&validUrl(state.url));
-    if(n===2)return !!state.pack&&!(state.pack==='integration'&&state.hasSite!=='yes');
+    if(n===2)return !!state.pack;
     if(n===3)return !needsTemplate()||!!tpl(state.template);
     if(n===4)return !!state.maintenance;
     return true;
@@ -44,11 +43,10 @@
       '</div>'+(state.hasSite==='yes'?'<label class="ws-field">Adresse de votre site<input type="url" inputmode="url" data-ws-url placeholder="https://www.ma-boucherie.fr" value="'+esc(state.url)+'" autocomplete="url"><small data-ws-url-hint'+(state.url&&!validUrl(state.url)?'':' hidden')+'>Veuillez saisir une adresse valide, par exemple www.ma-boucherie.fr</small></label>':'');
   }
   function viewStep2(){
-    return '<h2>Choisissez votre formule</h2><p class="ws-lead">Un paiement unique, sans engagement.</p><div class="ws-grid ws-grid--3">'+Object.keys(PACKS).map(function(k){var p=PACKS[k],off=p.needsSite&&state.hasSite!=='yes';
-      return card('data-pack="'+k+'"',state.pack===k,(p.popular?'<em class="ws-badge">Populaire</em>':'')+'<b class="ws-pack-name">'+p.name+'</b><strong class="ws-price">'+p.label+'</strong><small>'+p.desc+'</small><ul>'+p.features.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul>'+(off?'<small class="ws-note">Nécessite un site existant (étape 1).</small>':''),off)}).join('')+'</div>';
+    return '<h2>Choisissez votre formule</h2><p class="ws-lead">Un paiement unique, sans engagement. Vous avez déjà un site ? <a href="/dashboard/integration-gratuite" data-route="integration-gratuite">Intégrez gratuitement votre catalogue.</a></p><div class="ws-grid ws-grid--2">'+Object.keys(PACKS).map(function(k){var p=PACKS[k];
+      return card('data-pack="'+k+'"',state.pack===k,(p.popular?'<em class="ws-badge">Populaire</em>':'')+'<b class="ws-pack-name">'+p.name+'</b><strong class="ws-price">'+p.label+'</strong><small>'+p.desc+'</small><ul>'+p.features.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul>')}).join('')+'</div>';
   }
   function viewStep3(){
-    if(!needsTemplate())return '<h2>Modèle</h2><div class="ws-info"><b>Aucun modèle nécessaire</b><p>Avec la formule Intégration, vos outils s’intègrent directement à votre site actuel. Passez à l’étape suivante.</p></div>';
     return '<h2>Choisissez votre modèle</h2><p class="ws-lead">Faites défiler la galerie et prévisualisez chaque modèle sur ordinateur et mobile.</p><div class="ws-gallery" tabindex="0" aria-label="Galerie de modèles">'+TEMPLATES.map(function(t){var sel=state.template===t.id;
       return '<article class="ws-tpl'+(sel?' is-selected':'')+'"><div class="ws-tpl-img"><img src="'+t.img+'" alt="" loading="lazy">'+(sel?'<span class="ws-tpl-flag">✓ Sélectionné</span>':'')+'</div><div class="ws-tpl-body"><b>'+t.name+'</b><small>'+t.desc+'</small><div class="ws-tpl-actions"><button type="button" class="ws-btn-ghost" data-preview="'+t.id+'">Aperçu plein écran</button><button type="button" class="ws-btn-red" data-tpl="'+t.id+'">'+(sel?'Choisi':'Choisir')+'</button></div></div></article>'}).join('')+'</div>';
   }
@@ -79,7 +77,7 @@
 
   body.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.has){state.hasSite=b.dataset.has;if(state.hasSite==='no'&&state.pack==='integration')state.pack=null;state.confirmed=false;save();render();if(state.hasSite==='yes'){var i=body.querySelector('[data-ws-url]');if(i)i.focus()}return}
+    if(b.dataset.has){state.hasSite=b.dataset.has;state.confirmed=false;save();render();if(state.hasSite==='yes'){var i=body.querySelector('[data-ws-url]');if(i)i.focus()}return}
     if(b.dataset.pack){state.pack=b.dataset.pack;state.confirmed=false;save();render();return}
     if(b.dataset.tpl){state.template=b.dataset.tpl;state.confirmed=false;save();render();return}
     if(b.dataset.preview){openPreview(b.dataset.preview);return}
