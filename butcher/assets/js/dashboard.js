@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   var routes={
-    '':'Tableau de bord','carte-fidelite':'Carte de fidélité','carte-fidelite/setup':'Carte de fidélité','carte-fidelite/clients':'Clients inscrits','carte-fidelite/passages':'Passages','carte-fidelite/recompenses':'Récompenses','clients':'Mes clients','parrainage':'Parrainage','catalogue':'Catalogue digital','catalogue/catalogues':'Mes catalogues','promotions':'Promotions','etablissement':'Mon établissement','avis-google':'Avis Google','site-internet':'Mon site internet','mon-site':'Mon site','integration-gratuite':'Intégration gratuite','mes-credits':'Mes crédits','analytics':'Analytics · Site internet','analytics/email':'Analytics · Email Marketing','analytics/objectifs':'Objectifs','calendrier':'Calendrier de contenu','statistiques':'Statistiques','marketing':'Marketing','abonnement':'Abonnement et facturation','parametres':'Paramètres','support':'Support'
+    '':'Tableau de bord','carte-fidelite':'Carte de fidélité','carte-fidelite/setup':'Carte de fidélité','carte-fidelite/clients':'Clients inscrits','carte-fidelite/passages':'Passages','carte-fidelite/recompenses':'Récompenses','clients':'Mes clients','parrainage':'Parrainage','catalogue':'Catalogue digital','catalogue/catalogues':'Mes catalogues','promotions':'Promotions','etablissement':'Mon établissement','avis-google':'Avis Google','site-internet':'Mon site internet','mon-site':'Mon site','integration-gratuite':'Intégration gratuite','mes-credits':'Mes crédits','analytics':'Analytics · Site internet','analytics/email':'Analytics · Email Marketing','analytics/objectifs':'Objectifs','calendrier':'Calendrier de contenu','statistiques':'Statistiques','marketing':'Marketing'
   };
   var base=location.pathname.match(/^(.*?\/dashboard)(?:\/|$)/),dashboardBase=(base?base[1]:'/dashboard')+'/';
   function currentRoute(){return location.pathname.slice(dashboardBase.length).replace(/^\/+|\/+$/g,'')}
@@ -23,6 +23,17 @@
   var signedIn=false;
   function setAll(sel,fn){document.querySelectorAll(sel).forEach(fn)}
   function initials(name){return(name||'').split(/\s+/).filter(Boolean).filter(function(w){return w.length>2}).slice(-2).map(function(w){return w[0].toUpperCase()}).join('')||'LB'}
+  function number(value){return new Intl.NumberFormat('fr-FR').format(Number(value)||0)}
+  function card(label,value,hint){return'<article><small>'+label+'</small><strong>'+number(value)+'</strong>'+(hint?'<span>'+hint+'</span>':'')+'</article>'}
+  async function loadRealOverview(){
+    var el=document.querySelector('[data-real-overview]');if(!el)return;
+    try{
+      var results=await Promise.all([client.rpc('get_my_loyalty_overview'),client.from('butcher_products').select('id',{count:'exact',head:true}),client.from('butcher_promotions').select('id',{count:'exact',head:true}).eq('active',true)]);
+      var loyalty=results[0].error?{}:(results[0].data||{}),stats=loyalty.stats||{},products=results[1].error?null:results[1].count,promotions=results[2].error?null:results[2].count;
+      el.className='stats-grid';el.innerHTML=card('Clients inscrits',stats.members)+card('Passages ce mois',stats.visits_30d)+card('Points distribués',stats.points_total)+card('Récompenses disponibles',stats.rewards_available)+(products===null?'':card('Produits au catalogue',products))+(promotions===null?'':card('Promotions actives',promotions));
+      if(!el.innerHTML)el.innerHTML='<article><small>Aucune activité enregistrée pour le moment.</small></article>';
+    }catch(error){el.className='panel';el.innerHTML='<p>Vos données ne peuvent pas être chargées pour le moment.</p>'}
+  }
   setAll('[data-logout-label]',function(el){el.textContent='Se connecter'});
   setAll('[data-logout]',function(button){button.addEventListener('click',async function(event){
     event.stopPropagation();
@@ -34,14 +45,13 @@
     location.replace('/auth/');
   })});
   client.auth.getSession().then(async function(result){
-    var session=result.data.session;if(!session)return;
+    var session=result.data.session;if(!session){location.replace('/auth/');return}
     signedIn=true;
     setAll('[data-logout-label]',function(el){el.textContent='Se déconnecter'});
     setAll('[data-account-email]',function(el){el.textContent=session.user.email});
-    var badge=document.querySelector('.demo-badge');if(badge)badge.hidden=true;
-    var note=document.querySelector('.preview-note');if(note)note.hidden=true;
+    var date=document.querySelector('[data-current-date]');if(date)date.textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
     var profile=await client.from('butcher_profiles').select('business_name,city,postal_code').eq('id',session.user.id).maybeSingle();
-    var p=profile.data;if(!p)return;
+    var p=profile.data;loadRealOverview();if(!p)return;
     setAll('[data-account-name]',function(el){el.textContent=p.business_name});
     setAll('[data-account-initials]',function(el){el.textContent=initials(p.business_name)});
     setAll('[data-account-sub]',function(el){el.textContent=[p.city,p.postal_code].filter(Boolean).join(' · ')});
