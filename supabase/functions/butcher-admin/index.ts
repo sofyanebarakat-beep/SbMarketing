@@ -1,0 +1,199 @@
+// La Bonne Boucherie — super admin actions that need the service role:
+//   create_client  : create a butcher account (no password) + profile, optionally e-mail the access link
+//   send_access    : e-mail a one-click dashboard access link
+//   send_report    : e-mail the monthly analytics report with a one-click link to the dashboard
+// Callable only by a signed-in platform admin (checked with public.is_platform_admin()).
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { renderCustomEmail, renderReportEmail, type MetricGroup, type Branding } from "../_shared/email-template.ts";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const FROM = "La Bonne Boucherie <admin@partners.sbmarketing.fr>";
+const REPLY_TO = ["contact@sbmarketing.fr"];
+const SITE = "https://butcher.sbmarketing.fr";
+const LINK_DAYS = 7;
+const ADMIN_EMAIL = "sofyanebarakat@gmail.com";
+const CATEGORIES = ["Boucherie halal", "Boucherie traditionnelle", "Charcuterie", "Volailles"];
+const BRANDING: Branding = { companyName: "La Bonne Boucherie · SB Marketing", websiteUrl: SITE, footerTaglineFr: "Votre espace boucherie : fidélité, catalogue, site internet et analytics" };
+
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+async function sha256(text: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function accessLink(admin: SupabaseClient, butcherId: string, purpose: string, redirectPath: string, createdBy: string) {
+  const token = randomToken();
+  const { error } = await admin.from("butcher_access_links").insert({
+    butcher_id: butcherId, token_hash: await sha256(token), purpose, redirect_path: redirectPath,
+    expires_at: new Date(Date.now() + LINK_DAYS * 864e5).toISOString(), created_by: createdBy,
+  });
+  if (error) throw error;
+  return `${SITE}/acces/?t=${token}`;
+}
+
+async function sendEmail(to: string, subject: string, html: string) {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) throw new Error("RESEND_API_KEY not configured");
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html }),
+  });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body?.message || `Resend failed (${r.status})`);
+  return body?.id as string | undefined;
+}
+
+async function loadButcher(admin: SupabaseClient, id: string) {
+  const { data: profile, error } = await admin.from("butcher_profiles").select("id,business_name,contact_name,city").eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!profile) throw new Error("Boucherie introuvable");
+  const { data: u, error: uerr } = await admin.auth.admin.getUserById(id);
+  if (uerr || !u?.user?.email) throw new Error("Compte introuvable");
+  if (u.user.email.toLowerCase() === ADMIN_EMAIL) throw new Error("Impossible d’envoyer un lien d’accès au compte administrateur");
+  return { ...profile, email: u.user.email };
+}
+
+function accessEmail(b: { business_name: string; contact_name?: string | null }, url: string, welcome: boolean) {
+  const body = welcome
+    ? `Votre espace La Bonne Boucherie est prêt.\n\nVous y retrouverez votre carte de fidélité digitale, votre catalogue, votre site internet, vos demandes et vos statistiques mensuelles.\n\nCliquez sur le bouton ci-dessous pour y accéder directement, sans mot de passe. Ce lien est valable ${LINK_DAYS} jours. Vous pourrez ensuite définir un mot de passe depuis la page de connexion (« Mot de passe oublié »).`
+    : `Voici votre lien d’accès direct à votre espace La Bonne Boucherie.\n\nIl est valable ${LINK_DAYS} jours et vous connecte sans mot de passe.`;
+  return renderCustomEmail({
+    businessName: b.business_name, contactName: b.contact_name || undefined, language: "fr",
+    subject: welcome ? `Bienvenue — votre espace ${b.business_name} est prêt` : `Votre accès à votre espace ${b.business_name}`,
+    body, ctaLabel: "Accéder à mon tableau de bord", ctaUrl: url, branding: BRANDING,
+  });
+}
+
+const fmt = (n: unknown, suffix = "") => (n === undefined || n === null || n === "" ? undefined : `${Number(n).toLocaleString("fr-FR")}${suffix}`);
+function metric(cur: Record<string, unknown>, prev: Record<string, unknown>, key: string, suffix = "") {
+  const value = fmt(cur[key], suffix);
+  return value ? { value, previous: fmt(prev[key], suffix) } : undefined;
+}
+function monthLabel(month: string) {
+  return new Date(month + "T12:00:00Z").toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+async function reportEmail(admin: SupabaseClient, b: { id: string; business_name: string; contact_name?: string | null }, month: string, url?: string) {
+  const prevDate = new Date(month + "T12:00:00Z"); prevDate.setUTCMonth(prevDate.getUTCMonth() - 1);
+  const prevMonth = prevDate.toISOString().slice(0, 8) + "01";
+  const { data: rows, error } = await admin.from("butcher_analytics_monthly").select("*").eq("butcher_id", b.id).in("month", [month, prevMonth]);
+  if (error) throw error;
+  const get = (m: string, s: string) => rows?.find((r) => r.month === m && r.section === s);
+  const web = get(month, "website"), mail = get(month, "email");
+  if (!web && !mail) throw new Error("Aucune donnée Analytics saisie pour ce mois");
+  const w = web?.metrics || {}, wp = get(prevMonth, "website")?.metrics || {};
+  const e = mail?.metrics || {}, ep = get(prevMonth, "email")?.metrics || {};
+  const groups: MetricGroup[] = [
+    { title: "Site internet", metrics: [
+      { label: "Visites", metric: metric(w, wp, "visits") },
+      { label: "Visiteurs uniques", metric: metric(w, wp, "unique_visitors") },
+      { label: "Pages vues", metric: metric(w, wp, "page_views") },
+      { label: "Taux de rebond", metric: metric(w, wp, "bounce_rate", " %"), lowerIsBetter: true },
+    ] },
+    { title: "Contacts générés", metrics: [
+      { label: "Clics téléphone", metric: metric(w, wp, "phone_clicks") },
+      { label: "Clics WhatsApp", metric: metric(w, wp, "whatsapp_clicks") },
+      { label: "Formulaires reçus", metric: metric(w, wp, "contact_submissions") },
+    ] },
+    { title: "Google", metrics: [
+      { label: "Impressions", metric: metric(w, wp, "google_impressions") },
+      { label: "Clics", metric: metric(w, wp, "google_clicks") },
+    ] },
+    { title: "E-mailing", metrics: [
+      { label: "Abonnés", metric: metric(e, ep, "subscribers") },
+      { label: "Taux d’ouverture", metric: metric(e, ep, "open_rate", " %") },
+      { label: "Taux de clic", metric: metric(e, ep, "click_rate", " %") },
+    ] },
+  ];
+  const summary = [web?.summary, mail?.summary].filter(Boolean).join("\n\n")
+    + (web?.next_priorities ? `\n\nPriorités du mois prochain :\n${web.next_priorities}` : "");
+  const label = monthLabel(month);
+  const r = renderReportEmail({
+    businessName: b.business_name, contactName: b.contact_name || undefined, language: "fr", monthLabel: label,
+    groups, summary: summary.trim() || undefined, reportUrl: url || `${SITE}/dashboard/analytics`, branding: BRANDING,
+  });
+  return { ...r, html: r.html.replace("Voir le rapport complet", "Voir mon tableau de bord") };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
+  try {
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
+    const { data: who } = await caller.auth.getUser();
+    const { data: isAdmin } = await caller.rpc("is_platform_admin");
+    if (!who?.user || isAdmin !== true) return json({ error: "Accès refusé" }, 403);
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    const body = await req.json().catch(() => ({}));
+
+    if (body.action === "create_client") {
+      const email = clean(body.email, 254).toLowerCase();
+      const business = clean(body.business_name, 120);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Adresse e-mail invalide" }, 400);
+      if (business.length < 2) return json({ error: "Nom de la boucherie requis" }, 400);
+      if (email === ADMIN_EMAIL) return json({ error: "Cette adresse est celle de l’administrateur" }, 400);
+      const category = CATEGORIES.includes(body.category) ? body.category : "Boucherie traditionnelle";
+      const city = clean(body.city, 100) || "À compléter";
+      const { data: created, error } = await admin.auth.admin.createUser({
+        email, email_confirm: true, user_metadata: { business_name: business, category, city, created_by_admin: true },
+      });
+      if (error) return json({ error: /already/i.test(error.message) ? "Un compte existe déjà avec cette adresse e-mail" : error.message }, 400);
+      const id = created.user.id;
+      const profile = {
+        id, business_name: business, category, city,
+        contact_name: clean(body.contact_name, 120) || null, phone: clean(body.phone, 40) || null,
+        address: clean(body.address, 200) || null, postal_code: clean(body.postal_code, 10) || null,
+        website: clean(body.website, 300) || null, description: clean(body.description, 2000) || null,
+      };
+      const { error: perr } = await admin.from("butcher_profiles").upsert(profile, { onConflict: "id" });
+      if (perr) { await admin.auth.admin.deleteUser(id); throw perr; }
+      let sent = false;
+      if (body.send_email !== false) {
+        const link = await accessLink(admin, id, "welcome", "/dashboard/", who.user.id);
+        const m = accessEmail(profile, link, true);
+        const rid = await sendEmail(email, m.subject, m.html);
+        await admin.from("butcher_email_log").insert({ butcher_id: id, kind: "welcome", recipient: email, subject: m.subject, resend_id: rid, sent_by: who.user.id });
+        sent = true;
+      }
+      return json({ ok: true, id, email_sent: sent });
+    }
+
+    if (body.action === "send_access") {
+      const b = await loadButcher(admin, clean(body.butcher_id, 40));
+      const link = await accessLink(admin, b.id, "access", "/dashboard/", who.user.id);
+      const m = accessEmail(b, link, false);
+      const rid = await sendEmail(b.email, m.subject, m.html);
+      await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "access", recipient: b.email, subject: m.subject, resend_id: rid, sent_by: who.user.id });
+      return json({ ok: true, to: b.email });
+    }
+
+    if (body.action === "send_report") {
+      const month = clean(body.month, 10);
+      if (!/^\d{4}-\d{2}-01$/.test(month)) return json({ error: "Mois invalide" }, 400);
+      const b = await loadButcher(admin, clean(body.butcher_id, 40));
+      if (body.preview) { const m = await reportEmail(admin, b, month, `${SITE}/dashboard/analytics`); return json({ ok: true, to: b.email, ...m }); }
+      const link = await accessLink(admin, b.id, "report", "/dashboard/analytics", who.user.id);
+      const m = await reportEmail(admin, b, month, link);
+      const rid = await sendEmail(b.email, m.subject, m.html);
+      await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "report", recipient: b.email, subject: m.subject, month, resend_id: rid, sent_by: who.user.id });
+      await admin.from("butcher_notifications").insert({ butcher_id: b.id, type: "report", title: `Rapport ${monthLabel(month)} disponible`, body: "Vos statistiques du mois sont en ligne.", link: "/dashboard/analytics" });
+      return json({ ok: true, to: b.email });
+    }
+
+    return json({ error: "Action inconnue" }, 400);
+  } catch (e) {
+    return json({ error: (e as Error).message || String(e) }, 500);
+  }
+});

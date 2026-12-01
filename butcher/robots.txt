@@ -3,6 +3,7 @@ Allow: /
 Disallow: /dashboard/
 Disallow: /auth/
 Disallow: /admin/
+Disallow: /acces/
 
 User-agent: GPTBot
 Allow: /boucheries/

@@ -32,12 +32,13 @@
     analytics:{label:'Analytics',custom:true},
     calendrier:{label:'Calendrier de contenu',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
-      ['Boucherie',function(r){return '<b>'+esc(r.business_name)+'</b><small>'+esc(r.category)+'</small>'},function(r){return r.business_name}],
+      ['Boucherie',function(r){return '<b>'+esc(r.business_name)+'</b><small>'+esc([r.contact_name,r.category].filter(Boolean).join(' · '))+'</small>'},function(r){return r.business_name}],
       ['E-mail',function(r){return esc(emails[r.id]||'—')},function(r){return emails[r.id]||''}],
       ['Ville',function(r){return esc([r.city,r.postal_code].filter(Boolean).join(' '))},function(r){return r.city}],
       ['Téléphone',function(r){return esc(r.phone||'—')},function(r){return r.phone}],
       ['Inscrite le',function(r){return date(r.created_at)},function(r){return r.created_at}],
-      ['Fiche publique',function(r){return '<label class="ad-switch"><input type="checkbox" data-publish="'+r.id+'"'+(r.published?' checked':'')+'><span>'+(r.published?'Publiée':'Masquée')+'</span></label>'},function(r){return r.published?'oui':'non'}]]},
+      ['Fiche publique',function(r){return '<label class="ad-switch"><input type="checkbox" data-publish="'+r.id+'"'+(r.published?' checked':'')+'><span>'+(r.published?'Publiée':'Masquée')+'</span></label>'},function(r){return r.published?'oui':'non'}],
+      ['Accès',function(r){return '<button type="button" class="am-link" data-send-access="'+r.id+'">✉ Envoyer l’accès</button>'},function(){return ''}]]},
     commandes:{label:'Commandes de sites',table:'website_orders',load:function(){return q(db.from('website_orders').select('*').order('created_at',{ascending:false}))},cols:[
       ['Date',function(r){return date(r.created_at,true)},function(r){return r.created_at}],
       ['Boucherie',function(r){return '<b>'+esc(shop(r.butcher_id))+'</b><small>'+esc(emails[r.butcher_id]||'')+'</small>'},function(r){return shop(r.butcher_id)}],
