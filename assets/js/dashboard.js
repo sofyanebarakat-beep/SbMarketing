@@ -42,8 +42,8 @@
     setAll('[data-logout]',function(b){b.disabled=true});
     setAll('[data-logout-label]',function(el){el.textContent='Déconnexion…'});
     try{await client.auth.signOut()}catch(e){}
-    try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k)})}catch(e){}
-    location.replace('/auth/');
+    if(!window.BUTCHER_ADMIN_AS){try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token$/.test(k))localStorage.removeItem(k)})}catch(e){}}
+    location.replace(window.BUTCHER_ADMIN_AS?'/admin/#boucheries':'/auth/');
   })});
   client.auth.getSession().then(async function(result){
     var session=result.data.session;if(!session){location.replace('/auth/');return}
