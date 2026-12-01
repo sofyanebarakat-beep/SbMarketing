@@ -10,3 +10,6 @@
 .catalogue-cover::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 .catalogue-cover b{position:relative;z-index:1;color:#fff;font-size:20px;line-height:1.15}
 .catalogue-meta{display:flex;flex-direction:column;gap:3px;padding:12px 14px}.catalogue-meta strong{font-size:15px}.catalogue-meta small{font-size:13px;color:#777}.catalogue-meta em{margin-top:4px;font-style:normal;font-size:13px;font-weight:700;color:#b51f2e}
+.gallery-main-wrap{position:relative}.profile-logo{position:absolute;left:16px;bottom:16px;width:76px!important;height:76px!important;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25);background:#fff}
+.profile-socials{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.profile-socials a{flex:1 1 auto;text-align:center;padding:8px 10px!important;font-size:13px}
+.faq-block details{border-top:1px solid var(--line);padding:12px 0}.faq-block summary{cursor:pointer;font-weight:600}.faq-block details p{margin:8px 0 0;color:var(--muted);line-height:1.6}
