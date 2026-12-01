@@ -37,6 +37,23 @@
     catch(x){ctx().note('Erreur : '+x.message,true);busy(btn)}
   }
 
+  async function openDashboard(btn){
+    var id=btn.dataset.openDashboard,name=(ctx().shops[id]||{}).business_name||'client';
+    var w=window.open('about:blank','_blank');
+    if(!w){ctx().note('Autorisez les fenêtres pop-up pour ce site, puis réessayez.',true);return}
+    w.document.write('<p style="font:15px system-ui;padding:24px">Ouverture du tableau de bord de '+esc(name)+'…</p>');
+    busy(btn,'Ouverture…');
+    try{
+      var r=await call({action:'open_dashboard',butcher_id:id});
+      var temp=window.supabase.createClient(window.BUTCHER_SUPABASE.url,window.BUTCHER_SUPABASE.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'lab-admin-temp'}});
+      var v=await temp.auth.verifyOtp({type:'magiclink',token_hash:r.token_hash});
+      if(v.error||!v.data||!v.data.session)throw new Error((v.error&&v.error.message)||'Connexion impossible');
+      var s=v.data.session,payload=JSON.stringify({name:r.business_name||name,session:{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at,expires_in:s.expires_in,token_type:s.token_type,user:s.user}});
+      var b64=btoa(unescape(encodeURIComponent(payload))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      w.location.href='/dashboard/#admin-as='+b64;busy(btn)
+    }catch(x){try{w.close()}catch(e){}ctx().note('Erreur : '+x.message,true);busy(btn)}
+  }
+
   async function sendReport(btn){
     var client=document.querySelector('[data-an-client]'),month=document.querySelector('[data-an-month]');
     if(!client||!client.value||!month||!month.value){ctx().note('Choisissez une boucherie et un mois.',true);return}
@@ -77,6 +94,7 @@
   document.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled||!ctx())return;
     if('addClient' in b.dataset){e.preventDefault();addClient()}
+    else if(b.dataset.openDashboard){e.preventDefault();e.stopPropagation();openDashboard(b)}
     else if(b.dataset.sendAccess){e.preventDefault();e.stopPropagation();sendAccess(b)}
     else if('sendReport' in b.dataset){e.preventDefault();e.stopPropagation();sendReport(b)}
   },true);

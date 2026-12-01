@@ -2,6 +2,7 @@
 //   create_client  : create a butcher account (no password) + profile, optionally e-mail the access link
 //   send_access    : e-mail a one-click dashboard access link
 //   send_report    : e-mail the monthly analytics report with a one-click link to the dashboard
+//   open_dashboard : one-time magic-link token so the admin can open a client's dashboard as that client
 // Callable only by a signed-in platform admin (checked with public.is_platform_admin()).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { renderCustomEmail, renderReportEmail, renderContentApprovalEmail, type MetricGroup, type Branding } from "../_shared/email-template.ts";
@@ -210,6 +211,14 @@ Deno.serve(async (req) => {
         sent = true;
       }
       return json({ ok: true, id, email_sent: sent });
+    }
+
+    if (body.action === "open_dashboard") {
+      const b = await loadButcher(admin, clean(body.butcher_id, 40));
+      const { data: gen, error: gerr } = await admin.auth.admin.generateLink({ type: "magiclink", email: b.email });
+      if (gerr || !gen?.properties?.hashed_token) throw gerr || new Error("Lien de connexion impossible");
+      console.log(JSON.stringify({ event: "admin_open_dashboard", admin: who.user.email, butcher_id: b.id, at: new Date().toISOString() }));
+      return json({ ok: true, token_hash: gen.properties.hashed_token, business_name: b.business_name });
     }
 
     if (body.action === "send_access") {
