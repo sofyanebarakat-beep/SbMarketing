@@ -7,3 +7,30 @@
 @media(max-width:700px){.ops-head{flex-direction:column}.ops-head-actions{width:100%;overflow:auto}.credit-hero{align-items:flex-start}.credit-ring{width:120px;height:120px}.ops-stats{grid-template-columns:repeat(2,1fr)}.request-row{grid-template-columns:1fr auto}.request-row>.ops-status{grid-column:1}.request-row em{display:none}.analytics-grid{grid-template-columns:repeat(2,1fr)}.analytics-columns{grid-template-columns:1fr}.calendar-grid{overflow:auto}.calendar-weekdays,.calendar-days{min-width:700px}.content-list .content-card{grid-template-columns:1fr auto}.content-card>small{grid-column:1/-1}.content-preview{grid-template-columns:1fr}.content-preview img,.content-preview video,.content-media-empty{height:220px}[data-message],[data-content-message]{grid-template-columns:1fr auto}[data-message] .thread-file{display:none}.ops-dialog{padding:18px}.thread article{max-width:92%}}
 .credit-history{margin-top:14px}.credit-history>.ops-panel-head{margin-bottom:10px}.credit-history>div:last-child p{display:flex;justify-content:space-between;gap:14px;margin:0;padding:10px 0;border-top:1px solid var(--line);font-size:11px}.credit-history p span{color:var(--muted)}.credit-history p b{color:#9e2635}.credit-history p b.positive{color:#2b7a46}.notification-list{display:grid;gap:7px}.notification-list a{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}.notification-list a.unread{border-color:#d8a2aa;background:#fff7f8}.notification-list span,.notification-list small{color:var(--muted);font-size:11px}
 .calendar-week{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:8px;overflow:auto}.calendar-week>section{min-height:250px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fff}.calendar-week header{display:flex;justify-content:space-between;margin-bottom:9px;text-transform:capitalize}.calendar-week header small{color:var(--muted)}.calendar-week .content-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:7px;padding:9px}.calendar-week .content-card>span{display:block}.calendar-week>section>p{color:var(--muted);font-size:10px}.subnav--analytics:has(a.active){display:flex}
+
+/* Credits guide */
+.credit-bar{display:flex;height:8px;margin-top:16px;border-radius:99px;background:#ffffff22;overflow:hidden;max-width:360px}
+.credit-bar i{display:block;height:100%}.credit-bar .used{background:#db6170}.credit-bar .reserved{background:#f0b9c0}
+.credit-legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:#e3c9cd}
+.credit-legend li:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#ffffff44}
+.credit-legend .used:before{background:#db6170}.credit-legend .reserved:before{background:#f0b9c0}
+.credit-guide{margin-top:16px}
+.credit-guide summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.credit-guide summary::-webkit-details-marker{display:none}
+.credit-guide summary h2{margin:0 0 4px;font-size:18px}.credit-guide summary p{margin:0;color:var(--muted);font-size:12px}
+.credit-guide summary i{font-style:normal;font-size:20px;color:var(--muted);transition:transform .2s}
+.credit-guide[open] summary i{transform:rotate(180deg)}
+.credit-why{margin-top:18px;padding:16px 18px;border-radius:12px;background:#faf3f4}
+.credit-why small,.credit-examples small{display:block;margin-bottom:6px;color:#9e2635;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.credit-why p{margin:0;font-size:13px;line-height:1.6}
+.credit-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;padding:0;list-style:none}
+.credit-steps li{padding:16px;border:1px solid var(--line);border-radius:12px}
+.credit-steps span{display:grid;place-items:center;width:28px;height:28px;margin-bottom:10px;border-radius:50%;background:#9e2635;color:#fff;font-size:12px;font-weight:700}
+.credit-steps b{display:block;font-size:13px;margin-bottom:4px}
+.credit-steps p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.credit-steps em{font-style:normal;font-weight:600;color:var(--ink)}
+.credit-examples{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.credit-examples>div{padding:16px 18px;border:1px solid var(--line);border-radius:12px}
+.credit-examples ul{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:var(--muted)}
+@media(max-width:980px){.credit-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.credit-steps,.credit-examples{grid-template-columns:1fr}}
+.sidebar nav a[hidden]{display:none!important}
