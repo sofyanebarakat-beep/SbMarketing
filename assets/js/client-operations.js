@@ -2,7 +2,7 @@
   'use strict';
   var creditsView=document.querySelector('[data-credits-view]'),analyticsView=document.querySelector('[data-analytics-view]'),calendarView=document.querySelector('[data-calendar-view]');if(!creditsView)return;
   var db=window.supabase&&window.BUTCHER_SUPABASE?window.supabase.createClient(window.BUTCHER_SUPABASE.url,window.BUTCHER_SUPABASE.key,{auth:{persistSession:true}}):null;
-  var session=null,creditSummary=null,requests=[],transactions=[],analytics=[],objectives=[],content=[],notifications=[],currentMonth=new Date().toISOString().slice(0,7),calendarMode='month',calendarCursor=new Date();
+  var session=null,creditSummary=null,requests=[],transactions=[],analytics=[],objectives=[],content=[],notifications=[],currentMonth=(/^\d{4}-\d{2}$/.test(new URLSearchParams(location.search).get('mois')||'')?new URLSearchParams(location.search).get('mois'):new Date().toISOString().slice(0,7)),calendarMode='month',calendarCursor=new Date();
   var STATUS={pending:'En attente',in_progress:'En cours',information_needed:'Informations nécessaires',completed:'Terminé',rejected:'Refusé',cancelled:'Annulé'},CONTENT={draft:'Brouillon',preparing:'En préparation',awaiting_approval:'En attente de validation',changes_requested:'À modifier',approved:'Validé',scheduled:'Programmé',published:'Publié'};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function linkify(v){return esc(v).replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">Pièce jointe ↗</a>')}
