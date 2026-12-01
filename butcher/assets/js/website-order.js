@@ -116,7 +116,7 @@
       '.fid{display:flex;justify-content:space-between;align-items:center;gap:20px;background:'+t.accent+';color:#fff;border-radius:16px;padding:32px;margin:0 6vw 60px}.fid .btn{background:#fff;color:'+t.accent+'}'+
       'footer{padding:30px 6vw;font-size:13px;opacity:.7;border-top:1px solid '+t.ink+'22;font-family:Arial,sans-serif}'+
       '@media(max-width:600px){nav span{display:none}.cards{grid-template-columns:1fr}.fid{flex-direction:column;align-items:flex-start}.hero{min-height:70vh}}'+
-      '</style></head><body><nav><b>La Bonne Boucherie</b><span><a>Accueil</a><a>Nos viandes</a><a>Catalogue</a><a>Fidélité</a><a>Contact</a></span></nav>'+
+      '</style></head><body><nav><b>Les Artisans Bouchers</b><span><a>Accueil</a><a>Nos viandes</a><a>Catalogue</a><a>Fidélité</a><a>Contact</a></span></nav>'+
       '<div class="hero"><div><h1>Artisan boucher<br>depuis 1987</h1><p>Viandes sélectionnées auprès d’éleveurs locaux, découpées chaque matin dans notre boucherie.</p><a class="btn">Voir le catalogue</a></div></div>'+
       '<section><h2>Nos spécialités</h2><div class="cards"><div><b>Bœuf maturé</b><p>Côtes et entrecôtes maturées sur place.</p></div><div><b>Volailles fermières</b><p>Label Rouge, élevées en plein air.</p></div><div><b>Traiteur maison</b><p>Plats cuisinés et charcuterie artisanale.</p></div></div></section>'+
       '<div class="fid"><div><h2 style="margin:0 0 6px">Carte de fidélité</h2><span>10 passages = 5 € offerts</span></div><a class="btn">Rejoindre</a></div>'+

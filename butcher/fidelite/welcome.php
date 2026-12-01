@@ -85,7 +85,7 @@ $html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="
 . '<tr><td align="center" style="padding:22px 28px 30px"><a href="' . h($cardUrl) . '" style="display:inline-block;background:#1d1d1d;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 26px;border-radius:12px">Voir ma carte de fidélité →</a></td></tr>'
 . '</table>'
 . '<p style="max-width:520px;margin:16px auto 0;font-size:11.5px;color:#8a8a8a;line-height:1.5;text-align:center">Vous recevez cet e-mail car vous venez de créer votre carte de fidélité chez ' . h($business) . '. '
-. 'Programme proposé par La Bonne Boucherie · SB Marketing.</p>'
+. 'Programme proposé par Les Artisans Bouchers · SB Marketing.</p>'
 . '</td></tr></table></body></html>';
 
 $text = "Merci $first !\n\nVotre carte de fidélité $business est prête.\n$points / $required points.\n"
