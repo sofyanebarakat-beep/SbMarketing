@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#8f1622">
+  <title>Connexion à votre espace — La Bonne Boucherie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Outfit,Arial,sans-serif;background:#fafafa;color:#151515;padding:20px;box-sizing:border-box}
+    main{max-width:420px;width:100%;text-align:center;background:#fff;border:1px solid #e4e4e4;border-radius:18px;padding:36px 28px}
+    .logo{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#9f2030;color:#fff;font-weight:700;margin-bottom:18px}
+    h1{font-weight:500;font-size:22px;margin:0 0 10px}
+    p{color:#6f6f6f;font-size:15px;line-height:1.5;margin:0 0 20px}
+    .spin{width:28px;height:28px;border:3px solid #f3d6dc;border-top-color:#9f2030;border-radius:50%;margin:6px auto 0;animation:s 1s linear infinite}
+    @keyframes s{to{transform:rotate(360deg)}}
+    a.btn{display:inline-block;background:#9f2030;color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:600}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabase-config.js"></script>
+</head>
+<body>
+  <main>
+    <span class="logo">LB</span>
+    <h1 data-title>Connexion à votre espace…</h1>
+    <p data-text>Merci de patienter quelques secondes.</p>
+    <div class="spin" data-spin></div>
+    <a class="btn" href="/auth/" data-btn hidden>Se connecter</a>
+  </main>
+  <script>
+  (async function(){
+    var t=new URLSearchParams(location.search).get('t');
+    history.replaceState(null,'',location.pathname); // keep the token out of history
+    function fail(title,text){document.querySelector('[data-title]').textContent=title;document.querySelector('[data-text]').textContent=text;document.querySelector('[data-spin]').hidden=true;document.querySelector('[data-btn]').hidden=false}
+    if(!t||!window.supabase||!window.BUTCHER_SUPABASE){fail('Lien invalide','Ce lien d’accès est incomplet. Connectez-vous avec votre adresse e-mail.');return}
+    var cfg=window.BUTCHER_SUPABASE,db=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true}});
+    try{
+      var r=await fetch(cfg.url+'/functions/v1/butcher-access',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.key},body:JSON.stringify({t:t})});
+      var d=await r.json().catch(function(){return{}});
+      if(r.status===410){fail('Lien expiré','Ce lien d’accès a expiré. Connectez-vous avec votre adresse e-mail ou demandez un nouveau lien à SB Marketing.');return}
+      if(!r.ok||!d.token_hash)throw new Error(d.error||'invalid');
+      await db.auth.signOut({scope:'local'}).catch(function(){});
+      var v=await db.auth.verifyOtp({token_hash:d.token_hash,type:'magiclink'});
+      if(v.error)throw v.error;
+      location.replace(/^\/dashboard\//.test(d.redirect||'')?d.redirect:'/dashboard/');
+    }catch(e){fail('Connexion impossible','Ce lien n’est pas valide. Connectez-vous avec votre adresse e-mail ou demandez un nouveau lien à SB Marketing.')}
+  })();
+  </script>
+</body>
+</html>
