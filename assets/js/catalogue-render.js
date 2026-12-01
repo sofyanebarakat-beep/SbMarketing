@@ -75,7 +75,7 @@
     if(data.public_url&&window.QRCode){var holder=document.createElement('div');new window.QRCode(holder,{text:data.public_url,width:420,height:420,colorDark:'#171717',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});
       var q=holder.querySelector('canvas');if(q){var qs=420,qx=(W-qs-80)/2,qy=y+70;x.fillStyle='#fff';rr(x,qx,qy,qs+80,qs+80,36);x.fill();x.drawImage(q,qx+40,qy+40,qs,qs);
         x.fillStyle='#555';x.font='500 30px '+F;x.fillText('Feuilletez ce catalogue en ligne',W/2,qy+qs+150)}}
-    x.fillStyle='#9a9a9a';x.font='400 24px '+F;x.fillText('Catalogue réalisé avec La Bonne Boucherie',W/2,H-70);
+    x.fillStyle='#9a9a9a';x.font='400 24px '+F;x.fillText('Catalogue réalisé avec Les Artisans Bouchers',W/2,H-70);
     return c}
 
   async function buildPages(data){

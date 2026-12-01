@@ -37,37 +37,6 @@
       " publié dans cette ville pour le moment.</div>"
     );
   }
-  function shopCards(items) {
-    return items.length
-      ? items
-          .map(function (x) {
-            return (
-              '<article class="listing-card"><div class="listing-image"><img src="' +
-              safe(x.image_url || "assets/images/boucherie.webp") +
-              '" alt="' +
-              safe(x.business_name) +
-              '" loading="lazy"></div><span class="tag">' +
-              safe(x.category) +
-              "</span><h3>" +
-              safe(x.business_name) +
-              "</h3><p>" +
-              safe(x.address) +
-              " · " +
-              safe(x.postal_code) +
-              " " +
-              safe(x.city) +
-              '</p><a href="' +
-              base +
-              "/boucheries/" +
-              safe(x.city_slug) +
-              "/" +
-              safe(x.slug) +
-              '">Voir la fiche</a></article>'
-            );
-          })
-          .join("")
-      : empty("établissement");
-  }
   function productCards(items) {
     return items.length
       ? items
@@ -128,17 +97,16 @@
       offers = [];
     records.forEach(function (s) {
       (s.products || []).forEach(function (p) {
-        products.push(Object.assign({ shop: s.business_name }, p));
+        products.push(Object.assign({ shop: info.name }, p));
       });
       (s.promotions || []).forEach(function (o) {
-        offers.push(Object.assign({ shop: s.business_name }, o));
+        offers.push(Object.assign({ shop: info.name }, o));
       });
     });
     $$("[data-city-name]").forEach(function (el) {
       el.textContent = info.name;
     });
     $("#city-select").value = current;
-    $("#butcher-grid").innerHTML = shopCards(records);
     $("#product-grid").innerHTML = productCards(products);
     $("#offer-grid").innerHTML = offerCards(offers);
     $$("[data-city]").forEach(function (el) {
@@ -180,7 +148,11 @@
     $("#city-grid").innerHTML = Object.keys(cities)
       .map(function (slug, i) {
         return (
-          '<button data-city="' +
+          '<a class="city-card" data-city="' +
+          slug +
+          '" href="' +
+          base +
+          "/boucheries/" +
           slug +
           '"><img src="assets/images/' +
           (i ? "artisan.jpg" : "loyalty-points-600.webp") +
@@ -188,29 +160,19 @@
           safe(cities[slug].name) +
           "</strong><small>" +
           cities[slug].postal_codes.length +
-          " codes postaux</small></button>"
+          " codes postaux</small></a>"
         );
       })
       .join("");
     $("#city-select").addEventListener("change", function (e) {
       load(e.target.value, true);
     });
-    $$("[data-city]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        load(b.dataset.city, true);
-        $("#boucheries").scrollIntoView({ behavior: "smooth" });
-      });
-    });
     $$("[data-category]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var matches = records.filter(function (x) {
-          return x.category === b.dataset.category;
-        });
-        $("#butcher-grid").innerHTML = shopCards(matches);
-        $("#boucheries").scrollIntoView({ behavior: "smooth" });
+        location.href =
+          base + "/boucheries/?q=" + encodeURIComponent(b.dataset.category);
       });
     });
-    $("[data-show-all]").addEventListener("click", render);
     await load(current, false);
   }
   $("#search-form").addEventListener("submit", function (e) {

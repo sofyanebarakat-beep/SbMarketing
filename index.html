@@ -8,28 +8,27 @@
       content="Trouvez les meilleures boucheries, produits et offres près de chez vous."
     />
     <meta name="theme-color" content="#b51f2e" />
-    <title>La Bonne Boucherie — Trouvez votre artisan</title>
+    <title>Les Artisans Bouchers — Trouvez votre artisan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261130-4" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261201-1" />
     <script src="assets/js/supabase-config.js?v=2"></script>
-    <script defer src="assets/js/app.js?v=20261130-4"></script>
+    <script defer src="assets/js/app.js?v=20261201-1"></script>
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <header class="topbar">
       <div class="shell nav-wrap">
-        <a class="logo" href="./" aria-label="La Bonne Boucherie, accueil"
-          ><span class="logo-icon">LB</span
-          ><span>La Bonne <b>Boucherie</b></span></a
+        <a class="logo" href="./" aria-label="Les Artisans Bouchers, accueil"
+          ><span>Les Artisans <b>Bouchers</b></span></a
         >
         <nav aria-label="Navigation principale">
           <a href="#decouvrir">Découvrir</a><a href="#boucheries">Boucheries</a
-          ><a href="#offres">Offres</a><a href="#villes">Villes</a>
+          ><a href="#offres">Offres</a>
         </nav>
         <div class="nav-actions">
           <label class="city-select"
@@ -49,7 +48,7 @@
       </div>
       <nav class="mobile-nav">
         <a href="#decouvrir">Découvrir</a><a href="#boucheries">Boucheries</a
-        ><a href="#offres">Offres</a><a href="#villes">Villes</a
+        ><a href="#offres">Offres</a
         ><a href="auth/">Connexion</a
         ><a href="auth/?mode=register">Je suis boucher</a>
       </nav>
@@ -67,15 +66,7 @@
             placeholder="Une boucherie, un produit ou une ville…"
             autocomplete="off"
           /><button>Rechercher</button>
-        </form>
-        <div class="quick-links" aria-label="Catégories populaires">
-          <button data-category="Halal"><span>✓</span>Halal</button
-          ><button data-category="Traditionnelle">
-            <span>✦</span>Traditionnelle</button
-          ><button data-category="Charcuterie"><span>◒</span>Charcuterie</button
-          ><button data-category="Volailles"><span>♧</span>Volailles</button>
-        </div>
-      </section>
+        </form>      </section>
       <section class="shell spotlight" id="decouvrir">
         <div class="spotlight-media">
           <div class="spot-main">
@@ -132,12 +123,11 @@
       <section class="section shell" id="boucheries">
         <div class="section-title row-title">
           <div>
-            <h2>Les mieux notées à <span data-city-name>Nice</span></h2>
-            <p>Les bonnes adresses plébiscitées près de chez vous.</p>
+            <h2>Trouvez une boucherie dans votre ville</h2>
+            <p>Choisissez votre ville pour découvrir les artisans bouchers près de chez vous.</p>
           </div>
-          <button class="text-action" data-show-all>Tout afficher</button>
         </div>
-        <div class="listing-row" id="butcher-grid" aria-live="polite"></div>
+        <div class="city-grid" id="city-grid"></div>
       </section>
       <section class="section section-soft">
         <div class="shell">
@@ -180,13 +170,6 @@
           alt="Boucher traditionnel à son travail"
         />
       </section>
-      <section class="section shell" id="villes">
-        <div class="section-title">
-          <h2>Découvrez les boucheries par ville</h2>
-          <p>Les meilleures adresses, quartier par quartier.</p>
-        </div>
-        <div class="city-grid" id="city-grid"></div>
-      </section>
       <section class="pro-banner shell">
         <div>
           <span>Vous êtes artisan boucher&nbsp;?</span>
@@ -207,15 +190,14 @@
       <div class="shell footer-top">
         <div>
           <a class="logo footer-logo" href="./"
-            ><span class="logo-icon">LB</span
-            ><span>La Bonne <b>Boucherie</b></span></a
+            ><span>Les Artisans <b>Bouchers</b></span></a
           >
           <p>Le guide des artisans bouchers près de chez vous.</p>
         </div>
         <div>
           <h3>Explorer</h3>
           <a href="#boucheries">Boucheries</a><a href="#offres">Offres</a
-          ><a href="#villes">Villes</a>
+        >
         </div>
         <div>
           <h3>Professionnels</h3>
@@ -230,7 +212,7 @@
         </div>
       </div>
       <div class="shell footer-bottom">
-        <span>© <span id="year"></span> La Bonne Boucherie</span
+        <span>© <span id="year"></span> Les Artisans Bouchers</span
         ><span>Un projet SB Marketing</span>
       </div>
     </footer>

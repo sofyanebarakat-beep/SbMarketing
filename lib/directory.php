@@ -67,7 +67,7 @@ function directory_data(?string $city = null, ?string $postal = null, ?string $b
 }
 
 function org_schema(): array {
-    return ['@type' => 'Organization', '@id' => SITE_URL . '/#organization', 'name' => 'La Bonne Boucherie', 'url' => SITE_URL . '/', 'email' => 'contact@sbmarketing.fr'];
+    return ['@type' => 'Organization', '@id' => SITE_URL . '/#organization', 'name' => 'Les Artisans Bouchers', 'url' => SITE_URL . '/', 'email' => 'contact@sbmarketing.fr'];
 }
 
 function json_ld(array $data): string {

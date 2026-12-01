@@ -64,7 +64,7 @@ $data = $catalogue ? array_merge($catalogue, ['public_url' => $url]) : null;
 <body>
   <div class="cp">
     <header class="cp-bar">
-      <a class="cp-brand" href="/"><span>LB</span><b><?= esc($shop['business_name'] ?? 'La Bonne Boucherie') ?></b></a>
+      <a class="cp-brand" href="/"><b><?= esc($shop['business_name'] ?? 'Les Artisans Bouchers') ?></b></a>
       <?php if ($shopUrl): ?><a class="cp-shop" href="<?= esc($shopUrl) ?>">Voir la boucherie →</a><?php endif; ?>
     </header>
     <main class="cp-reader" id="reader">
