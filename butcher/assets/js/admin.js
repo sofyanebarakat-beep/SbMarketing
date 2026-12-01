@@ -137,14 +137,14 @@
   $('[data-ad-export]').addEventListener('click',exportCsv);
   $('[data-ad-refresh]').addEventListener('click',function(){shops={};members=null;show(current)});
   window.addEventListener('hashchange',function(){search.value='';show(tabFromUrl())});
-  $('[data-ad-logout]').addEventListener('click',async function(){await db.auth.signOut();location.replace('/auth/')});
+  $('[data-ad-logout]').addEventListener('click',async function(){await db.auth.signOut();location.replace('/admin/login/')});
 
   db.auth.getSession().then(async function(res){
     var s=res.data.session;
-    if(!s){gate.innerHTML='<h1>Super admin</h1><p>Connectez-vous avec le compte administrateur.</p><a class="ad-btn" href="/auth/">Se connecter</a>';return}
+    if(!s){location.replace('/admin/login/');return}
     $('[data-ad-email]').textContent=s.user.email;$('[data-ad-logout]').hidden=false;
     var ok=false;try{ok=await q(db.rpc('is_platform_admin'))}catch(e){}
-    if(!ok){gate.innerHTML='<h1>Accès refusé</h1><p>Ce compte n’a pas les droits d’administration.</p><a class="ad-btn" href="/dashboard/">Retour au tableau de bord</a>';return}
+    if(!ok){await db.auth.signOut();location.replace('/admin/login/?error=forbidden');return}
     gate.hidden=true;app.hidden=false;show(tabFromUrl());
   });
 })();
