@@ -28,6 +28,9 @@
 
   var TABS={
     overview:{label:'Vue d’ensemble',overview:true},
+    credits:{label:'Mes crédits',custom:true},
+    analytics:{label:'Analytics',custom:true},
+    calendrier:{label:'Calendrier de contenu',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
       ['Boucherie',function(r){return '<b>'+esc(r.business_name)+'</b><small>'+esc(r.category)+'</small>'},function(r){return r.business_name}],
       ['E-mail',function(r){return esc(emails[r.id]||'—')},function(r){return emails[r.id]||''}],
@@ -101,16 +104,17 @@
 
   async function show(tab){
     current=tab;renderTabs();var t=TABS[tab];$('[data-ad-title]').textContent=t.label;
-    document.querySelector('.ad-tools').hidden=!!t.overview;body.innerHTML='<p class="ad-empty">Chargement…</p>';note('');
+    document.querySelector('.ad-tools').hidden=!!t.overview||!!t.custom;body.innerHTML='<p class="ad-empty">Chargement…</p>';note('');
     try{
       overview=await q(db.rpc('admin_butcher_overview'));emails=overview.emails||{};renderTabs();
       if(!Object.keys(shops).length)await loadShops();
       if(t.overview){renderOverview();return}
+      if(t.custom&&window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}
       rows=await t.load()||[];renderTable();
     }catch(e){body.innerHTML='<p class="ad-empty">Impossible de charger les données : '+esc(e.message||e)+'</p>'}
   }
   function renderOverview(){
-    var o=overview,cards=[['Boucheries inscrites',o.butchers,'boucheries'],['Fiches publiées',o.published,'boucheries'],['Programmes actifs',o.programs_active,'programmes'],['Clients fidélité',o.members,'clients'],['Passages (30 j)',o.visits_30d,'passages'],['Passages en attente',o.visits_pending,'passages'],['Récompenses disponibles',o.rewards_available,'recompenses'],['Produits',o.products,'produits'],['Catalogues',o.catalogues,'catalogues'],['Nouvelles commandes de sites',o.orders_new,'commandes'],['Nouveaux prospects',o.leads_new,'prospects']];
+    var o=overview,cards=[['Demandes de maintenance',o.maintenance_pending,'credits'],['Contenus à valider',o.content_approval,'calendrier'],['Objectifs du mois',o.monthly_objectives,'analytics'],['Visites clients ce mois',o.monthly_visits,'analytics'],['Boucheries inscrites',o.butchers,'boucheries'],['Fiches publiées',o.published,'boucheries'],['Programmes actifs',o.programs_active,'programmes'],['Clients fidélité',o.members,'clients'],['Passages (30 j)',o.visits_30d,'passages'],['Passages en attente',o.visits_pending,'passages'],['Récompenses disponibles',o.rewards_available,'recompenses'],['Produits',o.products,'produits'],['Catalogues',o.catalogues,'catalogues'],['Nouvelles commandes de sites',o.orders_new,'commandes'],['Nouveaux prospects',o.leads_new,'prospects']];
     body.innerHTML='<div class="ad-cards">'+cards.map(function(c){return '<a href="#'+c[2]+'"><small>'+c[0]+'</small><strong>'+(c[1]||0).toLocaleString('fr-FR')+'</strong></a>'}).join('')+'</div>';
   }
   function filtered(){var s=search.value.trim().toLowerCase();if(!s)return rows;var cols=TABS[current].cols;return rows.filter(function(r){return cols.some(function(c){return String(c[2](r)==null?'':c[2](r)).toLowerCase().indexOf(s)>-1})})}
@@ -135,9 +139,11 @@
   });
   search.addEventListener('input',function(){if(TABS[current].cols)renderTable()});
   $('[data-ad-export]').addEventListener('click',exportCsv);
-  $('[data-ad-refresh]').addEventListener('click',function(){shops={};members=null;show(current)});
+  $('[data-ad-refresh]').addEventListener('click',function(){shops={};window.ButcherAdminContext.shops=shops;members=null;show(current)});
   window.addEventListener('hashchange',function(){search.value='';show(tabFromUrl())});
   $('[data-ad-logout]').addEventListener('click',async function(){await db.auth.signOut();location.replace('/admin/login/')});
+
+  window.ButcherAdminContext={db:db,body:body,note:note,q:q,esc:esc,date:date,shops:shops,loadShops:loadShops};
 
   db.auth.getSession().then(async function(res){
     var s=res.data.session;
