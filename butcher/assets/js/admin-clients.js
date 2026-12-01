@@ -60,7 +60,7 @@
       var f=o.querySelector('[data-mail-form]'),frame=o.querySelector('iframe'),timer=null,seq=0;
       frame.srcdoc=p.html;
       function texts(){return{subject:f.elements.subject.value,intro:f.elements.intro.value,cta_label:f.elements.cta_label.value,closing:f.elements.closing.value}}
-      async function refresh(){var my=++seq;try{var r=await call(Object.assign({preview:true,texts:texts()},payload));if(my!==seq)return;var y=frame.contentWindow?frame.contentWindow.scrollY:0;frame.srcdoc=r.html;frame.onload=function(){try{frame.contentWindow.scrollTo(0,y)}catch(e){}};o.querySelector('[data-preview-subject]').textContent=r.subject}catch(x){}}
+      async function refresh(){var my=++seq;try{var r=await call(Object.assign({preview:true,texts:texts()},payload));if(my!==seq)return;frame.srcdoc=r.html;o.querySelector('[data-preview-subject]').textContent=r.subject}catch(x){o.querySelector('[data-preview-subject]').textContent='Aperçu indisponible : '+x.message}}
       f.addEventListener('input',function(e){if(e.target.name==='save_default')return;clearTimeout(timer);timer=setTimeout(refresh,600)});
       o.querySelector('[data-reset-texts]').onclick=function(){['subject','intro','cta_label','closing'].forEach(function(k){if(d[k]!=null)f.elements[k].value=d[k]});refresh()};
       o.querySelector('[data-confirm-send]').onclick=async function(){var b=this,err=o.querySelector('[data-ac-error]');err.hidden=true;busy(b,'Envoi…');try{var r=await call(Object.assign({texts:texts(),save_default:f.elements.save_default.checked},payload));o.remove();ctx().note('Rapport envoyé à '+r.to+(f.elements.save_default.checked?' · modèle enregistré':'')+'.')}catch(x){err.textContent=x.message;err.hidden=false;busy(b)}};
