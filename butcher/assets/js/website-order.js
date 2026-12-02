@@ -8,11 +8,7 @@
     signature:{name:'Signature',price:499,label:'499 €',desc:'Un site premium avec un design sur mesure et des animations soignées.',features:['Tout Essential inclus','Design personnalisé','Animations et effets','Pages illimitées']}
   };
   var TEMPLATES=[
-    {id:'tradition',name:'Tradition',desc:'Classique et chaleureux, tons crème et bordeaux.',img:'/assets/images/artisan.jpg',bg:'#fbf6ee',ink:'#2a1a14',accent:'#8f1622',font:'Georgia,serif'},
-    {id:'moderne',name:'Moderne',desc:'Sombre et épuré, pour une boucherie contemporaine.',img:'/assets/images/boucherie.webp',bg:'#141414',ink:'#f4f4f4',accent:'#e0483e',font:'Outfit,Arial,sans-serif'},
-    {id:'marche',name:'Marché',desc:'Lumineux et frais, met en avant l’étal et les produits.',img:'/assets/images/etal.jpg',bg:'#ffffff',ink:'#1d1d1d',accent:'#2f7d4f',font:'Outfit,Arial,sans-serif'},
-    {id:'prestige',name:'Prestige',desc:'Noir et or, pour les viandes d’exception.',img:'/assets/images/loyalty-reward-960.webp',bg:'#0f0d0a',ink:'#f3ead8',accent:'#c9a55a',font:'Georgia,serif'},
-    {id:'terroir',name:'Terroir',desc:'Authentique et local, inspiré des producteurs.',img:'/assets/images/loyalty-points-960.webp',bg:'#f3efe6',ink:'#2b2a22',accent:'#6b5a2e',font:'Georgia,serif'}
+    {id:'artisans-bouchers',name:'Les Artisans Bouchers',desc:'Site complet pour boucherie : produits, services, équipe, actualités et contact.',img:'https://cdn.prod.website-files.com/6564340f7b64a3bebf176e50/65646491638754771db9fafa_Banner%20Man%20Img.png',url:'/templates/artisans-bouchers/index.html'}
   ];
   var MAINT={none:{name:'Sans maintenance',price:0,label:'Gratuit'},monthly:{name:'Avec maintenance',price:20,label:'20 €/mois'}};
   var STEPS=['Votre site','Formule','Modèle','Maintenance','Récapitulatif'];
@@ -105,26 +101,9 @@
 
   /* Full-screen template preview (desktop / mobile) */
   var modal=document.querySelector('[data-ws-modal]'),frame=modal.querySelector('iframe'),stage=modal.querySelector('[data-ws-stage]'),current=null,lastFocus=null;
-  function mockSite(t){
-    return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+
-      '*{box-sizing:border-box}body{margin:0;font-family:'+t.font+';background:'+t.bg+';color:'+t.ink+'}a{color:inherit;text-decoration:none}'+
-      'nav{display:flex;justify-content:space-between;align-items:center;padding:20px 6vw}nav b{font-size:20px;letter-spacing:.04em}nav span{display:flex;gap:26px;font-size:14px;opacity:.85}'+
-      '.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;padding:8vw 6vw;color:#fff;background:linear-gradient(180deg,#0000 15%,#000d),url('+location.origin+t.img+') center/cover}'+
-      '.hero h1{font-size:clamp(32px,6vw,64px);margin:0 0 12px;line-height:1.05}.hero p{max-width:520px;margin:0 0 22px;font-size:17px;opacity:.9}'+
-      '.btn{display:inline-block;padding:14px 22px;border-radius:8px;background:'+t.accent+';color:#fff;font-weight:600;font-family:Arial,sans-serif;font-size:14px}'+
-      'section{padding:60px 6vw}h2{font-size:30px;margin:0 0 26px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.cards div{padding:22px;border:1px solid '+t.accent+'40;border-radius:12px}.cards b{display:block;margin-bottom:6px;color:'+t.accent+'}.cards p{margin:0;opacity:.75;font-size:14px;font-family:Arial,sans-serif}'+
-      '.fid{display:flex;justify-content:space-between;align-items:center;gap:20px;background:'+t.accent+';color:#fff;border-radius:16px;padding:32px;margin:0 6vw 60px}.fid .btn{background:#fff;color:'+t.accent+'}'+
-      'footer{padding:30px 6vw;font-size:13px;opacity:.7;border-top:1px solid '+t.ink+'22;font-family:Arial,sans-serif}'+
-      '@media(max-width:600px){nav span{display:none}.cards{grid-template-columns:1fr}.fid{flex-direction:column;align-items:flex-start}.hero{min-height:70vh}}'+
-      '</style></head><body><nav><b>Les Artisans Bouchers</b><span><a>Accueil</a><a>Nos viandes</a><a>Catalogue</a><a>Fidélité</a><a>Contact</a></span></nav>'+
-      '<div class="hero"><div><h1>Artisan boucher<br>depuis 1987</h1><p>Viandes sélectionnées auprès d’éleveurs locaux, découpées chaque matin dans notre boucherie.</p><a class="btn">Voir le catalogue</a></div></div>'+
-      '<section><h2>Nos spécialités</h2><div class="cards"><div><b>Bœuf maturé</b><p>Côtes et entrecôtes maturées sur place.</p></div><div><b>Volailles fermières</b><p>Label Rouge, élevées en plein air.</p></div><div><b>Traiteur maison</b><p>Plats cuisinés et charcuterie artisanale.</p></div></div></section>'+
-      '<div class="fid"><div><h2 style="margin:0 0 6px">Carte de fidélité</h2><span>10 passages = 5 € offerts</span></div><a class="btn">Rejoindre</a></div>'+
-      '<footer>12 rue du Marché · Ouvert du mardi au samedi, 8h–19h30 · Aperçu du modèle « '+t.name+' »</footer></body></html>';
-  }
   function setDevice(d){stage.dataset.device=d;modal.querySelectorAll('[data-device]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.device===d?'true':'false')})}
-  function openPreview(id){var t=tpl(id);if(!t)return;current=t;lastFocus=document.activeElement;modal.querySelector('[data-ws-modal-title]').textContent='Modèle « '+t.name+' »';frame.srcdoc=mockSite(t);setDevice(innerWidth<700?'mobile':'desktop');modal.hidden=false;document.body.classList.add('ws-modal-open');modal.querySelector('[data-ws-close]').focus()}
-  function closePreview(){modal.hidden=true;document.body.classList.remove('ws-modal-open');frame.srcdoc='';if(lastFocus)lastFocus.focus()}
+  function openPreview(id){var t=tpl(id);if(!t)return;current=t;lastFocus=document.activeElement;modal.querySelector('[data-ws-modal-title]').textContent='Modèle « '+t.name+' »';frame.removeAttribute('srcdoc');frame.src=t.url;setDevice(innerWidth<700?'mobile':'desktop');modal.hidden=false;document.body.classList.add('ws-modal-open');modal.querySelector('[data-ws-close]').focus()}
+  function closePreview(){modal.hidden=true;document.body.classList.remove('ws-modal-open');frame.src='about:blank';if(lastFocus)lastFocus.focus()}
   modal.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.device)setDevice(b.dataset.device);else if('wsClose' in b.dataset)closePreview();else if('wsChoose' in b.dataset&&current){state.template=current.id;state.confirmed=false;save();closePreview();render()}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closePreview()});
 

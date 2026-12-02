@@ -32,6 +32,7 @@
     analytics:{label:'Analytics',custom:true},
     calendrier:{label:'Calendrier de contenu',custom:true},
     marketing:{label:'Marketing',custom:true},
+    modeles:{label:'Modèle de site',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
       ['Logo',function(r){return '<div class="ac-logo-cell">'+(r.logo_url?'<img src="'+esc(r.logo_url)+'" alt="">':'<span>'+esc((r.business_name||'?').charAt(0).toUpperCase())+'</span>')+'<button type="button" class="am-link" data-edit-logo="'+r.id+'">'+(r.logo_url?'Changer':'Ajouter')+'</button></div>'},function(r){return r.logo_url?'oui':''}],
       ['Fiche SEO',function(r){var sc=window.ButcherProfileScore?window.ButcherProfileScore(r):{pct:0};return '<div class="ac-seo-cell"><b class="'+(sc.pct>=80?'good':sc.pct>=50?'mid':'')+'">'+sc.pct+'%</b><button type="button" class="am-link" data-edit-profile="'+r.id+'">✎ Fiche complète</button></div>'},function(r){return window.ButcherProfileScore?window.ButcherProfileScore(r).pct:0}],
@@ -115,6 +116,7 @@
       if(t.overview){renderOverview();return}
       if(t.custom){
         if(tab==='marketing'){for(var mw=0;!window.ButcherAdminMarketing&&mw<100;mw++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminMarketing){await window.ButcherAdminMarketing.show();return}}
+        if(tab==='modeles'){renderSiteTemplate();return}
         for(var w=0;!window.ButcherAdminModules&&w<100;w++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}
       }
       rows=await t.load()||[];renderTable();
@@ -123,6 +125,9 @@
   function renderOverview(){
     var o=overview,cards=[['Demandes de maintenance',o.maintenance_pending,'credits'],['Contenus à valider',o.content_approval,'calendrier'],['Objectifs du mois',o.monthly_objectives,'analytics'],['Visites clients ce mois',o.monthly_visits,'analytics'],['Boucheries inscrites',o.butchers,'boucheries'],['Fiches publiées',o.published,'boucheries'],['Programmes actifs',o.programs_active,'programmes'],['Clients fidélité',o.members,'clients'],['Passages (30 j)',o.visits_30d,'passages'],['Passages en attente',o.visits_pending,'passages'],['Récompenses disponibles',o.rewards_available,'recompenses'],['Produits',o.products,'produits'],['Catalogues',o.catalogues,'catalogues'],['Nouvelles commandes de sites',o.orders_new,'commandes'],['Nouveaux prospects',o.leads_new,'prospects']];
     body.innerHTML='<div class="ad-cards">'+cards.map(function(c){return '<a href="#'+c[2]+'"><small>'+c[0]+'</small><strong>'+(c[1]||0).toLocaleString('fr-FR')+'</strong></a>'}).join('')+'</div>';
+  }
+  function renderSiteTemplate(){
+    body.innerHTML='<section class="ad-template"><header><div><small>Modèle actif unique</small><h2>Les Artisans Bouchers</h2><p>Ce modèle complet en français est le seul proposé aux boucheries dans leur espace « Mon site internet ».</p></div><div><a class="ad-btn" href="/templates/artisans-bouchers/index.html" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a><a href="/dashboard/site-internet" target="_blank" rel="noopener">Voir le parcours client</a></div></header><iframe src="/templates/artisans-bouchers/index.html" title="Aperçu du modèle Les Artisans Bouchers" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe></section>';
   }
   function filtered(){var s=search.value.trim().toLowerCase();if(!s)return rows;var cols=TABS[current].cols;return rows.filter(function(r){return cols.some(function(c){return String(c[2](r)==null?'':c[2](r)).toLowerCase().indexOf(s)>-1})})}
   function renderTable(){
