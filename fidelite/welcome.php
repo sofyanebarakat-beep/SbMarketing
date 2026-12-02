@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+header('X-Robots-Tag: noindex, nofollow');
 /**
  * Sends the loyalty welcome e-mail once per membership.
  * The browser only passes its member token; the address and card data come from Supabase

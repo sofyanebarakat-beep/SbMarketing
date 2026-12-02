@@ -3,21 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="Trouvez les meilleures boucheries, produits et offres près de chez vous."
-    />
+    <meta name="description" content="Trouvez une boucherie artisanale près de chez vous à Nice et au Mans : boucheries halal et traditionnelles, horaires, spécialités, produits et offres du moment." />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <link rel="canonical" href="https://butcher.sbmarketing.fr/" />
     <meta name="theme-color" content="#b51f2e" />
-    <title>Les Artisans Bouchers — Trouvez votre artisan</title>
+    <title>Boucherie près de chez moi à Nice et au Mans | Les Artisans Bouchers</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Les Artisans Bouchers" />
+    <meta property="og:title" content="Les Artisans Bouchers — les meilleures boucheries de votre ville" />
+    <meta property="og:description" content="Boucheries halal et traditionnelles à Nice et au Mans : horaires, spécialités, produits et offres du moment." />
+    <meta property="og:url" content="https://butcher.sbmarketing.fr/" />
+    <meta property="og:image" content="https://butcher.sbmarketing.fr/assets/images/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" href="assets/images/loyalty-purchase-v2-960.webp" fetchpriority="high" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://butcher.sbmarketing.fr/#organization", "name": "Les Artisans Bouchers", "url": "https://butcher.sbmarketing.fr/", "logo": "https://butcher.sbmarketing.fr/icon-512.png", "email": "contact@sbmarketing.fr", "parentOrganization": {"@type": "Organization", "name": "SB Marketing", "url": "https://www.sbmarketing.fr/"}}, {"@type": "WebSite", "@id": "https://butcher.sbmarketing.fr/#website", "url": "https://butcher.sbmarketing.fr/", "name": "Les Artisans Bouchers", "inLanguage": "fr-FR", "publisher": {"@id": "https://butcher.sbmarketing.fr/#organization"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://butcher.sbmarketing.fr/boucheries/?q={search_term_string}"}, "query-input": "required name=search_term_string"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment trouver une bonne boucherie près de chez moi ?", "acceptedAnswer": {"@type": "Answer", "text": "Choisissez votre ville (Nice, Le Mans) ou tapez votre code postal : l’annuaire Les Artisans Bouchers affiche les boucheries artisanales du secteur avec leurs horaires, spécialités, produits et offres du moment."}}, {"@type": "Question", "name": "Où trouver une boucherie halal à Nice ?", "acceptedAnswer": {"@type": "Answer", "text": "La page Boucheries halal à Nice regroupe les boucheries halal publiées, avec leurs certifications (AVS, Halal Correct…), adresses, horaires et coordonnées."}}, {"@type": "Question", "name": "Les informations des boucheries sont-elles à jour ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque fiche est complétée et mise à jour par l’équipe Les Artisans Bouchers avec la boucherie concernée : horaires, produits, promotions et réseaux sociaux."}}, {"@type": "Question", "name": "Je suis artisan boucher, comment apparaître sur le site ?", "acceptedAnswer": {"@type": "Answer", "text": "Cliquez sur « Je suis boucher » pour créer votre espace. Vous y gérez votre fiche, votre carte de fidélité digitale, votre catalogue et vos statistiques."}}]}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261201-1" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261202-1" />
     <script src="assets/js/supabase-config.js?v=4"></script>
-    <script defer src="assets/js/app.js?v=20261201-1"></script>
+    <script defer src="assets/js/app.js?v=20261202-1"></script>
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
@@ -55,7 +70,7 @@
     </header>
     <main id="contenu">
       <section class="search-hero shell">
-        <h1>Quelle boucherie aujourd’hui&nbsp;?</h1>
+        <h1>Trouvez votre boucherie artisanale près de chez vous</h1>
         <form class="main-search" id="search-form" role="search">
           <span class="search-icon" aria-hidden="true"></span
           ><label class="sr-only" for="search-input"
@@ -73,15 +88,18 @@
             <img
               src="assets/images/loyalty-purchase-v2-960.webp"
               alt="Un boucher souriant sert une cliente au comptoir"
+              width="960" height="720" fetchpriority="high"
             />
           </div>
           <div class="spot-small">
             <img
-              src="assets/images/etal.jpg"
+              src="assets/images/etal-1200.webp"
               alt="Étal d’une boucherie artisanale"
+              width="1200" height="675" loading="lazy"
             /><img
               src="assets/images/loyalty-qr-scan-600.webp"
               alt="Vitrine de viandes fraîches d’une boucherie artisanale"
+              width="600" height="450" loading="lazy"
             />
           </div>
         </div>
@@ -101,23 +119,23 @@
           <p>Chaque tradition, chaque spécialité, une bonne adresse.</p>
         </div>
         <div class="category-cards">
-          <button data-category="Halal">
-            <img src="assets/images/loyalty-purchase-v2-600.webp" alt="" loading="lazy" /><strong
+          <a class="category-card" data-category="Halal" data-category-slug="boucherie-halal" href="/boucheries/nice/boucherie-halal">
+            <img src="assets/images/loyalty-purchase-v2-600.webp" alt="Boucherie halal" width="600" height="450" loading="lazy" /><strong
               >Boucheries halal</strong
-            ></button
-          ><button data-category="Traditionnelle">
-            <img src="assets/images/loyalty-points-600.webp" alt="" loading="lazy" /><strong
+            ></a
+          ><a class="category-card" data-category="Traditionnelle" data-category-slug="boucherie-traditionnelle" href="/boucheries/nice/boucherie-traditionnelle">
+            <img src="assets/images/loyalty-points-600.webp" alt="Boucherie traditionnelle" width="600" height="450" loading="lazy" /><strong
               >Traditionnelles</strong
-            ></button
-          ><button data-category="Charcuterie">
-            <img src="assets/images/etal.jpg" alt="" loading="lazy" /><strong
+            ></a
+          ><a class="category-card" data-category="Charcuterie" data-category-slug="charcuterie" href="/boucheries/nice/charcuterie">
+            <img src="assets/images/etal-1200.webp" alt="Charcuterie artisanale" width="1200" height="675" loading="lazy" /><strong
               >Charcuteries</strong
-            ></button
-          ><button data-category="Volailles">
-            <img src="assets/images/loyalty-qr-scan-600.webp" alt="" loading="lazy" /><strong
+            ></a
+          ><a class="category-card" data-category="Volailles" data-category-slug="volailles" href="/boucheries/nice/volailles">
+            <img src="assets/images/loyalty-qr-scan-600.webp" alt="Volailles chez le boucher" width="600" height="450" loading="lazy" /><strong
               >Volailles</strong
             >
-          </button>
+          </a>
         </div>
       </section>
       <section class="section shell" id="boucheries">
@@ -127,7 +145,7 @@
             <p>Choisissez votre ville pour découvrir les artisans bouchers près de chez vous.</p>
           </div>
         </div>
-        <div class="city-grid" id="city-grid"></div>
+        <div class="city-grid" id="city-grid"><a class="city-card" data-city="nice" href="/boucheries/nice"><img src="assets/images/loyalty-points-600.webp" alt="Boucheries à Nice" width="600" height="450" loading="lazy"><strong>Nice</strong><small>Boucheries à Nice</small></a><a class="city-card" data-city="le-mans" href="/boucheries/le-mans"><img src="assets/images/artisan-1200.webp" alt="Boucheries au Mans" width="1200" height="675" loading="lazy"><strong>Le Mans</strong><small>Boucheries au Mans</small></a></div>
       </section>
       <section class="section section-soft">
         <div class="shell">
@@ -166,9 +184,22 @@
           <a href="#boucheries">Trouver mon artisan</a>
         </div>
         <img
-          src="assets/images/artisan.jpg"
+          src="assets/images/artisan-1200.webp"
           alt="Boucher traditionnel à son travail"
+          width="1200" height="675" loading="lazy"
         />
+      </section>
+      <section class="section shell seo-faq" id="faq">
+        <div class="section-title">
+          <h2>Trouver une boucherie artisanale près de chez vous</h2>
+          <p>Les Artisans Bouchers référence les boucheries de quartier à <a href="/boucheries/nice">Nice</a> et au <a href="/boucheries/le-mans">Mans</a> : boucheries halal, boucheries traditionnelles, charcuteries et volaillers. Chaque fiche présente les horaires, les spécialités, les produits et les offres du moment, pour choisir la bonne adresse en quelques secondes.</p>
+        </div>
+        <div class="faq-list">
+          <details><summary>Comment trouver une bonne boucherie près de chez moi&nbsp;?</summary><p>Choisissez votre ville (Nice, Le Mans) ou tapez votre code postal : l’annuaire Les Artisans Bouchers affiche les boucheries artisanales du secteur avec leurs horaires, spécialités, produits et offres du moment.</p></details>
+          <details><summary>Où trouver une boucherie halal à Nice&nbsp;?</summary><p>La page <a href="/boucheries/nice/boucherie-halal">Boucheries halal à Nice</a> regroupe les boucheries halal publiées, avec leurs certifications (AVS, Halal Correct…), adresses, horaires et coordonnées.</p></details>
+          <details><summary>Les informations des boucheries sont-elles à jour&nbsp;?</summary><p>Chaque fiche est complétée et mise à jour par l’équipe Les Artisans Bouchers avec la boucherie concernée : horaires, produits, promotions et réseaux sociaux.</p></details>
+          <details><summary>Je suis artisan boucher, comment apparaître sur le site&nbsp;?</summary><p>Cliquez sur « <a href="/auth/?mode=register">Je suis boucher</a> » pour créer votre espace. Vous y gérez votre fiche, votre carte de fidélité digitale, votre catalogue et vos statistiques.</p></details>
+        </div>
       </section>
       <section class="pro-banner shell">
         <div>
@@ -181,8 +212,9 @@
           <a href="auth/?mode=register">Rejoindre la plateforme</a>
         </div>
         <img
-          src="assets/images/produits.webp"
+          src="assets/images/produits-1200.webp"
           alt="Étal d’un artisan boucher"
+          width="1200" height="800" loading="lazy"
         />
       </section>
     </main>
@@ -195,20 +227,16 @@
           <p>Le guide des artisans bouchers près de chez vous.</p>
         </div>
         <div>
-          <h3>Explorer</h3>
-          <a href="#boucheries">Boucheries</a><a href="#offres">Offres</a
-        >
+          <h3>Villes</h3>
+          <a href="/boucheries/nice">Boucheries à Nice</a><a href="/boucheries/nice/boucherie-halal">Boucheries halal à Nice</a><a href="/boucheries/le-mans">Boucheries au Mans</a><a href="/boucheries/le-mans/boucherie-halal">Boucheries halal au Mans</a><a href="/boucheries/">Tout l’annuaire</a>
         </div>
         <div>
           <h3>Professionnels</h3>
-          <a href="auth/?mode=register">Créer mon espace</a
-          ><a href="auth/">Se connecter</a
-          ><a href="mailto:contact@sbmarketing.fr">Nous contacter</a>
+          <a href="/auth/?mode=register">Créer mon espace</a><a href="/auth/">Se connecter</a><a href="https://www.sbmarketing.fr/marketing-boucherie/">Marketing pour boucheries</a>
         </div>
         <div>
           <h3>Informations</h3>
-          <a href="#">Mentions légales</a><a href="#">Confidentialité</a
-          ><a href="#">Aide</a>
+          <a href="#faq">Questions fréquentes</a><a href="https://www.sbmarketing.fr/politique-de-confidentialite/">Confidentialité</a><a href="mailto:contact@sbmarketing.fr">Contact</a>
         </div>
       </div>
       <div class="shell footer-bottom">

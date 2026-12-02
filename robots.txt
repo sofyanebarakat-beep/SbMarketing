@@ -1,17 +1,26 @@
+# Les Artisans Bouchers — https://butcher.sbmarketing.fr
 User-agent: *
 Allow: /
 Disallow: /dashboard/
 Disallow: /auth/
 Disallow: /admin/
 Disallow: /acces/
+Disallow: /fidelite/
+Disallow: /boucheries/?q=
+Disallow: /*?q=
 
+# AI assistants may read the public directory (same rules as everyone else)
 User-agent: GPTBot
-Allow: /boucheries/
-
 User-agent: ChatGPT-User
-Allow: /boucheries/
-
+User-agent: OAI-SearchBot
 User-agent: PerplexityBot
-Allow: /boucheries/
+User-agent: ClaudeBot
+User-agent: Google-Extended
+Allow: /
+Disallow: /dashboard/
+Disallow: /auth/
+Disallow: /admin/
+Disallow: /acces/
+Disallow: /fidelite/
 
 Sitemap: https://butcher.sbmarketing.fr/sitemap.xml

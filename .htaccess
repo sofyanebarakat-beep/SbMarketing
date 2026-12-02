@@ -1,6 +1,9 @@
 Options -Indexes
 DirectoryIndex index.html index.php
 RewriteEngine On
+# Serve one canonical homepage URL
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
 
 RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -27,5 +30,13 @@ RewriteRule ^boucheries/(.+?)/?$ boucheries/index.php?route=$1 [L,QSA]
   </FilesMatch>
   <FilesMatch "\.(css|js|jpg|jpeg|png|webp|svg|woff2)$">
     Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webmanifest)$">
+    Header set Content-Type "application/manifest+json"
   </FilesMatch>
 </IfModule>

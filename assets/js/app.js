@@ -167,12 +167,13 @@
     $("#city-select").addEventListener("change", function (e) {
       load(e.target.value, true);
     });
-    $$("[data-category]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        location.href =
-          base + "/boucheries/?q=" + encodeURIComponent(b.dataset.category);
+    function categoryLinks() {
+      $$("[data-category-slug]").forEach(function (a) {
+        a.href = base + "/boucheries/" + current + "/" + a.dataset.categorySlug;
       });
-    });
+    }
+    categoryLinks();
+    $("#city-select").addEventListener("change", categoryLinks);
     await load(current, false);
   }
   $("#search-form").addEventListener("submit", function (e) {
