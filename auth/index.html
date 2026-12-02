@@ -12,22 +12,67 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../assets/css/auth.css?v=2" />
+    <link rel="stylesheet" href="../assets/css/auth.css?v=3" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-config.js?v=4"></script>
-    <script defer src="../assets/js/auth.js"></script>
+    <script defer src="../assets/js/auth.js?v=2"></script>
   </head>
   <body>
     <main class="auth-layout">
-      <section class="auth-visual">
+      <section class="auth-visual" aria-label="Fonctionnalités de la plateforme">
+        <div class="av-bg" aria-hidden="true">
+          <span class="av-blob av-blob-1"></span>
+          <span class="av-blob av-blob-2"></span>
+          <span class="av-blob av-blob-3"></span>
+          <span class="av-grid"></span>
+        </div>
         <a class="brand brand-light" href="../"
           ><span>Les Artisans<br /><strong>Bouchers</strong></span></a
         >
         <div class="visual-copy">
           <p class="eyebrow">L’espace des artisans</p>
           <h1>Votre savoir-faire mérite d’être <em>vu.</em></h1>
-          <p>Rejoignez les boucheries que votre ville aime déjà.</p>
+          <p>Tout ce qu’il faut pour faire grandir votre boucherie, au même endroit.</p>
         </div>
+
+        <div class="av-stage" data-feature-stage>
+          <span class="av-chip av-chip-1" aria-hidden="true"><b>★ 4,9</b> avis Google</span>
+          <span class="av-chip av-chip-2" aria-hidden="true"><b>+1</b> tampon fidélité</span>
+          <span class="av-chip av-chip-3" aria-hidden="true"><b>+38 %</b> de visites</span>
+
+          <article class="av-card active" data-feature="0">
+            <div class="av-card-head"><span class="av-ico">◎</span><div><strong>Votre page boutique</strong><small>Visible sur Google, prête en quelques minutes</small></div></div>
+            <div class="av-mock av-mock-site">
+              <span class="av-line w70"></span><span class="av-line w45"></span>
+              <div class="av-tiles"><i></i><i></i><i></i></div>
+              <span class="av-pill">Itinéraire · Appeler</span>
+            </div>
+          </article>
+          <article class="av-card" data-feature="1">
+            <div class="av-card-head"><span class="av-ico">❖</span><div><strong>Carte de fidélité digitale</strong><small>Vos clients reviennent, sans carte papier</small></div></div>
+            <div class="av-mock av-stamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="gift">🎁</i></div>
+          </article>
+          <article class="av-card" data-feature="2">
+            <div class="av-card-head"><span class="av-ico">▤</span><div><strong>Catalogue &amp; promotions</strong><small>Vos produits du moment, mis à jour en un clic</small></div></div>
+            <div class="av-mock av-list">
+              <p><span>Entrecôte maturée</span><b>32,90 €/kg</b></p>
+              <p><span>Merguez maison</span><b>14,50 €/kg</b></p>
+              <p class="promo"><span>Colis barbecue</span><b>−15 %</b></p>
+            </div>
+          </article>
+          <article class="av-card" data-feature="3">
+            <div class="av-card-head"><span class="av-ico">↗</span><div><strong>Statistiques en direct</strong><small>Visites, appels et itinéraires chaque mois</small></div></div>
+            <div class="av-mock av-bars"><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:66%"></i><i style="--h:58%"></i><i style="--h:80%"></i><i style="--h:96%"></i></div>
+          </article>
+
+          <div class="av-dots" role="tablist" aria-label="Fonctionnalités">
+            <button type="button" class="active" data-feature-dot="0" aria-label="Page boutique"></button>
+            <button type="button" data-feature-dot="1" aria-label="Fidélité"></button>
+            <button type="button" data-feature-dot="2" aria-label="Catalogue"></button>
+            <button type="button" data-feature-dot="3" aria-label="Statistiques"></button>
+          </div>
+        </div>
+
         <p class="visual-note">
           Une plateforme pensée pour les artisans bouchers français.
         </p>

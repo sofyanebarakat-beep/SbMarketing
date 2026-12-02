@@ -254,3 +254,31 @@
       "error",
     );
 })();
+
+(function () {
+  var stage = document.querySelector("[data-feature-stage]");
+  if (!stage) return;
+  var cards = stage.querySelectorAll("[data-feature]");
+  var dots = stage.querySelectorAll("[data-feature-dot]");
+  var current = 0;
+  var timer;
+  function go(i) {
+    current = (i + cards.length) % cards.length;
+    cards.forEach(function (c, n) { c.classList.toggle("active", n === current); });
+    dots.forEach(function (d, n) {
+      d.classList.toggle("active", n === current);
+      d.setAttribute("aria-selected", n === current ? "true" : "false");
+    });
+  }
+  function start() {
+    clearInterval(timer);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timer = setInterval(function () { go(current + 1); }, 4200);
+  }
+  dots.forEach(function (d) {
+    d.addEventListener("click", function () { go(+d.getAttribute("data-feature-dot")); start(); });
+  });
+  stage.addEventListener("mouseenter", function () { clearInterval(timer); });
+  stage.addEventListener("mouseleave", start);
+  start();
+})();
