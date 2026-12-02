@@ -93,7 +93,7 @@ $isAvailable = $programme['status'] !== 'unavailable';
   </main>
   <?php if ($isAvailable): ?>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/js/supabase-config.js?v=3"></script>
+  <script src="/assets/js/supabase-config.js?v=4"></script>
   <script defer src="/assets/js/fidelite.js?v=2"></script>
   <?php endif; ?>
 </body>
