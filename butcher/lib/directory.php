@@ -73,3 +73,15 @@ function org_schema(): array {
 function json_ld(array $data): string {
     return '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@graph' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';
 }
+
+const CATEGORY_PAGES = [
+    'boucherie-halal' => ['label' => 'Boucherie halal', 'plural' => 'boucheries halal', 'match' => ['halal']],
+    'boucherie-traditionnelle' => ['label' => 'Boucherie traditionnelle', 'plural' => 'boucheries traditionnelles', 'match' => ['traditionnelle']],
+    'charcuterie' => ['label' => 'Charcuterie', 'plural' => 'charcuteries', 'match' => ['charcuterie']],
+    'volailles' => ['label' => 'Volailles', 'plural' => 'volaillers et boucheries volailles', 'match' => ['volaille']],
+];
+function category_matches(array $shop, string $slug): bool {
+    $hay = mb_strtolower(implode(' ', array_merge([(string) ($shop['category'] ?? '')], (array) ($shop['certifications'] ?? []), (array) ($shop['specialties'] ?? []))));
+    foreach (CATEGORY_PAGES[$slug]['match'] as $needle) if (str_contains($hay, $needle)) return true;
+    return false;
+}

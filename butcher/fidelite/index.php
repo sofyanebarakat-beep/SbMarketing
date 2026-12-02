@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+header('X-Robots-Tag: noindex, nofollow');
 
 $token = strtolower(trim((string) ($_GET['token'] ?? '')));
 $supabaseUrl = 'https://juoyoqcmpqkcwsdtanhv.supabase.co';

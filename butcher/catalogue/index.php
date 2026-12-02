@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+header('X-Robots-Tag: noindex, nofollow');
 require_once __DIR__ . '/../lib/directory.php';
 
 $token = strtolower(trim((string) ($_GET['token'] ?? '')));
