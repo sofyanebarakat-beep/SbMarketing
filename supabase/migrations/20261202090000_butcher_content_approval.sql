@@ -61,7 +61,8 @@ grant execute on function public.respond_to_butcher_content(uuid, text, text) to
 alter table public.butcher_access_links drop constraint if exists butcher_access_links_purpose_check;
 alter table public.butcher_access_links add constraint butcher_access_links_purpose_check check (purpose in ('welcome','access','report','content'));
 alter table public.butcher_email_log drop constraint if exists butcher_email_log_kind_check;
-alter table public.butcher_email_log add constraint butcher_email_log_kind_check check (kind in ('welcome','access','report','content'));
+-- Keep the already-supported custom admin messages while adding content approval.
+alter table public.butcher_email_log add constraint butcher_email_log_kind_check check (kind in ('welcome','access','report','content','custom'));
 
 notify pgrst, 'reload schema';
 
