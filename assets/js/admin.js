@@ -31,6 +31,7 @@
     credits:{label:'Mes crédits',custom:true},
     analytics:{label:'Analytics',custom:true},
     calendrier:{label:'Calendrier de contenu',custom:true},
+    marketing:{label:'Marketing',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
       ['Logo',function(r){return '<div class="ac-logo-cell">'+(r.logo_url?'<img src="'+esc(r.logo_url)+'" alt="">':'<span>'+esc((r.business_name||'?').charAt(0).toUpperCase())+'</span>')+'<button type="button" class="am-link" data-edit-logo="'+r.id+'">'+(r.logo_url?'Changer':'Ajouter')+'</button></div>'},function(r){return r.logo_url?'oui':''}],
       ['Fiche SEO',function(r){var sc=window.ButcherProfileScore?window.ButcherProfileScore(r):{pct:0};return '<div class="ac-seo-cell"><b class="'+(sc.pct>=80?'good':sc.pct>=50?'mid':'')+'">'+sc.pct+'%</b><button type="button" class="am-link" data-edit-profile="'+r.id+'">✎ Fiche complète</button></div>'},function(r){return window.ButcherProfileScore?window.ButcherProfileScore(r).pct:0}],
@@ -112,7 +113,10 @@
       overview=await q(db.rpc('admin_butcher_overview'));emails=overview.emails||{};renderTabs();
       if(!Object.keys(shops).length)await loadShops();
       if(t.overview){renderOverview();return}
-      if(t.custom){for(var w=0;!window.ButcherAdminModules&&w<100;w++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}}
+      if(t.custom){
+        if(tab==='marketing'){for(var mw=0;!window.ButcherAdminMarketing&&mw<100;mw++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminMarketing){await window.ButcherAdminMarketing.show();return}}
+        for(var w=0;!window.ButcherAdminModules&&w<100;w++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}
+      }
       rows=await t.load()||[];renderTable();
     }catch(e){body.innerHTML='<p class="ad-empty">Impossible de charger les données : '+esc(e.message||e)+'</p>'}
   }
