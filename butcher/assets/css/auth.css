@@ -55,3 +55,7 @@
 @keyframes av-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(max-height:760px){.av-chip-3{display:none}.auth-visual .visual-copy h1{font-size:clamp(2.6rem,4vw,3.8rem)}}
 @media(prefers-reduced-motion:reduce){.auth-visual *,.auth-visual *::before{animation:none!important;transition:none!important}.auth-visual .visual-copy>*,.av-stage,.av-list p{opacity:1}.av-bars i{transform:none}}
+.field-help{display:block;color:var(--muted);font-size:.7rem;font-weight:500;line-height:1.35;margin-top:-.15rem}
+[data-auth-view="register"] form{padding:1.4rem;border:1px solid var(--line);border-radius:1.2rem;background:linear-gradient(180deg,#fff,#fffdfa);box-shadow:0 18px 50px rgba(50,25,22,.06)}
+[data-auth-view="register"] .primary-button{margin-top:.7rem}
+@media(max-width:560px){[data-auth-view="register"] form{padding:1rem;border-radius:1rem}}

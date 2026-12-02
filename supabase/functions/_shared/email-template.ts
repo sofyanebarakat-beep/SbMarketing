@@ -284,6 +284,7 @@ export interface VideoBlock {
 
 export interface ImageBlock {
   url: string;
+  linkUrl?: string;
   caption?: string;
   alt?: string;
 }
@@ -319,9 +320,10 @@ function preparedForBadge(businessName: string, lang: "fr" | "en"): string {
 
 function imageBlockHtml(image: ImageBlock | undefined): string {
   if (!image?.url) return "";
+  const imageHtml = `<img src="${escapeHtml(image.url)}" alt="${escapeHtml(image.alt || "")}" width="100%" style="display:block;width:100%;border-radius:14px;">`;
   return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td>
-      <img src="${escapeHtml(image.url)}" alt="${escapeHtml(image.alt || "")}" width="100%" style="display:block;width:100%;border-radius:14px;">
+      ${image.linkUrl ? `<a href="${escapeHtml(image.linkUrl)}" target="_blank" style="display:block;text-decoration:none;">${imageHtml}</a>` : imageHtml}
       ${
         image.caption
           ? `<p style="text-align:center;margin:8px 0 0;font-size:12px;color:#6b7280;">${escapeHtml(image.caption)}</p>`

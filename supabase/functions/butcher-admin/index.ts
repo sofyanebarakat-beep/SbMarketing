@@ -249,9 +249,11 @@ Deno.serve(async (req) => {
       const ctaLabel = clean(body.cta_label, 80);
       const ctaUrl = clean(body.cta_url, 500);
       const footerImage = clean(body.footer_image_url, 1000);
+      const footerImageLink = clean(body.footer_image_link, 1000);
       if (subject.length < 2 || text.length < 2) return json({ error: "Objet et message requis" }, 400);
       if (ctaUrl && !/^https:\/\//i.test(ctaUrl)) return json({ error: "Le lien du bouton doit commencer par https://" }, 400);
       if (footerImage && !/^https:\/\//i.test(footerImage)) return json({ error: "L’image doit utiliser une adresse https://" }, 400);
+      if (footerImageLink && !/^https:\/\//i.test(footerImageLink)) return json({ error: "Le lien de l’image doit commencer par https://" }, 400);
       const renderMarketing = (contact: { id: string; business_name: string }) => renderCustomEmail({
         businessName: contact.business_name,
         language: "fr",
@@ -262,7 +264,7 @@ Deno.serve(async (req) => {
         ctaUrl: ctaUrl || SITE,
         unsubscribeUrl: `${FUNCTIONS}/butcher-marketing-unsubscribe?c=${contact.id}`,
         branding: { ...BRANDING, logoUrl: "", logoPart1: "LES ARTISANS ", logoPart2: "BOUCHERS", instagramUrl: "", facebookUrl: "" },
-        extras: footerImage ? { image: { url: footerImage, alt: "Les Artisans Bouchers" } } : undefined,
+        extras: footerImage ? { image: { url: footerImage, linkUrl: footerImageLink || `${SITE}/auth/?mode=register`, alt: "Créer mon espace Les Artisans Bouchers" } } : undefined,
       });
       if (body.action === "preview_marketing") {
         const m = renderMarketing({ id: "00000000-0000-0000-0000-000000000000", business_name: clean(body.preview_business, 120) || "Boucherie Démo" });
