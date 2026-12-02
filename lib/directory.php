@@ -10,6 +10,23 @@ function cities_config(): array {
     if ($cities === null) {
         $json = file_get_contents(__DIR__ . '/../config/cities.json');
         $cities = json_decode($json ?: '{}', true, 512, JSON_THROW_ON_ERROR);
+        // Every city that has a published butcher gets its pages, even if it is not in cities.json.
+        foreach (directory_data() as $shop) {
+            $slug = (string) ($shop['city_slug'] ?? '');
+            if ($slug === '') continue;
+            if (!isset($cities[$slug])) {
+                $name = (string) ($shop['city'] ?? $slug);
+                $cities[$slug] = [
+                    'name' => $name,
+                    'preposition' => 'à ' . $name,
+                    'postal_codes' => [],
+                    'intro' => 'Retrouvez les artisans bouchers publiés à ' . $name . ', leurs spécialités, horaires, produits et offres en cours.',
+                    'areas' => $name . ' et ses environs.',
+                ];
+            }
+            $code = (string) ($shop['postal_code'] ?? '');
+            if ($code !== '' && !in_array($code, $cities[$slug]['postal_codes'], true)) $cities[$slug]['postal_codes'][] = $code;
+        }
     }
     return $cities;
 }
@@ -51,6 +68,8 @@ function supabase_call(string $fn, array $params = []) {
 }
 
 function directory_data(?string $city = null, ?string $postal = null, ?string $butcher = null): array {
+    static $all = null;
+    if ($city === null && $postal === null && $butcher === null && $all !== null) return $all;
     $records = supabase_rpc(['p_city_slug' => $city, 'p_postal_code' => $postal, 'p_butcher_slug' => $butcher]);
     $file = __DIR__ . '/../config/featured-businesses.json';
     $featured = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
@@ -63,6 +82,7 @@ function directory_data(?string $city = null, ?string $postal = null, ?string $b
         $records[] = $business;
     }
     usort($records, static fn(array $a, array $b): int => strcmp((string) ($a['business_name'] ?? ''), (string) ($b['business_name'] ?? '')));
+    if ($city === null && $postal === null && $butcher === null) $all = $records;
     return $records;
 }
 
@@ -84,4 +104,17 @@ function category_matches(array $shop, string $slug): bool {
     $hay = mb_strtolower(implode(' ', array_merge([(string) ($shop['category'] ?? '')], (array) ($shop['certifications'] ?? []), (array) ($shop['specialties'] ?? []))));
     foreach (CATEGORY_PAGES[$slug]['match'] as $needle) if (str_contains($hay, $needle)) return true;
     return false;
+}
+
+function search_norm(string $v): string {
+    $v = mb_strtolower($v);
+    $v = strtr($v, ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ÿ' => 'y', 'œ' => 'oe']);
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $v));
+}
+function shop_matches(array $shop, string $query): bool {
+    $hay = search_norm(implode(' ', array_merge([
+        $shop['business_name'] ?? '', $shop['city'] ?? '', $shop['postal_code'] ?? '', $shop['address'] ?? '', $shop['category'] ?? '',
+    ], (array) ($shop['specialties'] ?? []), (array) ($shop['services'] ?? []), (array) ($shop['certifications'] ?? []))));
+    foreach (explode(' ', search_norm($query)) as $word) if ($word !== '' && !str_contains($hay, $word)) return false;
+    return true;
 }

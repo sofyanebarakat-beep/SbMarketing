@@ -9,6 +9,7 @@ $citySlug = $parts[0] ?? null;
 $second = $parts[1] ?? null;
 $query = trim((string) ($_GET['q'] ?? ''));
 $category = trim((string) ($_GET['category'] ?? ''));
+$categoryParam = trim((string) ($_GET['categorie'] ?? ''));
 $categorySlug = ($citySlug && $second && isset(CATEGORY_PAGES[$second])) ? $second : null;
 $isDetail = $citySlug && $second && !is_postal($second) && !$categorySlug;
 $postal = ($citySlug && $second && is_postal($second)) ? $second : null;
@@ -20,14 +21,10 @@ if (count($parts) > 2 || ($citySlug && !isset($cities[$citySlug])) || ($postal &
 
 $records = directory_data($citySlug, $postal, $butcherSlug);
 if ($query !== '') {
-    $all = directory_data();
-    $needle = mb_strtolower($query);
-    $records = array_values(array_filter($all, static function (array $shop) use ($needle): bool {
-        $haystack = mb_strtolower(implode(' ', [$shop['business_name'] ?? '', $shop['city'] ?? '', $shop['postal_code'] ?? '']));
-        return str_contains($haystack, $needle);
-    }));
+    $records = array_values(array_filter(directory_data(), static fn(array $shop): bool => shop_matches($shop, $query)));
 }
 if ($category !== '') $records = array_values(array_filter($records, static fn(array $shop): bool => ($shop['category'] ?? '') === $category));
+if ($categoryParam !== '' && isset(CATEGORY_PAGES[$categoryParam])) { if (!$citySlug && $query === '') $records = directory_data(); $records = array_values(array_filter($records, static fn(array $shop): bool => category_matches($shop, $categoryParam))); }
 if ($categorySlug) $records = array_values(array_filter($records, static fn(array $shop): bool => category_matches($shop, $categorySlug)));
 
 $shop = $isDetail ? ($records[0] ?? null) : null;
@@ -61,10 +58,10 @@ if ($shop) {
     $path = '/boucheries/' . $citySlug;
     $h1 = 'Les boucheries ' . $city['preposition'];
 } else {
-    $title = $query ? 'Résultats pour « ' . $query . ' » | Les Artisans Bouchers' : 'Annuaire des boucheries locales | Les Artisans Bouchers';
-    $description = 'Recherchez une boucherie par nom, ville ou code postal à Nice et au Mans.';
+    $title = $query ? 'Résultats pour « ' . $query . ' » | Les Artisans Bouchers' : ($categoryParam !== '' && isset(CATEGORY_PAGES[$categoryParam]) ? ucfirst(CATEGORY_PAGES[$categoryParam]['plural']) . ' | Les Artisans Bouchers' : 'Annuaire des boucheries locales | Les Artisans Bouchers');
+    $description = 'Recherchez une boucherie par nom, ville, code postal ou spécialité.';
     $path = '/boucheries/' . ($query ? '?q=' . rawurlencode($query) : '');
-    $h1 = $query ? 'Résultats pour « ' . $query . ' »' : 'Annuaire des boucheries';
+    $h1 = $query ? 'Résultats pour « ' . $query . ' »' : ($categoryParam !== '' && isset(CATEGORY_PAGES[$categoryParam]) ? ucfirst(CATEGORY_PAGES[$categoryParam]['plural']) : 'Annuaire des boucheries');
     $robots = 'noindex,follow';
 }
 
@@ -119,7 +116,7 @@ function opening_specification(array $lines): array {
 }
 
 function page_header(string $title, string $description, string $path, string $robots, array $schema): void { ?>
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= esc($title) ?></title><meta name="description" content="<?= esc($description) ?>"><meta name="robots" content="<?= esc($robots) ?>"><link rel="canonical" href="<?= esc(canonical($path)) ?>"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Les Artisans Bouchers"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#b51f2e"><meta property="og:title" content="<?= esc($title) ?>"><meta property="og:description" content="<?= esc($description) ?>"><meta property="og:url" content="<?= esc(canonical($path)) ?>"><meta property="og:image" content="<?= esc($GLOBALS['ogImage'] ?? canonical('/assets/images/og-cover.jpg')) ?>"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/style.css?v=20261202-1"><link rel="stylesheet" href="/boucheries/directory.css?v=2"><link rel="stylesheet" href="/boucheries/profile.css?v=5"><link rel="stylesheet" href="/boucheries/header.css?v=2"><?= json_ld($schema) ?></head><body><header class="topbar directory-header"><div class="shell nav-wrap"><a class="logo" href="/" aria-label="Les Artisans Bouchers, accueil"><span>Les Artisans <b>Bouchers</b></span></a><nav aria-label="Navigation principale"><a href="/boucheries/">Boucheries</a><a href="/boucheries/nice">Nice</a><a href="/boucheries/le-mans">Le Mans</a></nav><div class="nav-actions"><a class="login-link" href="/auth/">Connexion</a><a class="join-button" href="/auth/?mode=register">Inscrire ma boucherie</a></div></div></header><main class="directory-main"><div class="directory-shell">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= esc($title) ?></title><meta name="description" content="<?= esc($description) ?>"><meta name="robots" content="<?= esc($robots) ?>"><link rel="canonical" href="<?= esc(canonical($path)) ?>"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Les Artisans Bouchers"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#b51f2e"><meta property="og:title" content="<?= esc($title) ?>"><meta property="og:description" content="<?= esc($description) ?>"><meta property="og:url" content="<?= esc(canonical($path)) ?>"><meta property="og:image" content="<?= esc($GLOBALS['ogImage'] ?? canonical('/assets/images/og-cover.jpg')) ?>"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/style.css?v=20261202-2"><link rel="stylesheet" href="/boucheries/directory.css?v=2"><link rel="stylesheet" href="/boucheries/profile.css?v=5"><link rel="stylesheet" href="/boucheries/header.css?v=2"><?= json_ld($schema) ?></head><body><header class="topbar directory-header"><div class="shell nav-wrap"><a class="logo" href="/" aria-label="Les Artisans Bouchers, accueil"><span>Les Artisans <b>Bouchers</b></span></a><nav aria-label="Navigation principale"><a href="/boucheries/">Boucheries</a><a href="/boucheries/nice">Nice</a><a href="/boucheries/le-mans">Le Mans</a></nav><div class="nav-actions"><a class="login-link" href="/auth/">Connexion</a><a class="join-button" href="/auth/?mode=register">Inscrire ma boucherie</a></div></div></header><main class="directory-main"><div class="directory-shell">
 <?php }
 function page_footer(): void { ?><section class="faq"><h2>Questions fréquentes</h2><details><summary>Comment les boucheries sont-elles sélectionnées ?</summary><p>Les établissements visibles sont des boucheries inscrites qui ont publié leur fiche. Les informations sont fournies et mises à jour par chaque artisan.</p></details><details><summary>Les produits et promotions sont-ils à jour ?</summary><p>Les produits et offres affichés proviennent des données publiées par les boucheries. Une promotion expirée n’est plus affichée.</p></details><details><summary>Comment rechercher une boucherie proche de chez moi ?</summary><p>Utilisez le nom de la ville, un code postal pris en charge ou le nom de la boucherie dans le champ de recherche.</p></details></section></div></main><footer><div class="shell footer-top"><div><a class="logo footer-logo" href="/"><span>Les Artisans <b>Bouchers</b></span></a><p>Le guide des artisans bouchers près de chez vous.</p></div><div><h3>Villes</h3><a href="/boucheries/nice">Nice</a><a href="/boucheries/le-mans">Le Mans</a></div><div><h3>Professionnels</h3><a href="/auth/?mode=register">Créer mon espace</a><a href="/auth/">Se connecter</a></div><div><h3>Informations</h3><a href="mailto:contact@sbmarketing.fr">Contact</a><a href="/sitemap.xml">Plan du site</a></div></div><div class="shell footer-bottom"><span>© <?= date('Y') ?> Les Artisans Bouchers</span><span>Un projet SB Marketing</span></div></footer></body></html><?php }
 
