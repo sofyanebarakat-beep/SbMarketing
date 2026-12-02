@@ -118,3 +118,6 @@ function shop_matches(array $shop, string $query): bool {
     foreach (explode(' ', search_norm($query)) as $word) if ($word !== '' && !str_contains($hay, $word)) return false;
     return true;
 }
+
+/** Only photos uploaded by butchers are shown — never the bundled stock/AI pictures. */
+function real_img(?string $u): ?string { return ($u && !str_contains($u, '/assets/images/')) ? $u : null; }
