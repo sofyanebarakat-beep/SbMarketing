@@ -65,6 +65,29 @@
     input.click();
   }
 
+  async function sendCustom(btn){
+    var id=btn.dataset.sendCustom,shop=ctx().shops[id]||{},name=shop.business_name||'ce client';
+    var paths=[['/dashboard/','Tableau de bord'],['/dashboard/mes-credits','Mes crédits'],['/dashboard/calendrier','Calendrier de contenu'],['/dashboard/analytics','Analytics'],['/dashboard/carte-fidelite','Carte de fidélité'],['/dashboard/catalogue','Catalogue']];
+    var o=overlay('<div class="am-dialog ac-mail"><header><div><small>E-mail personnalisé · '+esc(name)+'</small><h2>Écrire au client</h2><p class="ac-to">Même modèle que les e-mails Les Artisans Bouchers. Le bouton connecte directement le client à son tableau de bord, sans mot de passe (lien valable 7 jours).</p></div><button data-am-close type="button" aria-label="Fermer">×</button></header>'+
+      '<div class="ac-mail-grid"><form class="ac-mail-form" data-mail-form>'+
+      '<label>Destinataire<input name="to" type="email" required placeholder="Chargement…"></label>'+
+      '<p class="ac-vars">Variables : <code>{boucherie}</code> <code>{contact}</code></p>'+
+      '<label>Objet<input name="subject" maxlength="200" required placeholder="Ex. Votre nouvelle fiche est en ligne"></label>'+
+      '<label>Message<textarea name="body" rows="9" maxlength="8000" required placeholder="Bonjour, …\n\nLaissez une ligne vide entre deux paragraphes."></textarea></label>'+
+      '<div class="am-form-row"><label>Texte du bouton<input name="cta_label" maxlength="60" value="Accéder à mon tableau de bord"></label><label>Le bouton ouvre<select name="path">'+paths.map(function(p){return'<option value="'+p[0]+'">'+p[1]+'</option>'}).join('')+'</select></label></div>'+
+      '</form><div class="ac-mail-preview"><div class="ac-mail-subject"><small>Objet</small><b data-preview-subject>—</b></div><iframe class="ac-preview" title="Aperçu de l’e-mail" sandbox></iframe></div></div>'+
+      '<p class="ac-error" data-ac-error hidden></p><footer><button data-am-cancel type="button">Annuler</button><button class="ad-btn" data-confirm-send>✉ Envoyer l’e-mail</button></footer></div>');
+    var f=o.querySelector('[data-mail-form]'),frame=o.querySelector('iframe'),err=o.querySelector('[data-ac-error]'),timer=null,seq=0;
+    function payload(extra){var v={action:'send_custom',butcher_id:id};['to','subject','body','cta_label','path'].forEach(function(k){v[k]=f.elements[k].value});return Object.assign(v,extra||{})}
+    async function preview(first){var n=++seq;try{var r=await call(payload({preview:true}));if(n!==seq)return;if(first&&!f.elements.to.value)f.elements.to.value=r.to;f.elements.to.placeholder=r.account_email||'';frame.srcdoc=r.html;o.querySelector('[data-preview-subject]').textContent=r.subject}catch(x){err.textContent=x.message;err.hidden=false}}
+    f.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(preview,450)});f.addEventListener('change',function(){clearTimeout(timer);timer=setTimeout(preview,150)});
+    preview(true);f.elements.subject.focus();
+    o.querySelector('[data-confirm-send]').onclick=async function(){var b=this;err.hidden=true;
+      if(!f.reportValidity())return;
+      if(!confirm('Envoyer cet e-mail à '+f.elements.to.value+' ?'))return;
+      busy(b,'Envoi…');try{var r=await call(payload());o.remove();ctx().note('E-mail envoyé à '+r.to+'.')}catch(x){err.textContent=x.message;err.hidden=false;busy(b)}};
+  }
+
   async function sendReport(btn){
     var client=document.querySelector('[data-an-client]'),month=document.querySelector('[data-an-month]');
     if(!client||!client.value||!month||!month.value){ctx().note('Choisissez une boucherie et un mois.',true);return}
@@ -105,6 +128,7 @@
   document.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||b.disabled||!ctx())return;
     if('addClient' in b.dataset){e.preventDefault();addClient()}
+    else if(b.dataset.sendCustom){e.preventDefault();e.stopPropagation();sendCustom(b)}
     else if(b.dataset.editLogo){e.preventDefault();e.stopPropagation();editLogo(b)}
     else if(b.dataset.openDashboard){e.preventDefault();e.stopPropagation();openDashboard(b)}
     else if(b.dataset.sendAccess){e.preventDefault();e.stopPropagation();sendAccess(b)}

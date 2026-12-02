@@ -32,7 +32,7 @@ window.BUTCHER_SUPABASE={
     var bar=document.createElement('div');bar.className='admin-as-bar';bar.setAttribute('role','status');
     bar.innerHTML='<span><b>Mode super admin</b> · vous modifiez le compte de <b></b></span><button type="button">Quitter</button>';
     bar.querySelector('b+b').textContent=name;bar.querySelector('button').onclick=quit;
-    var st=document.createElement('style');st.textContent='.admin-as-bar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px;background:#1d1d1f;color:#fff;font:500 13px/1.3 system-ui,sans-serif}.admin-as-bar b{color:#ffb4bd}.admin-as-bar b:first-child{color:#fff}.admin-as-bar button{border:0;border-radius:99px;padding:5px 14px;background:#b51f2e;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}';
+    var st=document.createElement('style');st.textContent='.admin-as-bar{position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px;background:#1d1d1f;color:#fff;font:500 13px/1.3 system-ui,sans-serif}.admin-as-bar b{color:#ffb4bd}.admin-as-bar b:first-child{color:#fff}.admin-as-bar button{border:0;border-radius:99px;padding:5px 14px;background:#b51f2e;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}';
     document.head.appendChild(st);document.body.insertBefore(bar,document.body.firstChild);
   });
 })();

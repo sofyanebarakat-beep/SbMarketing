@@ -3,6 +3,7 @@
 //   send_access    : e-mail a one-click dashboard access link
 //   send_report    : e-mail the monthly analytics report with a one-click link to the dashboard
 //   open_dashboard : one-time magic-link token so the admin can open a client's dashboard as that client
+//   send_custom    : free-text e-mail in the standard template; the button opens the client's dashboard (one-click access link)
 // Callable only by a signed-in platform admin (checked with public.is_platform_admin()).
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { renderCustomEmail, renderReportEmail, renderContentApprovalEmail, type MetricGroup, type Branding } from "../_shared/email-template.ts";
@@ -219,6 +220,24 @@ Deno.serve(async (req) => {
       if (gerr || !gen?.properties?.hashed_token) throw gerr || new Error("Lien de connexion impossible");
       console.log(JSON.stringify({ event: "admin_open_dashboard", admin: who.user.email, butcher_id: b.id, at: new Date().toISOString() }));
       return json({ ok: true, token_hash: gen.properties.hashed_token, business_name: b.business_name });
+    }
+
+    if (body.action === "send_custom") {
+      const b = await loadButcher(admin, clean(body.butcher_id, 40));
+      const to = (clean(body.to, 254) || b.email).toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return json({ error: "Adresse e-mail invalide" }, 400);
+      const subject = clean(body.subject, 200), text = clean(body.body, 8000), cta = clean(body.cta_label, 60) || "Accéder à mon tableau de bord";
+      const PATHS = ["/dashboard/", "/dashboard/mes-credits", "/dashboard/calendrier", "/dashboard/analytics", "/dashboard/carte-fidelite", "/dashboard/catalogue"];
+      const path = PATHS.includes(body.path) ? body.path : "/dashboard/";
+      const fill2 = (t: string) => t.replaceAll("{boucherie}", b.business_name).replaceAll("{contact}", b.contact_name || b.business_name);
+      const render = (url: string) => renderCustomEmail({ businessName: b.business_name, contactName: b.contact_name || undefined, language: "fr", subject: fill2(subject || "Un message de l’équipe Les Artisans Bouchers"), body: fill2(text || " "), ctaLabel: cta, ctaUrl: url, branding: BRANDING });
+      if (body.preview) return json({ ok: true, to, account_email: b.email, ...render(`${SITE}${path}`) });
+      if (subject.length < 2 || text.length < 2) return json({ error: "Objet et message requis" }, 400);
+      const link = await accessLink(admin, b.id, "access", path, who.user.id);
+      const m = render(link);
+      const rid = await sendEmail(to, m.subject, m.html);
+      await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "custom", recipient: to, subject: m.subject, resend_id: rid, sent_by: who.user.id });
+      return json({ ok: true, to });
     }
 
     if (body.action === "send_access") {

@@ -40,7 +40,7 @@
       ['Téléphone',function(r){return esc(r.phone||'—')},function(r){return r.phone}],
       ['Inscrite le',function(r){return date(r.created_at)},function(r){return r.created_at}],
       ['Fiche publique',function(r){return '<label class="ad-switch"><input type="checkbox" data-publish="'+r.id+'"'+(r.published?' checked':'')+'><span>'+(r.published?'Publiée':'Masquée')+'</span></label>'},function(r){return r.published?'oui':'non'}],
-      ['Accès',function(r){return '<button type="button" class="am-link" data-open-dashboard="'+r.id+'">↗ Ouvrir son tableau de bord</button> <button type="button" class="am-link" data-send-access="'+r.id+'">✉ Envoyer l’accès</button>'},function(){return ''}]]},
+      ['Accès',function(r){return '<button type="button" class="am-link" data-open-dashboard="'+r.id+'">↗ Ouvrir son tableau de bord</button> <button type="button" class="am-link" data-send-access="'+r.id+'">✉ Envoyer l’accès</button> <button type="button" class="am-link" data-send-custom="'+r.id+'">✎ E-mail personnalisé</button>'},function(){return ''}]]},
     commandes:{label:'Commandes de sites',table:'website_orders',load:function(){return q(db.from('website_orders').select('*').order('created_at',{ascending:false}))},cols:[
       ['Date',function(r){return date(r.created_at,true)},function(r){return r.created_at}],
       ['Boucherie',function(r){return '<b>'+esc(shop(r.butcher_id))+'</b><small>'+esc(emails[r.butcher_id]||'')+'</small>'},function(r){return shop(r.butcher_id)}],
