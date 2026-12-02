@@ -12,10 +12,10 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="../assets/css/auth.css?v=3" />
+    <link rel="stylesheet" href="../assets/css/auth.css?v=4" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-config.js?v=4"></script>
-    <script defer src="../assets/js/auth.js?v=2"></script>
+    <script defer src="../assets/js/auth.js?v=3"></script>
   </head>
   <body>
     <main class="auth-layout">
@@ -154,8 +154,7 @@
               <p>Quelques informations suffisent pour commencer.</p>
             </div>
             <form data-register-form>
-              <div class="field-grid">
-                <label
+              <label
                   >Nom de la boucherie<input
                     name="business_name"
                     type="text"
@@ -165,35 +164,30 @@
                     maxlength="120"
                     required
                 /></label>
-                <label
-                  >Catégorie<select name="category" required>
-                    <option value="">Choisir</option>
-                    <option>Boucherie halal</option>
-                    <option>Boucherie traditionnelle</option>
-                    <option>Charcuterie</option>
-                    <option>Volailles</option>
-                  </select></label
-                >
-              </div>
               <div class="field-grid">
                 <label
-                  >Ville<select
+                  >Ville<input
                     name="city"
-                    data-city-select
+                    data-city-input
+                    list="france-cities"
                     autocomplete="address-level2"
+                    placeholder="Commencez à écrire votre ville"
+                    minlength="2"
+                    maxlength="120"
                     required
-                  >
-                    <option value="">Choisir une ville</option>
-                  </select></label
+                  /><datalist id="france-cities"></datalist><small class="field-help" data-city-help>Toutes les communes de France sont disponibles.</small></label
                 ><label
-                  >Code postal<select
+                  >Code postal<input
                     name="postal_code"
-                    data-postal-select
+                    data-postal-input
+                    list="france-postal-codes"
                     autocomplete="postal-code"
+                    inputmode="numeric"
+                    pattern="[0-9]{5}"
+                    maxlength="5"
+                    placeholder="75001"
                     required
-                  >
-                    <option value="">Choisir d’abord une ville</option>
-                  </select></label
+                  /><datalist id="france-postal-codes"></datalist><small class="field-help">Saisissez les 5 chiffres.</small></label
                 >
               </div>
               <label

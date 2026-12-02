@@ -18,36 +18,38 @@
   var basePath =
     location.hostname === "butcher.sbmarketing.fr" ? "" : "/butcher";
   var destination = basePath + "/dashboard/";
-  fetch(basePath + "/config/cities.json")
-    .then(function (r) {
-      return r.json();
-    })
-    .then(function (config) {
-      var city = document.querySelector("[data-city-select]"),
-        postal = document.querySelector("[data-postal-select]"),
-      cities = config.cities || config;
-      Object.keys(cities).forEach(function (slug) {
-        var option = document.createElement("option");
-        option.value = cities[slug].name;
-        option.textContent = cities[slug].name;
-        option.dataset.slug = slug;
-        city.appendChild(option);
-      });
-      function postals() {
-        var selected = Object.keys(cities).find(function (slug) {
-          return cities[slug].name === city.value;
-        });
-        postal.innerHTML =
-          '<option value="">Choisir</option>' +
-          ((selected && cities[selected].postal_codes) || [])
-            .map(function (code) {
-              return "<option>" + code + "</option>";
-            })
-            .join("");
-      }
-      city.addEventListener("change", postals);
-      postals();
+  var cityInput = document.querySelector("[data-city-input]");
+  var postalInput = document.querySelector("[data-postal-input]");
+  var cityList = document.getElementById("france-cities");
+  var postalList = document.getElementById("france-postal-codes");
+  var cityHelp = document.querySelector("[data-city-help]");
+  var communeResults = [];
+  var communeTimer;
+  function updatePostals() {
+    var match = communeResults.find(function (item) {
+      return item.nom.toLocaleLowerCase("fr") === cityInput.value.trim().toLocaleLowerCase("fr");
     });
+    var codes = match && match.codesPostaux ? match.codesPostaux : [];
+    postalList.innerHTML = codes.map(function (code) { return '<option value="' + code + '"></option>'; }).join("");
+    if (codes.length === 1 && !postalInput.value) postalInput.value = codes[0];
+    cityHelp.textContent = match ? "Commune reconnue · " + codes.join(" ou ") : "Toutes les communes de France sont disponibles.";
+  }
+  cityInput.addEventListener("input", function () {
+    clearTimeout(communeTimer);
+    var query = cityInput.value.trim();
+    if (query.length < 2) { cityList.innerHTML = ""; communeResults = []; updatePostals(); return; }
+    communeTimer = setTimeout(function () {
+      fetch("https://geo.api.gouv.fr/communes?nom=" + encodeURIComponent(query) + "&fields=nom,codesPostaux&boost=population&limit=15")
+        .then(function (response) { if (!response.ok) throw new Error(); return response.json(); })
+        .then(function (items) {
+          communeResults = items;
+          cityList.innerHTML = items.map(function (item) { return '<option value="' + item.nom.replace(/"/g, "&quot;") + '"></option>'; }).join("");
+          updatePostals();
+        })
+        .catch(function () { cityHelp.textContent = "Vous pouvez saisir la ville manuellement."; });
+    }, 250);
+  });
+  cityInput.addEventListener("change", updatePostals);
 
   function show(name) {
     views.forEach(function (v) {
@@ -160,7 +162,6 @@
       try {
         var metadata = {
           business_name: String(values.get("business_name")).trim(),
-          category: String(values.get("category")),
           city: String(values.get("city")).trim(),
           postal_code: String(values.get("postal_code")).trim(),
           address: String(values.get("address")).trim(),
