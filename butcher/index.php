@@ -44,11 +44,10 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
     <meta property="og:title" content="Les Artisans Bouchers — les meilleures boucheries de votre ville" />
     <meta property="og:description" content="Boucheries halal et traditionnelles à Nice et au Mans : horaires, spécialités, produits et offres du moment." />
     <meta property="og:url" content="https://butcher.sbmarketing.fr/" />
-    <meta property="og:image" content="https://butcher.sbmarketing.fr/assets/images/og-cover.jpg" />
+    <meta property="og:image" content="https://butcher.sbmarketing.fr/assets/images/og-brand.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" as="image" href="/assets/images/loyalty-purchase-v2-960.webp" fetchpriority="high" />
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://butcher.sbmarketing.fr/#organization", "name": "Les Artisans Bouchers", "url": "https://butcher.sbmarketing.fr/", "logo": "https://butcher.sbmarketing.fr/icon-512.png", "email": "contact@sbmarketing.fr", "parentOrganization": {"@type": "Organization", "name": "SB Marketing", "url": "https://www.sbmarketing.fr/"}}, {"@type": "WebSite", "@id": "https://butcher.sbmarketing.fr/#website", "url": "https://butcher.sbmarketing.fr/", "name": "Les Artisans Bouchers", "inLanguage": "fr-FR", "publisher": {"@id": "https://butcher.sbmarketing.fr/#organization"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://butcher.sbmarketing.fr/boucheries/?q={search_term_string}"}, "query-input": "required name=search_term_string"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment trouver une bonne boucherie près de chez moi ?", "acceptedAnswer": {"@type": "Answer", "text": "Choisissez votre ville (Nice, Le Mans) ou tapez votre code postal : l’annuaire Les Artisans Bouchers affiche les boucheries artisanales du secteur avec leurs horaires, spécialités, produits et offres du moment."}}, {"@type": "Question", "name": "Où trouver une boucherie halal à Nice ?", "acceptedAnswer": {"@type": "Answer", "text": "La page Boucheries halal à Nice regroupe les boucheries halal publiées, avec leurs certifications (AVS, Halal Correct…), adresses, horaires et coordonnées."}}, {"@type": "Question", "name": "Les informations des boucheries sont-elles à jour ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque fiche est complétée et mise à jour par l’équipe Les Artisans Bouchers avec la boucherie concernée : horaires, produits, promotions et réseaux sociaux."}}, {"@type": "Question", "name": "Je suis artisan boucher, comment apparaître sur le site ?", "acceptedAnswer": {"@type": "Answer", "text": "Cliquez sur « Je suis boucher » pour créer votre espace. Vous y gérez votre fiche, votre carte de fidélité digitale, votre catalogue et vos statistiques."}}]}]}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,7 +55,7 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/assets/css/style.css?v=20261202-2" />
+    <link rel="stylesheet" href="/assets/css/style.css?v=20261202-3" />
     <script src="/assets/js/supabase-config.js?v=4"></script>
     <script defer src="/assets/js/app.js?v=20261202-2"></script>
   </head>
@@ -114,26 +113,6 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
         </form>
         <p class="search-hint"><?= count($shops) ?> boucheries · <?= count($cityList) ?> villes : <?php foreach ($cityList as $cs => $c): ?><a href="/boucheries/<?= esc($cs) ?>"><?= esc($c['name']) ?></a><?php endforeach; ?></p>      </section>
       <section class="shell spotlight" id="decouvrir">
-        <div class="spotlight-media">
-          <div class="spot-main">
-            <img
-              src="/assets/images/loyalty-purchase-v2-960.webp"
-              alt="Un boucher souriant sert une cliente au comptoir"
-              width="960" height="720" fetchpriority="high"
-            />
-          </div>
-          <div class="spot-small">
-            <img
-              src="/assets/images/etal-1200.webp"
-              alt="Étal d’une boucherie artisanale"
-              width="1200" height="675" loading="lazy"
-            /><img
-              src="/assets/images/loyalty-qr-scan-600.webp"
-              alt="Vitrine de viandes fraîches d’une boucherie artisanale"
-              width="600" height="450" loading="lazy"
-            />
-          </div>
-        </div>
         <div class="spotlight-copy">
           <span class="spot-label">Sélection locale</span>
           <h2>Le meilleur de votre ville, au même endroit.</h2>
@@ -150,22 +129,10 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
           <p>Chaque tradition, chaque spécialité, une bonne adresse.</p>
         </div>
         <div class="category-cards">
-          <a class="category-card" data-category="Halal" data-cat="boucherie-halal" href="/boucheries/?categorie=boucherie-halal">
-            <img src="/assets/images/loyalty-purchase-v2-600.webp" alt="Boucherie halal" width="600" height="450" loading="lazy" /><strong
-              >Boucheries halal</strong
-            ></a
-          ><a class="category-card" data-category="Traditionnelle" data-cat="boucherie-traditionnelle" href="/boucheries/?categorie=boucherie-traditionnelle">
-            <img src="/assets/images/loyalty-points-600.webp" alt="Boucherie traditionnelle" width="600" height="450" loading="lazy" /><strong
-              >Traditionnelles</strong
-            ></a
-          ><a class="category-card" data-category="Charcuterie" data-cat="charcuterie" href="/boucheries/?categorie=charcuterie">
-            <img src="/assets/images/etal-1200.webp" alt="Charcuterie artisanale" width="1200" height="675" loading="lazy" /><strong
-              >Charcuteries</strong
-            ></a
-          ><a class="category-card" data-category="Volailles" data-cat="volailles" href="/boucheries/?categorie=volailles">
-            <img src="/assets/images/loyalty-qr-scan-600.webp" alt="Volailles chez le boucher" width="600" height="450" loading="lazy" /><strong
-              >Volailles</strong
-            >
+          <a class="category-card" data-category="Halal" data-cat="boucherie-halal" href="/boucheries/?categorie=boucherie-halal"><strong>Boucheries halal</strong><span>Viandes certifiées, AVS, Halal Correct…</span><em>Voir les adresses →</em></a
+          ><a class="category-card" data-category="Traditionnelle" data-cat="boucherie-traditionnelle" href="/boucheries/?categorie=boucherie-traditionnelle"><strong>Traditionnelles</strong><span>Le savoir-faire du boucher de quartier</span><em>Voir les adresses →</em></a
+          ><a class="category-card" data-category="Charcuterie" data-cat="charcuterie" href="/boucheries/?categorie=charcuterie"><strong>Charcuteries</strong><span>Saucisses, terrines et charcuterie maison</span><em>Voir les adresses →</em></a
+          ><a class="category-card" data-category="Volailles" data-cat="volailles" href="/boucheries/?categorie=volailles"><strong>Volailles</strong><span>Poulets fermiers, dindes, canards…</span><em>Voir les adresses →</em>
           </a>
         </div>
       </section>
@@ -181,9 +148,9 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
           <button type="button" class="is-active" data-city-filter="">Toutes <span><?= count($shops) ?></span></button><?php foreach ($cityList as $cs => $c): ?><button type="button" data-city-filter="<?= esc($cs) ?>"><?= esc($c['name']) ?> <span><?= (int) $c['count'] ?></span></button><?php endforeach; ?>
         </div>
         <div class="shop-grid" id="shop-grid">
-          <?php foreach ($shops as $shop): $img = $shop['image_url'] ?: '/assets/images/loyalty-points-600.webp'; ?>
+          <?php foreach ($shops as $shop): $img = real_img($shop['image_url'] ?? null); $logo = real_img($shop['logo_url'] ?? null); ?>
           <a class="shop-card" data-city="<?= esc($shop['city_slug']) ?>" href="/boucheries/<?= esc($shop['city_slug']) ?>/<?= esc($shop['slug']) ?>">
-            <span class="shop-photo"><img src="<?= esc($img) ?>" alt="<?= esc($shop['business_name'] . ', boucherie à ' . $shop['city']) ?>" loading="lazy" width="600" height="450"><?php if (!empty($shop['logo_url'])): ?><img class="shop-logo" src="<?= esc($shop['logo_url']) ?>" alt="" loading="lazy" width="56" height="56"><?php endif; ?></span>
+            <span class="shop-photo<?= $img ? '' : ' is-plain' ?>"><?php if ($img): ?><img src="<?= esc($img) ?>" alt="<?= esc($shop['business_name'] . ', boucherie à ' . $shop['city']) ?>" loading="lazy" width="600" height="450"><?php if ($logo): ?><img class="shop-logo" src="<?= esc($logo) ?>" alt="" loading="lazy" width="56" height="56"><?php endif; ?><?php elseif ($logo): ?><img class="shop-logo-big" src="<?= esc($logo) ?>" alt="Logo <?= esc($shop['business_name']) ?>" loading="lazy"><?php else: ?><b class="shop-initial"><?= esc(mb_strtoupper(mb_substr($shop['business_name'], 0, 1))) ?></b><?php endif; ?></span>
             <span class="tag"><?= esc($shop['category']) ?></span>
             <h3><?= esc($shop['business_name']) ?></h3>
             <p><?= esc($shop['address']) ?><br><?= esc($shop['postal_code']) ?> <?= esc($shop['city']) ?></p>
@@ -193,7 +160,7 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
           <?php if (!$shops): ?><div class="empty-state">Aucune boucherie publiée pour le moment.</div><?php endif; ?>
         </div>
         <div class="city-grid" id="city-grid">
-          <?php foreach ($cityList as $cs => $c): ?><a class="city-card" href="/boucheries/<?= esc($cs) ?>"><img src="/assets/images/<?= $cs === array_key_first($cityList) ? 'loyalty-points-600.webp' : 'artisan-1200.webp' ?>" alt="Boucheries à <?= esc($c['name']) ?>" loading="lazy" width="600" height="450"><strong><?= esc($c['name']) ?></strong><small><?= (int) $c['count'] ?> boucherie<?= $c['count'] > 1 ? 's' : '' ?></small></a><?php endforeach; ?>
+          <?php foreach ($cityList as $cs => $c): ?><a class="city-card" href="/boucheries/<?= esc($cs) ?>"><span class="city-pin" aria-hidden="true">⌖</span><strong><?= esc($c['name']) ?></strong><small><?= (int) $c['count'] ?> boucherie<?= $c['count'] > 1 ? 's' : '' ?></small></a><?php endforeach; ?>
         </div>
       </section>
       <section class="section section-soft">
@@ -205,7 +172,7 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
             </p>
           </div>
           <div class="listing-row product-row" id="product-grid">
-            <?php foreach ($products as $p): ?><a class="listing-card" href="<?= esc($p['url']) ?>"><div class="listing-image"><img src="<?= esc(!empty($p['image_url']) ? $p['image_url'] : '/assets/images/etal-1200.webp') ?>" alt="<?= esc($p['name']) ?>" loading="lazy" width="600" height="450"></div><h3><?= esc($p['name']) ?></h3><p><?= esc($p['description'] ?? '') ?><?= !empty($p['price']) ? ' · ' . esc(euro($p['price'])) : '' ?></p><small><?= esc($p['shop']) ?> · <?= esc($p['city']) ?></small></a><?php endforeach; ?>
+            <?php foreach ($products as $p): ?><a class="listing-card" href="<?= esc($p['url']) ?>"><?php if (real_img($p['image_url'] ?? null)): ?><div class="listing-image"><img src="<?= esc($p['image_url']) ?>" alt="<?= esc($p['name']) ?>" loading="lazy" width="600" height="450"></div><?php else: ?><div class="listing-image is-plain"><span><?= esc($p['name']) ?></span></div><?php endif; ?><h3><?= esc($p['name']) ?></h3><p><?= esc($p['description'] ?? '') ?><?= !empty($p['price']) ? ' · ' . esc(euro($p['price'])) : '' ?></p><small><?= esc($p['shop']) ?> · <?= esc($p['city']) ?></small></a><?php endforeach; ?>
             <?php if (!$products): ?><div class="empty-state">Les produits des boucheries apparaîtront ici.</div><?php endif; ?>
           </div>
         </div>
@@ -260,11 +227,6 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
           </p>
           <a href="auth/?mode=register">Rejoindre la plateforme</a>
         </div>
-        <img
-          src="/assets/images/produits-1200.webp"
-          alt="Étal d’un artisan boucher"
-          width="1200" height="800" loading="lazy"
-        />
       </section>
     </main>
     <footer>
