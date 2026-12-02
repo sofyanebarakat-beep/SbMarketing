@@ -357,6 +357,7 @@ Deno.serve(async (req) => {
         title: i.title, when: postWhen(i.publish_at), platforms: (i.platforms || [i.platform]).filter(Boolean).join(", "),
         format: FORMAT_LABEL[i.content_type] || i.content_type, caption: i.caption || "",
         imageUrl: (i.media || []).find((m: { type?: string; url?: string }) => m?.url && !String(m.type || "").startsWith("video"))?.url,
+        isVideo: (i.media || []).some((m: { type?: string; url?: string }) => m?.url && (String(m.type || "").startsWith("video") || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(m.url))),
       }));
       const path = `/dashboard/calendrier?contenu=${items[0].id}`;
       const render = (url: string) => renderContentApprovalEmail({

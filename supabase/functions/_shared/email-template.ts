@@ -779,6 +779,7 @@ export interface ApprovalPost {
   format?: string;
   caption?: string;
   imageUrl?: string;
+  isVideo?: boolean;
 }
 export interface ContentApprovalEmailInput {
   businessName: string;
@@ -805,7 +806,9 @@ export function renderContentApprovalEmail(input: ContentApprovalEmailInput): { 
     const caption = (p.caption || "").length > 160 ? (p.caption || "").slice(0, 157).trimEnd() + "…" : (p.caption || "");
     const img = p.imageUrl
       ? `<td width="96" valign="top" style="padding:0 14px 0 0;"><img src="${escapeHtml(p.imageUrl)}" width="96" height="96" alt="" style="display:block;width:96px;height:96px;object-fit:cover;border-radius:10px;border:0;"></td>`
-      : "";
+      : p.isVideo
+        ? `<td width="96" valign="top" style="padding:0 14px 0 0;"><div style="width:96px;height:96px;border-radius:10px;background:#1f1416;color:#ffffff;text-align:center;font-family:Arial,sans-serif;"><div style="font-size:30px;line-height:62px;">&#9654;</div><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Vidéo</div></div></td>`
+        : "";
     const meta = [p.when, [p.platforms, p.format].filter(Boolean).join(" · ")].filter(Boolean).map((x) => escapeHtml(x!)).join("<br>");
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border:1px solid #e5e7eb;border-radius:14px;"><tr><td style="padding:14px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${img}<td valign="top">
