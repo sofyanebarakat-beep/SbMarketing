@@ -83,3 +83,40 @@
 .cal-row em{display:block;font-style:normal;font-size:12px;color:#a14a00;margin-top:3px}
 @media(max-width:1000px){.ce-grid{grid-template-columns:1fr}.ce-preview{position:static}.ce-phone{max-height:none}}
 @media(max-width:640px){.ce-row,.ce-row-2{grid-template-columns:1fr}.cal-nav b{min-width:0}.cal-add{opacity:1}}
+
+/* Video thumbnails (calendar, list, send dialog) */
+.cal-vthumb{position:relative;display:block;flex:0 0 auto;overflow:hidden;background:#111;border-radius:inherit}
+.cal-vthumb video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cal-vthumb i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#fff;font-size:.6em;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(0,0,0,.18)}
+.cal-item .cal-vthumb{width:24px;height:24px;border-radius:5px;flex:0 0 24px;font-size:16px}
+.cal-row .cal-vthumb{width:48px;height:48px;border-radius:9px;flex:0 0 48px;font-size:26px}
+.ce-pick .cal-vthumb{width:48px;height:48px;border-radius:8px;flex:0 0 48px;font-size:26px}
+
+/* Client comments → to-do list under the calendar */
+.cal-tasks{margin-top:28px;background:#fff;border:1px solid #ece7e3;border-radius:18px;padding:20px 22px;box-shadow:0 10px 30px rgba(40,20,16,.04)}
+.cal-tasks>header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.cal-tasks h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.cal-tasks header p{margin:4px 0 0;color:#7a6f6b;font-size:13px}
+.cal-task-count{min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:#8f1622;color:#fff;font-size:12px;display:inline-grid;place-items:center}
+.cal-task-count.is-zero{background:#e7efe6;color:#376a37}
+.cal-task-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cal-task{display:grid;grid-template-columns:auto 52px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid #efe9e5;border-left:4px solid #8f1622;border-radius:14px;background:#fffdfb;transition:opacity .25s,background .25s}
+.cal-task.kind-changes{border-left-color:#d97706}.cal-task.kind-rejected{border-left-color:#b91c1c}.cal-task.kind-message{border-left-color:#2563eb}.cal-task.kind-approved{border-left-color:#16a34a}
+.cal-task.is-done{opacity:.55;background:#faf9f8;border-left-color:#cfc8c4}
+.cal-task.is-done .cal-task-main p{text-decoration:line-through}
+.cal-task-check{width:26px;height:26px;border-radius:8px;border:2px solid #cbbfba;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:.2s}
+.cal-task-check svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cal-task-check:hover{border-color:#16a34a}
+.cal-task-check[aria-pressed=true]{background:#16a34a;border-color:#16a34a}.cal-task-check[aria-pressed=true] svg{opacity:1}
+.cal-task-media img,.cal-task-media .cal-vthumb,.cal-task-media .cal-noimg{width:52px;height:52px;border-radius:10px;object-fit:cover;display:block;background:#eee;font-size:26px}
+.cal-task-main{min-width:0}
+.cal-task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.cal-task-kind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:#f6e9ea;color:#8f1622}
+.kind-changes .cal-task-kind{background:#fdf0dc;color:#a14a00}.kind-rejected .cal-task-kind{background:#fde4e4;color:#b91c1c}.kind-message .cal-task-kind{background:#e5edfd;color:#1d4ed8}.kind-approved .cal-task-kind{background:#e3f4e8;color:#15803d}
+.cal-task-meta small,.cal-task-post{color:#8a7f7b;font-size:12px}
+.cal-task-main p{margin:2px 0 4px;font-size:14px;line-height:1.45;color:#211a18;word-break:break-word}
+.cal-task-main p.cal-task-nobody{color:#9a8f8b;font-style:italic}
+.cal-task-open{border:1px solid #e3dad6;background:#fff;border-radius:99px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.cal-task-open:hover{border-color:#8f1622;color:#8f1622}
+.cal-task-empty{margin:0;padding:18px;text-align:center;color:#376a37;background:#f2f8f1;border-radius:12px;font-weight:600}
+@media(max-width:700px){.cal-task{grid-template-columns:auto 44px 1fr}.cal-task-open{grid-column:2/-1;justify-self:start}.cal-tasks>header{flex-direction:column}}
