@@ -16,6 +16,7 @@ const cors = {
 const FROM = "Les Artisans Bouchers <admin@partners.sbmarketing.fr>";
 const REPLY_TO = ["contact@sbmarketing.fr"];
 const SITE = "https://butcher.sbmarketing.fr";
+const FUNCTIONS = `${Deno.env.get("SUPABASE_URL") || ""}/functions/v1`;
 const LINK_DAYS = 7;
 const ADMIN_EMAIL = "sofyanebarakat@gmail.com";
 const CATEGORIES = ["Boucherie halal", "Boucherie traditionnelle", "Charcuterie", "Volailles"];
@@ -238,6 +239,53 @@ Deno.serve(async (req) => {
       const rid = await sendEmail(to, m.subject, m.html);
       await admin.from("butcher_email_log").insert({ butcher_id: b.id, kind: "custom", recipient: to, subject: m.subject, resend_id: rid, sent_by: who.user.id });
       return json({ ok: true, to });
+    }
+
+    if (body.action === "preview_marketing" || body.action === "send_marketing") {
+      const subject = clean(body.subject, 200);
+      const text = clean(body.body, 8000);
+      const ctaLabel = clean(body.cta_label, 80);
+      const ctaUrl = clean(body.cta_url, 500);
+      const footerImage = clean(body.footer_image_url, 1000);
+      if (subject.length < 2 || text.length < 2) return json({ error: "Objet et message requis" }, 400);
+      if (ctaUrl && !/^https:\/\//i.test(ctaUrl)) return json({ error: "Le lien du bouton doit commencer par https://" }, 400);
+      if (footerImage && !/^https:\/\//i.test(footerImage)) return json({ error: "L’image doit utiliser une adresse https://" }, 400);
+      const renderMarketing = (contact: { id: string; business_name: string }) => renderCustomEmail({
+        businessName: contact.business_name,
+        language: "fr",
+        subject: subject.replaceAll("{boucherie}", contact.business_name),
+        body: text.replaceAll("{boucherie}", contact.business_name),
+        ctaLabel,
+        ctaUrl: ctaUrl || SITE,
+        unsubscribeUrl: `${FUNCTIONS}/butcher-marketing-unsubscribe?c=${contact.id}`,
+        branding: { ...BRANDING, logoUrl: "", logoPart1: "LES ARTISANS ", logoPart2: "BOUCHERS", instagramUrl: "", facebookUrl: "" },
+        extras: footerImage ? { image: { url: footerImage, alt: "Les Artisans Bouchers" } } : undefined,
+      });
+      if (body.action === "preview_marketing") {
+        const m = renderMarketing({ id: "00000000-0000-0000-0000-000000000000", business_name: clean(body.preview_business, 120) || "Boucherie Démo" });
+        return json({ ok: true, ...m });
+      }
+      const ids = Array.isArray(body.contact_ids) ? body.contact_ids.filter((id: unknown) => typeof id === "string").slice(0, 100) : [];
+      if (!ids.length) return json({ error: "Sélectionnez au moins un destinataire" }, 400);
+      const { data: contacts, error: cerr } = await admin.from("butcher_marketing_contacts").select("id,business_name,email,unsubscribed_at").in("id", ids);
+      if (cerr) throw cerr;
+      const eligible = (contacts || []).filter((c) => !c.unsubscribed_at);
+      let sent = 0;
+      const failures: { email: string; error: string }[] = [];
+      for (const contact of eligible) {
+        try {
+          const m = renderMarketing(contact);
+          const rid = await sendEmail(contact.email, m.subject, m.html);
+          await admin.from("butcher_marketing_sends").insert({ contact_id: contact.id, recipient: contact.email, subject: m.subject, resend_id: rid, status: "sent", sent_by: who.user.id });
+          await admin.from("butcher_marketing_contacts").update({ last_sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", contact.id);
+          sent++;
+        } catch (sendError) {
+          const message = (sendError as Error).message || String(sendError);
+          failures.push({ email: contact.email, error: message });
+          await admin.from("butcher_marketing_sends").insert({ contact_id: contact.id, recipient: contact.email, subject, status: "failed", error_message: message.slice(0, 1000), sent_by: who.user.id });
+        }
+      }
+      return json({ ok: failures.length === 0, sent, skipped: ids.length - eligible.length, failed: failures.length, failures });
     }
 
     if (body.action === "send_access") {
