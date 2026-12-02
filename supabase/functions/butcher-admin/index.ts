@@ -16,6 +16,7 @@ const cors = {
 };
 const FROM = "Les Artisans Bouchers <admin@partners.sbmarketing.fr>";
 const REPLY_TO = ["contact@sbmarketing.fr"];
+const MARKETING_REPLY_TO = ["sofyanebarakat@gmail.com"]; // replies to marketing campaigns go to the founder's inbox
 const SITE = "https://butcher.sbmarketing.fr";
 const FUNCTIONS = `${Deno.env.get("SUPABASE_URL") || ""}/functions/v1`;
 const LINK_DAYS = 7;
@@ -45,13 +46,13 @@ async function accessLink(admin: SupabaseClient, butcherId: string, purpose: str
   return `${SITE}/acces/?t=${token}`;
 }
 
-async function sendEmail(to: string, subject: string, html: string, messageHeaders?: Record<string, string>) {
+async function sendEmail(to: string, subject: string, html: string, messageHeaders?: Record<string, string>, replyTo: string[] = REPLY_TO) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) throw new Error("RESEND_API_KEY not configured");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, ...(messageHeaders ? { headers: messageHeaders } : {}) }),
+    body: JSON.stringify({ from: FROM, to: [to], reply_to: replyTo, subject, html, ...(messageHeaders ? { headers: messageHeaders } : {}) }),
   });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body?.message || `Resend failed (${r.status})`);
@@ -279,7 +280,7 @@ Deno.serve(async (req) => {
         const testEmail = clean(body.test_email, 254).toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(testEmail)) return json({ error: "Adresse e-mail de test invalide" }, 400);
         const m = renderMarketing({ id: "00000000-0000-0000-0000-000000000000", business_name: clean(body.preview_business, 120) || "Boucherie Démo" });
-        const rid = await sendEmail(testEmail, `[TEST] ${m.subject}`, m.html, { "X-Entity-Ref-ID": crypto.randomUUID() });
+        const rid = await sendEmail(testEmail, `[TEST] ${m.subject}`, m.html, { "X-Entity-Ref-ID": crypto.randomUUID() }, MARKETING_REPLY_TO);
         return json({ ok: true, to: testEmail, resend_id: rid });
       }
       const ids = Array.isArray(body.contact_ids) ? body.contact_ids.filter((id: unknown) => typeof id === "string").slice(0, 100) : [];
@@ -298,7 +299,7 @@ Deno.serve(async (req) => {
             "List-Unsubscribe": `<${unsubscribeUrl}>`,
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
             "X-Entity-Ref-ID": crypto.randomUUID(),
-          });
+          }, MARKETING_REPLY_TO);
           await admin.from("butcher_marketing_sends").insert({ id: sendId, contact_id: contact.id, recipient: contact.email, subject: m.subject, resend_id: rid, status: "sent", sent_by: who.user.id });
           await admin.from("butcher_marketing_contacts").update({ last_sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", contact.id);
           sent++;
