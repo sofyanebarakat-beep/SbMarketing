@@ -21,7 +21,7 @@ const FUNCTIONS = `${Deno.env.get("SUPABASE_URL") || ""}/functions/v1`;
 const LINK_DAYS = 7;
 const ADMIN_EMAIL = "sofyanebarakat@gmail.com";
 const CATEGORIES = ["Boucherie halal", "Boucherie traditionnelle", "Charcuterie", "Volailles"];
-const BRANDING: Branding = { companyName: "Les Artisans Bouchers · SB Marketing", websiteUrl: SITE, footerTaglineFr: "Votre espace boucherie : fidélité, catalogue, site internet et analytics" };
+const BRANDING: Branding = { companyName: "Les Artisans Bouchers · SB Marketing", websiteUrl: SITE, footerTaglineFr: "Votre espace boucherie : fidélité, catalogue, site internet et analytics", headerTheme: "artisans", headerTagline: "Le réseau des boucheries artisanales", logoUrl: "" };
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -254,18 +254,23 @@ Deno.serve(async (req) => {
       if (ctaUrl && !/^https:\/\//i.test(ctaUrl)) return json({ error: "Le lien du bouton doit commencer par https://" }, 400);
       if (footerImage && !/^https:\/\//i.test(footerImage)) return json({ error: "L’image doit utiliser une adresse https://" }, 400);
       if (footerImageLink && !/^https:\/\//i.test(footerImageLink)) return json({ error: "Le lien de l’image doit commencer par https://" }, 400);
-      const renderMarketing = (contact: { id: string; business_name: string }) => renderCustomEmail({
+      // Tracking: links go through butcher-marketing-track (click), plus a 1x1 pixel (open).
+      const tracked = (url: string, send?: string) => send ? `${FUNCTIONS}/butcher-marketing-track?s=${send}&e=c&u=${encodeURIComponent(url)}` : url;
+      const withPixel = (m: { subject: string; html: string }, send?: string) => send
+        ? { ...m, html: m.html.replace("</body>", `<img src="${FUNCTIONS}/butcher-marketing-track?s=${send}&e=o" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;opacity:0;"></body>`) }
+        : m;
+      const renderMarketing = (contact: { id: string; business_name: string }, send?: string) => withPixel(renderCustomEmail({
         businessName: contact.business_name,
         language: "fr",
         subject: subject.replaceAll("{boucherie}", contact.business_name),
         preheader: preheader.replaceAll("{boucherie}", contact.business_name),
         body: text.replaceAll("{boucherie}", contact.business_name),
         ctaLabel,
-        ctaUrl: ctaUrl || SITE,
+        ctaUrl: tracked(ctaUrl || SITE, send),
         unsubscribeUrl: `${FUNCTIONS}/butcher-marketing-unsubscribe?c=${contact.id}`,
         branding: { ...BRANDING, logoUrl: "", logoPart1: "LES ARTISANS ", logoPart2: "BOUCHERS", instagramUrl: "", facebookUrl: "" },
-        extras: footerImage ? { image: { url: footerImage, linkUrl: footerImageLink || `${SITE}/auth/?mode=register`, alt: "Créer mon espace Les Artisans Bouchers" } } : undefined,
-      });
+        extras: footerImage ? { image: { url: footerImage, linkUrl: tracked(footerImageLink || `${SITE}/auth/?mode=register`, send), alt: "Créer mon espace Les Artisans Bouchers" } } : undefined,
+      }), send);
       if (body.action === "preview_marketing") {
         const m = renderMarketing({ id: "00000000-0000-0000-0000-000000000000", business_name: clean(body.preview_business, 120) || "Boucherie Démo" });
         return json({ ok: true, ...m });
@@ -286,14 +291,15 @@ Deno.serve(async (req) => {
       const failures: { email: string; error: string }[] = [];
       for (const contact of eligible) {
         try {
-          const m = renderMarketing(contact);
+          const sendId = crypto.randomUUID();
+          const m = renderMarketing(contact, sendId);
           const unsubscribeUrl = `${FUNCTIONS}/butcher-marketing-unsubscribe?c=${contact.id}`;
           const rid = await sendEmail(contact.email, m.subject, m.html, {
             "List-Unsubscribe": `<${unsubscribeUrl}>`,
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
             "X-Entity-Ref-ID": crypto.randomUUID(),
           });
-          await admin.from("butcher_marketing_sends").insert({ contact_id: contact.id, recipient: contact.email, subject: m.subject, resend_id: rid, status: "sent", sent_by: who.user.id });
+          await admin.from("butcher_marketing_sends").insert({ id: sendId, contact_id: contact.id, recipient: contact.email, subject: m.subject, resend_id: rid, status: "sent", sent_by: who.user.id });
           await admin.from("butcher_marketing_contacts").update({ last_sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", contact.id);
           sent++;
         } catch (sendError) {

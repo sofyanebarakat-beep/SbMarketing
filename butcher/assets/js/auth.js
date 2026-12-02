@@ -18,6 +18,12 @@
   var basePath =
     location.hostname === "butcher.sbmarketing.fr" ? "" : "/butcher";
   var destination = basePath + "/dashboard/";
+  // Marketing e-mail attribution: ?mk=<send id> from a tracked e-mail link, kept for the session.
+  var marketingRef = (function () {
+    var v = new URLSearchParams(location.search).get("mk") || "";
+    try { if (/^[0-9a-f-]{36}$/i.test(v)) sessionStorage.setItem("lab-mk", v); else v = sessionStorage.getItem("lab-mk") || ""; } catch (e) {}
+    return /^[0-9a-f-]{36}$/i.test(v) ? v : "";
+  })();
   var cityInput = document.querySelector("[data-city-input]");
   var postalInput = document.querySelector("[data-postal-input]");
   var cityList = document.getElementById("france-cities");
@@ -161,6 +167,7 @@
       busy(form, true);
       try {
         var metadata = {
+          mk: marketingRef || undefined,
           business_name: String(values.get("business_name")).trim(),
           city: String(values.get("city")).trim(),
           postal_code: String(values.get("postal_code")).trim(),

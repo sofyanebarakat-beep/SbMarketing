@@ -20,6 +20,8 @@ export interface Branding {
   facebookUrl?: string;
   phone?: string; // shown in the footer contact block when set
   whatsappNumber?: string; // E.164 — shown as a footer WhatsApp link when set
+  headerTheme?: "default" | "artisans"; // "artisans" = Les Artisans Bouchers wordmark header
+  headerTagline?: string; // small line under the wordmark (artisans theme)
 }
 
 const DEFAULT_BRANDING: Required<Branding> = {
@@ -34,7 +36,37 @@ const DEFAULT_BRANDING: Required<Branding> = {
   facebookUrl: "https://www.facebook.com/profile.php?id=61556671255980",
   phone: "",
   whatsappNumber: "",
+  headerTheme: "default",
+  headerTagline: "",
 };
+
+/** Brand colours for Les Artisans Bouchers e-mails (button, badge, sign-off). */
+function artisansAccents(html: string): string {
+  return html
+    .replaceAll("background:#f2c94c;color:#041021;", "background:#b51f2e;color:#ffffff;")
+    .replaceAll("background:#eef1ff;color:#3952c9;", "background:#fbeaec;color:#b51f2e;")
+    .replaceAll("— L'équipe SB Marketing", "— L’équipe Les Artisans Bouchers")
+    .replaceAll("— The SB Marketing team", "— The Les Artisans Bouchers team");
+}
+
+/** Header for Les Artisans Bouchers e-mails: red band, serif wordmark, tagline, eyebrow pill. */
+function artisansHeader(eyebrow: string, tagline: string): string {
+  const pill = eyebrow
+    ? `<td align="right" valign="middle" style="padding-left:12px;"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#c94a56;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;">${escapeHtml(eyebrow)}</span></td>`
+    : "";
+  return `            <td style="background:#b51f2e;padding:30px 32px 26px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+                <td valign="middle">
+                  <div style="font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.1;color:#ffffff;font-weight:700;letter-spacing:-.3px;">Les Artisans <span style="font-style:italic;color:#ffd6db;">Bouchers</span></div>
+                  <div style="margin-top:7px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.4;color:#ffd6db;">${escapeHtml(tagline || "Le réseau des boucheries artisanales")}</div>
+                </td>
+                ${pill}
+              </tr></table>
+            </td>
+            </tr>
+          <tr>
+            <td style="height:4px;line-height:4px;font-size:0;background:#8f1724;">&nbsp;</td>`;
+}
 
 function escapeHtml(value: string): string {
   return String(value ?? "").replace(/[&<>"']/g, (c) =>
@@ -493,7 +525,7 @@ function renderShell(opts: {
       )}" style="color:#9ca3af;">${t.unsubscribe}</a></p>`
     : "";
 
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="${opts.lang}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#f4f5f7;">
@@ -506,7 +538,7 @@ ${viewOnlineHtml(opts.extras?.viewOnlineUrl, opts.lang)}
 
           <!-- Header -->
           <tr>
-            <td style="background:#041021;padding:28px 32px;">
+${b.headerTheme === "artisans" ? artisansHeader(opts.eyebrow, b.headerTagline) : `            <td style="background:#041021;padding:28px 32px;">
               ${
                 b.logoUrl
                   ? `<img src="${escapeHtml(b.logoUrl)}" height="28" alt="${escapeHtml(
@@ -521,7 +553,7 @@ ${viewOnlineHtml(opts.extras?.viewOnlineUrl, opts.lang)}
               <div style="margin-top:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#f2c94c;font-weight:700;">${escapeHtml(
                 opts.eyebrow
               )}</div>
-            </td>
+            </td>`}
           </tr>
 
           <!-- Body -->
@@ -556,6 +588,7 @@ ${referralHtml(opts.referral, opts.lang, b.websiteUrl)}
   </table>
 </body>
 </html>`;
+  return b.headerTheme === "artisans" ? artisansAccents(html) : html;
 }
 
 // ── Monthly report ──────────────────────────────────────────────────

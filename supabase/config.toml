@@ -410,3 +410,7 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # Public: exchanges a hashed one-click e-mail token for a login (butcher.sbmarketing.fr/acces/)
 [functions.butcher-access]
 verify_jwt = false
+
+# Public: marketing e-mail open pixel + click redirect
+[functions.butcher-marketing-track]
+verify_jwt = false
