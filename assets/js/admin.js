@@ -32,6 +32,7 @@
     analytics:{label:'Analytics',custom:true},
     calendrier:{label:'Calendrier de contenu',custom:true},
     marketing:{label:'Marketing',custom:true},
+    suivi:{label:'Suivi e-mails',custom:true},
     templates:{label:'Templates',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
       ['Logo',function(r){return '<div class="ac-logo-cell">'+(r.logo_url?'<img src="'+esc(r.logo_url)+'" alt="">':'<span>'+esc((r.business_name||'?').charAt(0).toUpperCase())+'</span>')+'<button type="button" class="am-link" data-edit-logo="'+r.id+'">'+(r.logo_url?'Changer':'Ajouter')+'</button></div>'},function(r){return r.logo_url?'oui':''}],
@@ -116,6 +117,7 @@
       if(t.overview){renderOverview();return}
       if(t.custom){
         if(tab==='marketing'){for(var mw=0;!window.ButcherAdminMarketing&&mw<100;mw++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminMarketing){await window.ButcherAdminMarketing.show();return}}
+        if(tab==='suivi'){for(var tw=0;!window.ButcherAdminTracking&&tw<100;tw++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminTracking){await window.ButcherAdminTracking.show();return}}
         if(tab==='templates'){renderSiteTemplate();return}
         for(var w=0;!window.ButcherAdminModules&&w<100;w++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminModules){await window.ButcherAdminModules.show(tab);return}
       }
