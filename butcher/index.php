@@ -29,6 +29,7 @@ function euro($v): string { return number_format((float) $v, 2, ',', ' ') . ' �
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="google-site-verification" content="uHQq9S35R8BQQ3xXymEUR8bQ9BDhaX8kQhUBU1nqpUE" />
     <meta name="description" content="Trouvez une boucherie artisanale près de chez vous à Nice et au Mans : boucheries halal et traditionnelles, horaires, spécialités, produits et offres du moment." />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
     <link rel="canonical" href="https://butcher.sbmarketing.fr/" />
