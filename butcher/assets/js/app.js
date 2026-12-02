@@ -1,219 +1,145 @@
+/* Les Artisans Bouchers — homepage: menu, city filter, live search suggestions.
+   Butchers, products and offers are rendered by index.php; window.SEARCH_INDEX holds
+   the published butchers for instant suggestions (name, city, postal code, address, category). */
 (function () {
   "use strict";
-  var $ = function (s) {
-      return document.querySelector(s);
-    },
-    $$ = function (s) {
-      return [].slice.call(document.querySelectorAll(s));
-    };
-  var base = location.hostname === "butcher.sbmarketing.fr" ? "" : "/butcher",
-    cities = {},
-    records = [],
-    current = localStorage.getItem("bonne-boucherie-city") || "nice";
-  function safe(v) {
-    return String(v || "").replace(/[&<>"']/g, function (c) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      }[c];
+  function qs(s, el) { return (el || document).querySelector(s); }
+  function qsa(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function toast(text) {
-    var el = $("#toast");
-    el.textContent = text;
-    el.classList.add("show");
-    clearTimeout(toast.t);
-    toast.t = setTimeout(function () {
-      el.classList.remove("show");
-    }, 2500);
+  function norm(v) {
+    return String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
   }
-  function empty(label) {
-    return (
-      '<div class="empty-state">Aucun ' +
-      label +
-      " publié dans cette ville pour le moment.</div>"
-    );
-  }
-  function productCards(items) {
-    return items.length
-      ? items
-          .map(function (x) {
-            return (
-              '<article class="listing-card"><div class="listing-image"><img src="' +
-              safe(x.image_url && !/produits\.webp$/.test(x.image_url) ? x.image_url : "assets/images/etal.jpg") +
-              '" alt="' +
-              safe(x.name) +
-              '" loading="lazy"></div><h3>' +
-              safe(x.name) +
-              "</h3><p>" +
-              safe(x.description) +
-              (x.price
-                ? " · " +
-                  Number(x.price).toLocaleString("fr-FR", {
-                    style: "currency",
-                    currency: "EUR",
-                  })
-                : "") +
-              "</p><small>" +
-              safe(x.shop) +
-              "</small></article>"
-            );
-          })
-          .join("")
-      : empty("produit");
-  }
-  function offerCards(items) {
-    return items.length
-      ? items
-          .map(function (x) {
-            return (
-              '<article class="offer-card"><small>' +
-              safe(x.shop) +
-              "</small><strong>" +
-              safe(
-                x.price
-                  ? Number(x.price).toLocaleString("fr-FR", {
-                      style: "currency",
-                      currency: "EUR",
-                    })
-                  : "Offre",
-              ) +
-              "</strong><h3>" +
-              safe(x.title) +
-              "</h3><p>" +
-              safe(x.description) +
-              "</p></article>"
-            );
-          })
-          .join("")
-      : empty("promotion");
-  }
-  function render() {
-    var info = cities[current],
-      products = [],
-      offers = [];
-    records.forEach(function (s) {
-      (s.products || []).forEach(function (p) {
-        products.push(Object.assign({ shop: info.name }, p));
-      });
-      (s.promotions || []).forEach(function (o) {
-        offers.push(Object.assign({ shop: info.name }, o));
-      });
-    });
-    $$("[data-city-name]").forEach(function (el) {
-      el.textContent = info.name;
-    });
-    $("#city-select").value = current;
-    $("#product-grid").innerHTML = productCards(products);
-    $("#offer-grid").innerHTML = offerCards(offers);
-    $$("[data-city]").forEach(function (el) {
-      el.classList.toggle("active", el.dataset.city === current);
-    });
-    localStorage.setItem("bonne-boucherie-city", current);
-  }
-  async function load(city, announce) {
-    current = city;
-    var res = [];
-    try {
-      var response = await fetch(
-        base + "/boucheries/data.php?city=" + encodeURIComponent(city),
-      );
-      if (response.ok) res = await response.json();
-    } catch (e) {
-      res = [];
-    }
-    records = Array.isArray(res) ? res : [];
-    render();
-    if (announce) toast("Résultats publiés pour " + cities[city].name);
-  }
-  async function boot() {
-    var response = await fetch(base + "/config/cities.json"),
-      config = await response.json();
-    cities = config.cities || config;
-    if (!cities[current]) current = "nice";
-    $("#city-select").innerHTML = Object.keys(cities)
-      .map(function (slug) {
-        return (
-          '<option value="' +
-          slug +
-          '">' +
-          safe(cities[slug].name) +
-          "</option>"
-        );
-      })
-      .join("");
-    $("#city-grid").innerHTML = Object.keys(cities)
-      .map(function (slug, i) {
-        return (
-          '<a class="city-card" data-city="' +
-          slug +
-          '" href="' +
-          base +
-          "/boucheries/" +
-          slug +
-          '"><img src="assets/images/' +
-          (i ? "artisan.jpg" : "loyalty-points-600.webp") +
-          '" alt=""><strong>' +
-          safe(cities[slug].name) +
-          "</strong><small>" +
-          cities[slug].postal_codes.length +
-          " codes postaux</small></a>"
-        );
-      })
-      .join("");
-    $("#city-select").addEventListener("change", function (e) {
-      load(e.target.value, true);
-    });
-    function categoryLinks() {
-      $$("[data-category-slug]").forEach(function (a) {
-        a.href = base + "/boucheries/" + current + "/" + a.dataset.categorySlug;
-      });
-    }
-    categoryLinks();
-    $("#city-select").addEventListener("change", categoryLinks);
-    await load(current, false);
-  }
-  $("#search-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var q = $("#search-input").value.trim(),
-      lower = q.toLowerCase(),
-      target = null,
-      postal = null;
-    Object.keys(cities).some(function (slug) {
-      var c = cities[slug];
-      if (slug === lower || c.name.toLowerCase() === lower) {
-        target = slug;
-        return true;
-      }
-      if (c.postal_codes.indexOf(q) >= 0) {
-        target = slug;
-        postal = q;
-        return true;
-      }
-      return false;
-    });
-    if (target) {
-      location.href =
-        base + "/boucheries/" + target + (postal ? "/" + postal : "");
-      return;
-    }
-    location.href = base + "/boucheries/?q=" + encodeURIComponent(q);
+  var INDEX = (window.SEARCH_INDEX || []).map(function (s) {
+    s.hay = norm([s.n, s.c, s.p, s.a, s.k, s.x].join(" "));
+    s.nn = norm(s.n);
+    return s;
   });
-  var menu = $(".menu-button");
-  menu.addEventListener("click", function () {
+  var CATS = [
+    ["boucherie-halal", "Boucheries halal", "halal"],
+    ["boucherie-traditionnelle", "Boucheries traditionnelles", "traditionnelle"],
+    ["charcuterie", "Charcuteries", "charcuterie"],
+    ["volailles", "Volailles", "volaille"]
+  ];
+
+  /* ---------- suggestions ---------- */
+  function suggestions(q) {
+    var words = norm(q).split(" ").filter(Boolean);
+    if (!words.length) return [];
+    var shops = INDEX.filter(function (s) {
+      return words.every(function (w) { return s.hay.indexOf(w) > -1; });
+    }).sort(function (a, b) {
+      return (b.nn.indexOf(words[0]) === 0) - (a.nn.indexOf(words[0]) === 0) || a.n.localeCompare(b.n);
+    });
+    var cities = {}, postals = {};
+    INDEX.forEach(function (s) {
+      var cn = norm(s.c);
+      if (words.every(function (w) { return cn.indexOf(w) > -1; })) (cities[s.cs] = cities[s.cs] || { name: s.c, slug: s.cs, n: 0 }).n++;
+      if (s.p && words.length === 1 && s.p.indexOf(words[0]) === 0) (postals[s.p] = postals[s.p] || { code: s.p, city: s.c, slug: s.cs, n: 0 }).n++;
+    });
+    var out = [];
+    shops.slice(0, 6).forEach(function (s) {
+      out.push({ group: "Boucheries", url: s.u, html:
+        '<span class="sg-thumb">' + (s.i ? '<img src="' + esc(s.i) + '" alt="">' : esc(s.n.charAt(0))) + '</span>' +
+        '<span class="sg-text"><b>' + mark(s.n, words) + '</b><small>' + esc(s.k) + ' · ' + mark([s.a, s.p + " " + s.c].filter(Boolean).join(", "), words) + "</small></span>" });
+    });
+    Object.keys(cities).forEach(function (k) {
+      var c = cities[k];
+      out.push({ group: "Villes", url: "/boucheries/" + c.slug, html: '<span class="sg-icon">⌖</span><span class="sg-text"><b>Boucheries à ' + mark(c.name, words) + "</b><small>" + c.n + " boucherie" + (c.n > 1 ? "s" : "") + "</small></span>" });
+    });
+    Object.keys(postals).forEach(function (k) {
+      var p = postals[k];
+      out.push({ group: "Codes postaux", url: "/boucheries/" + p.slug + "/" + p.code, html: '<span class="sg-icon">#</span><span class="sg-text"><b>' + mark(p.code, words) + " " + esc(p.city) + "</b><small>" + p.n + " boucherie" + (p.n > 1 ? "s" : "") + "</small></span>" });
+    });
+    CATS.forEach(function (c) {
+      if (!words.every(function (w) { return norm(c[1]).indexOf(w) > -1 || c[2].indexOf(w) > -1; })) return;
+      var n = INDEX.filter(function (s) { return s.hay.indexOf(c[2]) > -1; }).length;
+      if (n) out.push({ group: "Catégories", url: "/boucheries/?categorie=" + c[0], html: '<span class="sg-icon">✦</span><span class="sg-text"><b>' + esc(c[1]) + "</b><small>" + n + " boucherie" + (n > 1 ? "s" : "") + "</small></span>" });
+    });
+    return out;
+  }
+  function mark(text, words) {
+    var t = esc(text);
+    words.forEach(function (w) {
+      if (w.length < 2) return;
+      var src = norm(text), i = src.indexOf(w);
+      if (i < 0 || src.length !== String(text).length) return;
+      var raw = String(text).substr(i, w.length);
+      t = t.replace(esc(raw), "<mark>" + esc(raw) + "</mark>");
+    });
+    return t;
+  }
+
+  qsa("[data-search]").forEach(function (form) {
+    var input = qs("[data-search-input]", form), box = qs("[data-search-suggest]", form), items = [], active = -1;
+    function close() { box.hidden = true; active = -1; input.setAttribute("aria-expanded", "false"); }
+    function render() {
+      var q = input.value.trim();
+      items = suggestions(q);
+      if (!q) { close(); return; }
+      var html = "", last = "";
+      items.forEach(function (it, i) {
+        if (it.group !== last) { html += '<div class="sg-group">' + it.group + "</div>"; last = it.group; }
+        html += '<a class="sg-item" role="option" id="' + input.id + "-o" + i + '" href="' + esc(it.url) + '">' + it.html + "</a>";
+      });
+      html += '<a class="sg-all" href="/boucheries/?q=' + encodeURIComponent(q) + '">Voir tous les résultats pour « ' + esc(q) + " » →</a>";
+      if (!items.length) html = '<div class="sg-empty">Aucune boucherie ne correspond à « ' + esc(q) + " ».</div>" + html;
+      box.innerHTML = html;
+      box.hidden = false;
+      active = -1;
+      input.setAttribute("aria-expanded", "true");
+    }
+    function move(d) {
+      var links = qsa(".sg-item,.sg-all", box);
+      if (!links.length) return;
+      active = (active + d + links.length) % links.length;
+      links.forEach(function (l, i) { l.classList.toggle("is-active", i === active); });
+      input.setAttribute("aria-activedescendant", links[active].id || "");
+      links[active].scrollIntoView({ block: "nearest" });
+    }
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    box.setAttribute("role", "listbox");
+    input.addEventListener("input", render);
+    input.addEventListener("focus", function () { if (input.value.trim()) render(); });
+    input.addEventListener("keydown", function (e) {
+      if (box.hidden) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+      else if (e.key === "Escape") close();
+      else if (e.key === "Enter" && active > -1) { e.preventDefault(); location.href = qsa(".sg-item,.sg-all", box)[active].href; }
+    });
+    form.addEventListener("submit", function (e) {
+      var q = input.value.trim();
+      if (!q) { e.preventDefault(); input.focus(); return; }
+      // exact city or postal code → go straight to its page
+      var nq = norm(q), hit = INDEX.filter(function (s) { return norm(s.c) === nq || s.p === q || s.nn === nq; })[0];
+      if (hit) { e.preventDefault(); location.href = hit.nn === nq ? hit.u : s2url(hit, q); }
+    });
+    function s2url(s, q) { return s.p === q ? "/boucheries/" + s.cs + "/" + s.p : "/boucheries/" + s.cs; }
+    document.addEventListener("click", function (e) { if (!form.contains(e.target)) close(); });
+  });
+
+  /* ---------- city filter on the butcher grid ---------- */
+  qsa("[data-city-filter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var city = b.dataset.cityFilter;
+      qsa("[data-city-filter]").forEach(function (x) { x.classList.toggle("is-active", x === b); x.setAttribute("aria-selected", String(x === b)); });
+      qsa("#shop-grid .shop-card").forEach(function (c) { c.hidden = !!city && c.dataset.city !== city; });
+    });
+  });
+
+  /* ---------- menu + footer year ---------- */
+  var menu = qs(".menu-button");
+  if (menu) menu.addEventListener("click", function () {
     var open = document.body.classList.toggle("menu-open");
     menu.setAttribute("aria-expanded", String(open));
   });
-  $$(".mobile-nav a").forEach(function (a) {
-    a.addEventListener("click", function () {
-      document.body.classList.remove("menu-open");
-    });
-  });
-  $("#year").textContent = new Date().getFullYear();
-  boot().catch(function () {
-    toast("Impossible de charger les données locales");
-  });
+  qsa(".mobile-nav a").forEach(function (a) { a.addEventListener("click", function () { document.body.classList.remove("menu-open"); }); });
+  var year = qs("#year");
+  if (year) year.textContent = new Date().getFullYear();
 })();

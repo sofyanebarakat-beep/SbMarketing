@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/directory.php';
 header('Content-Type: application/xml; charset=UTF-8');
-$records = directory_data(); $cities = cities_config(); $urls = [[SITE_URL . '/', date('Y-m-d', (int) filemtime(__DIR__ . '/index.html'))]];
+$records = directory_data(); $cities = cities_config(); $urls = [[SITE_URL . '/', date('Y-m-d', (int) filemtime(__DIR__ . '/index.php'))]];
 foreach ($cities as $slug => $city) {
     $cityRecords = array_values(array_filter($records, static fn(array $r): bool => ($r['city_slug'] ?? '') === $slug));
     if (!$cityRecords) continue;

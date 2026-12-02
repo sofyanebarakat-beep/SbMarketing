@@ -18,3 +18,36 @@ body{font-size:15px;letter-spacing:-.005em}.topbar{height:74px;border-bottom:0;b
 .seo-faq .section-title p{max-width:780px;line-height:1.7}.seo-faq .section-title a{color:var(--red);font-weight:600}
 .faq-list{max-width:860px;display:grid;gap:10px}.faq-list details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:#fff}
 .faq-list summary{cursor:pointer;font-weight:700;list-style-position:outside}.faq-list p{margin:10px 0 0;color:var(--muted);line-height:1.65}.faq-list a{color:var(--red)}
+
+/* ---- Header search + live suggestions ---- */
+.header-search{position:relative;width:min(300px,28vw)}
+.header-search input{width:100%;box-sizing:border-box;border:1px solid #dcdcd8;border-radius:99px;padding:.62rem 1rem .62rem 2.3rem;font:inherit;font-size:.86rem;background:#f6f6f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23666' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat .85rem center;outline:0}
+.header-search input:focus{background-color:#fff;border-color:var(--red)}
+.main-search{position:relative}
+.search-suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #e3e3e0;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.14);padding:8px;max-height:min(70vh,520px);overflow:auto;text-align:left}
+.header-search .search-suggest{width:420px;left:auto;right:0}
+.sg-group{padding:8px 10px 4px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#999}
+.sg-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}
+.sg-item:hover,.sg-item.is-active,.sg-all.is-active{background:#f6f2f2}
+.sg-thumb,.sg-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#f1e3e5;color:var(--red);font-weight:800;overflow:hidden}
+.sg-thumb img{width:100%;height:100%;object-fit:cover}
+.sg-text{display:flex;flex-direction:column;min-width:0}.sg-text b{font-size:.92rem}.sg-text small{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-item mark{background:#ffe2a8;color:inherit;border-radius:3px;padding:0 1px}
+.sg-all{display:block;margin-top:6px;padding:10px;border-top:1px solid #eee;color:var(--red);font-weight:700;font-size:.85rem;text-decoration:none;border-radius:10px}
+.sg-empty{padding:12px 10px;color:var(--muted);font-size:.88rem}
+.search-hint{text-align:center;margin:14px 0 0;color:var(--muted);font-size:.86rem}.search-hint a{color:var(--ink);font-weight:700;margin:0 .35rem;text-decoration:none;border-bottom:1px solid var(--line)}
+
+/* ---- Butchers by city ---- */
+.city-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.city-chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.5rem .95rem;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.city-chips button span{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;border-radius:99px;background:#f1f1ef;font-size:.72rem}
+.city-chips button.is-active{background:var(--ink);color:#fff;border-color:var(--ink)}.city-chips button.is-active span{background:#ffffff26}
+.shop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:2rem}
+.shop-card{color:inherit;text-decoration:none;min-width:0}
+.shop-card[hidden]{display:none}
+.shop-photo{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#eee}
+.shop-photo img{width:100%;height:100%;object-fit:cover;transition:.35s}.shop-card:hover .shop-photo img:first-child{transform:scale(1.04)}
+.shop-logo{position:absolute;left:10px;bottom:10px;width:48px!important;height:48px!important;border-radius:50%;border:2px solid #fff;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.shop-card h3{font-size:1.02rem;margin:.55rem 0 .2rem}.shop-card p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.45}.shop-card small{display:block;margin-top:.3rem;font-weight:700;font-size:.8rem}
+@media(max-width:980px){.shop-grid{grid-template-columns:repeat(2,1fr)}.header-search{display:none}}
+@media(max-width:560px){.shop-grid{grid-template-columns:1fr}}
