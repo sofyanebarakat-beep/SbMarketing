@@ -697,6 +697,7 @@ export interface CustomEmailInput {
   contactName?: string;
   language: "fr" | "en";
   subject: string;
+  preheader?: string;
   body: string;
   ctaLabel?: string;
   ctaUrl?: string;
@@ -723,7 +724,7 @@ export function renderCustomEmail(input: CustomEmailInput): { subject: string; h
   const html = renderShell({
     lang,
     eyebrow: SHELL_COPY[lang].customEyebrow,
-    preheader: input.subject,
+    preheader: input.preheader?.trim() || input.subject,
     bodyHtml,
     branding: input.branding,
     unsubscribeUrl: input.unsubscribeUrl,
