@@ -10,7 +10,7 @@
     return r.data;
   }
   function overlay(html){var o=document.createElement('div');o.className='am-overlay';o.innerHTML=html;document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-am-close],[data-am-cancel]'))o.remove()});return o}
-  function busy(btn,text){btn.dataset.label=btn.dataset.label||btn.textContent;btn.disabled=!!text;btn.textContent=text||btn.dataset.label}
+  function busy(btn,text){if(btn.classList.contains('ac-action')){btn.disabled=!!text;btn.setAttribute('aria-busy',text?'true':'false');return}btn.dataset.label=btn.dataset.label||btn.textContent;btn.disabled=!!text;btn.textContent=text||btn.dataset.label}
 
   function addClient(){
     var o=overlay('<form class="am-dialog" data-add-client-form><header><div><small>Nouveau client</small><h2>Ajouter une boucherie</h2></div><button data-am-close type="button" aria-label="Fermer">×</button></header>'+
@@ -33,8 +33,20 @@
     var id=btn.dataset.sendAccess,name=(ctx().shops[id]||{}).business_name||'ce client';
     if(!confirm('Envoyer un lien d’accès direct (valable 7 jours) à '+name+' ?'))return;
     busy(btn,'Envoi…');
-    try{var r=await call({action:'send_access',butcher_id:id});ctx().note('Lien d’accès envoyé à '+r.to+'.');busy(btn);btn.textContent='✓ Envoyé'}
+    try{var r=await call({action:'send_access',butcher_id:id});ctx().note('Lien d’accès envoyé à '+r.to+'.');busy(btn)}
     catch(x){ctx().note('Erreur : '+x.message,true);busy(btn)}
+  }
+
+  async function deleteClient(btn){
+    var id=btn.dataset.deleteClient,shop=ctx().shops[id]||{},name=shop.business_name||'cette boucherie';
+    if(!confirm('Supprimer définitivement « '+name+' » ?\n\nLe compte, toutes ses données et tous ses fichiers seront supprimés. Cette action est irréversible.'))return;
+    busy(btn,'Suppression…');
+    try{
+      await call({action:'delete_client',butcher_id:id});
+      delete ctx().shops[id];
+      ctx().note('Boucherie et données associées supprimées.');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }catch(x){ctx().note('Erreur : '+x.message,true);busy(btn)}
   }
 
   async function openDashboard(btn){
@@ -132,6 +144,7 @@
     else if(b.dataset.editLogo){e.preventDefault();e.stopPropagation();editLogo(b)}
     else if(b.dataset.openDashboard){e.preventDefault();e.stopPropagation();openDashboard(b)}
     else if(b.dataset.sendAccess){e.preventDefault();e.stopPropagation();sendAccess(b)}
+    else if(b.dataset.deleteClient){e.preventDefault();e.stopPropagation();deleteClient(b)}
     else if('sendReport' in b.dataset){e.preventDefault();e.stopPropagation();sendReport(b)}
   },true);
 })();

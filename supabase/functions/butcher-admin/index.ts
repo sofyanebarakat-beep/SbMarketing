@@ -1,5 +1,6 @@
 // Les Artisans Bouchers — super admin actions that need the service role:
 //   create_client  : create a butcher account (no password) + profile, optionally e-mail the access link
+//   delete_client  : permanently delete a butcher account, its linked data and uploaded files
 //   send_access    : e-mail a one-click dashboard access link
 //   send_report    : e-mail the monthly analytics report with a one-click link to the dashboard
 //   open_dashboard : one-time magic-link token so the admin can open a client's dashboard as that client
@@ -67,6 +68,22 @@ async function loadButcher(admin: SupabaseClient, id: string) {
   if (uerr || !u?.user?.email) throw new Error("Compte introuvable");
   if (u.user.email.toLowerCase() === ADMIN_EMAIL) throw new Error("Impossible d’envoyer un lien d’accès au compte administrateur");
   return { ...profile, email: u.user.email };
+}
+
+async function listStorageFiles(admin: SupabaseClient, folder: string): Promise<string[]> {
+  const paths: string[] = [];
+  for (let offset = 0;; offset += 100) {
+    const { data, error } = await admin.storage.from("butcher-media").list(folder, { limit: 100, offset });
+    if (error) throw error;
+    const entries = data || [];
+    for (const entry of entries) {
+      const path = `${folder}/${entry.name}`;
+      if (entry.id) paths.push(path);
+      else paths.push(...await listStorageFiles(admin, path));
+    }
+    if (entries.length < 100) break;
+  }
+  return paths;
 }
 
 function accessEmail(b: { business_name: string; contact_name?: string | null }, url: string, welcome: boolean) {
@@ -223,6 +240,20 @@ Deno.serve(async (req) => {
       if (gerr || !gen?.properties?.hashed_token) throw gerr || new Error("Lien de connexion impossible");
       console.log(JSON.stringify({ event: "admin_open_dashboard", admin: who.user.email, butcher_id: b.id, at: new Date().toISOString() }));
       return json({ ok: true, token_hash: gen.properties.hashed_token, business_name: b.business_name });
+    }
+
+    if (body.action === "delete_client") {
+      const b = await loadButcher(admin, clean(body.butcher_id, 40));
+      if (b.email.toLowerCase() === ADMIN_EMAIL) return json({ error: "Impossible de supprimer le compte administrateur" }, 400);
+      const files = await listStorageFiles(admin, b.id);
+      for (let i = 0; i < files.length; i += 100) {
+        const { error: storageError } = await admin.storage.from("butcher-media").remove(files.slice(i, i + 100));
+        if (storageError) throw storageError;
+      }
+      const { error } = await admin.auth.admin.deleteUser(b.id);
+      if (error) throw error;
+      console.log(JSON.stringify({ event: "admin_delete_client", admin: who.user.email, butcher_id: b.id, files_deleted: files.length, at: new Date().toISOString() }));
+      return json({ ok: true, files_deleted: files.length });
     }
 
     if (body.action === "send_custom") {
