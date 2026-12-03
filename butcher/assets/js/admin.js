@@ -34,6 +34,7 @@
     marketing:{label:'Marketing',custom:true},
     suivi:{label:'Suivi e-mails',custom:true},
     templates:{label:'Templates',custom:true},
+    fidelite:{label:'Carte de fidélité · Réglages',custom:true},
     boucheries:{label:'Boucheries',table:'butcher_profiles',load:async function(){await loadShops();return Object.values(shops)},cols:[
       ['Logo',function(r){return '<div class="ac-logo-cell">'+(r.logo_url?'<img src="'+esc(r.logo_url)+'" alt="">':'<span>'+esc((r.business_name||'?').charAt(0).toUpperCase())+'</span>')+'<button type="button" class="am-link" data-edit-logo="'+r.id+'">'+(r.logo_url?'Changer':'Ajouter')+'</button></div>'},function(r){return r.logo_url?'oui':''}],
       ['Fiche SEO',function(r){var sc=window.ButcherProfileScore?window.ButcherProfileScore(r):{pct:0};return '<div class="ac-seo-cell"><b class="'+(sc.pct>=80?'good':sc.pct>=50?'mid':'')+'">'+sc.pct+'%</b><button type="button" class="am-link" data-edit-profile="'+r.id+'">✎ Fiche complète</button></div>'},function(r){return window.ButcherProfileScore?window.ButcherProfileScore(r).pct:0}],
@@ -116,6 +117,7 @@
       if(!Object.keys(shops).length)await loadShops();
       if(t.overview){renderOverview();return}
       if(t.custom){
+        if(tab==='fidelite'){await renderLoyaltySettings();return}
         if(tab==='marketing'){for(var mw=0;!window.ButcherAdminMarketing&&mw<100;mw++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminMarketing){await window.ButcherAdminMarketing.show();return}}
         if(tab==='suivi'){for(var tw=0;!window.ButcherAdminTracking&&tw<100;tw++)await new Promise(function(r){setTimeout(r,50)});if(window.ButcherAdminTracking){await window.ButcherAdminTracking.show();return}}
         if(tab==='templates'){renderSiteTemplate();return}
@@ -130,6 +132,13 @@
   }
   function renderSiteTemplate(){
     body.innerHTML='<section class="ad-template"><header><div><small>Template actif</small><h2>Les Artisans Bouchers</h2><p>Template importé depuis le fichier Webflow et proposé à tous les clients dans « Mon site internet ».</p></div><div><a class="ad-btn" href="/dashboard/site-internet" target="_blank" rel="noopener">Ouvrir sur le dashboard administrateur</a><a href="/templates/artisans-bouchers/index.html" target="_blank" rel="noopener">Ouvrir le site complet</a></div></header><div class="ad-template-details"><article><small>Fichier importé</small><b>zaisop.webflow.io.zip</b></article><article><small>Statut</small><b class="is-active">● Actif</b></article><article><small>Pages</small><b>45 pages reliées</b></article><article><small>Langue</small><b>Français</b></article><article><small>Prix</small><b>Euros (€)</b></article><article><small>Emplacement client</small><b>/dashboard/site-internet</b></article></div><div class="ad-template-note"><b>Contenu du template</b><span>Accueil, à propos, produits, catégories, services, équipe, actualités, contact, pages pratiques et aperçu vidéo.</span></div><iframe src="/templates/artisans-bouchers/index.html" title="Aperçu du template Les Artisans Bouchers" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe></section>';
+  }
+  async function renderLoyaltySettings(){
+    var programmes=await q(db.from('loyalty_programs').select('*').order('created_at',{ascending:false}));
+    if(!programmes.length){body.innerHTML='<p class="ad-empty">Aucun programme de fidélité n’a encore été configuré.</p>';return}
+    var versions=await q(db.from('loyalty_program_versions').select('*').order('version_number',{ascending:false})),latest={};
+    versions.forEach(function(v){if(!latest[v.program_id])latest[v.program_id]=v});
+    body.innerHTML='<section class="ad-loyalty-settings"><header><div><small>Configuration réservée au superadmin</small><h2>Sécurité et validation des cartes</h2><p>Ces paramètres sont masqués aux bouchers et n’affectent jamais leur QR code.</p></div></header><div class="ad-loyalty-grid">'+programmes.map(function(p){var v=latest[p.id]||{};return '<form data-loyalty-settings="'+p.id+'"><div class="ad-loyalty-card-head"><div><small>Boucherie</small><h3>'+esc(shop(p.establishment_id))+'</h3><span>'+esc(p.name)+'</span></div>'+pill(p.status,PROGRAM)+'</div><div class="ad-loyalty-reward"><b>'+esc(v.reward_description||'Récompense non configurée')+'</b><span>'+(v.points_required?esc(v.points_required)+' points nécessaires':'')+'</span></div><div class="ad-loyalty-fields"><label>Mode de validation<select name="validation_mode"><option value="automatic"'+(p.validation_mode==='automatic'?' selected':'')+'>Automatique au scan</option><option value="merchant_approval"'+(p.validation_mode==='merchant_approval'?' selected':'')+'>Validation en caisse</option></select></label><label>Zone de validation<input name="geofence_radius" type="number" min="50" max="2000" step="10" value="'+esc(p.geofence_radius)+'"><span>mètres</span></label><label>Précision GPS maximale<input name="location_accuracy_threshold" type="number" min="20" max="2000" step="10" value="'+esc(p.location_accuracy_threshold)+'"><span>mètres</span></label><label>Statut<select name="status"><option value="configuring"'+(p.status==='configuring'||p.status==='not_activated'?' selected':'')+'>En configuration</option><option value="active"'+(p.status==='active'?' selected':'')+'>Actif</option><option value="suspended"'+(p.status==='suspended'?' selected':'')+'>Suspendu</option></select></label></div><footer><small>Fuseau horaire : '+esc(p.timezone||'Europe/Paris')+'</small><button type="submit" class="ad-btn">Enregistrer</button></footer></form>'}).join('')+'</div></section>';
   }
   function filtered(){var s=search.value.trim().toLowerCase();if(!s)return rows;var cols=TABS[current].cols;return rows.filter(function(r){return cols.some(function(c){return String(c[2](r)==null?'':c[2](r)).toLowerCase().indexOf(s)>-1})})}
   function renderTable(){
@@ -150,6 +159,12 @@
       if(el.dataset.publish){var id=el.dataset.publish;await q(db.from('butcher_profiles').update({published:el.checked}).eq('id',id).select('id'));shops[id].published=el.checked;el.nextElementSibling.textContent=el.checked?'Publiée':'Masquée';note(el.checked?'Fiche publiée.':'Fiche masquée.');return}
       if(el.dataset.update){var table=TABS[current].table,row={};row[el.dataset.update]=el.value;var res=await q(db.from(table).update(row).eq('id',el.dataset.id).select('id'));if(!res.length)throw new Error('modification refusée');rows.forEach(function(r){if(r.id===el.dataset.id)r[el.dataset.update]=el.value});note('Statut mis à jour.')}
     }catch(err){note('Erreur : '+(err.message||err),true);if(el.type==='checkbox')el.checked=!el.checked}
+  });
+  body.addEventListener('submit',async function(e){
+    var form=e.target;if(!form.dataset.loyaltySettings)return;e.preventDefault();var button=form.querySelector('[type=submit]'),data=new FormData(form);button.disabled=true;button.textContent='Enregistrement…';
+    try{await q(db.rpc('admin_update_loyalty_settings',{p_program_id:form.dataset.loyaltySettings,p_validation_mode:data.get('validation_mode'),p_geofence_radius:Number(data.get('geofence_radius')),p_location_accuracy_threshold:Number(data.get('location_accuracy_threshold')),p_status:data.get('status')}));note('Réglages de fidélité enregistrés.');button.textContent='Enregistré ✓'}
+    catch(err){note('Erreur : '+(err.message||err),true);button.textContent='Réessayer'}
+    finally{button.disabled=false;setTimeout(function(){if(button.textContent==='Enregistré ✓')button.textContent='Enregistrer'},1800)}
   });
   search.addEventListener('input',function(){if(TABS[current].cols)renderTable()});
   $('[data-ad-export]').addEventListener('click',exportCsv);
