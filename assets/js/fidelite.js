@@ -55,7 +55,6 @@
       if(r.error)throw r.error;
       setMember(r.data.member_token);try{localStorage.removeItem(draftKey)}catch(e){}
       setStatus('');showCard(r.data,{isNew:r.data.is_new});
-      if(r.data.is_new)sendWelcome(r.data.member_token,d.email);
       window.scrollTo({top:0,behavior:'smooth'});
     }catch(error){setStatus(errorText(error),'error')}finally{button.disabled=false}
   });
