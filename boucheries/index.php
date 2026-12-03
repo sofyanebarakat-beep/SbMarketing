@@ -93,9 +93,18 @@ if ($shop) {
     $schema[] = $local;
     $faq = array_values(array_filter($shop['faq'] ?? [], static fn($x) => !empty($x['q']) && !empty($x['a'])));
     if ($faq) $schema[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(static fn($x) => ['@type' => 'Question', 'name' => $x['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x['a']]], $faq)];
+    // Google requires 'offers' (or review/aggregateRating) on a Product: only priced products are marked up.
+    // Products without a price stay visible on the page but are not sent as Product structured data.
     foreach (($shop['products'] ?? []) as $product) {
-        $item = ['@type' => 'Product', 'name' => $product['name'], 'description' => $product['description'] ?: null, 'brand' => ['@type' => 'Brand', 'name' => $shop['business_name']]];
-        if (!empty($product['price'])) $item['offers'] = ['@type' => 'Offer', 'priceCurrency' => 'EUR', 'price' => (string) $product['price'], 'availability' => 'https://schema.org/InStock', 'url' => canonical($path)];
+        if (!isset($product['price']) || !is_numeric($product['price']) || (float) $product['price'] <= 0) continue;
+        $item = [
+            '@type' => 'Product',
+            'name' => $product['name'],
+            'description' => ($product['description'] ?? '') ?: null,
+            'image' => real_img($product['image_url'] ?? null),
+            'brand' => ['@type' => 'Brand', 'name' => $shop['business_name']],
+            'offers' => ['@type' => 'Offer', 'priceCurrency' => 'EUR', 'price' => number_format((float) $product['price'], 2, '.', ''), 'availability' => 'https://schema.org/InStock', 'url' => canonical($path), 'seller' => ['@id' => canonical($path) . '#business']],
+        ];
         $schema[] = array_filter($item, static fn($v): bool => $v !== null);
     }
 } elseif ($records) {
