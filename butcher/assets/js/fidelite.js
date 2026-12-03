@@ -5,7 +5,7 @@
   var client=window.supabase.createClient(config.url,config.key,{auth:{persistSession:false}}),
       form=document.querySelector('[data-enrolment-form]'),status=document.querySelector('[data-form-status]'),
       registration=document.querySelector('[data-registration]'),member=document.querySelector('[data-member]'),
-      memberKey='butcher-loyalty-member-'+token,draftKey='butcher-loyalty-enrolment-'+token;
+      memberKey='butcher-loyalty-member-'+token,draftKey='butcher-loyalty-enrolment-'+token,walletAvailability={apple:false,google:false};
 
   function setStatus(message,type){status.textContent=message||'';status.className='form-status '+(type||'')}
   function getMember(){try{return localStorage.getItem(memberKey)}catch(e){return null}}
@@ -33,7 +33,12 @@
     else{title.textContent='Bonjour '+name+' !';msg.textContent='Voici votre carte de fidélité.'}
     icon.classList.add('is-pop');
     member.querySelector('[data-member-reward]').hidden=!(rewards>0);
+    updateWallet();
   }
+
+  function updateWallet(){var box=member.querySelector('[data-member-wallet]');if(!box)return;box.hidden=!(walletAvailability.apple||walletAvailability.google);['apple','google'].forEach(function(kind){var b=box.querySelector('[data-wallet="'+kind+'"]');if(b)b.hidden=!walletAvailability[kind]})}
+  async function walletAction(kind){var box=member.querySelector('[data-member-wallet]'),out=box.querySelector('[data-wallet-status]'),button=box.querySelector('[data-wallet="'+kind+'"]'),memberToken=getMember()||cookieMember();if(!memberToken)return;button.disabled=true;out.textContent='Préparation de votre carte…';try{var r=await client.functions.invoke('butcher-wallet',{body:{action:kind,public_token:token,member_token:memberToken}});if(r.error)throw r.error;if(!r.data||!r.data.url)throw new Error('Lien indisponible');window.location.href=r.data.url}catch(e){out.textContent='Impossible de préparer la carte Wallet pour le moment.';button.disabled=false}}
+  member.querySelectorAll('[data-wallet]').forEach(function(button){button.addEventListener('click',function(){walletAction(button.dataset.wallet)})});
 
   function sendWelcome(memberToken,email){
     var mail=member.querySelector('[data-member-mail]');
@@ -60,6 +65,7 @@
   });
 
   async function start(){
+    client.functions.invoke('butcher-wallet',{body:{action:'status'}}).then(function(r){if(!r.error&&r.data){walletAvailability=r.data;updateWallet()}}).catch(function(){});
     // link from the welcome e-mail: show the card on this device without adding a point
     var params=new URLSearchParams(location.search),fromMail=params.get('m');
     if(fromMail&&/^[a-f0-9]{48}$/.test(fromMail)){setMember(fromMail);history.replaceState(null,'',location.pathname);
