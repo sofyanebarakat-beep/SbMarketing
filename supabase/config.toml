@@ -418,7 +418,3 @@ verify_jwt = false
 # Public scheduler target: processes only pre-authorized, consent-checked loyalty messages.
 [functions.butcher-loyalty-automation]
 verify_jwt = false
-
-# Public pass issuer; validates the secret membership token before creating a pass.
-[functions.butcher-wallet]
-verify_jwt = false

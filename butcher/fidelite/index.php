@@ -46,8 +46,7 @@ $isAvailable = $programme['status'] !== 'unavailable';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/fidelite.css?v=3">
-  <link rel="stylesheet" href="/assets/css/fidelite-wallet.css?v=1">
+  <link rel="stylesheet" href="/assets/css/fidelite.css?v=2">
 </head>
 <body data-public-token="<?= e($token) ?>">
   <main class="public-loyalty">
@@ -86,7 +85,6 @@ $isAvailable = $programme['status'] !== 'unavailable';
           <h2 data-member-title>Votre carte est prête</h2>
           <p data-member-message></p>
           <div class="member-reward" data-member-reward hidden><span>🎁</span><div><b>Récompense disponible</b><small>Présentez cet écran en caisse pour en profiter.</small></div></div>
-          <section class="member-wallet" data-member-wallet hidden><b>Gardez votre carte dans votre téléphone</b><p>Vos points et votre récompense restent accessibles depuis votre Wallet.</p><div><button type="button" data-wallet="apple" hidden>▣ Ajouter à Apple Wallet</button><button type="button" data-wallet="google" hidden>▰ Ajouter à Google Wallet</button></div><small data-wallet-status></small></section>
           <p class="member-mail" data-member-mail hidden></p>
           <div class="member-next"><b>À votre prochaine visite</b><p>Rien à installer&nbsp;: scannez le QR code en caisse et votre point est ajouté automatiquement (un point par jour).</p></div>
         </div>
@@ -97,7 +95,7 @@ $isAvailable = $programme['status'] !== 'unavailable';
   <?php if ($isAvailable): ?>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/supabase-config.js?v=4"></script>
-  <script defer src="/assets/js/fidelite.js?v=4"></script>
+  <script defer src="/assets/js/fidelite.js?v=3"></script>
   <?php endif; ?>
 </body>
 </html>
