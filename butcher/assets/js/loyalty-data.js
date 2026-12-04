@@ -25,7 +25,7 @@
   function stat(label,value,hint,tone){return'<article class="ld-stat'+(tone?' ld-stat--'+tone:'')+'"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong>'+(hint?'<span>'+esc(hint)+'</span>':'')+'</article>'}
   function badge(status){var map={approved:['Validé','ok'],pending:['En attente','wait'],rejected:['Refusé','ko'],available:['À utiliser','wait'],redeemed:['Utilisée','ok'],expired:['Expirée','ko'],cancelled:['Annulée','ko']},b=map[status]||[status,''];return'<span class="ld-badge ld-badge--'+b[1]+'">'+esc(b[0])+'</span>'}
   function empty(icon,title,text){return'<div class="ld-empty"><span>'+icon+'</span><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p></div>'}
-  function route(){var m=location.pathname.match(/\/dashboard\/carte-fidelite\/(clients|passages|recompenses)\/?$/);return m?m[1]:null}
+  function route(){var m=location.pathname.match(/\/dashboard\/carte-fidelite\/(clients|actions|passages|recompenses)\/?$/);return m?m[1]:null}
 
   /* ---------- data ---------- */
   function demoData(){
@@ -43,10 +43,20 @@
     var r=await client.rpc('get_my_loyalty_overview');if(r.error)throw r.error;
     demo=false;data=r.data||{programme:null};data.members=data.members||[];data.visits=data.visits||[];data.rewards=data.rewards||[];data.stats=data.stats||{};loadedAt=Date.now();return data}
 
-  function updateNavCounts(){if(!data||!data.stats)return;[].forEach.call(document.querySelectorAll('[data-nav-count]'),function(b){var n=Number(data.stats[b.dataset.navCount]||0);b.textContent=n;b.hidden=!n})}
+  function updateNavCounts(){if(!data||!data.stats)return;var req=(data.programme&&data.programme.points_required)||10,near=(data.members||[]).filter(function(m){return m.points_balance===req-1&&!m.rewards_available}).length,rejected=(data.visits||[]).filter(function(v){return v.status==='rejected'}).length;data.stats.actions=Number(data.stats.pending_visits||0)+Number(data.stats.rewards_available||0)+near+rejected;[].forEach.call(document.querySelectorAll('[data-nav-count]'),function(b){var n=Number(data.stats[b.dataset.navCount]||0);b.textContent=n;b.hidden=!n})}
 
   /* ---------- views ---------- */
-  var titles={clients:['Clients inscrits','Toutes les personnes qui ont créé leur carte en scannant votre QR code.'],passages:['Passages','Chaque scan en caisse qui donne (ou demande) un point de fidélité.'],recompenses:['Récompenses','Les récompenses débloquées par vos clients et leur utilisation.']};
+  var titles={clients:['Clients inscrits','Toutes les personnes qui ont créé leur carte en scannant votre QR code.'],actions:['Actions','Tout ce qui demande votre attention, réuni au même endroit.'],passages:['Actions','Tout ce qui demande votre attention, réuni au même endroit.'],recompenses:['Actions','Tout ce qui demande votre attention, réuni au même endroit.']};
+
+  function renderActions(){
+    var s=data.stats,req=(data.programme&&data.programme.points_required)||10,pending=data.visits.filter(function(v){return v.status==='pending'}),available=data.rewards.filter(function(r){return r.status==='available'}),suspicious=data.visits.filter(function(v){return v.status==='rejected'}),near=data.members.filter(function(m){return m.points_balance===req-1&&!m.rewards_available}),items=[];
+    statsEl.innerHTML=stat('À traiter',pending.length+available.length,'actions en caisse','red')+stat('Passages en attente',pending.length,'à valider')+stat('Récompenses',available.length,'à utiliser')+stat('Presque récompensés',near.length,'à 1 visite du cadeau');toolbar.innerHTML='';current=[];
+    pending.forEach(function(v){items.push('<article class="ld-action-item"><span class="ld-action-icon">✓</span><div class="ld-action-copy"><b>Passage à valider · '+esc(name(v))+'</b><small>'+dt(v.requested_at)+' · Validation en caisse</small></div><button type="button" class="ld-btn ld-btn--ok" data-approve="'+esc(v.id)+'">Valider</button></article>')});
+    available.forEach(function(r){items.push('<article class="ld-action-item"><span class="ld-action-icon">🎁</span><div class="ld-action-copy"><b>Récompense à utiliser · '+esc(name(r))+'</b><small>'+esc(r.description||'Récompense débloquée')+'</small></div><button type="button" class="ld-btn ld-btn--ok" data-redeem="'+esc(r.id)+'">Utiliser</button></article>')});
+    suspicious.forEach(function(v){items.push('<article class="ld-action-item"><span class="ld-action-icon">!</span><div class="ld-action-copy"><b>Scan bloqué · '+esc(name(v))+'</b><small>'+(v.rejection_reason?esc(v.rejection_reason):'Scan refusé par la protection anti-fraude')+' · '+dt(v.requested_at)+'</small></div><button type="button" class="ld-btn" data-member="'+esc(v.membership_id)+'">Examiner</button></article>')});
+    near.forEach(function(m){items.push('<article class="ld-action-item"><span class="ld-action-icon">★</span><div class="ld-action-copy"><b>'+esc(name(m))+' est proche de sa récompense</b><small>'+m.points_balance+' / '+req+' visites · encore 1 visite</small></div><button type="button" class="ld-btn" data-member="'+esc(m.id)+'">Voir le client</button></article>')});
+    body.innerHTML=items.length?'<div class="ld-action-list">'+items.join('')+'</div>':empty('✓','Tout est à jour','Aucun passage, récompense ou scan ne demande votre attention.');
+  }
 
   function renderNotice(){
     var p=data&&data.programme;
@@ -113,7 +123,7 @@
   function closeDrawer(){drawer.hidden=true;document.body.classList.remove('ld-drawer-open')}
 
   function render(){var r=route();if(!r||!data)return;titleEl.textContent=titles[r][0];subEl.textContent=titles[r][1];renderNotice();
-    if(r==='clients')renderClients();else if(r==='passages')renderPassages();else renderRewards();updateNavCounts()}
+    if(r==='clients')renderClients();else if(r==='actions'||r==='passages'||r==='recompenses')renderActions();else renderRewards();updateNavCounts()}
 
   async function show(force){var r=route();if(!r)return;
     if(!data){statsEl.innerHTML='';toolbar.innerHTML='';body.innerHTML='<div class="ld-loading"><i></i><i></i><i></i></div>'}

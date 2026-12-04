@@ -1,0 +1,15 @@
+.lp-carousel[hidden]{display:none}
+.lp-how{width:100%;max-width:760px;border:1px solid #ececec;border-radius:16px;background:#fff;padding:0 18px}
+.lp-how summary{padding:16px 0;cursor:pointer;text-align:center;color:#9f2030;font-weight:650}
+.lp-how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 0 18px}
+.lp-how-grid span{display:flex;align-items:center;gap:8px;font-size:13px;color:#6f6f6f}
+.lp-how-grid b{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#f6e9eb;color:#9f2030}
+.lp-benefits li>span{font-weight:750;color:#9f2030}
+.reward-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 24px}
+.reward-presets button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:16px;border:1px solid #e3e3e3;border-radius:13px;background:#fff;cursor:pointer;text-align:left}
+.reward-presets button:hover,.reward-presets button.active{border-color:#9f2030;background:#fbf4f5;box-shadow:0 0 0 2px #9f203018}
+.reward-presets b{font-size:14px;color:#191919}.reward-presets span{font-size:12px;color:#777}.reward-presets button.active span{color:#9f2030}
+.loyalty-checklist{margin:0 auto 24px;max-width:680px;padding:20px;border:1px solid #e8e8e8;border-radius:16px;background:#fafafa;text-align:left}
+.loyalty-checklist h3{margin:0 0 12px}.loyalty-checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.loyalty-checklist li{display:flex;align-items:center;gap:10px;color:#666;font-size:13px}.loyalty-checklist li.done{color:#257c49}.loyalty-checklist li::before{content:'○';font-size:17px}.loyalty-checklist li.done::before{content:'✓';font-weight:700}
+.ld-action-list{display:grid;gap:10px;padding:12px}.ld-action-item{display:flex;align-items:center;gap:14px;padding:15px;border:1px solid #ededed;border-radius:13px}.ld-action-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:#f8eef0;font-size:20px}.ld-action-copy{flex:1;min-width:0}.ld-action-copy b,.ld-action-copy small{display:block}.ld-action-copy small{margin-top:4px;color:#888}.ld-action-item .ld-btn{flex:none}
+@media(max-width:700px){.lp-how-grid,.reward-presets{grid-template-columns:1fr 1fr}.lp{gap:24px}.lp-benefits{grid-template-columns:1fr}.ld-action-item{align-items:flex-start;flex-wrap:wrap}.ld-action-copy{width:calc(100% - 60px)}.ld-action-item .ld-btn{width:100%;justify-content:center}}
