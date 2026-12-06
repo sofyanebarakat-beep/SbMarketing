@@ -25,14 +25,16 @@
     announcement: "Audit croissance offert", announcementCta: "Réserver", dismiss: "Fermer l’annonce",
     studio: "Studio de croissance", servicesIntro: "Une seule équipe pour développer toute votre présence digitale", allServices: "Découvrir tous les services"
   };
-  // The loyalty card landing pages (FR + EN) get their own links, tagline and sign-up CTA.
-  var loyalty = /^\/(carte-fidelite-digitale|en\/digital-loyalty-card)\/(index\.html)?$/.test(window.location.pathname);
+  // The loyalty card landing and sign-up pages (FR + EN) get their own links, tagline and sign-up CTA.
+  var loyalty = /^\/(carte-fidelite-digitale\/(inscription\/)?|en\/digital-loyalty-card\/(signup\/)?)(index\.html)?$/.test(window.location.pathname);
+  var onSignup = loyalty && /\/(inscription|signup)\//.test(window.location.pathname);
   var signup = english ? "/en/digital-loyalty-card/signup/" : "/carte-fidelite-digitale/inscription/";
   var loyaltyLinks = english ? [
     ["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["FAQ", "#faq"]
   ] : [
     ["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["FAQ", "#faq"]
   ];
+  if (onSignup) loyaltyLinks.forEach(function (link) { link[1] = (english ? "/en/digital-loyalty-card/" : "/carte-fidelite-digitale/") + link[1]; });
   if (loyalty) {
     labels.studio = english ? "Loyalty card" : "Carte fidélité";
     labels.contact = english ? "Create my free card" : "Créer ma carte gratuite";
@@ -40,7 +42,8 @@
     labels.announcement = english ? "Free loyalty card, no app needed" : "Carte gratuite, sans application";
     labels.announcementCta = english ? "Get mine" : "Créer la mienne";
   }
-  function ctaHref(source) { return loyalty ? signup + "?source=" + source : prefix + "/contact/"; }
+  // On the sign-up page the CTA scrolls to the form: reloading would clear what the visitor typed.
+  function ctaHref(source) { return onSignup ? "#signup-form" : loyalty ? signup + "?source=" + source : prefix + "/contact/"; }
   var services = english ? [
     ["Lead generation", "/en/outreach/", "target", "growth"],
     ["Meta & Google Ads", "/en/blog/quest-ce-que-la-publicite-meta/", "chart", "growth"],
@@ -114,7 +117,7 @@
     '<a class="sb-site-header__logo" data-header-track="logo" href="' + (english ? "/en/" : "/") + '" aria-label="Sb Marketing — ' + (english ? "Home" : "Accueil") + '"><img src="/images/logo-climanova.svg" alt="Sb Marketing"><span>' + labels.studio + '</span></a>' +
     '<nav class="sb-site-header__nav" id="sb-site-navigation" aria-label="' + (english ? "Main navigation" : "Navigation principale") + '">' +
       (loyalty ? loyaltyLinks.map(function (link) {
-        return '<a class="sb-site-header__link" data-section-link data-header-track="section:' + link[1].slice(1) + '" href="' + link[1] + '">' + link[0] + '</a>';
+        return '<a class="sb-site-header__link" data-section-link data-header-track="section:' + link[1].split("#")[1] + '" href="' + link[1] + '">' + link[0] + '</a>';
       }).join("") :
       '<a class="sb-site-header__link" data-header-track="home" href="' + (english ? "/en/" : "/") + '"' + (isActive(english ? "/en/" : "/") ? ' aria-current="page"' : '') + '>' + labels.home + '</a>' +
       '<a class="sb-site-header__link" data-header-track="work" href="' + prefix + '/projets/"' + (isActive(prefix + "/projets/") ? ' aria-current="page"' : '') + '>' + labels.work + '</a>' +
@@ -129,11 +132,11 @@
         '</div>' +
       '</div>') +
       '<div class="sb-site-header__mobile-languages" aria-label="' + (english ? "Choose language" : "Choisir la langue") + '"><a data-mobile-language="fr" href="' + localizedPath("fr") + '"' + (!english ? ' aria-current="page"' : '') + '>Français</a><a data-mobile-language="en" href="' + localizedPath("en") + '"' + (english ? ' aria-current="page"' : '') + '>English</a></div>' +
-      '<div class="sb-site-header__mobile-meta"><a data-header-track="phone" href="tel:' + phone + '">' + labels.call + '</a><a data-header-track="email" href="mailto:contact@sbmarketing.fr">' + labels.email + '</a></div>' +
+      '<div class="sb-site-header__mobile-meta">' + (loyalty ? '' : '<a data-header-track="phone" href="tel:' + phone + '">' + labels.call + '</a>') + '<a data-header-track="email" href="mailto:contact@sbmarketing.fr">' + labels.email + '</a></div>' +
       '<a class="sb-site-header__mobile-cta" data-header-track="mobile-cta" href="' + ctaHref("menu") + '">' + labels.contact + '</a>' +
     '</nav>' +
     '<div class="navbar2_button-wrapper sb-site-header__actions">' +
-      '<a class="sb-site-header__cta" data-header-track="' + (loyalty ? "loyalty-cta" : "desktop-cta") + '" href="' + ctaHref("header") + '"><span class="sb-site-header__cta-avatar"><img src="/images/soufiane-profile.jpg" alt="" aria-hidden="true"><i aria-hidden="true"></i></span>' + (loyalty ? '<span class="sb-cta-full">' + labels.contact + '</span><span class="sb-cta-short">' + labels.contactShort + '</span>' : '<span>' + labels.contact + '</span>') + '<b aria-hidden="true">↗</b></a>' +
+      '<a class="sb-site-header__cta" data-header-track="' + (loyalty ? "loyalty-cta" : "desktop-cta") + '" href="' + ctaHref("header") + '">' + (loyalty ? '<span class="sb-cta-full">' + labels.contact + '</span><span class="sb-cta-short">' + labels.contactShort + '</span>' : '<span class="sb-site-header__cta-avatar"><img src="/images/soufiane-profile.jpg" alt="" aria-hidden="true"><i aria-hidden="true"></i></span><span>' + labels.contact + '</span>') + '<b aria-hidden="true">↗</b></a>' +
       (loyalty ? '' : '<span class="sb-site-header__availability"><i aria-hidden="true"></i>' + labels.available + '</span>') +
       '<button class="sb-site-header__menu-button" type="button" aria-controls="sb-site-navigation" aria-expanded="false" aria-label="' + labels.menu + '"><span class="sb-site-header__menu-icon" aria-hidden="true"></span></button>' +
     '</div>' +
@@ -268,11 +271,18 @@
     header.classList.remove("is-over-light");
   }
 
+  if (onSignup) document.addEventListener("click", function (event) {
+    if (!event.target.closest('a[href="#signup-form"]')) return;
+    var fields = Array.prototype.slice.call(document.querySelectorAll("#signup-form input[required]:not([type=checkbox])"));
+    var next = fields.filter(function (field) { return !field.value.trim(); })[0];
+    if (next) next.focus({ preventScroll: true });
+  });
+
   function markCurrentSection() {
     var active = null;
     var links = Array.prototype.slice.call(header.querySelectorAll("[data-section-link]"));
     links.forEach(function (link) {
-      var section = document.getElementById(link.getAttribute("href").slice(1));
+      var section = document.getElementById(link.getAttribute("href").split("#")[1]);
       var box = section && section.getBoundingClientRect();
       if (box && box.top <= window.innerHeight * 0.35 && box.bottom > header.offsetHeight) active = link;
     });

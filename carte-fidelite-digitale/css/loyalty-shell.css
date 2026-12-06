@@ -3,6 +3,9 @@
 .sb-site-header--loyalty .sb-site-header__link[aria-current="location"]{background:rgba(255,255,255,.1);color:#f9bc33}
 .sb-site-header--loyalty .sb-site-header__logo span{max-width:4.5rem}
 .sb-site-header--loyalty .sb-cta-short{display:none}
+.sb-site-header--loyalty .sb-site-header__cta,.lc-footer__cta{min-height:2.75rem;padding-left:1.2rem}
+.sb-site-header--loyalty .sb-site-header__mobile-meta{grid-template-columns:1fr}
+#signup-form{scroll-margin-top:7rem}
 @media(max-width:991px){
   .sb-site-header--loyalty .sb-site-header__cta{display:inline-flex}
   .sb-site-header--loyalty .sb-site-header__mobile-cta{display:none}
@@ -10,11 +13,10 @@
 @media(max-width:579px){
   .sb-site-header--loyalty .sb-cta-full,.sb-site-header--loyalty .sb-site-header__cta b{display:none}
   .sb-site-header--loyalty .sb-cta-short{display:inline}
-  .sb-site-header--loyalty .sb-site-header__cta{gap:.4rem;padding:.3rem .8rem .3rem .3rem;font-size:.82rem}
+  .sb-site-header--loyalty .sb-site-header__cta{padding:.3rem 1.1rem;font-size:.875rem}
 }
 @media(max-width:359px){
-  .sb-site-header--loyalty .sb-site-header__cta-avatar{display:none}
-  .sb-site-header--loyalty .sb-site-header__cta{min-height:2.45rem;padding:.3rem .75rem;font-size:.78rem}
+  .sb-site-header--loyalty .sb-site-header__cta{padding:.3rem .85rem;font-size:.78rem}
   .sb-site-header--loyalty .sb-site-header__logo img{width:5.6rem}
 }
 
