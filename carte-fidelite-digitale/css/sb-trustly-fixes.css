@@ -132,3 +132,12 @@
   .lc-table tr>:last-child{border-bottom:0}
   .lc-table td::before{content:attr(data-label);display:block;margin-bottom:.15rem;font-size:.8rem;color:#666}
 }
+
+/* links to the sector pages */
+.lc-sectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0;padding:0;list-style:none}
+.lc-sectors li{margin:0;padding:0}
+.lc-sectors a{display:flex;justify-content:space-between;align-items:center;gap:1rem;height:100%;padding:1.35rem 1.5rem;border-radius:1rem;background:#f5f5f5;color:#070707;font-weight:600;line-height:1.35;text-decoration:none}
+.lc-sectors a::after{content:"→";flex:none}
+.lc-sectors a:hover{background:#fff0c9}
+.lc-sectors a:focus-visible{outline:3px solid #fdb827;outline-offset:3px}
+@media(max-width:767px){.lc-sectors{grid-template-columns:1fr}}
