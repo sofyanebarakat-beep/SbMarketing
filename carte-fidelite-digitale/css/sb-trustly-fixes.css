@@ -1,3 +1,32 @@
+/* Loyalty-card colors apply to both language versions without changing the site-wide theme. */
+#main-wrapper{
+  --brand--green:#f9bc33;
+  --_rebrand---brand--green:#f9bc33;
+  --system--success-green:#f9bc33;
+  --_rebrand---system--success-green:#f9bc33;
+  --green-neutral--green-20:#f9bc33;
+  --_rebrand---green-neutral--green-20:#f9bc33;
+  --green-neutral--green-40:#777;
+  --_rebrand---green-neutral--green-40:#777;
+  --green-neutral--green-60:#444;
+  --_rebrand---green-neutral--green-60:#444;
+}
+#main-wrapper .button-arrow-holder.primary-small-button-holder{color:#f9bc33}
+#main-wrapper :is(.secondary-small-button-2,.primary-small-button-3,.primary-small-button-4,.primary-small-button-5,.tertiary-big-button-2,.primary-big-button-2):focus{outline-color:#f9bc33}
+#main-wrapper .form_input:focus{border-color:#f9bc33}
+#main-wrapper .icon-1x1-small{-webkit-text-stroke-color:#f9bc33}
+#main-wrapper .hc-form-submit{background-color:#f9bc33}
+#main-wrapper .a2a-section,#main-wrapper .azura-item{background-color:rgba(249,188,51,.3)}
+#main-wrapper .integration-card:not(._1){background-color:rgba(249,188,51,.14)}
+#main-wrapper .b2b-home-connection-mid-image path[fill="rgb(49,53,48)"]{fill:rgba(249,188,51,.14)}
+#main-wrapper .b2b-home-connection-mid-image linearGradient stop:not([stop-opacity]),
+#main-wrapper .b2b-home-connection-mid-image radialGradient stop:not(:last-child){stop-color:#f9bc33}
+#main-wrapper .b2b-home-product-card[aria-label="Deposit"]{background-color:#f9bc33!important}
+#main-wrapper .b2b-home-product-card[aria-label="Data Services"]{background-color:#444!important}
+.sb-site-header__cta-avatar i,.sb-site-header__availability i{background-color:#f9bc33}
+.sb-site-header__availability i{box-shadow:0 0 0 .2rem rgba(249,188,51,.18)}
+.sb-mega-services__heading small{color:#041020;background-color:#f9bc33}
+
 /* Keep the imported homepage body isolated from SB Marketing's Webflow shell. */
 #main-wrapper .container{width:min(90rem,calc(100% - 3rem));margin-right:auto;margin-left:auto}
 #main-wrapper .container.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.5rem;row-gap:1.5rem}
