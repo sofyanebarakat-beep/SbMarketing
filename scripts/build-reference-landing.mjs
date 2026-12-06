@@ -43,6 +43,10 @@ main = main
     "Raise conversion, drop fraud rates and offer a truly satisfying payment experience—with our intelligent and instant Pay by Bank solutions.",
     "Transformez vos nouveaux visiteurs en clients fidèles, augmentez vos ventes et créez des relations durables grâce à notre solution innovante de carte de fidélité digitale."
   )
+  .replace(
+    "We are the Pay by Bank leader, connecting top brands and millions of people who instantly transfer, pay and get refunded—with speed, security and zero hassle.",
+    "Nous croyons que chaque entreprise mérite de se développer. C'est pourquoi nous vous aidons à bâtir des relations durables avec vos clients, à simplifier vos opérations quotidiennes et à libérer tout votre potentiel — le tout grâce à une plateforme fiable et performante."
+  )
   .replaceAll('src="images/', 'src="images/')
   .replaceAll('srcset="images/', 'srcset="images/')
   .replace(/href="\/(?!contact\/)[^"]*"/g, 'href="/contact/"')
@@ -76,6 +80,10 @@ const englishDocument = document
   .replace(
     "Transformez vos nouveaux visiteurs en clients fidèles, augmentez vos ventes et créez des relations durables grâce à notre solution innovante de carte de fidélité digitale.",
     "Turn first-time visitors into loyal customers, increase sales and build lasting relationships—with our innovative digital loyalty card solution."
+  )
+  .replace(
+    "Nous croyons que chaque entreprise mérite de se développer. C'est pourquoi nous vous aidons à bâtir des relations durables avec vos clients, à simplifier vos opérations quotidiennes et à libérer tout votre potentiel — le tout grâce à une plateforme fiable et performante.",
+    "We believe every business deserves to grow. That's why we help you build lasting customer relationships, simplify your everyday operations and unlock your full potential — all through one powerful, trusted platform."
   )
   .replace(
     'Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.',
