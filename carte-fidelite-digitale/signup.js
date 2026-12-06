@@ -62,13 +62,17 @@
       form.elements.longitude.value = longitude.toFixed(6);
       form.elements.location_accuracy.value = Math.round(position.coords.accuracy);
       try {
-        var response = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + encodeURIComponent(latitude) + "&lon=" + encodeURIComponent(longitude), { headers: { "Accept-Language": document.documentElement.lang || "fr" } });
+        var response = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" + encodeURIComponent(latitude) + "&lon=" + encodeURIComponent(longitude), { headers: { "Accept-Language": document.documentElement.lang || "fr" } });
         var result = response.ok ? await response.json() : null;
-        locationInput.value = result && result.display_name ? result.display_name : latitude.toFixed(5) + ", " + longitude.toFixed(5);
+        var address = result && result.address || {};
+        var city = address.city || address.town || address.village || address.municipality || address.hamlet || address.county;
+        if (!city || !address.country) throw new Error("City not found");
+        locationInput.value = city + ", " + address.country;
+        status.textContent = "✓ " + form.dataset.detected;
       } catch (error) {
-        locationInput.value = latitude.toFixed(5) + ", " + longitude.toFixed(5);
+        status.textContent = form.dataset.locationError;
+        locationInput.focus();
       }
-      status.textContent = "✓ " + form.dataset.detected;
       detect.disabled = false;
       updateProgress();
     }, function () {
