@@ -28,7 +28,7 @@ const languages = {
     detected: "Position détectée",
     locationError: "Position indisponible. Saisissez votre ville ou adresse.",
     privacy: "J'accepte que SB Marketing utilise ces informations pour me contacter et préparer ma carte, conformément à la politique de confidentialité.",
-    submit: "Confier ma configuration à SB Marketing",
+    submit: "Envoyer ma demande",
     submitting: "Envoi en cours…",
     reassurance: "Sans engagement · Données confidentielles · Réponse personnalisée",
     successTitle: "Merci, votre demande est bien partie.",
