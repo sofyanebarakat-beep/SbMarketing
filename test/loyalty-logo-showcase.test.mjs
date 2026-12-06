@@ -14,7 +14,7 @@ const expectedNames = [
 test("both pages contain the complete showcase with local logos", () => {
   for (const [index, path] of paths.entries()) {
     const html = fs.readFileSync(path, "utf8");
-    const headingAt = html.indexOf("Built for businesses that value customer loyalty.");
+    const headingAt = html.indexOf(index === 0 ? "Pensé pour les commerces qui cultivent la fidélité" : "Made for businesses that value customer loyalty");
     assert.notEqual(headingAt, -1, `${path}: missing showcase`);
     const section = html.slice(html.lastIndexOf("<section", headingAt), html.indexOf("</section>", headingAt) + 10);
     const carousel = section.match(/<div role="list" class="splide__list w-dyn-items">([^]*?)<\/div><\/div><\/div><div class="logo-splide-blur">/)?.[1];
@@ -33,7 +33,7 @@ test("both pages contain the complete showcase with local logos", () => {
         assert.match(content, /loading="eager"/);
       }
     }
-    assert.ok(section.includes(index === 0 ? "ces logos n'indiquent pas une relation client" : "these logos do not imply a customer relationship"));
+    assert.ok(section.includes(index === 0 ? "ces logos ne signifient pas qu'elles sont clientes" : "these logos do not imply a customer relationship"));
     assert.ok(!section.includes("using Trustly"));
   }
 });

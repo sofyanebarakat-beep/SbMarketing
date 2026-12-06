@@ -7,27 +7,27 @@ const pages = [
   {
     path: "carte-fidelite-digitale/index.html",
     lang: "fr",
-    heading: "Donnez à votre entreprise les moyens de grandir",
-    cards: ["Améliorez l'expérience client", "Transformez les données en opportunités", "Gérez tout au même endroit", "Fidélisez. Développez votre activité."],
+    heading: "Faites de la fidélité un atout pour votre commerce",
+    cards: ["Récompensez chaque visite", "Apprenez à connaître vos clients", "Gérez votre fidélité simplement", "Donnez envie de revenir"],
     paragraphs: [
-      "Allez au-delà des cartes de fidélité traditionnelles avec une solution digitale tout-en-un conçue pour simplifier votre activité, créer du lien avec vos clients et favoriser une croissance durable.",
-      "Rendez chaque visite gratifiante grâce aux cartes de fidélité digitales, au scan facile du QR code et à une expérience client fluide.",
-      "Comprenez vos clients, suivez leurs visites et prenez de meilleures décisions grâce à des informations utiles sur votre activité.",
-      "Gérez vos programmes de fidélité, clients, promotions et récompenses depuis un tableau de bord digital intuitif.",
-      "Donnez à vos clients envie de revenir, encouragez les achats répétés et créez des relations qui font grandir votre entreprise."
+      "Passez à la fidélité digitale avec une solution simple qui récompense les visites, rapproche vos clients et accompagne votre croissance.",
+      "Offrez à vos clients une carte de fidélité digitale accessible simplement avec un QR code.",
+      "Suivez les visites et l'activité de fidélité pour prendre des décisions éclairées pour votre commerce.",
+      "Gérez votre programme de fidélité, vos clients et leurs récompenses dans un même espace digital.",
+      "Récompensez les visites régulières et créez des relations qui font grandir votre commerce."
     ]
   },
   {
     path: "en/digital-loyalty-card/index.html",
     lang: "en",
-    heading: "Give your business the power to grow",
-    cards: ["Elevate customer experience", "Turn data into opportunities", "Manage everything in one place", "Build loyalty. Drive growth."],
+    heading: "Make loyalty work for your business",
+    cards: ["Make visits rewarding", "Get to know your customers", "Keep loyalty organised", "Bring customers back"],
     paragraphs: [
-      "Go beyond traditional loyalty cards with an all-in-one digital solution designed to simplify your business, connect with customers and drive lasting growth.",
-      "Make every visit rewarding with digital loyalty cards, simple QR code scanning and a seamless customer experience.",
-      "Understand your customers, track their visits and make smarter decisions with meaningful business insights.",
-      "Manage your loyalty programmes, customers, promotions and rewards from one intuitive digital dashboard.",
-      "Give customers a reason to return, encourage repeat purchases and build relationships that help your business thrive."
+      "Bring your loyalty programme online with a simple digital solution that rewards visits, connects with customers and supports lasting growth.",
+      "Give customers a convenient digital loyalty card they can access with a simple QR code scan.",
+      "Follow visits and understand loyalty activity to make more informed decisions for your business.",
+      "Manage your loyalty programme, customers and rewards from one convenient digital space.",
+      "Reward repeat visits and build the customer relationships that help your business grow."
     ]
   }
 ];
@@ -47,12 +47,23 @@ test("growth section is localized and retains heading and card structure", () =>
 });
 
 test("growth section translation is scoped and validates its input", () => {
-  const fr = fs.readFileSync(pages[0].path, "utf8");
-  const en = fs.readFileSync(pages[1].path, "utf8");
-  const translated = updateLoyaltyGrowthSection(fr, "fr", "en");
-  const section = html => html.match(/<section class="section a2a-section">[^]*?<\/section>/)?.[0];
-  assert.equal(section(translated), section(en));
-  assert.equal(translated.replace(section(translated), ""), fr.replace(section(fr), ""));
+  const fr = [
+    "Donnez à votre entreprise les moyens de grandir",
+    "Allez au-delà des cartes de fidélité traditionnelles avec une solution digitale tout-en-un conçue pour simplifier votre activité, créer du lien avec vos clients et favoriser une croissance durable.",
+    "Améliorez l'expérience client",
+    "Rendez chaque visite gratifiante grâce aux cartes de fidélité digitales, au scan facile du QR code et à une expérience client fluide.",
+    "Transformez les données en opportunités",
+    "Comprenez vos clients, suivez leurs visites et prenez de meilleures décisions grâce à des informations utiles sur votre activité.",
+    "Gérez tout au même endroit",
+    "Gérez vos programmes de fidélité, clients, promotions et récompenses depuis un tableau de bord digital intuitif.",
+    "Fidélisez. Développez votre activité.",
+    "Donnez à vos clients envie de revenir, encouragez les achats répétés et créez des relations qui font grandir votre entreprise."
+  ];
+  const fixture = `before<section class="section a2a-section">${fr.map(text => `<p>${text}</p>`).join("")}</section>after`;
+  const translated = updateLoyaltyGrowthSection(fixture, "fr", "en");
+  assert.ok(translated.startsWith("before<section"));
+  assert.ok(translated.endsWith("</section>after"));
+  assert.ok(translated.includes("Give your business the power to grow"));
   assert.throws(() => updateLoyaltyGrowthSection("missing", "original", "fr"), /Expected exactly one/);
-  assert.throws(() => updateLoyaltyGrowthSection(fr, "original", "fr"), /Expected exactly one growth section text/);
+  assert.throws(() => updateLoyaltyGrowthSection(fixture, "original", "fr"), /Expected exactly one growth section text/);
 });

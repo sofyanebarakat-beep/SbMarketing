@@ -129,7 +129,8 @@
 
     var prefooterPhone = document.querySelector(".b2b-prefooter-image");
     if (prefooterPhone) {
-      gsap.fromTo(prefooterPhone, { yPercent: 100, rotate: -7 }, {
+      gsap.fromTo(prefooterPhone, { xPercent: -50, yPercent: 100, rotate: -5 }, {
+        xPercent: -50,
         yPercent: 0,
         rotate: 0,
         ease: "power3.out",
@@ -140,17 +141,6 @@
     document.querySelectorAll(".circle-arrow-button, .primary-big-button").forEach(function (button) {
       button.addEventListener("mouseenter", function () { gsap.to(button, { scale: 1.04, duration: 0.25 }); });
       button.addEventListener("mouseleave", function () { gsap.to(button, { scale: 1, duration: 0.25 }); });
-    });
-
-    document.querySelectorAll("[scrub-each-word]").forEach(function (heading) {
-      if (!window.SplitType) return;
-      var split = new window.SplitType(heading, { types: "words" });
-      gsap.fromTo(split.words, { opacity: 0.16 }, {
-        opacity: 1,
-        stagger: 0.08,
-        ease: "none",
-        scrollTrigger: { trigger: heading, start: "top 82%", end: "bottom 42%", scrub: true }
-      });
     });
 
     window.ScrollTrigger.refresh();

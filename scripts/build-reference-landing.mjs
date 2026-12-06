@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { updateLoyaltyLogoShowcase } from "./loyalty-logo-showcase.mjs";
 import { updateLoyaltyGrowthSection } from "./loyalty-growth-section.mjs";
+import { updateLoyaltyLandingCopy } from "./loyalty-landing-copy.mjs";
 
 const root = process.cwd();
 const referenceRoot = process.argv[2];
@@ -61,7 +62,7 @@ const document = `<!doctype html>
 <meta name="description" content="Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="theme-color" content="#070b0a">
 <link rel="canonical" href="https://www.sbmarketing.fr/carte-fidelite-digitale/"><link rel="alternate" hreflang="fr" href="https://www.sbmarketing.fr/carte-fidelite-digitale/"><link rel="alternate" hreflang="en" href="https://www.sbmarketing.fr/en/digital-loyalty-card/"><link rel="alternate" hreflang="x-default" href="https://www.sbmarketing.fr/carte-fidelite-digitale/">
-<link rel="icon" href="/images/sb-favicon.png"><link rel="stylesheet" href="/css/tourdubloc-3e0b2f.shared.9a219fb46.css"><link rel="stylesheet" href="css/trustly-x-flow-ninja.shared.31edaeb4f.min.css"><link rel="stylesheet" href="css/splide.min.css"><link rel="stylesheet" href="/css/site-header.css"><link rel="stylesheet" href="/css/home-responsive.css"><link rel="stylesheet" href="css/sb-trustly-fixes.css?v=3">
+<link rel="icon" href="/images/sb-favicon.png"><link rel="stylesheet" href="/css/tourdubloc-3e0b2f.shared.9a219fb46.css"><link rel="stylesheet" href="css/trustly-x-flow-ninja.shared.31edaeb4f.min.css"><link rel="stylesheet" href="css/splide.min.css"><link rel="stylesheet" href="/css/site-header.css"><link rel="stylesheet" href="/css/home-responsive.css"><link rel="stylesheet" href="css/sb-trustly-fixes.css?v=4">
 <style>.navbar2_component{position:relative;z-index:100}.main-wrapper.relative{overflow:hidden}.footer7_component{position:relative;z-index:2}.w-webflow-badge{display:none!important}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Carte de fidélité digitale gratuite","provider":{"@type":"Organization","name":"SB Marketing","url":"https://www.sbmarketing.fr/"},"areaServed":"France","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 </head><body><div class="page-wrapper">${nav}${main}${footer}</div>
@@ -70,7 +71,7 @@ const document = `<!doctype html>
 
 fs.writeFileSync(
   path.join(root, "carte-fidelite-digitale", "index.html"),
-  document.replace(/[ \t]+$/gm, "")
+  updateLoyaltyLandingCopy(document, "fr").replace(/[ \t]+$/gm, "")
 );
 
 const englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
@@ -103,5 +104,5 @@ const englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
 
 fs.writeFileSync(
   path.join(root, "en", "digital-loyalty-card", "index.html"),
-  englishDocument.replace(/[ \t]+$/gm, "")
+  updateLoyaltyLandingCopy(englishDocument, "en").replace(/[ \t]+$/gm, "")
 );

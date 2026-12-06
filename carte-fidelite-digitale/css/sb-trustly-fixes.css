@@ -23,8 +23,8 @@
 #main-wrapper .b2b-home-connection-mid-image path[fill="rgb(49,53,48)"]{fill:rgba(249,188,51,.14)}
 #main-wrapper .b2b-home-connection-mid-image linearGradient stop:not([stop-opacity]),
 #main-wrapper .b2b-home-connection-mid-image radialGradient stop:not(:last-child){stop-color:#f9bc33}
-#main-wrapper .b2b-home-product-card[aria-label="Deposit"]{background-color:#f9bc33!important}
-#main-wrapper .b2b-home-product-card[aria-label="Data Services"]{background-color:#444!important}
+#main-wrapper .b2b-home-product-card:is([aria-label="QR code access"],[aria-label="Accès par QR code"]){background-color:#f9bc33!important}
+#main-wrapper .b2b-home-product-card:is([aria-label="Customer insights"],[aria-label="Suivi des clients"]){background-color:#444!important}
 .sb-site-header__cta-avatar i,.sb-site-header__availability i{background-color:#f9bc33}
 .sb-site-header__availability i{box-shadow:0 0 0 .2rem rgba(249,188,51,.18)}
 .sb-mega-services__heading small{color:#041020;background-color:#f9bc33}
@@ -61,13 +61,14 @@
 #main-wrapper section:has(.integration-card) .integration-card:not(._1){grid-column:7/span 6}
 #main-wrapper section:has(.integration-card) .integration-card-image{width:100%;height:100%;object-fit:cover}
 
-/* Final conversion panel keeps the phone behind the copy, as in the reference. */
-#main-wrapper section:has(.b2b-prefooter-image){isolation:isolate;min-height:61rem;overflow:hidden}
-#main-wrapper section:has(.b2b-prefooter-image) .container{position:relative;z-index:2}
+/* Final conversion panel: compact copy, a controlled phone reveal, then the footer. */
+#main-wrapper section:has(.b2b-prefooter-image){isolation:isolate;height:clamp(46rem,68vw,54rem);min-height:0;overflow:hidden}
+#main-wrapper section:has(.b2b-prefooter-image) .container{position:relative;z-index:2;padding-top:clamp(4rem,7vw,7rem)}
 #main-wrapper section:has(.b2b-prefooter-image) .container>div{grid-column:1/-1!important;width:100%}
-#main-wrapper section:has(.b2b-prefooter-image) #text-trigger{width:100%;max-width:76rem;margin-right:auto;margin-left:auto;text-wrap:balance}
-#main-wrapper section:has(.b2b-prefooter-image) #text-trigger .word{display:inline-block!important;white-space:nowrap}
-#main-wrapper .b2b-prefooter-image{z-index:1;max-height:47rem;object-fit:contain;opacity:1;transform:none;will-change:transform}
+#main-wrapper section:has(.b2b-prefooter-image) #text-trigger{width:100%;max-width:78rem;margin-right:auto;margin-left:auto;font-size:clamp(3.35rem,6.4vw,7.25rem)!important;line-height:.9!important;letter-spacing:-.055em;text-wrap:balance}
+#main-wrapper section:has(.b2b-prefooter-image) .margin-3xl{position:relative;z-index:3}
+#main-wrapper .b2b-prefooter-image{position:absolute!important;z-index:1;right:auto!important;bottom:-6rem!important;left:50%!important;width:min(34rem,58vw)!important;height:auto!important;max-height:38rem;object-fit:contain;opacity:1;transform:translateX(-50%);transform-origin:50% 100%;will-change:transform}
+#main-wrapper + .footer7_component{position:relative;z-index:4;margin-top:0!important}
 
 @media(max-width:991px){
   #main-wrapper .container{width:min(100% - 2rem,90rem)}
@@ -82,7 +83,8 @@
   #main-wrapper section:has(.integration-card) .integration-card:not(._1){grid-column:1/span 6}
   #main-wrapper section:has(.accordion-holder) .accordion-image-space{min-height:28rem}
   #main-wrapper section:has(.integration-card) .integration-card{min-height:31rem}
-  #main-wrapper section:has(.b2b-prefooter-image){min-height:54rem}
+  #main-wrapper section:has(.b2b-prefooter-image){height:48rem}
+  #main-wrapper .b2b-prefooter-image{bottom:-5rem!important;width:min(31rem,72vw)!important;max-height:34rem}
 }
 
 @media(max-width:580px){
@@ -90,5 +92,8 @@
   #main-wrapper .b2b-home-product-wrapper{grid-auto-rows:30rem}
   #main-wrapper section:has(.accordion-holder) .accordion-holder{padding:1.5rem 0}
   #main-wrapper section:has(.integration-card) .integration-card{min-height:27rem}
-  #main-wrapper section:has(.b2b-prefooter-image){min-height:47rem}
+  #main-wrapper section:has(.b2b-prefooter-image){height:43rem}
+  #main-wrapper section:has(.b2b-prefooter-image) .container{padding-top:3.5rem}
+  #main-wrapper section:has(.b2b-prefooter-image) #text-trigger{font-size:clamp(2.65rem,13vw,4rem)!important;line-height:.94!important}
+  #main-wrapper .b2b-prefooter-image{bottom:-4rem!important;width:min(27rem,86vw)!important;max-height:29rem}
 }
