@@ -1,0 +1,24 @@
+Logo sources used in the loyalty-card showcase:
+
+Boucherie de la Gare: existing project asset /images/boucheriedelagare-logo.svg
+XAR: plain text, at the user's request; not a verified logo
+Boucherie Walima: https://boucheriewalima.fr/assets/logo-CDIUlPmm.png (128 x 128, approved by user)
+Intermarché: https://www.mousquetaires.com/wp-content/uploads/2025/07/enseigne-intermarche_petit.png
+Monoprix: https://entreprise.monoprix.fr/wp-content/uploads/2022/06/logo-monoprix.fr-1.png
+O'Tacos: https://restaurants.o-tacos.com/images/logo.svg
+Ange: https://www.boulangerie-ange.fr/wp-content/uploads/2024/01/logo-angex2.png
+Feuillette: https://www.feuillette.fr/wp-content/uploads/2026/03/feuillette-logo.svg
+La Mie Câline: https://franchise.lamiecaline.com/wp-content/uploads/2021/07/LOGO-LMC-V-BLANC_Fond_Blanc.svg
+BCHEF: https://bchef.fr/wp-content/uploads/2025/02/BCHEF-BLANC-2048x512.png
+Pitaya: plain text, at the user's request
+Bagel Corner: https://www.bagelcorner.fr/wp-content/uploads/2021/03/logo-1.png
+Waffle Factory: https://wafflefactory.com/wp-content/uploads/2026/10/waffle-logo-header-jaune.svg (current WAFFLE branding, approved by user)
+Le Kiosque à Pizzas: https://www.le-kiosque-a-pizzas.com/assets/front/images/b2c/logo.svg
+Beauty Success: https://www.beautysuccess.fr/static/version1794899282/frontend/BeautySuccess/Default/fr_FR/images/logo_web.svg
+Citron Vert: https://citron-vert.fr/wp-content/uploads/2018/11/logo_citron_vert_institut.png
+L'Onglerie: https://longlerie.com/cdn/shop/t/4/assets/logo-longlerie.png?v=67761390939638458441792513725
+Coiff&Co: https://www.coiffandco.com/_next/static/media/LogoCCOMobile.2ce044d9.svg
+L'Atelier du Chocolat: https://www.atelierduchocolat.fr/themes/adc/assets/img/logo.svg
+Columbus Café: https://www.columbuscafe.com/wp-content/themes/columbus/assets/images/logo.svg
+
+These are illustrative brands; inclusion does not establish a customer relationship or endorsement.

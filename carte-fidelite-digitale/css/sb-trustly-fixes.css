@@ -27,6 +27,16 @@
 .sb-site-header__availability i{box-shadow:0 0 0 .2rem rgba(249,188,51,.18)}
 .sb-mega-services__heading small{color:#041020;background-color:#f9bc33}
 
+#main-wrapper section:has(#looping-logo) :is(h2,.logo-splide-wrapper,.logo-showcase-note){grid-column:1/-1}
+#main-wrapper section:has(#looping-logo) .logo-splide-wrapper{width:100%;margin-left:0}
+#looping-logo .logo-slide{width:10rem;height:5.5rem;padding:.5rem 1rem}
+#looping-logo .logo-splide-image{width:100%;height:100%;object-fit:contain;filter:brightness(0)}
+#looping-logo .logo-splide-image:is([alt="Feuillette"],[alt="La Mie Câline"],[alt="Coiff&Co"]){filter:grayscale(1) brightness(.65) contrast(20)}
+#looping-logo .logo-splide-image[alt="Boucherie de la Gare"]{transform:scale(1.35)}
+#looping-logo .logo-showcase-text{color:#000;font-size:1.75rem;font-weight:700;letter-spacing:.04em}
+.logo-showcase-note{grid-column:1/-1;margin:0;text-align:center;color:#576057;font-size:.75rem}
+@media(max-width:580px){#looping-logo .logo-slide{width:8rem;height:4.5rem}}
+
 /* Keep the imported homepage body isolated from SB Marketing's Webflow shell. */
 #main-wrapper .container{width:min(90rem,calc(100% - 3rem));margin-right:auto;margin-left:auto}
 #main-wrapper .container.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.5rem;row-gap:1.5rem}

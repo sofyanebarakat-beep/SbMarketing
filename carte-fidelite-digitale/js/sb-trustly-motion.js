@@ -24,9 +24,22 @@
       autoScroll: { speed: 0.8, pauseOnHover: false },
       breakpoints: { 580: { gap: "0px" } }
     };
-    var slider = new window.Splide(logoLoop, options);
-    if (window.splide && window.splide.Extensions) slider.mount(window.splide.Extensions);
-    else slider.mount();
+    var images = Array.from(logoLoop.querySelectorAll("img"));
+    var loads = images.map(function (image) {
+      if (image.complete) return image.naturalWidth ? Promise.resolve() : Promise.reject(new Error("Could not load logo: " + image.src));
+      return new Promise(function (resolve, reject) {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", function () { reject(new Error("Could not load logo: " + image.src)); }, { once: true });
+      });
+    });
+    Promise.allSettled(loads).then(function (results) {
+      results.forEach(function (result) {
+        if (result.status === "rejected") console.error(result.reason);
+      });
+      var slider = new window.Splide(logoLoop, options);
+      if (window.splide && window.splide.Extensions) slider.mount(window.splide.Extensions);
+      else slider.mount();
+    });
   }
 
   function initIndustrySlider() {
