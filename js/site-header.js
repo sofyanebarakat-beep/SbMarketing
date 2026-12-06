@@ -25,6 +25,22 @@
     announcement: "Audit croissance offert", announcementCta: "Réserver", dismiss: "Fermer l’annonce",
     studio: "Studio de croissance", servicesIntro: "Une seule équipe pour développer toute votre présence digitale", allServices: "Découvrir tous les services"
   };
+  // The loyalty card landing pages (FR + EN) get their own links, tagline and sign-up CTA.
+  var loyalty = /^\/(carte-fidelite-digitale|en\/digital-loyalty-card)\/(index\.html)?$/.test(window.location.pathname);
+  var signup = english ? "/en/digital-loyalty-card/signup/" : "/carte-fidelite-digitale/inscription/";
+  var loyaltyLinks = english ? [
+    ["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["FAQ", "#faq"]
+  ] : [
+    ["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["FAQ", "#faq"]
+  ];
+  if (loyalty) {
+    labels.studio = english ? "Loyalty card" : "Carte fidélité";
+    labels.contact = english ? "Create my free card" : "Créer ma carte gratuite";
+    labels.contactShort = english ? "My free card" : "Ma carte gratuite";
+    labels.announcement = english ? "Free loyalty card, no app needed" : "Carte gratuite, sans application";
+    labels.announcementCta = english ? "Get mine" : "Créer la mienne";
+  }
+  function ctaHref(source) { return loyalty ? signup + "?source=" + source : prefix + "/contact/"; }
   var services = english ? [
     ["Lead generation", "/en/outreach/", "target", "growth"],
     ["Meta & Google Ads", "/en/blog/quest-ce-que-la-publicite-meta/", "chart", "growth"],
@@ -95,11 +111,14 @@
   skip.textContent = labels.skip;
 
   var header = document.createElement("header");
-  header.className = "sb-site-header";
-  header.innerHTML = '<div class="sb-site-header__announcement"><span>' + labels.announcement + '</span><a data-header-track="announcement" href="' + prefix + '/contact/">' + labels.announcementCta + ' <span aria-hidden="true">→</span></a><button type="button" aria-label="' + labels.dismiss + '">×</button></div>' +
+  header.className = "sb-site-header" + (loyalty ? " sb-site-header--loyalty" : "");
+  header.innerHTML = '<div class="sb-site-header__announcement"><span>' + labels.announcement + '</span><a data-header-track="announcement" href="' + ctaHref("bandeau") + '">' + labels.announcementCta + ' <span aria-hidden="true">→</span></a><button type="button" aria-label="' + labels.dismiss + '">×</button></div>' +
     '<div class="sb-site-header__inner">' +
     '<a class="sb-site-header__logo" data-header-track="logo" href="' + (english ? "/en/" : "/") + '" aria-label="Sb Marketing — ' + (english ? "Home" : "Accueil") + '"><img src="/images/logo-climanova.svg" alt="Sb Marketing"><span>' + labels.studio + '</span></a>' +
     '<nav class="sb-site-header__nav" id="sb-site-navigation" aria-label="' + (english ? "Main navigation" : "Navigation principale") + '">' +
+      (loyalty ? loyaltyLinks.map(function (link) {
+        return '<a class="sb-site-header__link" data-section-link data-header-track="section:' + link[1].slice(1) + '" href="' + link[1] + '">' + link[0] + '</a>';
+      }).join("") :
       '<a class="sb-site-header__link" data-header-track="home" href="' + (english ? "/en/" : "/") + '"' + (isActive(english ? "/en/" : "/") ? ' aria-current="page"' : '') + '>' + labels.home + '</a>' +
       '<a class="sb-site-header__link" data-header-track="work" href="' + prefix + '/projets/"' + (isActive(prefix + "/projets/") ? ' aria-current="page"' : '') + '>' + labels.work + '</a>' +
       '<a class="sb-site-header__link" data-header-track="blog" href="' + prefix + '/blog/"' + (isActive(prefix + "/blog/") ? ' aria-current="page"' : '') + '>' + labels.blog + '</a>' +
@@ -111,14 +130,14 @@
           '<a class="sb-mega-services__case" data-header-track="featured-case" href="' + prefix + '/projets/247pay.html"><span><small>' + labels.featured + '</small><strong>' + labels.featuredTitle + '</strong></span><b>' + labels.featuredCta + ' →</b></a>' +
           '<div class="sb-mega-services__goals"><strong>' + labels.goalsTitle + '</strong><a href="' + prefix + '/outreach/">' + labels.goalLeads + '</a><a href="' + prefix + '/contact/">' + labels.goalBrand + '</a><a href="' + prefix + '/projets/">' + labels.goalWebsite + '</a></div>' +
         '</div>' +
-      '</div>' +
+      '</div>') +
       '<div class="sb-site-header__mobile-languages" aria-label="' + (english ? "Choose language" : "Choisir la langue") + '"><a data-mobile-language="fr" href="' + localizedPath("fr") + '"' + (!english ? ' aria-current="page"' : '') + '>Français</a><a data-mobile-language="en" href="' + localizedPath("en") + '"' + (english ? ' aria-current="page"' : '') + '>English</a></div>' +
       '<div class="sb-site-header__mobile-meta"><a data-header-track="phone" href="tel:' + phone + '">' + labels.call + '</a><a data-header-track="email" href="mailto:contact@sbmarketing.fr">' + labels.email + '</a></div>' +
-      '<a class="sb-site-header__mobile-cta" data-header-track="mobile-cta" href="' + prefix + '/contact/">' + labels.contact + '</a>' +
+      '<a class="sb-site-header__mobile-cta" data-header-track="mobile-cta" href="' + ctaHref("menu") + '">' + labels.contact + '</a>' +
     '</nav>' +
     '<div class="navbar2_button-wrapper sb-site-header__actions">' +
-      '<a class="sb-site-header__cta" data-header-track="desktop-cta" href="' + prefix + '/contact/"><span class="sb-site-header__cta-avatar"><img src="/images/soufiane-profile.jpg" alt="" aria-hidden="true"><i aria-hidden="true"></i></span><span>' + labels.contact + '</span><b aria-hidden="true">↗</b></a>' +
-      '<span class="sb-site-header__availability"><i aria-hidden="true"></i>' + labels.available + '</span>' +
+      '<a class="sb-site-header__cta" data-header-track="' + (loyalty ? "loyalty-cta" : "desktop-cta") + '" href="' + ctaHref("header") + '"><span class="sb-site-header__cta-avatar"><img src="/images/soufiane-profile.jpg" alt="" aria-hidden="true"><i aria-hidden="true"></i></span>' + (loyalty ? '<span class="sb-cta-full">' + labels.contact + '</span><span class="sb-cta-short">' + labels.contactShort + '</span>' : '<span>' + labels.contact + '</span>') + '<b aria-hidden="true">↗</b></a>' +
+      (loyalty ? '' : '<span class="sb-site-header__availability"><i aria-hidden="true"></i>' + labels.available + '</span>') +
       '<button class="sb-site-header__menu-button" type="button" aria-controls="sb-site-navigation" aria-expanded="false" aria-label="' + labels.menu + '"><span class="sb-site-header__menu-icon" aria-hidden="true"></span></button>' +
     '</div>' +
   '</div>';
@@ -152,7 +171,7 @@
   var announcement = header.querySelector(".sb-site-header__announcement");
   var announcementClose = announcement.querySelector("button");
   var lastScroll = window.scrollY;
-  var announcementKey = "sb-header-announcement-2026-08";
+  var announcementKey = loyalty ? "sb-header-announcement-loyalty" : "sb-header-announcement-2026-08";
 
   try { if (localStorage.getItem(announcementKey) === "dismissed") header.classList.add("is-announcement-hidden"); } catch (error) {}
   announcementClose.addEventListener("click", function () {
@@ -162,6 +181,7 @@
   });
 
   function closeServices() {
+    if (!servicesWrap) return;
     servicesWrap.classList.remove("is-open");
     servicesButton.setAttribute("aria-expanded", "false");
   }
@@ -192,24 +212,26 @@
   menuButton.addEventListener("click", function () {
     header.classList.contains("is-menu-open") ? closeMenu(false) : openMenu();
   });
-  servicesButton.addEventListener("click", function () {
-    var open = !servicesWrap.classList.contains("is-open");
-    open ? openServices() : closeServices();
-    if (open) track("header_services_open", currentLanguage());
-  });
-  servicesButton.addEventListener("keydown", function (event) {
-    if (event.key !== "ArrowDown") return;
-    event.preventDefault();
-    openServices();
-    var firstService = servicesWrap.querySelector(".sb-site-header__services-menu a");
-    if (firstService) firstService.focus();
-  });
-  servicesWrap.addEventListener("mouseenter", function () {
-    if (window.matchMedia("(min-width: 992px) and (hover: hover)").matches) openServices();
-  });
-  servicesWrap.addEventListener("mouseleave", function () {
-    if (window.matchMedia("(min-width: 992px) and (hover: hover)").matches) closeServices();
-  });
+  if (servicesWrap) {
+    servicesButton.addEventListener("click", function () {
+      var open = !servicesWrap.classList.contains("is-open");
+      open ? openServices() : closeServices();
+      if (open) track("header_services_open", currentLanguage());
+    });
+    servicesButton.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowDown") return;
+      event.preventDefault();
+      openServices();
+      var firstService = servicesWrap.querySelector(".sb-site-header__services-menu a");
+      if (firstService) firstService.focus();
+    });
+    servicesWrap.addEventListener("mouseenter", function () {
+      if (window.matchMedia("(min-width: 992px) and (hover: hover)").matches) openServices();
+    });
+    servicesWrap.addEventListener("mouseleave", function () {
+      if (window.matchMedia("(min-width: 992px) and (hover: hover)").matches) closeServices();
+    });
+  }
   header.addEventListener("click", function (event) {
     var languageLink = event.target.closest("[data-mobile-language]");
     if (languageLink) {
@@ -249,15 +271,30 @@
     header.classList.remove("is-over-light");
   }
 
+  function markCurrentSection() {
+    var active = null;
+    var links = Array.prototype.slice.call(header.querySelectorAll("[data-section-link]"));
+    links.forEach(function (link) {
+      var section = document.getElementById(link.getAttribute("href").slice(1));
+      var box = section && section.getBoundingClientRect();
+      if (box && box.top <= window.innerHeight * 0.35 && box.bottom > header.offsetHeight) active = link;
+    });
+    links.forEach(function (link) {
+      if (link === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
   function updateHeader() {
     var current = window.scrollY;
     header.classList.toggle("is-announcement-scrolled", current > 24);
     header.classList.toggle("is-scrolled", current > 12);
     header.classList.toggle("is-compact", current > 90);
-    header.classList.toggle("is-hidden", current > 180 && current > lastScroll + 5 && !header.classList.contains("is-menu-open") && !servicesWrap.classList.contains("is-open"));
+    header.classList.toggle("is-hidden", !loyalty && current > 180 && current > lastScroll + 5 && !header.classList.contains("is-menu-open") && !servicesWrap.classList.contains("is-open"));
     if (current < lastScroll - 3) header.classList.remove("is-hidden");
     if (header.classList.contains("is-menu-open") && Math.abs(current - lastScroll) > 18) closeMenu(false);
     lastScroll = current;
+    if (loyalty) markCurrentSection();
     detectPageContrast();
   }
   window.addEventListener("scroll", updateHeader, { passive: true });

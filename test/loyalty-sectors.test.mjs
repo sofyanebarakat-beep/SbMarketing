@@ -31,7 +31,7 @@ test("sector pages have complete, unique SEO tags", () => {
 
 test("landing pages link to every sector page and local files exist", () => {
   for (const { lang, href } of pages) {
-    assert.equal((read(base[lang]).match(new RegExp(`href="${href}"`, "g")) || []).length, 2, href);
+    assert.equal((read(base[lang]).match(new RegExp(`href="${href}"`, "g")) || []).length, 3, href); // slider, sector list, footer
     for (const [, ref] of read(href).matchAll(/(?:src|href)="(?:https:\/\/www\.sbmarketing\.fr)?(\/[^"/][^"]*)"/g)) {
       const file = decodeURIComponent(ref.split(/[?#]/)[0]).slice(1);
       assert.ok(fs.existsSync(file.endsWith("/") ? `${file}index.html` : file), `${href}: ${ref}`);

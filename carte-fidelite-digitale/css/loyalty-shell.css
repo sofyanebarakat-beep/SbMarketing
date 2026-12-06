@@ -1,0 +1,63 @@
+/* Loyalty header: section links, sign-up CTA visible at every width */
+#main-wrapper section[id]{scroll-margin-top:4rem}
+.sb-site-header--loyalty .sb-site-header__link[aria-current="location"]{background:rgba(255,255,255,.1);color:#f9bc33}
+.sb-site-header--loyalty .sb-site-header__logo span{max-width:4.5rem}
+.sb-site-header--loyalty .sb-cta-short{display:none}
+@media(max-width:991px){
+  .sb-site-header--loyalty .sb-site-header__cta{display:inline-flex}
+  .sb-site-header--loyalty .sb-site-header__mobile-cta{display:none}
+}
+@media(max-width:579px){
+  .sb-site-header--loyalty .sb-cta-full,.sb-site-header--loyalty .sb-site-header__cta b{display:none}
+  .sb-site-header--loyalty .sb-cta-short{display:inline}
+  .sb-site-header--loyalty .sb-site-header__cta{gap:.4rem;padding:.3rem .8rem .3rem .3rem;font-size:.82rem}
+}
+@media(max-width:359px){
+  .sb-site-header--loyalty .sb-site-header__cta-avatar{display:none}
+  .sb-site-header--loyalty .sb-site-header__cta{min-height:2.45rem;padding:.3rem .75rem;font-size:.78rem}
+  .sb-site-header--loyalty .sb-site-header__logo img{width:5.6rem}
+}
+
+/* Loyalty footer */
+.lc-footer{--sb-brand-accent:#f2c94c;padding:clamp(3.5rem,6vw,5.5rem) 1.25rem 2rem;background:#041021;color:#fff}
+.lc-footer__inner{width:100%;max-width:80rem;margin:0 auto}
+.lc-footer a{color:inherit;text-decoration:none}
+.lc-footer ul{margin:0;padding:0;list-style:none}
+.lc-footer a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lc-footer__top{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(0,1fr));gap:3rem clamp(1.5rem,3vw,3rem)}
+.lc-footer__logo{display:inline-flex;align-items:center;gap:.8rem}
+.lc-footer__logo img{width:9.5rem;height:auto}
+.lc-footer__logo span{padding-left:.8rem;border-left:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.72);font-size:.9rem;line-height:1.2}
+.lc-footer__lead{max-width:25rem;margin:1.5rem 0;color:rgba(255,255,255,.76);font-size:1rem;line-height:1.55}
+.lc-footer a.lc-footer__cta{color:#041020}
+.lc-footer__points{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin-top:1.25rem!important;color:rgba(255,255,255,.76);font-size:.875rem}
+.lc-footer__points li::before{content:"✓";margin-right:.4rem;color:#f9bc33;font-weight:700}
+.lc-footer__title{margin:0 0 1rem;color:#f9bc33;font-size:1rem;line-height:1.3;font-weight:600}
+.lc-footer__col li{margin:0}
+.lc-footer__col a{display:inline-block;padding:.35rem 0;color:rgba(255,255,255,.82);font-size:.95rem;line-height:1.35}
+.lc-footer__col a:hover,.lc-footer__legal-links a:hover,.lc-footer__contact>a:hover{color:#fff;text-decoration:underline;text-underline-offset:.25em}
+.lc-footer__contact{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 2rem;margin-top:3.5rem;padding:1.5rem 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16)}
+.lc-footer__contact p{margin:0;color:rgba(255,255,255,.76)}
+.lc-footer__contact>a{font-size:1.1rem;font-weight:600}
+.lc-footer .sb-footer-contact__social{display:flex;gap:.6rem;margin-left:auto}
+.lc-footer .sb-footer-contact__icon{border-color:rgba(255,255,255,.35);color:#fff}
+.lc-footer .sb-footer-contact__icon svg{fill:currentColor}
+.lc-footer__bottom{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 2rem;margin-top:1.5rem;color:rgba(255,255,255,.76);font-size:.875rem}
+.lc-footer__legal-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+.lc-footer__languages{display:flex;gap:.25rem;margin-left:auto}
+.lc-footer__languages a{padding:.4rem .8rem;border-radius:99rem}
+.lc-footer__languages a[aria-current]{background:rgba(255,255,255,.12);color:#fff}
+.lc-footer .sb-footer-legal{max-width:none;margin:1.25rem 0 0;color:rgba(255,255,255,.6);font-size:.8rem;line-height:1.5}
+@media(max-width:991px){
+  .lc-footer__top{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lc-footer__brand{grid-column:1/-1}
+}
+@media(max-width:579px){
+  .lc-footer__top{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem 1.25rem}
+  .lc-footer__col a{padding:.5rem 0}
+  .lc-footer__contact{flex-direction:column;align-items:flex-start;margin-top:2.5rem}
+  .lc-footer .sb-footer-contact__social,.lc-footer__languages{margin-left:0}
+}
+.lc-footer li{width:auto;margin:0;padding:0}
+.lc-footer .sb-footer-legal{color:rgba(255,255,255,.68);text-align:left}
+@media(max-width:991px){.sb-site-header--loyalty .sb-site-header__nav{background:#041021}}
