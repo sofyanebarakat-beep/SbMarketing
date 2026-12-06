@@ -36,7 +36,8 @@ let main = sliceBetween(trustly, '<div id="main-wrapper"', '<footer dark="" clas
 main = main
   .replaceAll('src="images/', 'src="images/')
   .replaceAll('srcset="images/', 'srcset="images/')
-  .replace(/href="\/(?!contact\/)[^"]*"/g, 'href="/contact/"');
+  .replace(/href="\/(?!contact\/)[^"]*"/g, 'href="/contact/"')
+  .replace(/(<img class="b2b-prefooter-image"[^>]*?) style="[^"]*"/, "$1");
 
 const document = `<!doctype html>
 <html data-wf-domain="www.sbmarketing.fr" data-wf-page="67a085b19f2151c9489f1782" data-wf-site="6798a4db9ed2b5ffc8c81f32" lang="fr" class="w-mod-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

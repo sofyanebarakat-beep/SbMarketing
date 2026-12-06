@@ -1,7 +1,7 @@
 /* Keep the imported homepage body isolated from SB Marketing's Webflow shell. */
 #main-wrapper .container{width:min(90rem,calc(100% - 3rem));margin-right:auto;margin-left:auto}
 #main-wrapper .container.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.5rem;row-gap:1.5rem}
-#main-wrapper .b2b-home-product-wrapper{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem;width:100%}
+#main-wrapper .b2b-home-product-wrapper{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1.5rem;width:100%}
 #main-wrapper .b2b-home-product-item{min-width:0}
 #main-wrapper .b2b-home-product-card{width:100%;min-height:31rem;overflow:hidden;border-radius:1rem}
 #main-wrapper .b2b-product-card-image-small,#main-wrapper .b2b-product-card-image-big{object-fit:cover}
@@ -23,7 +23,10 @@
 /* Final conversion panel keeps the phone behind the copy, as in the reference. */
 #main-wrapper section:has(.b2b-prefooter-image){isolation:isolate;min-height:61rem;overflow:hidden}
 #main-wrapper section:has(.b2b-prefooter-image) .container{position:relative;z-index:2}
-#main-wrapper .b2b-prefooter-image{z-index:1;max-height:47rem;object-fit:contain;will-change:transform}
+#main-wrapper section:has(.b2b-prefooter-image) .container>div{grid-column:1/-1!important;width:100%}
+#main-wrapper section:has(.b2b-prefooter-image) #text-trigger{width:100%;max-width:76rem;margin-right:auto;margin-left:auto;text-wrap:balance}
+#main-wrapper section:has(.b2b-prefooter-image) #text-trigger .word{display:inline-block!important;white-space:nowrap}
+#main-wrapper .b2b-prefooter-image{z-index:1;max-height:47rem;object-fit:contain;opacity:1;transform:none;will-change:transform}
 
 @media(max-width:991px){
   #main-wrapper .container{width:min(100% - 2rem,90rem)}
