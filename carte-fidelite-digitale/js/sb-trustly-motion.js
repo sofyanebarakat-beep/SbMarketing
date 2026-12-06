@@ -105,7 +105,8 @@
     }
 
     document.querySelectorAll("#main-wrapper > section:not(.b2b-home-hero-section)").forEach(function (section) {
-      var targets = section.querySelectorAll("h2, h3, .b2b-home-product-item, .case-study-card, .swiper-slide, .article-card, .primary-big-button");
+      var targets = Array.from(section.querySelectorAll("h2, h3, .b2b-home-product-item, .case-study-card, .swiper-slide, .article-card, .primary-big-button"))
+        .filter(function (target) { return !target.matches(".a2a-card > h3"); });
       if (!targets.length) targets = [section];
       gsap.from(targets, {
         scrollTrigger: { trigger: section, start: "top 82%", once: true },

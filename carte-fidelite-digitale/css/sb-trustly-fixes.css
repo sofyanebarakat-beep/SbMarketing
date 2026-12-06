@@ -17,6 +17,7 @@
 #main-wrapper .icon-1x1-small{-webkit-text-stroke-color:#f9bc33}
 #main-wrapper .hc-form-submit{background-color:#f9bc33}
 #main-wrapper .a2a-section,#main-wrapper .azura-item{background-color:rgba(249,188,51,.3)}
+#main-wrapper .a2a-card h3{color:inherit;letter-spacing:inherit}
 #main-wrapper .integration-card:not(._1){background-color:rgba(249,188,51,.14)}
 #main-wrapper .b2b-home-connection-mid-image path[fill="rgb(49,53,48)"]{fill:rgba(249,188,51,.14)}
 #main-wrapper .b2b-home-connection-mid-image linearGradient stop:not([stop-opacity]),
