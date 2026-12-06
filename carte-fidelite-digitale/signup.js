@@ -78,6 +78,13 @@
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
 
+  // Which button, trade or ad campaign led here. Campaign tags are read from this URL or the previous page of this site.
+  function leadSource() {
+    var here = new URLSearchParams(window.location.search), before = new URLSearchParams();
+    try { var from = new URL(document.referrer); if (from.origin === window.location.origin) before = from.searchParams; } catch (error) {}
+    return [here.get("source")].concat(["utm_source", "utm_campaign", "utm_term"].map(function (key) { return here.get(key) || before.get(key); })).filter(Boolean).join(" / ").slice(0, 200) || null;
+  }
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (phone && !phone.isValidNumber()) {
@@ -97,7 +104,8 @@
       business_name: data.get("business_name"), full_name: data.get("full_name"), email: data.get("email"),
       phone: data.get("phone"), location: data.get("location"), language: data.get("language") || "fr",
       latitude: data.get("latitude") || null, longitude: data.get("longitude") || null,
-      location_accuracy: data.get("location_accuracy") || null
+      location_accuracy: data.get("location_accuracy") || null,
+      source: leadSource()
     });
     if (result.error) { button.disabled = false; button.querySelector("span").textContent = form.dataset.submitError; return; }
     form.hidden = true;

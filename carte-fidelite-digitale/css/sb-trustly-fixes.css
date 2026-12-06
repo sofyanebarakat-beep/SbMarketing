@@ -97,3 +97,38 @@
   #main-wrapper section:has(.b2b-prefooter-image) #text-trigger{font-size:clamp(2.65rem,13vw,4rem)!important;line-height:.94!important}
   #main-wrapper .b2b-prefooter-image{bottom:-4rem!important;width:min(27rem,86vw)!important;max-height:29rem}
 }
+
+/* comparison + FAQ */
+.lc-section{padding:clamp(4rem,8vw,7.5rem) 1.25rem;background:#fff;color:#070707}
+.lc-section--grey{background:#f5f5f5}
+.lc-inner{width:100%;max-width:72rem;margin:0 auto}
+.lc-inner--faq{max-width:54rem}
+.lc-section h2{margin:0 0 1.25rem;max-width:50rem;font-size:clamp(2rem,4vw,3.5rem);line-height:1.05;letter-spacing:-.035em;font-weight:500;text-wrap:balance}
+.lc-section h3{margin:3rem 0 1.25rem;font-size:1.5rem;line-height:1.2;font-weight:500}
+.lc-lead{max-width:46rem;margin:0 0 2.5rem;font-size:1.125rem;line-height:1.55;color:#4a4a4a}
+.lc-table table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.4}
+.lc-table th,.lc-table td{padding:1.1rem 1rem;border-bottom:1px solid #dedede;text-align:left;vertical-align:top}
+.lc-table th{font-weight:600}
+.lc-table td:last-child,.lc-table thead th:last-child{background:#fff6dd}
+.lc-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0;padding:0;list-style:none}
+.lc-options li{padding:1.5rem;border-radius:1rem;background:#f5f5f5}
+.lc-options strong,.lc-options span{display:block}
+.lc-options span{margin-top:.5rem;line-height:1.5;color:#4a4a4a}
+.lc-faq details{border-bottom:1px solid #d5d5d5}
+.lc-faq summary{display:flex;justify-content:space-between;gap:1.5rem;padding:1.35rem 0;font-size:1.15rem;line-height:1.35;font-weight:600;cursor:pointer;list-style:none}
+.lc-faq summary::-webkit-details-marker{display:none}
+.lc-faq summary::after{content:"+";flex:none;font-size:1.5rem;line-height:1;font-weight:400}
+.lc-faq details[open] summary::after{content:"–"}
+.lc-faq p{margin:0;padding:0 2.5rem 1.5rem 0;line-height:1.6;color:#4a4a4a}
+.lc-cta{display:inline-flex;margin-top:2.5rem;padding:1.1rem 1.75rem;border-radius:99rem;background:#070707;color:#fff;font-weight:600;text-decoration:none}
+.lc-cta:hover{background:#2a2a2a;color:#fff}
+.lc-cta:focus-visible,.lc-faq summary:focus-visible{outline:3px solid #fdb827;outline-offset:3px}
+@media(max-width:767px){
+  .lc-options{grid-template-columns:1fr}
+  .lc-table thead{display:none}
+  .lc-table table,.lc-table tbody,.lc-table tr,.lc-table th,.lc-table td{display:block}
+  .lc-table tr{margin-bottom:1rem;border:1px solid #dedede;border-radius:1rem;overflow:hidden}
+  .lc-table th,.lc-table td{padding:.8rem 1rem}
+  .lc-table tr>:last-child{border-bottom:0}
+  .lc-table td::before{content:attr(data-label);display:block;margin-bottom:.15rem;font-size:.8rem;color:#666}
+}

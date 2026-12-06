@@ -31,17 +31,20 @@
     ["Call center", "/en/outreach/", "phone", "growth"],
     ["Content creation", "/en/blog/gestion-reseaux-sociaux-croissance-entreprise/", "spark", "creative"],
     ["Web design", "/en/projets/", "screen", "creative"],
-    ["Digital presence package", "/en/pack-presence-digitale-nice/", "grid", "creative"]
+    ["Digital presence package", "/en/pack-presence-digitale-nice/", "grid", "creative"],
+    ["Free digital loyalty card", "/en/digital-loyalty-card/", "card", "growth"]
   ] : [
     ["Génération de leads", "/outreach/", "target", "growth"],
     ["Meta & Google Ads", "/blog/quest-ce-que-la-publicite-meta/", "chart", "growth"],
     ["Centre d’appel", "/outreach/", "phone", "growth"],
     ["Création de contenu", "/blog/gestion-reseaux-sociaux-croissance-entreprise/", "spark", "creative"],
     ["Design web", "/projets/", "screen", "creative"],
-    ["Pack présence digitale", "/pack-presence-digitale-nice/", "grid", "creative"]
+    ["Pack présence digitale", "/pack-presence-digitale-nice/", "grid", "creative"],
+    ["Carte de fidélité digitale", "/carte-fidelite-digitale/", "card", "growth"]
   ];
 
   var icons = {
+    card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
     target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M22 12h-3"/></svg>',
     chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-1-1.5 2a15 15 0 0 1-8.5-8.5L8 8 7 3Z"/></svg>',
@@ -70,6 +73,8 @@
     var path = window.location.pathname || "/";
     if (language === "en" && path.indexOf("/marketing-boucherie/") === 0) return "/butcher-marketing/";
     if (language === "fr" && path.indexOf("/butcher-marketing/") === 0) return "/marketing-boucherie/";
+    if (language === "en" && path.indexOf("/carte-fidelite-digitale/") === 0) return path.indexOf("/inscription/") > -1 ? "/en/digital-loyalty-card/signup/" : "/en/digital-loyalty-card/";
+    if (language === "fr" && path.indexOf("/en/digital-loyalty-card/") === 0) return path.indexOf("/signup/") > -1 ? "/carte-fidelite-digitale/inscription/" : "/carte-fidelite-digitale/";
     if (language === "en") return path.indexOf("/en/") === 0 || path === "/en" ? path : "/en" + (path === "/" ? "/" : path);
     if (path === "/en" || path === "/en/") return "/";
     return path.indexOf("/en/") === 0 ? path.slice(3) || "/" : path;
