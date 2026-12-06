@@ -3,6 +3,7 @@
   var form = document.querySelector("[data-loyalty-signup]");
   var panel = document.querySelector(".signup-panel");
   if (!form || !panel) return;
+  var leadDb = window.SB_SUPABASE && window.supabase ? window.supabase.createClient(window.SB_SUPABASE.url, window.SB_SUPABASE.key) : null;
 
   document.querySelectorAll("[data-signup-reveal]").forEach(function (element, index) {
     window.setTimeout(function () { element.classList.add("is-visible"); }, 120 + index * 160);
@@ -77,9 +78,9 @@
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
 
-  form.addEventListener("submit", function (event) {
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
     if (phone && !phone.isValidNumber()) {
-      event.preventDefault();
       phoneInput.setCustomValidity(form.dataset.phoneError);
       phoneStatus.textContent = form.dataset.phoneError;
       phoneStatus.classList.add("is-error");
@@ -90,6 +91,19 @@
     var button = form.querySelector(".signup-submit");
     button.disabled = true;
     button.querySelector("span").textContent = form.dataset.submitting;
+    if (!leadDb) { button.disabled = false; button.querySelector("span").textContent = form.dataset.submitError; return; }
+    var data = new FormData(form);
+    var result = await leadDb.from("loyalty_access_leads").insert({
+      business_name: data.get("business_name"), full_name: data.get("full_name"), email: data.get("email"),
+      phone: data.get("phone"), location: data.get("location"), language: data.get("language") || "fr",
+      latitude: data.get("latitude") || null, longitude: data.get("longitude") || null,
+      location_accuracy: data.get("location_accuracy") || null
+    });
+    if (result.error) { button.disabled = false; button.querySelector("span").textContent = form.dataset.submitError; return; }
+    form.hidden = true;
+    panel.querySelector(".signup-panel__head").hidden = true;
+    panel.querySelector(".signup-progress").hidden = true;
+    panel.querySelector("[data-signup-success]").hidden = false;
   });
 
   if (new URLSearchParams(window.location.search).get("submitted") === "1") {
