@@ -36,8 +36,7 @@ let main = sliceBetween(trustly, '<div id="main-wrapper"', '<footer dark="" clas
 main = main
   .replaceAll('src="images/', 'src="images/')
   .replaceAll('srcset="images/', 'srcset="images/')
-  .replaceAll('href="/get-started"', 'href="/contact/"')
-  .replaceAll('href="/contact-sales"', 'href="/contact/"');
+  .replace(/href="\/(?!contact\/)[^"]*"/g, 'href="/contact/"');
 
 const document = `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
