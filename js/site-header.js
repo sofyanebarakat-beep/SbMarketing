@@ -275,7 +275,8 @@
     if (!event.target.closest('a[href="#signup-form"]')) return;
     var fields = Array.prototype.slice.call(document.querySelectorAll("#signup-form input[required]:not([type=checkbox])"));
     var next = fields.filter(function (field) { return !field.value.trim(); })[0];
-    if (next) next.focus({ preventScroll: true });
+    // After the jump to the form, which would otherwise clear the focus.
+    if (next) window.setTimeout(function () { next.focus({ preventScroll: true }); }, 50);
   });
 
   function markCurrentSection() {

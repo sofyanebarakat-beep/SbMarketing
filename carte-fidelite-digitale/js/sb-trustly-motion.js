@@ -129,8 +129,7 @@
 
     var prefooterPhone = document.querySelector(".b2b-prefooter-image");
     if (prefooterPhone) {
-      gsap.fromTo(prefooterPhone, { xPercent: -50, yPercent: 100, rotate: -5 }, {
-        xPercent: -50,
+      gsap.fromTo(prefooterPhone, { yPercent: 100, rotate: -5 }, {
         yPercent: 0,
         rotate: 0,
         ease: "power3.out",
