@@ -38,6 +38,10 @@ main = main
     "Smart growth with smarter payments",
     "Smart growth with a digital loyalty card"
   )
+  .replace(
+    "Raise conversion, drop fraud rates and offer a truly satisfying payment experience—with our intelligent and instant Pay by Bank solutions.",
+    "Transformez vos nouveaux visiteurs en clients fidèles, augmentez vos ventes et créez des relations durables grâce à notre solution innovante de carte de fidélité digitale."
+  )
   .replaceAll('src="images/', 'src="images/')
   .replaceAll('srcset="images/', 'srcset="images/')
   .replace(/href="\/(?!contact\/)[^"]*"/g, 'href="/contact/"')
@@ -63,6 +67,10 @@ fs.writeFileSync(
 
 const englishDocument = document
   .replace('lang="fr" class="w-mod-js"', 'lang="en" class="w-mod-js"')
+  .replace(
+    "Transformez vos nouveaux visiteurs en clients fidèles, augmentez vos ventes et créez des relations durables grâce à notre solution innovante de carte de fidélité digitale.",
+    "Turn first-time visitors into loyal customers, increase sales and build lasting relationships—with our innovative digital loyalty card solution."
+  )
   .replace(
     'Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.',
     'Create a free digital loyalty card with a QR code for your business. No app to download and simple to manage.'
