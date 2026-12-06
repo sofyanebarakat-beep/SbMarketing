@@ -15,6 +15,10 @@ test("landing sections have localized loyalty copy and retain the original excep
     assert.ok(sections[0].includes(`>${heading}</h1>`), file);
     assert.ok(sections[6].includes(`aria-label="${product}"`), file);
     assert.ok(sections[9].includes(`>${sector}<`), file);
+    assert.equal((sections[9].match(/class="swiper-slide industry-swiper-slide/g) || []).length, 19, file);
+    assert.ok(sections[9].includes(language === "fr" ? ">Fleuristes<" : ">Florists<"), file);
+    assert.ok(sections[9].includes(language === "fr" ? ">Opticiens<" : ">Opticians<"), file);
+    assert.equal((sections[9].match(/images\.unsplash\.com/g) || []).length, 12, file);
     assert.ok(sections[11].includes(`>${portal}<`), file);
     assert.ok(sections[11].includes('href="https://developers.trustly.com/"'), file);
     assert.ok(sections[5].includes("275m"), file);

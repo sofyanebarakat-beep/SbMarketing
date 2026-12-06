@@ -92,6 +92,31 @@ const copy = {
   ]
 };
 
+const additionalBusinesses = [
+  ["Florists", "Fleuristes", "Reward every bouquet and special occasion", "Récompensez chaque bouquet et chaque occasion", "https://images.unsplash.com/photo-1487412912498-0447578fcca8?auto=format&fit=crop&w=900&q=82"],
+  ["Gyms & studios", "Salles de sport", "Keep members motivated and coming back", "Motivez vos membres à revenir régulièrement", "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=82"],
+  ["Fashion boutiques", "Boutiques de mode", "Turn shoppers into loyal regulars", "Transformez vos visiteurs en clients fidèles", "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=82"],
+  ["Hotels & guesthouses", "Hôtels et maisons d'hôtes", "Make every stay the start of the next", "Donnez envie à vos clients de revenir séjourner", "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=82"],
+  ["Spas & wellness", "Spas et bien-être", "Reward moments of care and relaxation", "Récompensez les moments de soin et de détente", "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=900&q=82"],
+  ["Car garages", "Garages automobiles", "Build loyalty beyond every service", "Fidélisez vos clients après chaque entretien", "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=82"],
+  ["Pet groomers", "Toiletteurs pour animaux", "Give pet owners a reason to return", "Donnez aux propriétaires une raison de revenir", "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=900&q=82"],
+  ["Pharmacies", "Pharmacies", "Recognise and reward regular customers", "Reconnaissez et récompensez vos clients réguliers", "https://images.unsplash.com/photo-1586015555751-63bb77f4322a?auto=format&fit=crop&w=900&q=82"],
+  ["Bookshops", "Librairies", "Turn every new read into another visit", "Faites de chaque lecture une nouvelle visite", "https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=900&q=82"],
+  ["Grocery stores", "Épiceries", "Reward everyday shopping and local loyalty", "Récompensez les achats du quotidien et la fidélité locale", "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=82"],
+  ["Ice-cream shops", "Glaciers", "Make every treat count towards the next", "Faites compter chaque plaisir vers le prochain", "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=82"],
+  ["Opticians", "Opticiens", "Create lasting relationships with every visit", "Créez une relation durable à chaque visite", "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=900&q=82"]
+];
+
+function businessSlides(language) {
+  const arrow = '<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="none"><path d="M20.9345 21.6357H20.2336L19.0655 22.8039V29.3454H20.9345V21.6357Z" fill="currentColor"></path><path d="M20.9345 10.6553H19.0655V19.0658H10.655V20.9348H29.345V19.0658H20.9345V10.6553Z" fill="currentColor"></path></svg>';
+  return additionalBusinesses.map(([english, french, englishCopy, frenchCopy, image]) => {
+    const name = language === "en" ? english : french;
+    const description = language === "en" ? englishCopy : frenchCopy;
+    const explore = language === "en" ? "Explore more" : "En savoir plus";
+    return `<div role="listitem" class="swiper-slide industry-swiper-slide w-dyn-item"><a href="/contact/" class="industry-swiper-card w-inline-block" data-arrow-hover-bound="true"><div class="industry-swiper-card-image"><img src="${image}" loading="lazy" decoding="async" alt="${name}" class="cover-image"><div class="relative"><div plus="true" class="circle-arrow-button-wrapper"><div class="circle-arrow-button"><div class="circle-arrow-button-text-wrapper"><div class="text-s weight-500 height text-one-line">${explore}</div></div><div class="circle-arrow-svg w-embed">${arrow}</div></div></div></div></div><p role="heading" class="heading-style-h5">${name}</p><p class="text-l text-gray-60">${description}</p></a></div>`;
+  }).join("");
+}
+
 export function updateLoyaltyLandingCopy(html, language) {
   if (language !== "en" && language !== "fr") throw new Error("Unsupported landing page language.");
   const start = html.indexOf('<div id="main-wrapper"');
@@ -120,6 +145,11 @@ export function updateLoyaltyLandingCopy(html, language) {
         if (section.split(attribute).length !== 2) throw new Error(`Missing product label: ${old}`);
         section = section.replace(attribute, `aria-label="${language === "en" ? en : fr}"`);
       }
+    }
+    if (number === 10) {
+      const ending = "</div></div></div></div></section>";
+      if (!section.endsWith(ending)) throw new Error("Could not locate the industry carousel ending.");
+      section = section.slice(0, -ending.length) + "</div>" + businessSlides(language) + "</div></div></div></section>";
     }
     if (number === 12) {
       const attribute = 'aria-label="Visit the dev portal page (opens in new tab)"';
