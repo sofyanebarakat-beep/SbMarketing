@@ -112,6 +112,7 @@
       source: leadSource()
     });
     if (result.error) { button.disabled = false; button.querySelector("span").textContent = form.dataset.submitError; return; }
+    if (window.sbLoyaltyTrack) window.sbLoyaltyTrack("generate_lead", { form_name: "loyalty_signup", lead_source: new URLSearchParams(window.location.search).get("source") || "direct" });
     form.hidden = true;
     panel.querySelector(".signup-panel__head").hidden = true;
     panel.querySelector(".signup-progress").hidden = true;

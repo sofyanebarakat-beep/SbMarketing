@@ -64,3 +64,28 @@
 .lc-footer li{width:auto;margin:0;padding:0}
 .lc-footer .sb-footer-legal{color:rgba(255,255,255,.68);text-align:left}
 @media(max-width:991px){.sb-site-header--loyalty .sb-site-header__nav{background:#041021}}
+
+/* Cookie choice (js/loyalty-analytics.js): both buttons look the same on purpose */
+.lc-consent{position:fixed;z-index:9999;left:1rem;bottom:1rem;width:min(27rem,calc(100vw - 2rem));box-sizing:border-box;padding:1.1rem 1.2rem;border:1px solid rgba(255,255,255,.2);border-radius:1rem;background:#041021;color:#fff;box-shadow:0 1rem 3rem rgba(0,0,0,.35)}
+.lc-consent[hidden]{display:none}
+.lc-consent p{margin:0 0 .9rem;color:#fff;font-size:.9rem;line-height:1.45}
+.lc-consent a{color:#fff;text-decoration:underline;text-underline-offset:.2em}
+.lc-consent div{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.lc-consent button{min-height:2.75rem;padding:.5rem 1rem;border:0;border-radius:999px;background:#fff;color:#041021;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.lc-consent button:hover{background:#f9bc33}
+.lc-consent button:focus-visible,.lc-consent a:focus-visible,.lc-consent-manage:focus-visible{outline:2px solid #f9bc33;outline-offset:3px}
+.lc-consent-manage{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.lc-consent-manage:hover{color:#fff;text-decoration:underline;text-underline-offset:.25em}
+.signup-panel>.lc-consent-manage{display:block;margin:.75rem auto 0;font-size:.78rem;text-decoration:underline;text-underline-offset:.2em}
+.signup-panel>.lc-consent-manage:hover{color:inherit}
+
+/* Hero video (js/loyalty-video.js): picture first, YouTube only after a click */
+.b2b-home-hero-video{position:relative}
+.b2b-home-hero-video iframe{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;background:#000}
+.hero-video-button{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.6rem 1.1rem;border:0;border-radius:999px;background:#fff;color:#041021;font:inherit;font-size:.95rem;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.25);cursor:pointer}
+.hero-video-button[hidden]{display:none}
+.hero-video-button:hover{background:#f9bc33}
+.hero-video-button:focus-visible{outline:3px solid #f9bc33;outline-offset:3px}
+.hero-video-button svg{width:1.1rem;height:1.1rem;fill:currentColor}
+.hero-video-button--play{top:50%;left:50%;transform:translate(-50%,-50%);min-height:3.5rem;padding:.8rem 1.6rem;font-size:1.05rem}
+.hero-video-button--stop{top:.75rem;right:.75rem}
