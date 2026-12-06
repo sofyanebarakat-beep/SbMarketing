@@ -19,6 +19,34 @@
   form.addEventListener("input", updateProgress);
   updateProgress();
 
+  var phoneInput = form.elements.phone_display;
+  var phoneValue = form.elements.phone;
+  var phoneStatus = form.querySelector("[data-phone-status]");
+  var phone = null;
+  if (phoneInput && window.intlTelInput) {
+    phone = window.intlTelInput(phoneInput, {
+      initialCountry: "auto",
+      separateDialCode: true,
+      nationalMode: true,
+      strictMode: true,
+      geoIpLookup: function (success, failure) {
+        fetch("https://ipapi.co/country_code/")
+          .then(function (response) { return response.ok ? response.text() : Promise.reject(); })
+          .then(function (country) { success(country.trim().toLowerCase()); })
+          .catch(function () { success("fr"); });
+      },
+      loadUtils: function () { return import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/js/utils.js"); }
+    });
+    phoneInput.addEventListener("input", function () {
+      phoneInput.setCustomValidity("");
+      phoneStatus.classList.remove("is-error");
+    });
+    phoneInput.addEventListener("countrychange", function () {
+      phoneInput.setCustomValidity("");
+      phoneStatus.classList.remove("is-error");
+    });
+  }
+
   var detect = form.querySelector("[data-detect-location]");
   var locationInput = form.elements.location;
   var status = form.querySelector("[data-location-status]");
@@ -49,7 +77,16 @@
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
 
-  form.addEventListener("submit", function () {
+  form.addEventListener("submit", function (event) {
+    if (phone && !phone.isValidNumber()) {
+      event.preventDefault();
+      phoneInput.setCustomValidity(form.dataset.phoneError);
+      phoneStatus.textContent = form.dataset.phoneError;
+      phoneStatus.classList.add("is-error");
+      phoneInput.reportValidity();
+      return;
+    }
+    if (phone) phoneValue.value = phone.getNumber();
     var button = form.querySelector(".signup-submit");
     button.disabled = true;
     button.querySelector("span").textContent = form.dataset.submitting;
