@@ -55,3 +55,28 @@ fs.writeFileSync(
   path.join(root, "carte-fidelite-digitale", "index.html"),
   document.replace(/[ \t]+$/gm, "")
 );
+
+const englishDocument = document
+  .replace('<html lang="fr">', '<html lang="en">')
+  .replace(
+    '<title>Carte de fidélité digitale gratuite | SB Marketing</title>',
+    '<title>Free Digital Loyalty Card | SB Marketing</title>'
+  )
+  .replace(
+    'Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.',
+    'Create a free digital loyalty card with a QR code for your business. No app to download and simple to manage.'
+  )
+  .replace(
+    '<link rel="canonical" href="https://www.sbmarketing.fr/carte-fidelite-digitale/">',
+    '<link rel="canonical" href="https://www.sbmarketing.fr/en/digital-loyalty-card/">'
+  )
+  .replaceAll('href="css/', 'href="/carte-fidelite-digitale/css/')
+  .replaceAll('src="images/', 'src="/carte-fidelite-digitale/images/')
+  .replaceAll('srcset="images/', 'srcset="/carte-fidelite-digitale/images/')
+  .replaceAll(', images/', ', /carte-fidelite-digitale/images/')
+  .replaceAll('src="js/', 'src="/carte-fidelite-digitale/js/');
+
+fs.writeFileSync(
+  path.join(root, "en", "digital-loyalty-card", "index.html"),
+  englishDocument.replace(/[ \t]+$/gm, "")
+);
