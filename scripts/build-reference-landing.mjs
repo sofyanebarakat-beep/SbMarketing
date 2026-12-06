@@ -46,7 +46,7 @@ main = main
   )
   .replace(
     "We are the Pay by Bank leader, connecting top brands and millions of people who instantly transfer, pay and get refunded—with speed, security and zero hassle.",
-    "Nous croyons que chaque entreprise mérite de se développer. C'est pourquoi nous vous aidons à bâtir des relations durables avec vos clients, à simplifier vos opérations quotidiennes et à libérer tout votre potentiel — le tout grâce à une plateforme fiable et performante."
+    "Développez votre activité avec des cartes de fidélité digitales plus intelligentes."
   )
   .replaceAll('src="images/', 'src="images/')
   .replaceAll('srcset="images/', 'srcset="images/')
@@ -84,8 +84,8 @@ const englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
     "Turn first-time visitors into loyal customers, increase sales and build lasting relationships—with our innovative digital loyalty card solution."
   )
   .replace(
-    "Nous croyons que chaque entreprise mérite de se développer. C'est pourquoi nous vous aidons à bâtir des relations durables avec vos clients, à simplifier vos opérations quotidiennes et à libérer tout votre potentiel — le tout grâce à une plateforme fiable et performante.",
-    "We believe every business deserves to grow. That's why we help you build lasting customer relationships, simplify your everyday operations and unlock your full potential — all through one powerful, trusted platform."
+    "Développez votre activité avec des cartes de fidélité digitales plus intelligentes.",
+    "Grow your business with smarter digital loyalty cards."
   )
   .replace(
     'Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.',
