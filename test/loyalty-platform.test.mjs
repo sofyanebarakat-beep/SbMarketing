@@ -24,6 +24,16 @@ test('super admin is role protected and manages client access', async () => {
   assert.match(fn, /RESEND_API_KEY/);
 });
 
+test('card design briefs connect merchants with the super admin', async () => {
+  const client = await file('loyalty/assets/client.js');
+  const admin = await file('loyalty/assets/admin.js');
+  const migration = await file('supabase/migrations/20261206233000_loyalty_card_design_requests.sql');
+  for (const feature of ['loyalty_card_design_requests', 'loyalty-card-assets', 'saveDesignRequest']) assert.ok(client.includes(feature), feature);
+  for (const feature of ['Designs des cartes', 'createSignedUrl', 'data-design-status']) assert.ok(admin.includes(feature), feature);
+  assert.match(migration, /enable row level security/);
+  assert.match(migration, /protect_loyalty_design_admin_fields/);
+});
+
 test('public card supports anonymous program lookup and enrollment', async () => {
   const js = await file('loyalty/assets/card.js');
   assert.match(js, /get_public_loyalty_program/);
