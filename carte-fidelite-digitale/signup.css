@@ -29,8 +29,8 @@ body{margin:0;background:var(--signup-paper);color:var(--signup-ink)}
 .signup-fields input:focus{border-color:#45d571;background:white;box-shadow:0 0 0 .24rem rgba(69,213,113,.14)}
 .signup-phone .iti{width:100%}.signup-phone .iti__selected-country{padding:0 .7rem}.signup-phone .iti__country-container{border-radius:.85rem 0 0 .85rem}.signup-phone input{padding-left:6.25rem!important}.signup-phone small{min-height:1.2em;color:var(--signup-muted);font-size:.72rem;line-height:1.35}.signup-phone small.is-error{color:#b72f2f;font-weight:650}
 .signup-location{grid-column:1/-1}.signup-location>div{display:grid;grid-template-columns:1fr auto;gap:.65rem}
-.signup-location button{display:inline-flex;gap:.55rem;align-items:center;justify-content:center;padding:0 1rem;border:0;border-radius:.85rem;background:#e6fbe8;color:var(--signup-ink);font-weight:720;cursor:pointer;white-space:nowrap}
-.signup-location button i{width:.65rem;height:.65rem;border-radius:50%;background:#32d376;box-shadow:0 0 0 .25rem rgba(50,211,118,.18)}
+.signup-location button{display:inline-flex;gap:.55rem;align-items:center;justify-content:center;padding:0 1rem;border:0;border-radius:.85rem;background:#f2c94c;color:var(--signup-ink);font-weight:720;cursor:pointer;white-space:nowrap}
+.signup-location button i{width:.65rem;height:.65rem;border-radius:50%;background:#07110d;box-shadow:0 0 0 .25rem rgba(7,17,13,.1)}
 .signup-location button:disabled{opacity:.55;cursor:wait}.signup-location small{min-height:1.2em;color:#3e8b58;font-weight:650}
 .signup-consent{display:flex;gap:.75rem;align-items:flex-start;margin:1.35rem 0;color:#59635e;font-size:.8rem;line-height:1.45}.signup-consent input{width:1.1rem;height:1.1rem;margin-top:.1rem;accent-color:#18ae58;flex:0 0 auto}
 .signup-submit{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:4.2rem;padding:.75rem 1.4rem;border:0;border-radius:999px;background:var(--signup-ink);color:white;font-size:1rem;font-weight:780;cursor:pointer;transition:transform .25s,box-shadow .25s}

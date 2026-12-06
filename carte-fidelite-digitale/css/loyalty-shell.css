@@ -2,6 +2,7 @@
 #main-wrapper section[id]{scroll-margin-top:4rem}
 .sb-site-header--loyalty .sb-site-header__link[aria-current="location"]{background:rgba(255,255,255,.1);color:#f9bc33}
 .sb-site-header--loyalty .sb-site-header__logo span{max-width:4.5rem}
+.sb-site-header--loyalty .sb-site-header__announcement{display:none}
 .sb-site-header--loyalty .sb-cta-short{display:none}
 .sb-site-header--loyalty .sb-site-header__cta,.lc-footer__cta{min-height:2.75rem;padding-left:1.2rem}
 .sb-site-header--loyalty .sb-site-header__mobile-meta{grid-template-columns:1fr}
