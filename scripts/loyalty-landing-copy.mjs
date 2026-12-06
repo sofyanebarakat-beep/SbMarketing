@@ -31,6 +31,14 @@ const copy = {
     [["Build loyalty. Drive growth.", "Fidélisez. Développez votre activité."], "Bring customers back", "Donnez envie de revenir"],
     [["Give customers a reason to return, encourage repeat purchases and build relationships that help your business thrive.", "Donnez à vos clients envie de revenir, encouragez les achats répétés et créez des relations qui font grandir votre entreprise."], "Reward repeat visits and build the customer relationships that help your business grow.", "Récompensez les visites régulières et créez des relations qui font grandir votre commerce."]
   ],
+  6: [
+    [["Connecting 9k+ merchants to 650m consumers worldwide"], "A digital loyalty card made for everyday business", "Une carte de fidélité digitale pensée pour votre commerce"],
+    [["Proven reliability"], "Simple to use", "Simple à utiliser"],
+    [["275m<!-- --> transactions handled annually"], "Every visit can build a stronger customer relationship", "Chaque visite peut renforcer la relation avec vos clients"],
+    [["With 16+ years of Open Banking experience, we power one of the largest direct payment networks for secure, scalable and fair payments."], "Create a smooth loyalty experience that is easy to understand, quick to access and designed to fit naturally into every customer visit.", "Créez une expérience de fidélité fluide, facile à comprendre, rapide d'accès et pensée pour s'intégrer naturellement à chaque visite."],
+    [["Efficient processing"], "Flexible rewards", "Récompenses flexibles"],
+    [["Annual payments processed"], "One simple experience for visits and rewards", "Une expérience simple pour les visites et récompenses"]
+  ],
   7: [
     [["The right solution for every challenge"], "A loyalty solution for every visit", "Une solution de fidélité pour chaque visite"],
     [["Payment"], "Digital cards", "Cartes digitales"],
@@ -58,6 +66,15 @@ const copy = {
     [["4. Payment confirmation"], "4. Enjoy rewards", "4. Profitez des récompenses"],
     [["They finish up on your confirmation page—completing their payment 2x faster than usual."], "They enjoy their reward and have another reason to come back to your business.", "Ils profitent de leur récompense et ont une raison de plus de revenir chez vous."]
   ],
+  9: [
+    [["Case studies"], "Loyalty in action", "La fidélité en action"],
+    [["\"Instant payments improve customer experience and lower OPEX\""], "\"A simple loyalty experience that gives customers a reason to return\"", "« Une expérience de fidélité simple qui donne envie aux clients de revenir »"],
+    [["\"Trustly helps us lower operational costs in a safe, secure way. And passengers get a seamless user experience and no manual entry. We’ve found a valuable partner.\""], "\"Customers can access their card in seconds, collect visits easily and see the value of coming back. It feels natural for them and stays simple for our team.\"", "« Nos clients accèdent à leur carte en quelques secondes, cumulent leurs visites facilement et voient l'intérêt de revenir. C'est naturel pour eux et simple pour notre équipe. »"],
+    [["Dagfinn Misund"], "Local business owner", "Commerçant indépendant"],
+    [["Head of Payment and Fraud at Norwegian"], "Digital loyalty programme user", "Utilisateur d'un programme de fidélité digital"],
+    [["30% Share-of-wallet in key markets"], "More reasons for customers to return", "Plus de raisons pour vos clients de revenir"],
+    [["+7.8% Conversion rate increase"], "A smoother loyalty experience", "Une expérience de fidélité plus fluide"]
+  ],
   10: [
     [["Industry solutions"], "Loyalty for every business", "La fidélité pour chaque commerce"],
     [["Explore more"], "Explore more", "En savoir plus", 7],
@@ -76,14 +93,42 @@ const copy = {
     [["Public Sector"], "Local shops", "Commerces de proximité"],
     [["Prevent fraud and reduce costs"], "Turn visits into loyal habits", "Transformez les visites en habitudes"]
   ],
+  11: [
+    [["Bank-grade security for every transaction"], "Your digital loyalty data, protected", "Vos données de fidélité digitale protégées"],
+    [["Data protection"], "Customer data protection", "Protection des données clients"],
+    [["We use top-tier encryption, comply with GDPR, and are TÜV Saarland accredited—offering strong protection for both partners and consumers."], "Customer information is handled with care, protected with modern safeguards and managed in line with applicable privacy requirements.", "Les informations clients sont traitées avec soin, protégées par des mesures modernes et gérées conformément aux règles de confidentialité applicables."],
+    [["Compliance"], "Privacy by design", "Confidentialité intégrée"],
+    [["We meet KYC, AML and CTF regulations, hold ISO 27001 certification, and operate under the supervision of the Swedish and British supervisory authorities."], "The loyalty experience is designed to collect only useful information and make privacy clear for both businesses and their customers.", "L'expérience de fidélité est conçue pour recueillir uniquement les informations utiles et rendre la confidentialité claire pour le commerce comme pour ses clients."],
+    [["Incident management"], "Reliable access", "Accès fiable"],
+    [["We have a robust incident management process with 24/7 support, an RTO of four hours, and a tested business continuity and disaster recovery plan."], "Customers can reach their digital card when they need it, while businesses keep a clear and dependable view of loyalty activity.", "Les clients retrouvent leur carte digitale quand ils en ont besoin, tandis que le commerce conserve une vue claire et fiable de l'activité de fidélité."],
+    [["Testing and audits"], "Regular improvements", "Améliorations régulières"],
+    [["We undergo annual penetration testing and third-party audits (SOC 2, ISO 27001) to ensure top-level security and compliance."], "The experience is reviewed and improved regularly to keep loyalty journeys smooth, accessible and easy to manage over time.", "L'expérience est revue et améliorée régulièrement pour garder un parcours de fidélité fluide, accessible et simple à gérer dans le temps."],
+    [["Learn more about security"], "Learn more about digital loyalty", "En savoir plus sur la fidélité digitale"]
+  ],
   12: [
     [["Get started quickly"], "Start building customer loyalty", "Commencez à fidéliser vos clients"],
     [["There are two ways to start offering Trustly in your checkout, designed to match your goals and business."], "Create a loyalty programme that fits your business and gives customers a reason to return.", "Créez un programme de fidélité adapté à votre commerce qui donne envie à vos clients de revenir."],
-    [["Visit the dev portal"], "Visit Trustly's dev portal", "Portail développeur Trustly"],
+    [["Visit the dev portal"], "Talk to a loyalty advisor", "Parler à un conseiller fidélité"],
     [["Direct integration"], "Choose your rewards", "Choisissez vos récompenses"],
     [["Access our full product suite in 33+ markets with one integration to our JSON-RPC-based API—giving you full customisation, control and dedicated support, as well as access to our sandbox and dev docs."], "Define a loyalty programme that reflects your business and rewards customers for their visits. Choose rewards that give them a reason to come back and enjoy your services again.", "Définissez un programme de fidélité à l'image de votre commerce et récompensez les visites de vos clients. Choisissez des avantages qui leur donnent envie de revenir."],
     [["Plug-and-play with PSPs"], "Share your QR code", "Partagez votre QR code"],
     [["Get a faster start with near-instant access when you activate Trustly with all major payment service providers (PSPs) and checkout solutions. You also have access to Trustly experts to guide you.&nbsp;"], "Share your QR code with customers so they can access your digital loyalty card. Make it easy for them to join, track their visits and work towards their next reward.&nbsp;", "Partagez votre QR code pour donner accès à votre carte de fidélité digitale. Vos clients peuvent rejoindre le programme et suivre leurs visites vers leur prochaine récompense.&nbsp;"]
+  ],
+  13: [
+    [["Latest articles"], "Digital loyalty ideas", "Conseils en fidélité digitale"],
+    [["View all articles"], "Discover more advice", "Découvrir plus de conseils"],
+    [["Read more"], "Read the guide", "Lire le guide", 3],
+    [["What are commercial variable recurring payments (cVRPs)?"], "How a digital loyalty card helps customers return", "Comment une carte de fidélité digitale fait revenir vos clients"],
+    [["Pay by Bank: Recurring payments beyond traditional Direct Debit"], "Create rewards that customers genuinely value", "Créez des récompenses que vos clients apprécient vraiment"],
+    [["The cost of payment friction in insurance"], "Turn occasional visitors into loyal regulars", "Transformez vos visiteurs occasionnels en clients fidèles"],
+    [["6 mins to read"], "6 mins to read", "6 min de lecture"],
+    [["4 mins to read"], "4 mins to read", "4 min de lecture", 2],
+    [["UK"], "Getting started", "Bien démarrer"],
+    [["Insurance"], "Customer loyalty", "Fidélité client", 3],
+    [["Utilities"], "Digital card", "Carte digitale", 2],
+    [["Telcos"], "Local business", "Commerce local", 2],
+    [["All Articles"], "All guides", "Tous les guides"],
+    [["Financial Services"], "Rewards", "Récompenses"]
   ],
   14: [
     [["Raise conversion today with fast, frictionless payments"], "Grow customer loyalty, one visit at a time", "Fidélisez vos clients, visite après visite"],
@@ -133,6 +178,11 @@ export function updateLoyaltyLandingCopy(html, language) {
       if (count !== expected) throw new Error(`Expected ${expected} occurrences in section ${number}: ${source}; found ${count}`);
       section = section.replaceAll(token, `>${language === "en" ? english : french}<`);
     }
+    if (number === 6) {
+      const metric = /\$<span([^>]*)> 10<\/span> billion/;
+      if (!metric.test(section)) throw new Error("Missing loyalty metric markup.");
+      section = section.replace(metric, language === "en" ? '1<span$1> digital</span> card' : '1<span$1> carte</span> digitale');
+    }
     if (number === 7) {
       for (const [old, en, fr] of [
         ["Payment", "Digital cards", "Cartes digitales"],
@@ -145,6 +195,19 @@ export function updateLoyaltyLandingCopy(html, language) {
         if (section.split(attribute).length !== 2) throw new Error(`Missing product label: ${old}`);
         section = section.replace(attribute, `aria-label="${language === "en" ? en : fr}"`);
       }
+      for (const [old, en, fr] of [
+        ["Payment", "Digital loyalty card", "Carte de fidélité digitale"],
+        ["Recurring Payments", "Repeat visits", "Visites régulières"],
+        ["Data Services", "Customer insights", "Suivi des clients"],
+        ["Deposit", "QR code access", "Accès par QR code"],
+        ["Payout", "Customer rewards", "Récompenses clients"]
+      ]) section = section.replaceAll(`alt="${old}"`, `alt="${language === "en" ? en : fr}"`);
+    }
+    if (number === 9) {
+      section = section
+        .replaceAll('alt="Norwegian"', `alt="${language === "en" ? "Digital loyalty programme example" : "Exemple de programme de fidélité digitale"}"`)
+        .replace('alt="" class="case-card-small-image-1"', `alt="${language === "en" ? "Customer loyalty activity" : "Activité de fidélité client"}" class="case-card-small-image-1"`)
+        .replace('alt="" class="case-card-small-image-2"', `alt="${language === "en" ? "Digital loyalty card in use" : "Carte de fidélité digitale en utilisation"}" class="case-card-small-image-2"`);
     }
     if (number === 10) {
       const ending = "</div></div></div></div></section>";
@@ -154,7 +217,16 @@ export function updateLoyaltyLandingCopy(html, language) {
     if (number === 12) {
       const attribute = 'aria-label="Visit the dev portal page (opens in new tab)"';
       if (section.split(attribute).length !== 2) throw new Error("Missing developer portal label.");
-      section = section.replace(attribute, `aria-label="${language === "en" ? "Visit Trustly's dev portal (opens in new tab)" : "Portail développeur Trustly (ouvre un nouvel onglet)"}"`);
+      section = section
+        .replace(attribute, `aria-label="${language === "en" ? "Talk to a digital loyalty advisor" : "Parler à un conseiller en fidélité digitale"}"`)
+        .replace('href="https://developers.trustly.com/" target="_blank"', 'href="/contact/"');
+    }
+    if (number === 13) {
+      for (const [old, en, fr] of [
+        ["What are commercial variable recurring payments (cVRPs)?", "How a digital loyalty card helps customers return", "Comment une carte de fidélité digitale fait revenir vos clients"],
+        ["Pay by Bank: Recurring payments beyond traditional Direct Debit", "Create rewards that customers genuinely value", "Créez des récompenses que vos clients apprécient vraiment"],
+        ["The cost of payment friction in insurance", "Turn occasional visitors into loyal regulars", "Transformez vos visiteurs occasionnels en clients fidèles"]
+      ]) section = section.replaceAll(old, language === "en" ? en : fr);
     }
     return section;
   });

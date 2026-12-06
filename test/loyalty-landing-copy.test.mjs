@@ -3,10 +3,10 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { updateLoyaltyLandingCopy } from "../scripts/loyalty-landing-copy.mjs";
 
-test("landing sections have localized loyalty copy and retain the original exceptions", () => {
+test("landing sections use localized digital loyalty copy", () => {
   for (const [file, language, heading, product, sector, portal] of [
-    ["carte-fidelite-digitale/index.html", "fr", "Fidélisez avec votre carte de fidélité digitale", "Accès par QR code", "Boulangeries", "Portail développeur Trustly"],
-    ["en/digital-loyalty-card/index.html", "en", "Grow with your digital loyalty card", "QR code access", "Bakeries", "Visit Trustly's dev portal"]
+    ["carte-fidelite-digitale/index.html", "fr", "Fidélisez avec votre carte de fidélité digitale", "Accès par QR code", "Boulangeries", "Parler à un conseiller fidélité"],
+    ["en/digital-loyalty-card/index.html", "en", "Grow with your digital loyalty card", "QR code access", "Bakeries", "Talk to a loyalty advisor"]
   ]) {
     const html = fs.readFileSync(file, "utf8");
     const main = html.slice(html.indexOf('<div id="main-wrapper"'), html.indexOf("<footer"));
@@ -20,11 +20,14 @@ test("landing sections have localized loyalty copy and retain the original excep
     assert.ok(sections[9].includes(language === "fr" ? ">Opticiens<" : ">Opticians<"), file);
     assert.equal((sections[9].match(/images\.unsplash\.com/g) || []).length, 12, file);
     assert.ok(sections[11].includes(`>${portal}<`), file);
-    assert.ok(sections[11].includes('href="https://developers.trustly.com/"'), file);
-    assert.ok(sections[5].includes("275m"), file);
-    assert.ok(sections[8].includes("Dagfinn Misund"), file);
-    assert.ok(sections[10].includes("TÜV Saarland"), file);
-    assert.ok(sections[12].includes("Latest articles"), file);
+    assert.ok(sections[11].includes('href="/contact/"'), file);
+    assert.ok(sections[5].includes(language === "fr" ? "Chaque visite" : "Every visit"), file);
+    assert.ok(sections[8].includes(language === "fr" ? "Commerçant indépendant" : "Local business owner"), file);
+    assert.ok(sections[10].includes(language === "fr" ? "Vos données de fidélité digitale protégées" : "Your digital loyalty data, protected"), file);
+    assert.ok(sections[12].includes(language === "fr" ? "Conseils en fidélité digitale" : "Digital loyalty ideas"), file);
+    for (const oldCopy of ["Dagfinn Misund", "TÜV Saarland", "Latest articles", "Pay by Bank", "commercial variable recurring payments", "Bank-grade security"]) {
+      assert.ok(!main.includes(oldCopy), `${file}: ${oldCopy}`);
+    }
     assert.ok(!sections[6].includes(">Trustly Azura<"), file);
     assert.ok(!sections[7].includes(">Payments built for speed<"), file);
     assert.throws(() => updateLoyaltyLandingCopy(html, language), /Missing text/);

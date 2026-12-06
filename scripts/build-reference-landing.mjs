@@ -58,7 +58,7 @@ main = updateLoyaltyGrowthSection(main, "original", "fr");
 
 const document = `<!doctype html>
 <html data-wf-domain="www.sbmarketing.fr" data-wf-page="67a085b19f2151c9489f1782" data-wf-site="6798a4db9ed2b5ffc8c81f32" lang="fr" class="w-mod-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Digital Loyalty Card for Businesses | SB Marketing</title>
+<title>Carte de fidélité digitale gratuite | SB Marketing</title>
 <meta name="description" content="Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="theme-color" content="#070b0a">
 <link rel="canonical" href="https://www.sbmarketing.fr/carte-fidelite-digitale/"><link rel="alternate" hreflang="fr" href="https://www.sbmarketing.fr/carte-fidelite-digitale/"><link rel="alternate" hreflang="en" href="https://www.sbmarketing.fr/en/digital-loyalty-card/"><link rel="alternate" hreflang="x-default" href="https://www.sbmarketing.fr/carte-fidelite-digitale/">
@@ -76,6 +76,7 @@ fs.writeFileSync(
 
 const englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
   .replace('lang="fr" class="w-mod-js"', 'lang="en" class="w-mod-js"')
+  .replace('<title>Carte de fidélité digitale gratuite | SB Marketing</title>', '<title>Free Digital Loyalty Card for Businesses | SB Marketing</title>')
   .replace(
     "Exemples d'enseignes et de secteurs ; ces logos n'indiquent pas une relation client.",
     "Examples of businesses and sectors; these logos do not imply a customer relationship."
