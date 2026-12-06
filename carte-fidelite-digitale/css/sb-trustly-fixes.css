@@ -1,0 +1,49 @@
+/* Keep the imported homepage body isolated from SB Marketing's Webflow shell. */
+#main-wrapper .container{width:min(90rem,calc(100% - 3rem));margin-right:auto;margin-left:auto}
+#main-wrapper .container.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.5rem;row-gap:1.5rem}
+#main-wrapper .b2b-home-product-wrapper{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem;width:100%}
+#main-wrapper .b2b-home-product-item{min-width:0}
+#main-wrapper .b2b-home-product-card{width:100%;min-height:31rem;overflow:hidden;border-radius:1rem}
+#main-wrapper .b2b-product-card-image-small,#main-wrapper .b2b-product-card-image-big{object-fit:cover}
+
+/* Security split: balanced media and readable accordion. */
+#main-wrapper section:has(.accordion-holder) .accordion-image-space{grid-column:1/span 6;min-height:43rem;overflow:hidden;border-radius:1rem}
+#main-wrapper section:has(.accordion-holder) .accordion-image-space img{width:100%;height:100%;object-fit:cover}
+#main-wrapper section:has(.accordion-holder) .accordion-holder{grid-column:7/span 6;align-self:center;padding:2rem clamp(1rem,3vw,3rem)}
+#main-wrapper .accordion-item{border-top:1px solid rgba(7,11,10,.22)}
+#main-wrapper .accordion-trigger{cursor:pointer;min-height:4rem}
+
+/* Quick-start integration cards must sit side by side and keep their art cropped. */
+#main-wrapper section:has(.integration-card) .text-center{grid-column:3/span 8}
+#main-wrapper section:has(.integration-card) .integration-card{position:relative;min-height:36rem;overflow:hidden;border-radius:1rem}
+#main-wrapper section:has(.integration-card) .integration-card._1{grid-column:1/span 6}
+#main-wrapper section:has(.integration-card) .integration-card:not(._1){grid-column:7/span 6}
+#main-wrapper section:has(.integration-card) .integration-card-image{width:100%;height:100%;object-fit:cover}
+
+/* Final conversion panel keeps the phone behind the copy, as in the reference. */
+#main-wrapper section:has(.b2b-prefooter-image){isolation:isolate;min-height:61rem;overflow:hidden}
+#main-wrapper section:has(.b2b-prefooter-image) .container{position:relative;z-index:2}
+#main-wrapper .b2b-prefooter-image{z-index:1;max-height:47rem;object-fit:contain;will-change:transform}
+
+@media(max-width:991px){
+  #main-wrapper .container{width:min(100% - 2rem,90rem)}
+  #main-wrapper .container.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
+  #main-wrapper .b2b-home-product-wrapper{grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
+  #main-wrapper .b2b-home-product-item{grid-column:span 6!important}
+  #main-wrapper section:has(.accordion-holder) .accordion-image-space,
+  #main-wrapper section:has(.accordion-holder) .accordion-holder,
+  #main-wrapper section:has(.integration-card) .text-center,
+  #main-wrapper section:has(.integration-card) .integration-card._1,
+  #main-wrapper section:has(.integration-card) .integration-card:not(._1){grid-column:1/span 6}
+  #main-wrapper section:has(.accordion-holder) .accordion-image-space{min-height:28rem}
+  #main-wrapper section:has(.integration-card) .integration-card{min-height:31rem}
+  #main-wrapper section:has(.b2b-prefooter-image){min-height:54rem}
+}
+
+@media(max-width:580px){
+  #main-wrapper .container{width:min(100% - 1.25rem,90rem)}
+  #main-wrapper .b2b-home-product-card{min-height:27rem}
+  #main-wrapper section:has(.accordion-holder) .accordion-holder{padding:1.5rem 0}
+  #main-wrapper section:has(.integration-card) .integration-card{min-height:27rem}
+  #main-wrapper section:has(.b2b-prefooter-image){min-height:47rem}
+}

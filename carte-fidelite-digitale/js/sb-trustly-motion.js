@@ -40,10 +40,41 @@
     });
   }
 
+  function initAccordions() {
+    document.querySelectorAll(".accordion-holder").forEach(function (holder) {
+      var items = holder.querySelectorAll(".accordion-item");
+      items.forEach(function (item, index) {
+        var trigger = item.querySelector(".accordion-trigger");
+        var content = item.querySelector(".accordion-content");
+        if (!trigger || !content) return;
+        var open = index === 0;
+        trigger.classList.toggle("active", open);
+        trigger.setAttribute("aria-expanded", String(open));
+        content.style.height = open ? "auto" : "0px";
+        content.style.opacity = open ? "1" : "0";
+        content.style.overflow = "hidden";
+        trigger.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          items.forEach(function (candidate) {
+            var candidateTrigger = candidate.querySelector(".accordion-trigger");
+            var candidateContent = candidate.querySelector(".accordion-content");
+            var selected = candidate === item && candidateTrigger.getAttribute("aria-expanded") !== "true";
+            candidateTrigger.classList.toggle("active", selected);
+            candidateTrigger.setAttribute("aria-expanded", String(selected));
+            if (window.gsap) window.gsap.to(candidateContent, { height: selected ? "auto" : 0, opacity: selected ? 1 : 0, duration: 0.35, ease: "power2.out" });
+            else { candidateContent.style.height = selected ? "auto" : "0px"; candidateContent.style.opacity = selected ? "1" : "0"; }
+          });
+        });
+      });
+    });
+  }
+
   function initMotion() {
     showFadeContent();
     initLogoLoop();
     initIndustrySlider();
+    initAccordions();
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.gsap || !window.ScrollTrigger) return;
@@ -95,6 +126,17 @@
     document.querySelectorAll(".circle-arrow-button, .primary-big-button").forEach(function (button) {
       button.addEventListener("mouseenter", function () { gsap.to(button, { scale: 1.04, duration: 0.25 }); });
       button.addEventListener("mouseleave", function () { gsap.to(button, { scale: 1, duration: 0.25 }); });
+    });
+
+    document.querySelectorAll("[scrub-each-word]").forEach(function (heading) {
+      if (!window.SplitType) return;
+      var split = new window.SplitType(heading, { types: "words" });
+      gsap.fromTo(split.words, { opacity: 0.16 }, {
+        opacity: 1,
+        stagger: 0.08,
+        ease: "none",
+        scrollTrigger: { trigger: heading, start: "top 82%", end: "bottom 42%", scrub: true }
+      });
     });
 
     window.ScrollTrigger.refresh();
