@@ -39,7 +39,7 @@ main = main
   .replace(/href="\/(?!contact\/)[^"]*"/g, 'href="/contact/"');
 
 const document = `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html data-wf-domain="www.sbmarketing.fr" data-wf-page="67a085b19f2151c9489f1782" data-wf-site="6798a4db9ed2b5ffc8c81f32" lang="fr" class="w-mod-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carte de fidélité digitale gratuite | SB Marketing</title>
 <meta name="description" content="Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="theme-color" content="#070b0a">
@@ -48,7 +48,7 @@ const document = `<!doctype html>
 <style>.navbar2_component{position:relative;z-index:100}.main-wrapper.relative{overflow:hidden}.footer7_component{position:relative;z-index:2}.w-webflow-badge{display:none!important}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Carte de fidélité digitale gratuite","provider":{"@type":"Organization","name":"SB Marketing","url":"https://www.sbmarketing.fr/"},"areaServed":"France","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 </head><body><div class="page-wrapper">${nav}${main}${footer}</div>
-<script src="js/jquery-3.5.1.min.dc5e7f18c8.js"></script><script src="js/trustly-x-flow-ninja.schunk.36b8fb49256177c8.js"></script><script src="js/trustly-x-flow-ninja.schunk.c42549641b7d4501.js"></script><script src="js/trustly-x-flow-ninja.schunk.6a531bf0ed570c74.js"></script><script src="js/trustly-x-flow-ninja.e5501039.b08f69c553c847c5.js"></script><script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/splide.min.js"></script><script src="js/splide-extension-auto-scroll.min.js"></script><script src="js/swiper-bundle.min.js"></script><script src="js/lottie-player.js"></script><script defer src="/js/site-header.js"></script><script defer src="/js/language-switcher.js"></script>
+<script src="js/jquery-3.5.1.min.dc5e7f18c8.js"></script><script src="js/trustly-x-flow-ninja.schunk.36b8fb49256177c8.js"></script><script src="js/trustly-x-flow-ninja.schunk.c42549641b7d4501.js"></script><script src="js/trustly-x-flow-ninja.schunk.6a531bf0ed570c74.js"></script><script src="js/trustly-x-flow-ninja.e5501039.b08f69c553c847c5.js"></script><script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/splide.min.js"></script><script src="js/splide-extension-auto-scroll.min.js"></script><script src="js/swiper-bundle.min.js"></script><script src="js/lottie-player.js"></script><script src="js/sb-trustly-motion.js"></script><script defer src="/js/site-header.js"></script><script defer src="/js/language-switcher.js"></script>
 </body></html>`;
 
 fs.writeFileSync(
@@ -57,7 +57,7 @@ fs.writeFileSync(
 );
 
 const englishDocument = document
-  .replace('<html lang="fr">', '<html lang="en">')
+  .replace('lang="fr" class="w-mod-js"', 'lang="en" class="w-mod-js"')
   .replace(
     '<title>Carte de fidélité digitale gratuite | SB Marketing</title>',
     '<title>Free Digital Loyalty Card | SB Marketing</title>'
