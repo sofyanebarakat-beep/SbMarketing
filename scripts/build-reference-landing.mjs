@@ -29,6 +29,10 @@ function rootPaths(fragment) {
     .replaceAll('href="pack-presence-digitale-nice/', 'href="/pack-presence-digitale-nice/');
 }
 
+function linkSignupCtas(html, href) {
+  return html.replace(/(<a\b[^>]*\bhref=")\/contact\/("[^>]*\bclass="[^"]*\bprimary-big-button\b)/g, `$1${href}$2`);
+}
+
 const nav = rootPaths(sliceBetween(home, '<div data-collapse="medium"', '<main class="main-wrapper">'));
 const footerStart = home.indexOf('<footer class="footer7_component">');
 const footerEnd = home.indexOf('</footer>', footerStart) + '</footer>'.length;
@@ -62,21 +66,28 @@ const document = `<!doctype html>
 <meta name="description" content="Créez gratuitement une carte de fidélité digitale avec QR code pour votre commerce. Sans application, personnalisable et simple à gérer.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="theme-color" content="#070b0a">
 <link rel="canonical" href="https://www.sbmarketing.fr/carte-fidelite-digitale/"><link rel="alternate" hreflang="fr" href="https://www.sbmarketing.fr/carte-fidelite-digitale/"><link rel="alternate" hreflang="en" href="https://www.sbmarketing.fr/en/digital-loyalty-card/"><link rel="alternate" hreflang="x-default" href="https://www.sbmarketing.fr/carte-fidelite-digitale/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SB Marketing"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Carte de fidélité digitale gratuite | SB Marketing"><meta property="og:description" content="Créez une carte de fidélité digitale avec QR code pour fidéliser vos clients et développer les visites dans votre commerce."><meta property="og:url" content="https://www.sbmarketing.fr/carte-fidelite-digitale/"><meta property="og:image" content="https://www.sbmarketing.fr/carte-fidelite-digitale/images/67a0c3856bd476e80265f9b0_Frame%201073715928.webp">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Carte de fidélité digitale gratuite | SB Marketing"><meta name="twitter:description" content="Créez une carte de fidélité digitale avec QR code pour fidéliser vos clients."><meta name="twitter:image" content="https://www.sbmarketing.fr/carte-fidelite-digitale/images/67a0c3856bd476e80265f9b0_Frame%201073715928.webp"><link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 <link rel="icon" href="/images/sb-favicon.png"><link rel="stylesheet" href="/css/tourdubloc-3e0b2f.shared.9a219fb46.css"><link rel="stylesheet" href="css/trustly-x-flow-ninja.shared.31edaeb4f.min.css"><link rel="stylesheet" href="css/splide.min.css"><link rel="stylesheet" href="/css/site-header.css"><link rel="stylesheet" href="/css/home-responsive.css"><link rel="stylesheet" href="css/sb-trustly-fixes.css?v=5">
 <style>.navbar2_component{position:relative;z-index:100}.main-wrapper.relative{overflow:hidden}.footer7_component{position:relative;z-index:2}.w-webflow-badge{display:none!important}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Carte de fidélité digitale gratuite","provider":{"@type":"Organization","name":"SB Marketing","url":"https://www.sbmarketing.fr/"},"areaServed":"France","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.sbmarketing.fr/carte-fidelite-digitale/#webpage","url":"https://www.sbmarketing.fr/carte-fidelite-digitale/","name":"Carte de fidélité digitale gratuite","description":"Une carte de fidélité digitale avec QR code pour récompenser les visites et fidéliser les clients de votre commerce.","inLanguage":"fr"},{"@type":"Service","@id":"https://www.sbmarketing.fr/carte-fidelite-digitale/#service","name":"Carte de fidélité digitale gratuite","serviceType":"Création et configuration de carte de fidélité digitale","provider":{"@type":"Organization","name":"SB Marketing","url":"https://www.sbmarketing.fr/","email":"contact@sbmarketing.fr"},"areaServed":{"@type":"Country","name":"France"},"audience":{"@type":"BusinessAudience","audienceType":"Commerces et entreprises locales"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","availability":"https://schema.org/InStock"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.sbmarketing.fr/"},{"@type":"ListItem","position":2,"name":"Carte de fidélité digitale","item":"https://www.sbmarketing.fr/carte-fidelite-digitale/"}]}]}</script>
 </head><body><div class="page-wrapper">${nav}${main}${footer}</div>
 <script src="js/jquery-3.5.1.min.dc5e7f18c8.js"></script><script src="js/trustly-x-flow-ninja.schunk.36b8fb49256177c8.js"></script><script src="js/trustly-x-flow-ninja.schunk.c42549641b7d4501.js"></script><script src="js/trustly-x-flow-ninja.schunk.6a531bf0ed570c74.js"></script><script src="js/trustly-x-flow-ninja.e5501039.b08f69c553c847c5.js"></script><script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/splide.min.js"></script><script src="js/splide-extension-auto-scroll.min.js"></script><script src="js/swiper-bundle.min.js"></script><script src="js/lottie-player.js"></script><script src="js/split-type.js"></script><script src="js/sb-trustly-motion.js?v=3"></script><script defer src="/js/site-header.js"></script>
 </body></html>`;
 
 fs.writeFileSync(
   path.join(root, "carte-fidelite-digitale", "index.html"),
-  updateLoyaltyLandingCopy(document, "fr").replace(/[ \t]+$/gm, "")
+  linkSignupCtas(updateLoyaltyLandingCopy(document, "fr"), "/carte-fidelite-digitale/inscription/").replace(/[ \t]+$/gm, "")
 );
 
-const englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
+let englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
   .replace('lang="fr" class="w-mod-js"', 'lang="en" class="w-mod-js"')
   .replace('<title>Carte de fidélité digitale gratuite | SB Marketing</title>', '<title>Free Digital Loyalty Card for Businesses | SB Marketing</title>')
+  .replaceAll('content="fr_FR"', 'content="en_GB"')
+  .replaceAll('content="Carte de fidélité digitale gratuite | SB Marketing"', 'content="Free Digital Loyalty Card for Businesses | SB Marketing"')
+  .replaceAll('content="Créez une carte de fidélité digitale avec QR code pour fidéliser vos clients et développer les visites dans votre commerce."', 'content="Create a digital loyalty card with a QR code to reward customers and grow repeat visits for your business."')
+  .replaceAll('content="Créez une carte de fidélité digitale avec QR code pour fidéliser vos clients."', 'content="Create a digital loyalty card with a QR code to reward your customers."')
+  .replaceAll('content="https://www.sbmarketing.fr/carte-fidelite-digitale/"', 'content="https://www.sbmarketing.fr/en/digital-loyalty-card/"')
   .replace(
     "Exemples d'enseignes et de secteurs ; ces logos n'indiquent pas une relation client.",
     "Examples of businesses and sectors; these logos do not imply a customer relationship."
@@ -103,7 +114,16 @@ const englishDocument = updateLoyaltyGrowthSection(document, "fr", "en")
   .replaceAll(', images/', ', /carte-fidelite-digitale/images/')
   .replaceAll('src="js/', 'src="/carte-fidelite-digitale/js/');
 
+const englishSchema = { "@context": "https://schema.org", "@graph": [
+  { "@type": "WebPage", "@id": "https://www.sbmarketing.fr/en/digital-loyalty-card/#webpage", url: "https://www.sbmarketing.fr/en/digital-loyalty-card/", name: "Free digital loyalty card for businesses", description: "A digital loyalty card with a QR code that rewards visits and helps local businesses build customer loyalty.", inLanguage: "en" },
+  { "@type": "Service", "@id": "https://www.sbmarketing.fr/en/digital-loyalty-card/#service", name: "Free digital loyalty card", serviceType: "Digital loyalty card creation and setup", provider: { "@type": "Organization", name: "SB Marketing", url: "https://www.sbmarketing.fr/", email: "contact@sbmarketing.fr" }, areaServed: { "@type": "Country", name: "France" }, audience: { "@type": "BusinessAudience", audienceType: "Local businesses" }, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", availability: "https://schema.org/InStock" } },
+  { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://www.sbmarketing.fr/en/" }, { "@type": "ListItem", position: 2, name: "Digital loyalty card", item: "https://www.sbmarketing.fr/en/digital-loyalty-card/" }] }
+] };
+englishDocument = englishDocument.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(englishSchema)}</script>`);
+
 fs.writeFileSync(
   path.join(root, "en", "digital-loyalty-card", "index.html"),
-  updateLoyaltyLandingCopy(englishDocument, "en").replace(/[ \t]+$/gm, "")
+  linkSignupCtas(updateLoyaltyLandingCopy(englishDocument, "en"), "/en/digital-loyalty-card/signup/").replace(/[ \t]+$/gm, "")
 );
+
+await import("./build-loyalty-signup.mjs");
