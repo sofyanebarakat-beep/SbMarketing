@@ -97,12 +97,12 @@ function page(language, copy) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebPage", "@id": `${copy.canonical}#webpage`, url: copy.canonical, name: copy.title, description: copy.description, inLanguage: language },
-      { "@type": "Service", "@id": `${copy.canonical}#service`, name: copy.schemaName, serviceType: "Digital loyalty card setup", provider: { "@type": "Organization", name: "SB Marketing", url: "https://www.sbmarketing.fr/" }, areaServed: { "@type": "Country", name: "France" } }
+      { "@type": "Service", "@id": `${copy.canonical}#service`, name: copy.schemaName, serviceType: "Digital loyalty card setup", provider: { "@type": "Organization", "@id": "https://www.sbmarketing.fr/#organization", name: "SB Marketing", url: "https://www.sbmarketing.fr/" }, areaServed: { "@type": "Country", name: "France" } }
     ]
   });
   return `<!doctype html>
 <html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${copy.title}</title><meta name="description" content="${copy.description}"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#07110d">
+<title>${copy.title}</title><meta name="description" content="${copy.description}"><meta name="robots" content="noindex,follow"><meta name="theme-color" content="#07110d">
 <link rel="canonical" href="${copy.canonical}"><link rel="alternate" hreflang="fr" href="https://www.sbmarketing.fr/carte-fidelite-digitale/inscription/"><link rel="alternate" hreflang="en" href="https://www.sbmarketing.fr/en/digital-loyalty-card/signup/"><link rel="alternate" hreflang="x-default" href="https://www.sbmarketing.fr/carte-fidelite-digitale/inscription/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SB Marketing"><meta property="og:locale" content="${copy.ogLocale}"><meta property="og:title" content="${copy.title}"><meta property="og:description" content="${copy.description}"><meta property="og:url" content="${copy.canonical}"><meta property="og:image" content="https://www.sbmarketing.fr/carte-fidelite-digitale/images/67a0c3856bd476e80265f9b0_Frame%201073715928.webp">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${copy.title}"><meta name="twitter:description" content="${copy.description}"><meta name="twitter:image" content="https://www.sbmarketing.fr/carte-fidelite-digitale/images/67a0c3856bd476e80265f9b0_Frame%201073715928.webp">
