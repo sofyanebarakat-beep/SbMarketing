@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script defer src="data.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -41,9 +42,9 @@
         <div class="hero-orb hero-orb-one"></div><div class="hero-orb hero-orb-two"></div>
         <div class="shell hero-grid">
           <div class="hero-copy">
-            <span class="eyebrow"><i></i> L'annuaire des entreprises locales</span>
-            <h1>Tout ce qu’il vous faut, <em>juste à côté.</em></h1>
-            <p>Commerces, artisans et services de confiance. Trouvez la bonne adresse locale en quelques secondes.</p>
+            <span class="eyebrow"><i></i> Explorez près de chez vous</span>
+            <h1>Découvrez les meilleures <em>adresses locales.</em></h1>
+            <p>Restaurants, artisans, boutiques et services sélectionnés sur la Côte d’Azur.</p>
             <form class="search-panel" id="hero-search" role="search">
               <label>
                 <span>Que recherchez-vous ?</span>
@@ -55,7 +56,7 @@
                   <option value="">Toutes les villes</option><option>Nice</option><option>Cannes</option><option>Antibes</option><option>Grasse</option>
                 </select>
               </label>
-              <button type="submit">Rechercher</button>
+              <button type="submit"><span aria-hidden="true">⌕</span> Rechercher</button>
             </form>
             <p class="popular"><strong>Populaire :</strong> Restaurant · Beauté · Dépannage · Santé</p>
           </div>
@@ -70,7 +71,7 @@
         </div>
       </section>
 
-      <section class="stats-strip">
+      <section class="stats-strip" aria-label="Chiffres clés">
         <div class="shell stats"><div><b>250+</b><span>entreprises locales</span></div><div><b>12</b><span>secteurs d’activité</span></div><div><b>4,8/5</b><span>note moyenne</span></div><div><b>100%</b><span>proche de chez vous</span></div></div>
       </section>
 
@@ -107,7 +108,6 @@
 
     <footer><div class="shell footer-grid"><div><a class="brand footer-brand" href="#top"><span class="brand-mark">SB</span><span class="brand-name">Local</span></a><p>Les bonnes entreprises, plus proches de vous.</p></div><div><b>Découvrir</b><a href="#categories">Catégories</a><a href="#businesses">Entreprises</a><a href="#how">Comment ça marche</a></div><div><b>Professionnels</b><button type="button" data-open-listing>Ajouter mon entreprise</button><a href="mailto:contact@sbmarketing.fr">Nous contacter</a></div><div><b>Une initiative</b><a href="https://www.sbmarketing.fr/">SB Marketing</a><small>Nice, Côte d’Azur</small></div></div><div class="shell footer-bottom"><span>© 2026 SB Local</span><span>Fait avec soin pour les entreprises locales.</span></div></footer>
 
-    <dialog id="business-dialog" class="business-dialog"><button class="dialog-close" type="button" aria-label="Fermer">×</button><div id="dialog-content"></div></dialog>
     <dialog id="listing-dialog" class="listing-dialog"><button class="dialog-close" type="button" aria-label="Fermer">×</button><span class="overline">Rejoindre SB Local</span><h2>Ajoutez votre entreprise</h2><p>Présentez-nous votre activité. L’équipe SB Marketing vous recontactera pour préparer votre fiche.</p><form id="listing-form"><label>Nom de l’entreprise<input name="business" required placeholder="Ex. Atelier Riviera" /></label><label>Votre secteur<select name="sector" required><option value="">Choisir un secteur</option><option>Restaurants</option><option>Beauté & bien-être</option><option>Maison & travaux</option><option>Santé</option><option>Auto & mobilité</option><option>Shopping</option><option>Services</option></select></label><div class="form-row"><label>Ville<input name="city" required placeholder="Nice" /></label><label>Téléphone<input name="phone" required type="tel" placeholder="06 00 00 00 00" /></label></div><label>Email<input name="email" required type="email" placeholder="bonjour@entreprise.fr" /></label><button type="submit">Envoyer ma demande</button><small>Prototype local : le formulaire sera connecté lors de la mise en ligne.</small></form><div class="form-success" hidden><span>✓</span><h3>Demande préparée</h3><p>Le parcours fonctionne. La prochaine étape sera de le connecter à votre outil de réception.</p></div></dialog>
   </body>
 </html>
