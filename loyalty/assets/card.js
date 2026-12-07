@@ -13,7 +13,7 @@
     consent:'I accept the <a href="/en/politique-de-confidentialite/" target="_blank" rel="noopener">privacy policy</a> and the management of my loyalty card.',
     submit:'Create my card for free',have:'I already have a card',find:'Find my card',findText:'Enter the email you signed up with. Today’s visit is added too.',finding:'Searching…',unknown:'No card was found with this email. Check it, or create your card.',back:'Create a new card',creating:'Creating…',retry:'Try again',hello:'Hello',welcome:'Welcome',
     approved:'Your visit has been counted. Thank you!',pending:'Your visit is recorded. It will be counted once the shop confirms it.',
-    scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
+    location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “I already have a card”, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
     unlocked:'Well done, you have unlocked your reward!',available:'Reward available: show this screen at the till.',
     visits:function(n){return n===1?'visit':'visits'},left:function(n){return '<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your next reward.'},
     keep:'Your card is saved on this phone. Next time, just scan the shop’s QR code: no need to sign up again.',
@@ -25,7 +25,7 @@
     consent:'J’accepte la <a href="/politique-de-confidentialite/" target="_blank" rel="noopener">politique de confidentialité</a> et la gestion de ma carte de fidélité.',
     submit:'Créer ma carte gratuitement',have:'J’ai déjà une carte',find:'Retrouver ma carte',findText:'Saisissez l’e-mail de votre inscription. Votre visite du jour est ajoutée en même temps.',finding:'Recherche…',unknown:'Aucune carte trouvée avec cet e-mail. Vérifiez-le ou créez votre carte.',back:'Créer une nouvelle carte',creating:'Création…',retry:'Réessayer',hello:'Bonjour',welcome:'Bienvenue',
     approved:'Votre visite est comptée. Merci !',pending:'Votre visite est enregistrée. Elle sera comptée après validation par le commerce.',
-    scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
+    location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « J’ai déjà une carte » ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
     unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible : présentez cet écran en caisse.',
     visits:function(n){return n>1?'visites':'visite'},left:function(n){return 'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre prochaine récompense.'},
     keep:'Votre carte est enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code : aucune nouvelle inscription.',
@@ -51,11 +51,38 @@
     return '<div class="public-grid">'+window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url},points)+right+'</div>';
   }
 
+  // Some shops only count visits made on site.
+  var NEAR=['location_required','too_far','location_imprecise'];
+  function locate(){
+    return new Promise(function(ok,no){
+      if(!navigator.geolocation)return no({code:2});
+      navigator.geolocation.getCurrentPosition(function(x){ok({p_latitude:x.coords.latitude,p_longitude:x.coords.longitude,p_accuracy:x.coords.accuracy})},no,{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+    });
+  }
+  // Already allowed on an earlier visit: no question is asked again.
+  async function knownPosition(p){
+    if(!p.location_required)return{};
+    try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted')return await locate()}catch(x){}
+    return{};
+  }
+  function bindConfirm(p,isNew){
+    var b=root.querySelector('[data-confirm]'),msg=root.querySelector('[data-confirm-message]');if(!b)return;
+    b.onclick=async function(){
+      b.disabled=true;b.textContent=t.locating;msg.textContent='';
+      try{
+        var position=await locate(),r=await db.rpc('public_loyalty_scan',Object.assign({p_public_token:token,p_member_token:getMember()},position));
+        if(r.error||!r.data)throw r.error||{};
+        showMember(p,one(r.data),isNew);
+      }catch(x){msg.textContent=x.code===1?t.denied:x.code===2||x.code===3?t.noposition:t.offline;b.disabled=false;b.textContent=t.confirm}
+    };
+  }
+
   function showMember(p,m,isNew){
-    var points=Number(m.points_balance)||0,required=Number(m.points_required||p.points_required)||10,visit=m.visit||{};
+    var points=Number(m.points_balance)||0,required=Number(m.points_required||p.points_required)||10,visit=m.visit||{},near=NEAR.indexOf(visit.result)>-1;
     var message=visit.reward_unlocked?t.unlocked:t[visit.result]||t.view;
-    root.innerHTML=shell(p,points,'<section class="public-form"><h2>'+(isNew?t.welcome:t.hello)+' '+e(m.first_name||'')+'</h2><p role="status">'+message+'</p>'+(Number(m.available_rewards)>0?'<p class="notice"><strong>'+t.available+'</strong></p>':'')+'<div class="member-balance"><div><strong>'+points+'</strong><span> '+t.visits(points)+'</span></div></div><p>'+t.left(Math.max(0,required-points))+'</p><p class="notice">'+t.keep+'</p></section>');
-    history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
+    root.innerHTML=shell(p,points,'<section class="public-form"><h2>'+(isNew?t.welcome:t.hello)+' '+e(m.first_name||'')+'</h2><p role="status">'+message+'</p>'+(near?'<button class="lp-primary green" type="button" data-confirm>'+t.confirm+'</button><p class="lp-message" role="alert" data-confirm-message></p><p><small>'+t.privacy+'</small></p>':'')+(Number(m.available_rewards)>0?'<p class="notice"><strong>'+t.available+'</strong></p>':'')+'<div class="member-balance"><div><strong>'+points+'</strong><span> '+t.visits(points)+'</span></div></div><p>'+t.left(Math.max(0,required-points))+'</p><p class="notice">'+t.keep+'</p></section>');
+    bindConfirm(p,isNew);
+    if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
   }
 
   function showForm(p){
@@ -64,7 +91,8 @@
     root.querySelector('[data-have]').onclick=function(){showFind(p)};
     f.onsubmit=async function(ev){
       ev.preventDefault();var b=f.querySelector('button'),v=Object.fromEntries(new FormData(f));b.disabled=true;b.textContent=t.creating;
-      var r=await db.rpc('public_enroll_loyalty',{p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:v.phone||null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-06'});
+      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:v.phone||null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-06'},await knownPosition(p)));
+      if(!r.error&&r.data&&r.data.error)r.error={message:r.data.error};
       if(r.error){f.querySelector('[data-message]').textContent=r.error.message==='programme_unavailable'?t.unavailable:t[r.error.message]||t.failed;b.disabled=false;b.textContent=t.retry;return}
       // Enrolment already counts today's visit.
       var m=one(r.data);setMember(m.member_token);showMember(p,m,m.is_new);
@@ -78,7 +106,7 @@
     root.querySelector('[data-back]').onclick=function(){showForm(p)};f.elements.email.focus();
     f.onsubmit=async function(ev){
       ev.preventDefault();b.disabled=true;b.textContent=t.finding;msg.textContent='';
-      var r=await db.rpc('public_loyalty_return',{p_public_token:token,p_email:f.elements.email.value}),m=one(r.data);
+      var r=await db.rpc('public_loyalty_return',Object.assign({p_public_token:token,p_email:f.elements.email.value},await knownPosition(p))),m=one(r.data);
       if(r.error||!m){msg.textContent=!r.error?t.unknown:r.error.message==='programme_unavailable'?t.unavailable:t.offline;b.disabled=false;b.textContent=t.find;return}
       setMember(m.member_token);showMember(p,m,false);
     };
@@ -92,7 +120,7 @@
   if(member){
     // A paused programme still shows the card but counts nothing.
     var count=!viewOnly&&p.status==='active';
-    var c=await db.rpc(count?'public_loyalty_scan':'public_loyalty_card',{p_public_token:token,p_member_token:member});
+    var c=await db.rpc(count?'public_loyalty_scan':'public_loyalty_card',Object.assign({p_public_token:token,p_member_token:member},count?await knownPosition(p):{}));
     if(c.error){error(t.offline);return}
     if(c.data){setMember(member);showMember(p,one(c.data),false);return}
     setMember(null); // the card no longer exists

@@ -151,7 +151,26 @@
     f.querySelector('[data-all]').onclick=function(){download(this,P.SIZES.map(function(x){return x[0]}),'affiches-fidelite-'+poster.model)};
     f.querySelector('[data-copy]').onclick=function(){var b=this;navigator.clipboard.writeText(url).then(function(){b.textContent='Lien copié ✓'},function(){message.textContent='Copie impossible. Lien : '+url})};
   }
-  function settings(){content.innerHTML=head('COMPTE','Paramètres','Informations utilisées pour personnaliser votre espace et votre carte.')+'<section class="panel"><form data-profile-form><div class="form-grid"><label class="lp-field"><span>Nom du commerce</span><input name="business_name" value="'+esc(state.profile.business_name||'')+'" required></label><label class="lp-field"><span>Téléphone</span><input name="phone" value="'+esc(state.profile.phone||'')+'"></label><label class="lp-field"><span>Ville</span><input name="city" value="'+esc(state.profile.city||'')+'"></label><label class="lp-field"><span>Code postal</span><input name="postal_code" value="'+esc(state.profile.postal_code||'')+'"></label></div><div class="form-actions"><button class="lp-primary" type="submit">Enregistrer</button></div><p class="lp-message" data-form-message></p></form></section>';content.querySelector('form').onsubmit=async function(e){e.preventDefault();var f=e.currentTarget,d=new FormData(f),r=await db.from('butcher_profiles').update({business_name:d.get('business_name'),phone:d.get('phone')||null,city:d.get('city')||null,postal_code:d.get('postal_code')||null}).eq('id',state.session.user.id);var m=f.querySelector('[data-form-message]');m.textContent=r.error?'Erreur : '+r.error.message:'Informations enregistrées ✓';m.style.color=r.error?'':'#287c48';if(!r.error)load()}}
+  // The shop's position, used to count only the visits made on site.
+  function positionPanel(){
+    var p=state.profile,known=p.latitude!=null&&p.longitude!=null;
+    return'<section class="panel"><div class="panel-head"><div><h2>Position du commerce</h2><p>'+(known?'Position enregistrée. <a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+esc(p.latitude+','+p.longitude)+'">Voir sur la carte</a>':'Elle permet de compter uniquement les visites faites sur place.')+' Faites-le depuis un téléphone, à l’intérieur du commerce.</p></div><button class="small-btn" type="button" data-save-position>'+(known?'Mettre à jour la position':'Enregistrer la position actuelle')+'</button></div><p class="lp-message" role="status" data-position-message></p></section>';
+  }
+  function bindPosition(){
+    var b=content.querySelector('[data-save-position]'),m=content.querySelector('[data-position-message]');
+    b.onclick=function(){
+      function stop(text){m.style.color='';m.textContent=text;b.disabled=false}
+      if(!navigator.geolocation)return stop('Cet appareil ne donne pas sa position.');
+      b.disabled=true;m.style.color='';m.textContent='Recherche de la position…';
+      navigator.geolocation.getCurrentPosition(async function(x){
+        var c=x.coords;if(c.accuracy>100)return stop('Position trop imprécise ('+Math.round(c.accuracy)+' m). Utilisez un téléphone, sur place, avec la position exacte activée.');
+        var r=await db.from('butcher_profiles').update({latitude:Number(c.latitude.toFixed(6)),longitude:Number(c.longitude.toFixed(6))}).eq('id',state.session.user.id);
+        if(r.error)return stop('Erreur : '+r.error.message);
+        await load();toast('Position du commerce enregistrée');
+      },function(x){stop(x.code===1?'Autorisez la position pour ce site, puis réessayez.':'Position introuvable. Activez la localisation, puis réessayez.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+    };
+  }
+  function settings(){content.innerHTML=head('COMPTE','Paramètres','Informations utilisées pour personnaliser votre espace et votre carte.')+'<section class="panel"><form data-profile-form><div class="form-grid"><label class="lp-field"><span>Nom du commerce</span><input name="business_name" value="'+esc(state.profile.business_name||'')+'" required></label><label class="lp-field"><span>Téléphone</span><input name="phone" value="'+esc(state.profile.phone||'')+'"></label><label class="lp-field"><span>Ville</span><input name="city" value="'+esc(state.profile.city||'')+'"></label><label class="lp-field"><span>Code postal</span><input name="postal_code" value="'+esc(state.profile.postal_code||'')+'"></label></div><div class="form-actions"><button class="lp-primary" type="submit">Enregistrer</button></div><p class="lp-message" data-form-message></p></form></section>'+positionPanel();bindPosition();content.querySelector('form').onsubmit=async function(e){e.preventDefault();var f=e.currentTarget,d=new FormData(f),r=await db.from('butcher_profiles').update({business_name:d.get('business_name'),phone:d.get('phone')||null,city:d.get('city')||null,postal_code:d.get('postal_code')||null}).eq('id',state.session.user.id);var m=f.querySelector('[data-form-message]');m.textContent=r.error?'Erreur : '+r.error.message:'Informations enregistrées ✓';m.style.color=r.error?'':'#287c48';if(!r.error)load()}}
   // Visits waiting for the shop, and rewards handed over at the till.
   content.addEventListener('click',async function(ev){
     var b=ev.target.closest('[data-review],[data-redeem]');if(!b)return;
