@@ -18,6 +18,8 @@ async function magic(admin:SupabaseClient,email:string){
   if(error||!data.properties?.hashed_token)throw error||new Error("Lien de connexion impossible");
   return data.properties;
 }
+// The dashboard exchanges the one-time token itself, so no Supabase redirect address is involved.
+const accessUrl=(token:string)=>`${SITE}/loyalty/dashboard/#access=${encodeURIComponent(token)}`;
 async function emailAccess(to:string,business:string,contact:string,url:string,welcome=false){
   const key=Deno.env.get("RESEND_API_KEY");if(!key)throw new Error("RESEND_API_KEY non configurée");
   const subject=welcome?`Votre carte de fidélité digitale ${business} est prête`:`Votre accès fidélité digitale — ${business}`;
@@ -40,12 +42,12 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
       if(error)return json({error:/already/i.test(error.message)?"Un compte existe déjà avec cet e-mail":error.message},400);
       const id=created.user.id,{error:profileError}=await admin.from("butcher_profiles").upsert({id,business_name:business,contact_name:contact,city,phone:clean(body.phone,40)||null,address:clean(body.address,200)||null,postal_code:clean(body.postal_code,12)||null,category:"Boucherie traditionnelle"},{onConflict:"id"});
       if(profileError){await admin.auth.admin.deleteUser(id);throw profileError}
-      if(body.send_email!==false){const p=await magic(admin,email),verify=`${url}/auth/v1/verify?token=${encodeURIComponent(p.hashed_token)}&type=magiclink&redirect_to=${encodeURIComponent(`${SITE}/loyalty/dashboard/`)}`;await emailAccess(email,business,contact,verify,true)}
+      if(body.send_email!==false){const p=await magic(admin,email),verify=accessUrl(p.hashed_token);await emailAccess(email,business,contact,verify,true)}
       return json({ok:true,id});
     }
     if(body.action==="send_access"||body.action==="open_dashboard"){
       const client=await getClient(admin,clean(body.client_id,50)),p=await magic(admin,client.email);
-      if(body.action==="send_access"){const verify=`${url}/auth/v1/verify?token=${encodeURIComponent(p.hashed_token)}&type=magiclink&redirect_to=${encodeURIComponent(`${SITE}/loyalty/dashboard/`)}`;await emailAccess(client.email,client.business_name,client.contact_name||"",verify);return json({ok:true})}
+      if(body.action==="send_access"){const verify=accessUrl(p.hashed_token);await emailAccess(client.email,client.business_name,client.contact_name||"",verify);return json({ok:true})}
       return json({ok:true,hashed_token:p.hashed_token});
     }
     return json({error:"Action inconnue"},400);
