@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#041020" />
+    <meta name="description" content="Découvrez cette entreprise locale sur SB Local." />
+    <title>Entreprise locale — SB Local</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="data.js"></script>
+    <script defer src="business.js"></script>
+  </head>
+  <body class="detail-page">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <div class="shell nav-wrap">
+        <a class="brand" href="index.html" aria-label="SB Local, accueil"><span class="brand-mark">SB</span><span class="brand-name">Local</span></a>
+        <a class="detail-search" href="index.html"><span>⌕</span><b>Rechercher une adresse</b><small>Nice · Toutes catégories</small></a>
+        <div class="nav-actions"><a class="ghost-button link-button" href="index.html#businesses">Toutes les adresses</a></div>
+      </div>
+    </header>
+    <main id="main" class="detail-shell shell">
+      <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a><span>›</span><a href="index.html#businesses">Adresses</a><span>›</span><b id="crumb-name">Entreprise</b></nav>
+      <section class="detail-title"><div><span class="overline" id="detail-sector"></span><h1 id="detail-name"></h1><p><b id="detail-rating"></b> · <span id="detail-reviews"></span> avis · <u id="detail-location"></u></p></div><button type="button" id="detail-save">♡ Enregistrer</button></section>
+      <section class="detail-gallery" aria-label="Photos de l’entreprise"><img id="detail-main-image" alt="" /><img id="detail-gallery-one" alt="" /><img id="detail-gallery-two" alt="" /></section>
+      <section class="detail-layout">
+        <div class="detail-content">
+          <div class="detail-owner"><span class="detail-avatar" id="detail-avatar"></span><div><h2 id="detail-heading"></h2><p id="detail-meta"></p></div></div>
+          <div class="detail-highlights"><div><span>✓</span><p><b>Entreprise sélectionnée</b><small>Une adresse locale présentée par SB Local.</small></p></div><div><span>◎</span><p><b>Informations utiles</b><small>Contact, horaires et localisation réunis au même endroit.</small></p></div><div><span>★</span><p><b>Recommandée localement</b><small id="detail-proof"></small></p></div></div>
+          <div class="detail-about"><h2>À propos de cette adresse</h2><p id="detail-description"></p><div id="detail-tags" class="detail-tags"></div></div>
+          <div class="detail-map"><div><span>⌖</span></div><h2>Où se trouve l’entreprise</h2><p id="detail-address"></p></div>
+        </div>
+        <aside class="contact-card"><h2>Contacter l’entreprise</h2><p>Échangez directement avec l’équipe et préparez votre visite.</p><div><small>Horaires</small><b id="detail-hours"></b></div><a id="detail-phone" class="contact-primary" href="#">Appeler</a><a id="detail-website" class="contact-secondary" href="#">Voir le site internet</a><small>Les informations sont fournies par l’entreprise.</small></aside>
+      </section>
+      <section class="more-local"><div class="section-heading"><div><span class="overline">À découvrir aussi</span><h2>D’autres adresses à proximité</h2></div><a href="index.html#businesses">Voir toutes les adresses</a></div><div class="business-grid" id="related-grid"></div></section>
+    </main>
+    <footer><div class="shell footer-grid"><div><a class="brand footer-brand" href="index.html"><span class="brand-mark">SB</span><span class="brand-name">Local</span></a><p>Les bonnes entreprises, plus proches de vous.</p></div><div><b>Découvrir</b><a href="index.html#categories">Catégories</a><a href="index.html#businesses">Entreprises</a></div><div><b>Professionnels</b><a href="mailto:contact@sbmarketing.fr">Ajouter mon entreprise</a><a href="mailto:contact@sbmarketing.fr">Nous contacter</a></div><div><b>Une initiative</b><a href="https://www.sbmarketing.fr/">SB Marketing</a><small>Nice, Côte d’Azur</small></div></div><div class="shell footer-bottom"><span>© 2026 SB Local</span><span>Fait avec soin pour les entreprises locales.</span></div></footer>
+  </body>
+</html>

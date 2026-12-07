@@ -9,16 +9,7 @@ const categories = [
   { name: "Loisirs", icon: "△", text: "Sport, sorties & culture" }
 ];
 
-const businesses = [
-  { name:"Maison Léon", sector:"Restaurants", city:"Nice", area:"Vieux-Nice", rating:"4,9", reviews:124, badge:"Coup de cœur", image:"https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=900&q=82", tags:["Cuisine française","Terrasse"], description:"Une table de quartier généreuse où les produits frais et les recettes de saison sont à l’honneur.", phone:"04 93 00 12 24", hours:"Ouvert · ferme à 23h", website:"#" },
-  { name:"Atelier June", sector:"Beauté & bien-être", city:"Cannes", area:"Centre-ville", rating:"4,8", reviews:89, badge:"Vérifié", image:"https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=900&q=82", tags:["Coiffure","Coloration"], description:"Un salon lumineux et chaleureux spécialisé dans les coupes naturelles et la coloration sur mesure.", phone:"04 92 98 44 10", hours:"Ouvert · ferme à 19h", website:"#" },
-  { name:"Riviera Plomberie", sector:"Maison & travaux", city:"Nice", area:"Libération", rating:"4,9", reviews:57, badge:"Réponse rapide", image:"https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=82", tags:["Dépannage","Rénovation"], description:"Dépannage, installation et rénovation par une équipe locale disponible dans toute la métropole niçoise.", phone:"06 14 22 38 90", hours:"Disponible 7j/7", website:"#" },
-  { name:"Cabinet Azur", sector:"Santé", city:"Antibes", area:"Juan-les-Pins", rating:"4,7", reviews:42, badge:"Vérifié", image:"https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=82", tags:["Dentaire","Sur rendez-vous"], description:"Un cabinet moderne qui place l’écoute, la prévention et le confort du patient au centre de chaque visite.", phone:"04 93 61 04 18", hours:"Ouvert · ferme à 18h", website:"#" },
-  { name:"Garage Masséna", sector:"Auto & mobilité", city:"Nice", area:"Riquier", rating:"4,8", reviews:103, badge:"Recommandé", image:"https://images.unsplash.com/photo-1486006920555-c77dcf18193c?auto=format&fit=crop&w=900&q=82", tags:["Entretien","Diagnostic"], description:"Entretien multimarque, diagnostic et réparations avec des conseils clairs et un devis avant intervention.", phone:"04 93 55 31 77", hours:"Ouvert · ferme à 18h30", website:"#" },
-  { name:"L'Échoppe Verte", sector:"Shopping", city:"Grasse", area:"Centre historique", rating:"4,9", reviews:76, badge:"Local & engagé", image:"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=82", tags:["Épicerie","Produits locaux"], description:"Une épicerie indépendante qui sélectionne des produits locaux, responsables et pleins de goût.", phone:"04 93 70 08 52", hours:"Ouvert · ferme à 19h", website:"#" },
-  { name:"Studio Pixel", sector:"Services", city:"Cannes", area:"Carnot", rating:"4,8", reviews:35, badge:"Pro SB", image:"https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=82", tags:["Design","Site internet"], description:"Identité visuelle, création web et contenu digital pour faire grandir les entreprises de la Côte d’Azur.", phone:"06 82 40 17 09", hours:"Sur rendez-vous", website:"https://www.sbmarketing.fr/" },
-  { name:"Flow Yoga", sector:"Loisirs", city:"Antibes", area:"Vieil Antibes", rating:"4,9", reviews:68, badge:"Nouveau", image:"https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=82", tags:["Yoga","Pilates"], description:"Des cours en petits groupes pour respirer, bouger et retrouver son énergie dans un studio apaisant.", phone:"06 19 74 28 60", hours:"Cours aujourd’hui à 18h", website:"#" }
-];
+const businesses = window.SB_LOCAL_BUSINESSES;
 
 const categoryGrid = document.querySelector("#category-grid");
 const businessGrid = document.querySelector("#business-grid");
@@ -57,7 +48,6 @@ sectorFilter.addEventListener("change", () => { state.sector = sectorFilter.valu
 categoryGrid.addEventListener("click", event => { const card = event.target.closest("[data-sector]"); if (!card) return; state.sector = card.dataset.sector; sectorFilter.value = state.sector; renderBusinesses(); document.querySelector("#businesses").scrollIntoView({behavior:"smooth"}); });
 document.querySelector("#clear-filters").addEventListener("click", () => { state={query:"",city:"",sector:""}; queryInput.value=""; citySelect.value=""; sectorFilter.value=""; renderBusinesses(); });
 
-const businessDialog = document.querySelector("#business-dialog");
 businessGrid.addEventListener("click", event => {
   const save = event.target.closest("[data-save]");
   if (save) { event.stopPropagation(); save.classList.toggle("is-saved"); save.textContent = save.classList.contains("is-saved") ? "♥" : "♡"; return; }
@@ -65,11 +55,7 @@ businessGrid.addEventListener("click", event => {
 });
 businessGrid.addEventListener("keydown", event => { if ((event.key === "Enter" || event.key === " ") && !event.target.matches("button")) { event.preventDefault(); openBusiness(Number(event.target.closest("[data-business]").dataset.business)); } });
 
-function openBusiness(index) {
-  const item = businesses[index];
-  document.querySelector("#dialog-content").innerHTML = `<div class="dialog-business-header"><img src="${item.image}" alt="${item.name}"><span>${item.badge}</span></div><div class="dialog-title-row"><div><span class="overline">${item.sector} · ${item.city}</span><h2>${item.name}</h2></div><b>★ ${item.rating}</b></div><p class="dialog-description">${item.description}</p><div class="dialog-details"><div><small>Adresse</small><b>${item.area}, ${item.city}</b></div><div><small>Horaires</small><b>${item.hours}</b></div></div><div class="dialog-actions"><a href="tel:${item.phone.replace(/\s/g,"")}">Appeler ${item.phone}</a><a class="secondary" href="${item.website}">Voir le site</a></div>`;
-  businessDialog.showModal();
-}
+function openBusiness(index) { window.location.href = `business.html?id=${index}`; }
 
 document.querySelectorAll("dialog .dialog-close").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); }));
