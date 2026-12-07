@@ -41,6 +41,16 @@ test('public card supports anonymous program lookup and enrollment', async () =>
   assert.match(js, /public_loyalty_card/);
 });
 
+test('loyalty app exposes fraud protection and visit-triggered Google reviews', async () => {
+  const dashboard = await file('loyalty/assets/client.js');
+  const card = await file('loyalty/assets/card.js');
+  const migration = await file('supabase/migrations/20261208143000_loyalty_fraud_and_reviews.sql');
+  for (const feature of ['save_my_loyalty_features', 'rapid_scan_blocked', 'Avis Google', 'Protection anti-fraude']) assert.ok(dashboard.includes(feature), feature);
+  assert.match(card, /google_review_url/);
+  assert.match(migration, /review_after_visits/);
+  assert.match(migration, /_classify_loyalty_fraud_event/);
+});
+
 test('main admin links to the loyalty super admin', async () => {
   assert.match(await file('admin/index.html'), /\/loyalty\/admin\//);
 });
