@@ -7,11 +7,12 @@ window.LoyaltyCard=(function(){
     var l=[1,3,5].map(function(i){var c=parseInt(hex.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});
     return .2126*l[0]+.7152*l[1]+.0722*l[2]>.179?'#07110d':'#ffffff';
   }
-  // card: business_name, name, reward_description, terms, points_required, primary_color, logo
+  var GIFT='<svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/></svg>',CHECK='<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>';
+  // card: business_name, name, reward_description, terms, points_required, primary_color, logo, placeholder
   function html(card,points,preview){
-    var color=/^#[0-9a-f]{6}$/i.test(card.primary_color||'')?card.primary_color:'',required=Number(card.points_required)||10,tag=preview?'h2':'h1';
-    var logo=/^(https:|blob:)/.test(card.logo||'')?'<img class="public-logo" src="'+e(card.logo)+'" alt="">':'';
-    return '<section class="public-loyalty'+(preview?' is-preview':'')+'"'+(color?' style="background:'+color+';color:'+ink(color)+'"':'')+'>'+logo+'<small>'+e(card.business_name)+'</small><'+tag+'>'+e(card.name)+'</'+tag+'><p>'+e(card.reward_description)+'</p><div class="stamp-row" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<points?'filled':'')+'"></i>'}).join('')+'</div><p>'+e(card.terms)+'</p></section>';
+    var color=/^#[0-9a-f]{6}$/i.test(card.primary_color||'')?card.primary_color:'',text=color?ink(color):'#07110d',required=Number(card.points_required)||10,tag=preview?'h2':'h1';
+    var logo=/^(https:|blob:)/.test(card.logo||'')?'<img class="public-logo" src="'+e(card.logo)+'" alt="">':card.placeholder?'<span class="logo-placeholder">Votre logo</span>':'';
+    return '<section class="public-loyalty'+(preview?' is-preview':'')+'" style="--card-ink:'+text+';--card-paper:'+(color||'#a9fb68')+(color?';background:'+color:'')+'"><header>'+logo+'<small>'+e(card.business_name)+'</small></header><'+tag+'>'+e(card.name)+'</'+tag+'><p class="card-reward">'+GIFT+'<span>'+e(card.reward_description)+'</span></p><div class="stamp-row" style="--stamps:'+(required===8?4:required===12?6:5)+'" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<points?'filled':'')+'">'+(i<points?CHECK:i===required-1?GIFT:'')+'</i>'}).join('')+'</div><p class="card-terms">'+e(card.terms)+'</p></section>';
   }
-  return{html:html};
+  return{html:html,ink:ink};
 })();
