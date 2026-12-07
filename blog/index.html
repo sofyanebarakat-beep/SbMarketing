@@ -419,6 +419,16 @@
       transform: translateY(-2px);
     }
 
+    .blog-grid--loyalty { margin-bottom: 4.5rem; }
+    a.blog-filter { text-decoration: none; }
+
+    .newsletter-form[hidden] { display: none; }
+    .newsletter-form .newsletter-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+    .newsletter-band .newsletter-status:empty { display: none; }
+    .newsletter-band .newsletter-status { margin: .6rem 0 0; color: #fff; font-weight: 600; }
+    .newsletter-band .newsletter-note { margin: .6rem 0 0; font-size: .82rem; line-height: 1.5; }
+    .newsletter-note a { color: #fff; text-decoration: underline; }
+
     /* ── No-results ── */
     .blog-no-results {
       display: none;
@@ -463,7 +473,7 @@
   </style>
 
 <link rel="alternate" hreflang="fr" href="https://www.sbmarketing.fr/blog/"><link rel="alternate" hreflang="en" href="https://www.sbmarketing.fr/en/blog/"><link rel="alternate" hreflang="x-default" href="https://www.sbmarketing.fr/blog/">
-<script defer src="/js/site-header.js"></script><script defer src="/js/language-switcher.js"></script>
+<script defer src="/js/site-header.js?v=4"></script><script src="/js/language-auto.js?v=1"></script><script defer src="/js/language-switcher.js?v=2"></script>
 <link rel="stylesheet" href="/css/site-header.css"><link rel="stylesheet" href="/css/language-switcher.css">
 <script defer src="/js/utm-capture.js"></script>
 </head>
@@ -570,6 +580,47 @@
       <div class="padding-global">
         <div class="container-large">
 
+          <!-- Loyalty guides -->
+          <div class="blog-toolbar" id="fidelite">
+            <div>
+              <h2 class="blog-toolbar_heading">Fidélité client</h2>
+              <p class="blog-toolbar_text">Nos guides pour lancer une carte de fidélité et faire revenir vos clients.</p>
+            </div>
+            <div class="blog-filters">
+              <a class="blog-filter" href="/blog/fidelite/">Tous les guides fidélité</a>
+              <a class="blog-filter is-active" href="/carte-fidelite-digitale/">Carte de fidélité gratuite</a>
+            </div>
+          </div>
+          <div class="blog-grid blog-grid--loyalty">
+            <article class="blog-card">
+              <a href="/blog/creer-carte-fidelite-qr-code/" class="blog-card_media" tabindex="-1" aria-hidden="true"><img loading="lazy" src="/images/blog/fidelite-qr-code-fr.webp" width="1200" height="630" alt=""></a>
+              <div class="blog-card_body">
+                <div class="blog-card_tag">Fidélité</div>
+                <h3 class="blog-card_title"><a href="/blog/creer-carte-fidelite-qr-code/">Créer une carte de fidélité avec QR code, étape par étape</a></h3>
+                <p class="blog-card_description">De la récompense à l’affichage en caisse, les cinq étapes pour démarrer.</p>
+                <div class="blog-card_footer"><div class="blog-card_date">7 décembre 2026</div><a href="/blog/creer-carte-fidelite-qr-code/" class="blog-card_button">Lire l’article →</a></div>
+              </div>
+            </article>
+            <article class="blog-card">
+              <a href="/blog/combien-de-visites-avant-recompense-fidelite/" class="blog-card_media" tabindex="-1" aria-hidden="true"><img loading="lazy" src="/images/blog/fidelite-visites-fr.webp" width="1200" height="630" alt=""></a>
+              <div class="blog-card_body">
+                <div class="blog-card_tag">Fidélité</div>
+                <h3 class="blog-card_title"><a href="/blog/combien-de-visites-avant-recompense-fidelite/">Carte de fidélité : combien de visites avant la récompense ?</a></h3>
+                <p class="blog-card_description">Un tableau par type de commerce et un calcul simple pour choisir.</p>
+                <div class="blog-card_footer"><div class="blog-card_date">7 décembre 2026</div><a href="/blog/combien-de-visites-avant-recompense-fidelite/" class="blog-card_button">Lire l’article →</a></div>
+              </div>
+            </article>
+            <article class="blog-card">
+              <a href="/blog/idees-recompenses-carte-fidelite/" class="blog-card_media" tabindex="-1" aria-hidden="true"><img loading="lazy" src="/images/blog/fidelite-recompenses-fr.webp" width="1200" height="630" alt=""></a>
+              <div class="blog-card_body">
+                <div class="blog-card_tag">Fidélité</div>
+                <h3 class="blog-card_title"><a href="/blog/idees-recompenses-carte-fidelite/">8 idées de récompenses pour votre carte de fidélité</a></h3>
+                <p class="blog-card_description">Des cadeaux qui plaisent aux clients et restent supportables pour votre marge.</p>
+                <div class="blog-card_footer"><div class="blog-card_date">7 décembre 2026</div><a href="/blog/idees-recompenses-carte-fidelite/" class="blog-card_button">Lire l’article →</a></div>
+              </div>
+            </article>
+          </div>
+
           <!-- Toolbar -->
           <div class="blog-toolbar">
             <div>
@@ -669,10 +720,10 @@
               <h3>Recevez nos conseils marketing</h3>
               <p>Un email utile de temps en temps sur les campagnes, les leads et la croissance.</p>
             </div>
-            <form class="newsletter-form">
-              <input type="email" placeholder="Votre email" aria-label="Votre email">
+            <div><form class="newsletter-form">
+              <input name="email" autocomplete="email" required type="email" placeholder="Votre email" aria-label="Votre email">
               <button type="submit">S'inscrire</button>
-            </form>
+            <input class="newsletter-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"></form><p class="newsletter-status" data-newsletter-status role="status"></p><p class="newsletter-note">En vous inscrivant, vous acceptez de recevoir nos e-mails. Désinscription possible à tout moment. <a href="/politique-de-confidentialite/">Confidentialité</a></p></div>
           </section>
         </div>
       </div>
@@ -721,8 +772,8 @@
   "use strict";
 
   // ── Category filter ──
-  var filterButtons = document.querySelectorAll(".blog-filter");
-  var blogCards     = document.querySelectorAll(".blog-card");
+  var filterButtons = document.querySelectorAll("button.blog-filter");
+  var blogCards     = document.querySelectorAll("#blog-grid .blog-card");
   var noResults     = document.getElementById("blog-no-results");
 
   filterButtons.forEach(function (btn) {
@@ -776,7 +827,7 @@
     });
 
     // Cards stagger
-    gsap.from(".blog-card", {
+    gsap.from("#blog-grid .blog-card", {
       opacity: 0,
       y: 36,
       duration: 0.6,
@@ -787,14 +838,9 @@
   });
 
 })();
-document.querySelectorAll('.newsletter-form').forEach(function (form) {
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var button = form.querySelector('button');
-    if (button) button.textContent = 'Merci';
-  });
-});
 </script>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/newsletter-form.js?v=1"></script>
 
 
 </body>

@@ -155,3 +155,8 @@ html[lang^="en"] #main-wrapper .section.a2a-section{background-image:url(../imag
 @keyframes lc-progress{0%{background:#e9e6df}6%,92%{background:#f9bc33}100%{background:#e9e6df}}
 @media(min-width:768px) and (max-width:1279px){#main-wrapper .b2b-product-card-image-small[src*="/qr-"]{transform:scale(1.25);transform-origin:60% 0}}
 #main-wrapper .b2b-home-product-card{overflow:clip}
+.lc-guides{margin:0;padding:0;list-style:none}
+.lc-guides li{margin:0;padding:0}
+.lc-guides a{display:inline-block;padding:.5rem 0;color:#070707;line-height:1.4;text-decoration:underline;text-underline-offset:.25em}
+.lc-guides a:hover{text-decoration-thickness:2px}
+.lc-guides a:focus-visible{outline:3px solid #fdb827;outline-offset:3px}

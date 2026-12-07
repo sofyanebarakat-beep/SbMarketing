@@ -92,8 +92,8 @@
     var path = window.location.pathname || "/";
     if (language === "en" && path.indexOf("/marketing-boucherie/") === 0) return "/butcher-marketing/";
     if (language === "fr" && path.indexOf("/butcher-marketing/") === 0) return "/marketing-boucherie/";
-    // Loyalty pages have different slugs in each language: follow the page's own hreflang link.
-    var alternate = /^\/(?:carte-fidelite-digitale|en\/digital-loyalty-card)\//.test(path) && document.querySelector('link[rel="alternate"][hreflang="' + language + '"]');
+    // Loyalty pages and blog articles can have different slugs in each language: follow the page's own hreflang link.
+    var alternate = /^\/(?:carte-fidelite-digitale|en\/digital-loyalty-card|(?:en\/)?blog)\//.test(path) && document.querySelector('link[rel="alternate"][hreflang="' + language + '"]');
     if (alternate) return new URL(alternate.href).pathname;
     if (language === "en" && path.indexOf("/carte-fidelite-digitale/") === 0) return path.indexOf("/inscription/") > -1 ? "/en/digital-loyalty-card/signup/" : "/en/digital-loyalty-card/";
     if (language === "fr" && path.indexOf("/en/digital-loyalty-card/") === 0) return path.indexOf("/signup/") > -1 ? "/carte-fidelite-digitale/inscription/" : "/carte-fidelite-digitale/";

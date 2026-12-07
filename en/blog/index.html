@@ -427,6 +427,16 @@
       transform: translateY(-2px);
     }
 
+    .blog-grid--loyalty { margin-bottom: 4.5rem; }
+    a.blog-filter { text-decoration: none; }
+
+    .newsletter-form[hidden] { display: none; }
+    .newsletter-form .newsletter-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+    .newsletter-band .newsletter-status:empty { display: none; }
+    .newsletter-band .newsletter-status { margin: .6rem 0 0; color: #fff; font-weight: 600; }
+    .newsletter-band .newsletter-note { margin: .6rem 0 0; font-size: .82rem; line-height: 1.5; }
+    .newsletter-note a { color: #fff; text-decoration: underline; }
+
     /* ── No-results ── */
     .blog-no-results {
       display: none;
@@ -471,7 +481,7 @@
   </style>
 
 <link href="https://www.sbmarketing.fr/blog/" hreflang="fr" rel="alternate"/><link href="https://www.sbmarketing.fr/en/blog/" hreflang="en" rel="alternate"/><link href="https://www.sbmarketing.fr/blog/" hreflang="x-default" rel="alternate"/>
-<script defer src="/js/site-header.js"></script><script defer src="/js/language-switcher.js"></script>
+<script defer src="/js/site-header.js?v=4"></script><script src="/js/language-auto.js?v=1"></script><script defer src="/js/language-switcher.js?v=2"></script>
 <link rel="stylesheet" href="/css/site-header.css"><link rel="stylesheet" href="/css/language-switcher.css">
 <script defer src="/js/utm-capture.js"></script>
 </head>
@@ -529,10 +539,10 @@
 <div class="max-width-hero">
 <div class="hero-tagline">
 <div class="tagline-cube is-green"></div>
-<div class="text-style-tagline">Insights · Marketing · Croissance</div>
+<div class="text-style-tagline">Insights · Marketing · Growth</div>
 </div>
 <div class="spacer-small"></div>
-<h1 class="heading-style-hero">Brand blog<br/>who want to perform.</h1>
+<h1 class="heading-style-hero">The blog for brands<br/>that want to perform.</h1>
 <div class="spacer-medium"></div>
 <div class="button-group is-center">
 <a class="special-button is-icon w-variant-dcf8a2db-149b-093c-ad09-76811261ba97 w-inline-block" href="#blog">
@@ -562,14 +572,55 @@
 <section class="blog-section" id="blog">
 <div class="padding-global">
 <div class="container-large">
-<!-- Toolbar -->
+<!-- Loyalty guides -->
+          <div class="blog-toolbar" id="loyalty">
+            <div>
+              <h2 class="blog-toolbar_heading">Customer loyalty</h2>
+              <p class="blog-toolbar_text">Our guides to starting a loyalty card and bringing customers back.</p>
+            </div>
+            <div class="blog-filters">
+              <a class="blog-filter" href="/en/blog/loyalty/">All loyalty guides</a>
+              <a class="blog-filter is-active" href="/en/digital-loyalty-card/">Free loyalty card</a>
+            </div>
+          </div>
+          <div class="blog-grid blog-grid--loyalty">
+            <article class="blog-card">
+              <a href="/en/blog/qr-code-loyalty-card-setup/" class="blog-card_media" tabindex="-1" aria-hidden="true"><img loading="lazy" src="/images/blog/fidelite-qr-code-en.webp" width="1200" height="630" alt=""></a>
+              <div class="blog-card_body">
+                <div class="blog-card_tag">Loyalty</div>
+                <h3 class="blog-card_title"><a href="/en/blog/qr-code-loyalty-card-setup/">How to set up a QR code loyalty card, step by step</a></h3>
+                <p class="blog-card_description">From choosing the reward to displaying the code: five steps to get going.</p>
+                <div class="blog-card_footer"><div class="blog-card_date">7 December 2026</div><a href="/en/blog/qr-code-loyalty-card-setup/" class="blog-card_button">Read article →</a></div>
+              </div>
+            </article>
+            <article class="blog-card">
+              <a href="/en/blog/how-many-visits-loyalty-reward/" class="blog-card_media" tabindex="-1" aria-hidden="true"><img loading="lazy" src="/images/blog/fidelite-visites-en.webp" width="1200" height="630" alt=""></a>
+              <div class="blog-card_body">
+                <div class="blog-card_tag">Loyalty</div>
+                <h3 class="blog-card_title"><a href="/en/blog/how-many-visits-loyalty-reward/">How many visits should a loyalty reward take?</a></h3>
+                <p class="blog-card_description">A table by type of business and a simple sum to help you decide.</p>
+                <div class="blog-card_footer"><div class="blog-card_date">7 December 2026</div><a href="/en/blog/how-many-visits-loyalty-reward/" class="blog-card_button">Read article →</a></div>
+              </div>
+            </article>
+            <article class="blog-card">
+              <a href="/en/blog/loyalty-card-reward-ideas/" class="blog-card_media" tabindex="-1" aria-hidden="true"><img loading="lazy" src="/images/blog/fidelite-recompenses-en.webp" width="1200" height="630" alt=""></a>
+              <div class="blog-card_body">
+                <div class="blog-card_tag">Loyalty</div>
+                <h3 class="blog-card_title"><a href="/en/blog/loyalty-card-reward-ideas/">8 loyalty card reward ideas for small businesses</a></h3>
+                <p class="blog-card_description">Gifts customers enjoy that your margin can still support.</p>
+                <div class="blog-card_footer"><div class="blog-card_date">7 December 2026</div><a href="/en/blog/loyalty-card-reward-ideas/" class="blog-card_button">Read article →</a></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Toolbar -->
 <div class="blog-toolbar">
 <div>
 <h2 class="blog-toolbar_heading">All articles</h2>
 <p class="blog-toolbar_text">Browse by category and discover what's new.</p>
 </div>
 <div aria-label="Blog Categories" class="blog-filters" role="tablist">
-<button class="blog-filter is-active" data-filter="all" type="button">Tous</button>
+<button class="blog-filter is-active" data-filter="all" type="button">All</button>
 <button class="blog-filter" data-filter="Communication" type="button">Communication</button>
 <button class="blog-filter" data-filter="Meta Ads" type="button">Meta Ads</button>
 <button class="blog-filter" data-filter="Réseaux sociaux" type="button">Social networks</button>
@@ -590,7 +641,7 @@
 </div>
 <h2 class="featured-post_title">Communication agency in Nice: how to choose the right partner?</h2>
 <p class="featured-post_text">A guide to understand the services of a communication agency, choose the right local partner and connect branding, content and acquisition.</p>
-<a class="blog-card_button" href="/en/blog/agence-de-communication-nice/">Lire l'article →</a>
+<a class="blog-card_button" href="/en/blog/agence-de-communication-nice/">Read article →</a>
 </div>
 </article>
 <!-- Grid -->
@@ -607,7 +658,7 @@
 <p class="blog-card_description">Find out what a communication agency in Nice can do for your brand, visibility and growth.</p>
 <div class="blog-card_footer">
 <div class="blog-card_date">15 May 2026</div>
-<a class="blog-card_button" href="/en/blog/agence-de-communication-nice/">Lire l'article →</a>
+<a class="blog-card_button" href="/en/blog/agence-de-communication-nice/">Read article →</a>
 </div>
 </div>
 </article>
@@ -623,7 +674,7 @@
 <p class="blog-card_description">Understand in a few minutes how Meta ads work, where they appear and why they can speed up your acquisition.</p>
 <div class="blog-card_footer">
 <div class="blog-card_date">15 May 2026</div>
-<a class="blog-card_button" href="/en/blog/quest-ce-que-la-publicite-meta/">Lire l'article →</a>
+<a class="blog-card_button" href="/en/blog/quest-ce-que-la-publicite-meta/">Read article →</a>
 </div>
 </div>
 </article>
@@ -638,8 +689,8 @@
 <h3 class="blog-card_title"><a href="/en/blog/gestion-reseaux-sociaux-croissance-entreprise/">The role of social media management in the growth of your business</a></h3>
 <p class="blog-card_description">Learn how professional social media management can strengthen your image, generate leads and support your growth.</p>
 <div class="blog-card_footer">
-<div class="blog-card_date">16 avril 2026</div>
-<a class="blog-card_button" href="/en/blog/gestion-reseaux-sociaux-croissance-entreprise/">Lire l'article →</a>
+<div class="blog-card_date">16 April 2026</div>
+<a class="blog-card_button" href="/en/blog/gestion-reseaux-sociaux-croissance-entreprise/">Read article →</a>
 </div>
 </div>
 </article>
@@ -653,10 +704,10 @@
 <h3>Get our marketing advice</h3>
 <p>A timely email about campaigns, leads and growth.</p>
 </div>
-<form class="newsletter-form">
-<input aria-label="Your email" placeholder="Your email" type="email"/>
-<button type="submit">S'inscrire</button>
-</form>
+<div><form class="newsletter-form">
+<input name="email" autocomplete="email" required aria-label="Your email" placeholder="Your email" type="email"/>
+<button type="submit">Subscribe</button>
+<input class="newsletter-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"></form><p class="newsletter-status" data-newsletter-status role="status"></p><p class="newsletter-note">By subscribing, you agree to receive our emails. You can unsubscribe at any time. <a href="/en/politique-de-confidentialite/">Privacy</a></p></div>
 </section>
 </div>
 </div>
@@ -700,8 +751,8 @@
   "use strict";
 
   // ── Category filter ──
-  var filterButtons = document.querySelectorAll(".blog-filter");
-  var blogCards     = document.querySelectorAll(".blog-card");
+  var filterButtons = document.querySelectorAll("button.blog-filter");
+  var blogCards     = document.querySelectorAll("#blog-grid .blog-card");
   var noResults     = document.getElementById("blog-no-results");
 
   filterButtons.forEach(function (btn) {
@@ -755,7 +806,7 @@
     });
 
     // Cards stagger
-    gsap.from(".blog-card", {
+    gsap.from("#blog-grid .blog-card", {
       opacity: 0,
       y: 36,
       duration: 0.6,
@@ -766,14 +817,9 @@
   });
 
 })();
-document.querySelectorAll('.newsletter-form').forEach(function (form) {
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var button = form.querySelector('button');
-    if (button) button.textContent = 'Merci';
-  });
-});
 </script>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/newsletter-form.js?v=1"></script>
 
 </body>
 </html>

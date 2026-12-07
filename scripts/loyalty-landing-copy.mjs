@@ -131,7 +131,7 @@ const copy = {
     [["Financial Services"], "Rewards", "Récompenses"]
   ],
   14: [
-    [["Raise conversion today with fast, frictionless payments"], "Grow customer loyalty, one visit at a time", "Fidélisez vos clients, visite après visite"],
+    [["Raise conversion today with fast, frictionless payments"], "Grow customer loyalty, one visit at a time", "Prêt à lancer votre carte de fidélité ?"],
     [["Get in touch with our sales team to explore how we can help you meet goals and transform your payment experience."], "Talk to our team about a digital loyalty card that helps your business connect with customers and grow.", "Contactez notre équipe pour découvrir une carte de fidélité digitale qui rapproche vos clients et développe votre activité."],
     [["Get started"], "Get started", "Commencer"]
   ]

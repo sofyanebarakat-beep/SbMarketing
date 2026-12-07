@@ -4,69 +4,17 @@
   if (document.querySelector(".language-switcher")) return;
 
   var english = document.documentElement.lang.toLowerCase().indexOf("en") === 0;
-  var currentLanguage = english ? "en" : "fr";
 
-  function localizedPath(language) {
-    var path = window.location.pathname || "/";
-    if (language === "en" && path.indexOf("/marketing-boucherie/") === 0) return "/butcher-marketing/";
-    if (language === "fr" && path.indexOf("/butcher-marketing/") === 0) return "/marketing-boucherie/";
-    if (language === "en") {
-      return path.indexOf("/en/") === 0 || path === "/en" ? path : "/en" + (path === "/" ? "/" : path);
-    }
-    if (path === "/en" || path === "/en/") return "/";
-    return path.indexOf("/en/") === 0 ? path.slice(3) || "/" : path;
-  }
-
-  function getSavedLanguage() {
-    try {
-      var saved = localStorage.getItem("sb-language");
-      return saved === "fr" || saved === "en" ? saved : null;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function detectLanguage() {
-    var locales = navigator.languages && navigator.languages.length
-      ? navigator.languages
-      : [navigator.language || ""];
-    var primary = String(locales[0] || "").toLowerCase();
-
-    if (primary.indexOf("fr") === 0) return "fr";
-    if (primary.indexOf("en") === 0) return "en";
-
-    var regionMatch = primary.match(/[-_]([a-z]{2})\b/i);
-    var region = regionMatch ? regionMatch[1].toUpperCase() : "";
-    if (["FR", "MC"].indexOf(region) !== -1) return "fr";
-    if (["MT", "GB", "IE", "US", "AU", "NZ"].indexOf(region) !== -1) return "en";
-
-    try {
-      var timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      if (timezone === "Europe/Malta") return "en";
-      if (timezone === "Europe/Paris" || timezone === "Europe/Monaco") return "fr";
-    } catch (error) {}
-
-    return "en";
-  }
-
-  var savedLanguage = getSavedLanguage();
-  var preferredLanguage = savedLanguage || detectLanguage();
-  if (preferredLanguage !== currentLanguage) {
-    document.documentElement.classList.add("is-language-changing");
-    window.location.replace(localizedPath(preferredLanguage) + window.location.search + window.location.hash);
-    return;
-  }
-
-  function saveLanguage(language) {
-    try { localStorage.setItem("sb-language", language); } catch (error) {}
-  }
+  // Detection and the saved choice live in language-auto.js, loaded just before this file.
+  var auto = window.sbLanguage;
 
   function goToLanguage(language) {
-    saveLanguage(language);
+    auto.save(language);
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: "header_language_switch", header_action: language });
+    var path = auto.pathFor(language) || (language === "en" ? "/en/" : "/");
     document.documentElement.classList.add("is-language-changing");
-    window.location.assign(localizedPath(language) + window.location.search + window.location.hash);
+    window.location.assign(path + window.location.search + window.location.hash);
   }
 
   function createSwitcher(extraClass) {
@@ -94,7 +42,7 @@
   });
 
   function showAutomaticSelectionNotice() {
-    if (savedLanguage) return;
+    if (!auto.switched) return;
     try {
       if (sessionStorage.getItem("sb-language-notice-dismissed")) return;
     } catch (error) {}
