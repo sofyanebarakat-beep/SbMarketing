@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SB Local, l'annuaire simple et humain pour trouver les meilleurs commerces et services près de chez vous." />
+    <meta name="theme-color" content="#041020" />
+    <link rel="canonical" href="https://local.sbmarketing.fr/" />
+    <title>SB Local — Les bonnes adresses près de chez vous</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <header class="site-header">
+      <div class="shell nav-wrap">
+        <a class="brand" href="#top" aria-label="SB Local, accueil">
+          <span class="brand-mark">SB</span><span class="brand-name">Local</span>
+        </a>
+        <nav class="desktop-nav" aria-label="Navigation principale">
+          <a href="#categories">Catégories</a>
+          <a href="#businesses">Adresses</a>
+          <a href="#how">Comment ça marche</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="ghost-button" type="button" data-open-listing>Ajouter mon entreprise</button>
+          <button class="menu-button" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
+        </div>
+      </div>
+      <nav class="mobile-nav" aria-label="Navigation mobile" hidden>
+        <a href="#categories">Catégories</a><a href="#businesses">Adresses</a><a href="#how">Comment ça marche</a>
+        <button type="button" data-open-listing>Ajouter mon entreprise</button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-orb hero-orb-one"></div><div class="hero-orb hero-orb-two"></div>
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i> L'annuaire des entreprises locales</span>
+            <h1>Tout ce qu’il vous faut, <em>juste à côté.</em></h1>
+            <p>Commerces, artisans et services de confiance. Trouvez la bonne adresse locale en quelques secondes.</p>
+            <form class="search-panel" id="hero-search" role="search">
+              <label>
+                <span>Que recherchez-vous ?</span>
+                <input id="search-query" type="search" placeholder="Coiffeur, restaurant, plombier…" autocomplete="off" />
+              </label>
+              <label>
+                <span>Où ?</span>
+                <select id="search-city" aria-label="Choisir une ville">
+                  <option value="">Toutes les villes</option><option>Nice</option><option>Cannes</option><option>Antibes</option><option>Grasse</option>
+                </select>
+              </label>
+              <button type="submit">Rechercher</button>
+            </form>
+            <p class="popular"><strong>Populaire :</strong> Restaurant · Beauté · Dépannage · Santé</p>
+          </div>
+          <div class="hero-visual" aria-label="Aperçu de commerces locaux">
+            <div class="visual-card visual-main">
+              <img src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=900&q=85" alt="Commerçante locale souriante dans sa boutique" />
+              <span class="verified-pill">Entreprise vérifiée</span>
+            </div>
+            <div class="float-card float-rating"><b>4,9</b><span>★★★★★</span><small>Recommandé par le quartier</small></div>
+            <div class="float-card float-count"><b>250+</b><small>adresses locales</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-strip">
+        <div class="shell stats"><div><b>250+</b><span>entreprises locales</span></div><div><b>12</b><span>secteurs d’activité</span></div><div><b>4,8/5</b><span>note moyenne</span></div><div><b>100%</b><span>proche de chez vous</span></div></div>
+      </section>
+
+      <section class="section shell" id="categories">
+        <div class="section-heading"><div><span class="overline">Explorer</span><h2>De quoi avez-vous besoin ?</h2></div><p>Parcourez les catégories les plus recherchées et découvrez les professionnels de votre ville.</p></div>
+        <div class="category-grid" id="category-grid"></div>
+      </section>
+
+      <section class="section soft-section" id="businesses">
+        <div class="shell">
+          <div class="section-heading listing-heading"><div><span class="overline">Notre sélection</span><h2>Les bonnes adresses du moment</h2></div><div class="filter-wrap"><label for="sector-filter">Filtrer</label><select id="sector-filter"><option value="">Tous les secteurs</option></select></div></div>
+          <p class="result-line" id="result-line" aria-live="polite"></p>
+          <div class="business-grid" id="business-grid"></div>
+          <div class="empty-state" id="empty-state" hidden><span>⌕</span><h3>Aucune adresse trouvée</h3><p>Essayez une autre recherche ou affichez toutes les catégories.</p><button type="button" id="clear-filters">Voir toutes les adresses</button></div>
+        </div>
+      </section>
+
+      <section class="section shell" id="how">
+        <div class="section-heading"><div><span class="overline">Simple et local</span><h2>La bonne adresse en trois étapes</h2></div><p>Une expérience claire, pensée pour aller à l’essentiel et soutenir les entreprises près de chez vous.</p></div>
+        <div class="steps">
+          <article><span>01</span><div class="step-icon">⌕</div><h3>Recherchez</h3><p>Entrez un métier, un besoin ou choisissez simplement une catégorie.</p></article>
+          <article><span>02</span><div class="step-icon">◎</div><h3>Comparez</h3><p>Consultez les services, les horaires, les notes et les informations utiles.</p></article>
+          <article><span>03</span><div class="step-icon">♡</div><h3>Contactez</h3><p>Appelez, visitez le site ou rendez-vous directement chez le professionnel.</p></article>
+        </div>
+      </section>
+
+      <section class="owner-section">
+        <div class="shell owner-card">
+          <div><span class="eyebrow light"><i></i> Pour les professionnels</span><h2>Votre entreprise mérite d’être trouvée.</h2><p>Créez votre fiche SB Local, présentez vos services et transformez les recherches locales en nouveaux clients.</p><button type="button" class="yellow-button" data-open-listing>Référencer mon entreprise</button></div>
+          <div class="owner-preview"><div class="mini-window"><div class="mini-top"><i></i><i></i><i></i></div><div class="mini-profile"><span class="mini-logo">SB</span><div><b>Votre entreprise</b><small>Professionnel vérifié · Nice</small></div></div><div class="mini-lines"><i></i><i></i><i></i></div><div class="mini-actions"><span>Appeler</span><span>Itinéraire</span><span>Site web</span></div></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer><div class="shell footer-grid"><div><a class="brand footer-brand" href="#top"><span class="brand-mark">SB</span><span class="brand-name">Local</span></a><p>Les bonnes entreprises, plus proches de vous.</p></div><div><b>Découvrir</b><a href="#categories">Catégories</a><a href="#businesses">Entreprises</a><a href="#how">Comment ça marche</a></div><div><b>Professionnels</b><button type="button" data-open-listing>Ajouter mon entreprise</button><a href="mailto:contact@sbmarketing.fr">Nous contacter</a></div><div><b>Une initiative</b><a href="https://www.sbmarketing.fr/">SB Marketing</a><small>Nice, Côte d’Azur</small></div></div><div class="shell footer-bottom"><span>© 2026 SB Local</span><span>Fait avec soin pour les entreprises locales.</span></div></footer>
+
+    <dialog id="business-dialog" class="business-dialog"><button class="dialog-close" type="button" aria-label="Fermer">×</button><div id="dialog-content"></div></dialog>
+    <dialog id="listing-dialog" class="listing-dialog"><button class="dialog-close" type="button" aria-label="Fermer">×</button><span class="overline">Rejoindre SB Local</span><h2>Ajoutez votre entreprise</h2><p>Présentez-nous votre activité. L’équipe SB Marketing vous recontactera pour préparer votre fiche.</p><form id="listing-form"><label>Nom de l’entreprise<input name="business" required placeholder="Ex. Atelier Riviera" /></label><label>Votre secteur<select name="sector" required><option value="">Choisir un secteur</option><option>Restaurants</option><option>Beauté & bien-être</option><option>Maison & travaux</option><option>Santé</option><option>Auto & mobilité</option><option>Shopping</option><option>Services</option></select></label><div class="form-row"><label>Ville<input name="city" required placeholder="Nice" /></label><label>Téléphone<input name="phone" required type="tel" placeholder="06 00 00 00 00" /></label></div><label>Email<input name="email" required type="email" placeholder="bonjour@entreprise.fr" /></label><button type="submit">Envoyer ma demande</button><small>Prototype local : le formulaire sera connecté lors de la mise en ligne.</small></form><div class="form-success" hidden><span>✓</span><h3>Demande préparée</h3><p>Le parcours fonctionne. La prochaine étape sera de le connecter à votre outil de réception.</p></div></dialog>
+  </body>
+</html>
