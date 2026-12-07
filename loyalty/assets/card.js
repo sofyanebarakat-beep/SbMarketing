@@ -41,8 +41,7 @@
   function error(message){root.innerHTML='<div class="notice error">'+message+'</div>'}
 
   function shell(p,points,right){
-    var required=Number(p.points_required)||10;
-    return '<div class="public-grid"><section class="public-loyalty"><small>'+e(p.business_name||t.kicker)+'</small><h1>'+e(p.name||t.card)+'</h1><p>'+e(p.reward_description||t.reward)+'</p><div class="stamp-row" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<points?'filled':'')+'"></i>'}).join('')+'</div><p>'+e(p.terms||t.terms)+'</p></section>'+right+'</div>';
+    return '<div class="public-grid">'+window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url},points)+right+'</div>';
   }
 
   function showMember(p,m,isNew){
