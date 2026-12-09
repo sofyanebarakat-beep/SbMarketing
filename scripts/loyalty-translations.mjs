@@ -298,7 +298,23 @@ const rows = [
   ["Let SB Marketing handle my setup", "Que SB Marketing configure mi tarjeta", "Lascia che SB Marketing configuri la mia carta", "Einrichtung SB Marketing überlassen"],
   ["No commitment · Confidential data · Personal response", "Sin compromiso · Datos confidenciales · Respuesta personalizada", "Senza impegno · Dati riservati · Risposta personalizzata", "Unverbindlich · Vertrauliche Daten · Persönliche Antwort"],
   ["Your request has been saved.", "Tu solicitud se ha guardado.", "La tua richiesta è stata salvata.", "Ihre Anfrage wurde gespeichert."],
-  ["The platform is currently invite-only. Our team will review your business, prepare your setup and contact you personally. Your dashboard will only be opened once everything is ready.", "Por ahora, la plataforma funciona solo por invitación. Nuestro equipo revisará tu negocio, preparará la configuración y te contactará personalmente. Tu panel solo se abrirá cuando todo esté listo.", "Al momento la piattaforma è accessibile solo su invito. Il nostro team esaminerà la tua attività, preparerà la configurazione e ti contatterà personalmente. La tua dashboard verrà attivata solo quando tutto sarà pronto.", "Die Plattform ist derzeit nur auf Einladung verfügbar. Unser Team prüft Ihr Geschäft, bereitet die Einrichtung vor und kontaktiert Sie persönlich. Ihr Dashboard wird erst freigeschaltet, wenn alles bereit ist."]
+  ["The platform is currently invite-only. Our team will review your business, prepare your setup and contact you personally. Your dashboard will only be opened once everything is ready.", "Por ahora, la plataforma funciona solo por invitación. Nuestro equipo revisará tu negocio, preparará la configuración y te contactará personalmente. Tu panel solo se abrirá cuando todo esté listo.", "Al momento la piattaforma è accessibile solo su invito. Il nostro team esaminerà la tua attività, preparerà la configurazione e ti contatterà personalmente. La tua dashboard verrà attivata solo quando tutto sarà pronto.", "Die Plattform ist derzeit nur auf Einladung verfügbar. Unser Team prüft Ihr Geschäft, bereitet die Einrichtung vor und kontaktiert Sie persönlich. Ihr Dashboard wird erst freigeschaltet, wenn alles bereit ist."],
+
+  // Pricing
+  ["Pricing", "Precios", "Prezzi", "Preise"],
+  ["Free, with every feature included", "Gratis, con todas las funciones incluidas", "Gratuita, con tutte le funzioni incluse", "Kostenlos, mit allen Funktionen"],
+  ["No subscription, no commitment and no bank card. Our team sets up your card for you.", "Sin suscripción, sin compromiso y sin tarjeta bancaria. Nuestro equipo configura tu tarjeta.", "Nessun abbonamento, nessun vincolo e nessuna carta di pagamento. Il nostro team configura la tua carta.", "Kein Abo, keine Vertragsbindung und keine Bankkarte. Unser Team richtet Ihre Karte für Sie ein."],
+  ["Free plan", "Plan gratuito", "Piano gratuito", "Gratis-Tarif"],
+  ["/ month", "/ mes", "/ mese", "/ Monat"],
+  ["See all features", "Ver todas las funciones (en inglés)", "Vedi tutte le funzioni (in inglese)", "Alle Funktionen ansehen (auf Englisch)"],
+  ["Your digital card with your logo and colour", "Tu tarjeta digital con tu logo y tu color", "La tua carta digitale con il tuo logo e il tuo colore", "Ihre digitale Karte mit Ihrem Logo und Ihrer Farbe"],
+  ["A permanent QR code, no app for customers", "Un código QR permanente, sin app para tus clientes", "Un QR code permanente, nessuna app per i clienti", "Ein dauerhafter QR-Code, keine App für Ihre Kunden"],
+  ["Your choice of visits and reward", "Tú eliges las visitas y la recompensa", "Scegli tu le visite e il premio", "Besuche und Prämie nach Ihrer Wahl"],
+  ["Dashboard with customers, visits and rewards", "Panel con clientes, visitas y recompensas", "Pannello con clienti, visite e premi", "Dashboard mit Kunden, Besuchen und Prämien"],
+  ["Print-ready posters in 6 formats", "Carteles listos para imprimir en 6 formatos", "Locandine pronte da stampare in 6 formati", "Druckfertige Plakate in 6 Formaten"],
+  ["Google review requests", "Solicitudes de reseñas en Google", "Richieste di recensioni su Google", "Anfragen für Google-Bewertungen"],
+  ["Protection against fake scans", "Protección contra escaneos falsos", "Protezione contro le scansioni false", "Schutz vor gefälschten Scans"],
+  ["Setup by our team", "Configuración por nuestro equipo", "Configurazione a cura del nostro team", "Einrichtung durch unser Team"],
 ];
 
 export const translations = Object.fromEntries(["es", "it", "de"].map((language, index) => [

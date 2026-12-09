@@ -29,8 +29,8 @@
   };
   // The loyalty card landing and sign-up pages get their own links, tagline, sign-up CTA and language switcher.
   var loyaltyPages = {
-    fr: ["/carte-fidelite-digitale/", "/carte-fidelite-digitale/inscription/"],
-    en: ["/en/digital-loyalty-card/", "/en/digital-loyalty-card/signup/"],
+    fr: ["/carte-fidelite-digitale/", "/carte-fidelite-digitale/inscription/", "/carte-fidelite-digitale/tarifs/"],
+    en: ["/en/digital-loyalty-card/", "/en/digital-loyalty-card/signup/", "/en/digital-loyalty-card/pricing/"],
     es: ["/es/tarjeta-fidelizacion-digital/", "/es/tarjeta-fidelizacion-digital/registro/"],
     it: ["/it/carta-fedelta-digitale/", "/it/carta-fedelta-digitale/iscrizione/"],
     de: ["/de/digitale-kundenkarte/", "/de/digitale-kundenkarte/anmeldung/"]
@@ -42,9 +42,9 @@
   var loyaltyBase = (loyaltyPages[lang] || loyaltyPages.en)[0];
   var signup = (loyaltyPages[lang] || loyaltyPages.en)[1];
   var loyaltyCopy = {
-    fr: { links: [["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["FAQ", "#faq"]],
+    fr: { links: [["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["Tarifs", "/carte-fidelite-digitale/tarifs/"], ["FAQ", "#faq"]],
       studio: "Carte fidélité", contact: "Créer ma carte gratuite", contactShort: "Ma carte gratuite", announcement: "Carte gratuite, sans application", announcementCta: "Créer la mienne" },
-    en: { links: [["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["FAQ", "#faq"]],
+    en: { links: [["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["Pricing", "/en/digital-loyalty-card/pricing/"], ["FAQ", "#faq"]],
       studio: "Loyalty card", contact: "Create my free card", contactShort: "My free card", announcement: "Free loyalty card, no app needed", announcementCta: "Get mine" },
     es: { links: [["Ventajas", "#benefits"], ["Cómo funciona", "#how-it-works"], ["Negocios", "#businesses"], ["FAQ", "#faq"]],
       studio: "Fidelización", contact: "Crear mi tarjeta gratis", contactShort: "Mi tarjeta gratis", announcement: "Tarjeta gratis, sin app", announcementCta: "Crear la mía",
@@ -58,7 +58,7 @@
   };
   var copy = loyaltyCopy[lang] || loyaltyCopy.en;
   var ui = Object.assign({ home: labels.home, navigation: english ? "Main navigation" : "Navigation principale", language: english ? "Choose language" : "Choisir la langue" }, loyalty && copy.ui ? copy.ui : {});
-  var loyaltyLinks = copy.links.map(function (link) { return [link[0], (onSignup ? loyaltyBase : "") + link[1]]; });
+  var loyaltyLinks = copy.links.map(function (link) { return [link[0], (currentPath !== loyaltyBase && link[1].charAt(0) === "#" ? loyaltyBase : "") + link[1]]; });
   if (loyalty) {
     ["studio", "contact", "contactShort", "announcement", "announcementCta"].forEach(function (key) { labels[key] = copy[key]; });
     ["menu", "close", "email", "call", "skip", "dismiss"].forEach(function (key) { if (ui[key]) labels[key] = ui[key]; });

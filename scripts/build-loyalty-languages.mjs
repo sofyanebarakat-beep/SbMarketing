@@ -120,7 +120,7 @@ function syncLanguageLinks(html, language, kind) {
   return html
     .replace(/<div class="lc-footer__languages"[^>]*>[\s\S]*?<\/div>/, footerLanguages(language, kind))
     .replace(/\/js\/language-auto\.js(?:\?v=\d+)?/g, "/js/language-auto.js?v=2")
-    .replace(/\/js\/site-header\.js(?:\?v=\d+)?/g, "/js/site-header.js?v=5")
+    .replace(/\/js\/site-header\.js(?:\?v=\d+)?/g, "/js/site-header.js?v=6")
     .replace(/\/js\/loyalty-video\.js(?:\?v=\d+)?/g, "/js/loyalty-video.js?v=2")
     .replace(/\/js\/loyalty-analytics\.js(?:\?v=\d+)?/g, "/js/loyalty-analytics.js?v=2")
     .replace(/\/css\/site-header\.css(?:\?v=\d+)?/g, "/css/site-header.css?v=2")
@@ -138,7 +138,9 @@ function localize(html, language, kind, missing) {
     .replaceAll('content="en_GB"', `content="${target.ogLocale}"`)
     .replace('<input type="hidden" name="language" value="en">', `<input type="hidden" name="language" value="${language}">`)
     .replaceAll(locales.en.signup, target.signup)
-    .replaceAll(locales.en.path, target.path);
+    .replaceAll(locales.en.path, target.path)
+    // The pricing page exists in French and English only: other languages link to the English one.
+    .replaceAll(`href="${target.path}pricing/"`, `href="${locales.en.path}pricing/" hreflang="en"`);
 }
 
 const missing = new Set();

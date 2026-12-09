@@ -1,0 +1,76 @@
+/* Loyalty card pricing pages (/en/digital-loyalty-card/pricing/, /carte-fidelite-digitale/tarifs/). */
+html{font-size:calc(.8126951092611863rem + .20811654526534862vw)}
+@media (min-width:1441px){html{font-size:calc(.625rem + .41666666666666663vw)}}
+@media (max-width:479px){html{font-size:calc(.7494769874476988rem + .8368200836820083vw)}}
+.lp{background:#fff;color:#0d1b17;-webkit-font-smoothing:antialiased}
+.lp *{box-sizing:border-box}
+.lp a:focus-visible,.lp button:focus-visible,.lp summary:focus-visible{outline:3px solid #f9bc33;outline-offset:3px}
+.lp-wrap{width:100%;max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.lp-hero{padding:9.5rem 0 3rem;background:#f5f5f2;text-align:center}
+.lp-crumbs{display:flex;justify-content:center;flex-wrap:wrap;gap:.35rem .6rem;margin:0 0 1.5rem;padding:0;list-style:none;font-size:.9rem;color:#5b6660}
+.lp-crumbs li{margin:0;padding:0}
+.lp-crumbs li+li::before{content:"/";margin-right:.6rem;color:#a3aaa6}
+.lp-crumbs a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.lp-hero h1{max-width:46rem;margin:0 auto 1rem;font-size:clamp(2.4rem,5vw,4rem);line-height:1.05;letter-spacing:-.04em;font-weight:600;text-wrap:balance}
+.lp-hero>div>p{max-width:38rem;margin:0 auto 2rem;color:#4a5550;font-size:1.15rem;line-height:1.6}
+.lp-toggle{display:inline-flex;gap:.25rem;padding:.3rem;border:1px solid #dcdfdc;border-radius:999px;background:#fff}
+.lp-toggle button{min-height:2.6rem;padding:.4rem 1.2rem;border:0;border-radius:999px;background:none;color:#0d1b17;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.lp-toggle button[aria-pressed="true"]{background:#07110d;color:#fff}
+.lp-toggle-note{display:block;margin-top:.75rem;color:#5b6660;font-size:.9rem}
+
+.lp-plans{padding:3rem 0 4rem;background:linear-gradient(#f5f5f2 50%,#fff 50%)}
+.lp-plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:2.5rem;max-width:62rem;margin:0 auto;padding:2.5rem;border:2px solid #07110d;border-radius:1.5rem;background:#fff;box-shadow:0 1.5rem 4rem rgba(7,17,13,.08)}
+.lp-badge{display:inline-block;margin-bottom:1rem;padding:.35rem .8rem;border-radius:999px;background:#f9bc33;color:#07110d;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.lp-plan h2{margin:0 0 .4rem;font-size:1.7rem;line-height:1.2;font-weight:600}
+.lp-plan__for{margin:0 0 1.5rem;color:#4a5550;font-size:1rem;line-height:1.5}
+.lp-price{display:flex;align-items:baseline;gap:.4rem;margin:0 0 .4rem}
+.lp-price strong{font-size:4rem;line-height:1;letter-spacing:-.04em;font-weight:600}
+.lp-price span{color:#4a5550;font-size:1.05rem}
+.lp-plan__note{margin:0 0 1.75rem;color:#4a5550;font-size:.95rem}
+.lp-btn{display:flex;align-items:center;justify-content:center;min-height:3.1rem;padding:.75rem 1.5rem;border-radius:999px;background:#07110d;color:#fff;font-weight:600;text-align:center;text-decoration:none}
+.lp-btn:hover{background:#25332d;color:#fff}
+.lp-btn--light{margin-top:.75rem;border:1px solid #07110d;background:#fff;color:#07110d}
+.lp-btn--light:hover{background:#f5f5f2;color:#07110d}
+.lp-plan h3{margin:0 0 1rem;font-size:1.05rem;font-weight:600}
+.lp-ticks{display:grid;grid-template-columns:1fr 1fr;gap:.75rem 1.5rem;margin:0;padding:0;list-style:none}
+.lp-ticks li{position:relative;margin:0;padding:0 0 0 1.75rem;color:#25332d;font-size:.98rem;line-height:1.45}
+.lp-ticks li::before{content:"";position:absolute;left:0;top:.15rem;width:1.15rem;height:1.15rem;border-radius:50%;background:#f9bc33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%2307110d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+
+.lp-compare{padding:4.5rem 0}
+.lp-compare>div>h2,.lp-faq>div>h2{margin:0 0 .6rem;font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.03em;font-weight:600;text-align:center}
+.lp-compare>div>p,.lp-faq>div>p{max-width:38rem;margin:0 auto 2.5rem;color:#4a5550;font-size:1.05rem;line-height:1.6;text-align:center}
+.lp-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.lp-table col.lp-col-feature{width:56%}
+.lp-table thead th{position:sticky;top:0;z-index:2;padding:1rem .75rem;background:#fff;border-bottom:2px solid #07110d;font-size:1rem;font-weight:600;text-align:center;vertical-align:bottom}
+.lp-table thead th:first-child{text-align:left;padding-left:0}
+.lp-table thead small{display:block;color:#5b6660;font-size:.8rem;font-weight:400}
+.lp-table tbody th[colspan]{padding:2.25rem 0 .75rem;border-bottom:1px solid #07110d;font-size:1.2rem;font-weight:600;text-align:left}
+.lp-table td,.lp-table tbody th[scope="row"]{padding:1rem .75rem;border-bottom:1px solid #e3e6e3;text-align:center;vertical-align:top;font-size:.95rem;line-height:1.45}
+.lp-table tbody th[scope="row"]{padding-left:0;text-align:left;font-weight:600}
+.lp-table tbody th[scope="row"] span{display:block;margin-top:.25rem;color:#5b6660;font-weight:400}
+.lp-table td.lp-ours{background:#fffaf0}
+.lp-yes,.lp-no{display:inline-block;width:1.4rem;height:1.4rem;border-radius:50%;vertical-align:middle}
+.lp-yes{background:#f9bc33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%2307110d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.lp-no{background:#eceeec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 7l6 6M13 7l-6 6' fill='none' stroke='%23707a75' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.lp-table-note{margin:1.25rem 0 0;color:#5b6660;font-size:.88rem;line-height:1.5}
+
+.lp-faq{padding:4.5rem 0;background:#f5f5f2}
+.lp-faq details{max-width:48rem;margin:0 auto;border-bottom:1px solid #cfd4d0}
+.lp-faq summary{display:flex;justify-content:space-between;gap:1.5rem;padding:1.35rem 0;font-size:1.12rem;line-height:1.35;font-weight:600;cursor:pointer;list-style:none}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary::after{content:"+";flex:none;font-size:1.5rem;line-height:1;font-weight:400}
+.lp-faq details[open] summary::after{content:"–"}
+.lp-faq details p{margin:0;padding:0 2.5rem 1.5rem 0;color:#4a5550;line-height:1.65}
+.lp-band{padding:4.5rem 0;background:#07110d;color:#fff;text-align:center}
+.lp-band h2{margin:0 0 .75rem;color:#fff;font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.03em;font-weight:600}
+.lp-band p{max-width:34rem;margin:0 auto 2rem;color:rgba(255,255,255,.8);font-size:1.05rem;line-height:1.6}
+.lp-band .lp-btn{display:inline-flex;background:#f9bc33;color:#07110d}
+.lp-band .lp-btn:hover{background:#ffd06a;color:#07110d}
+@media (max-width:767px){
+  .lp-hero{padding-top:8rem}
+  .lp-plan{grid-template-columns:1fr;gap:2rem;padding:1.75rem}
+  .lp-ticks{grid-template-columns:1fr}
+  .lp-table col.lp-col-feature{width:52%}
+  .lp-table td,.lp-table tbody th[scope="row"]{padding:.85rem .4rem;font-size:.9rem}
+  .lp-table thead th{padding:.75rem .4rem;font-size:.9rem}
+}
