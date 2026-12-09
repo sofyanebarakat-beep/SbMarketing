@@ -1,4 +1,4 @@
-// Hero video on the loyalty landing pages (FR + EN). Only the picture loads with
+// Hero video on the loyalty landing pages (FR, EN, ES, IT, DE). Only the picture loads with
 // the page: YouTube is contacted when the visitor clicks play, and Stop removes
 // the player and brings the picture back.
 (function () {
@@ -6,10 +6,14 @@
   var holder = document.querySelector("[data-video-id]");
   if (!holder) return;
 
-  var english = document.documentElement.lang.toLowerCase().indexOf("en") === 0;
-  var text = english
-    ? { play: "Watch the video", stop: "Stop", stopLabel: "Stop the video", title: "SB Marketing digital loyalty card presentation" }
-    : { play: "Voir la vidéo", stop: "Arrêter", stopLabel: "Arrêter la vidéo", title: "Présentation de la carte de fidélité digitale SB Marketing" };
+  var texts = {
+    fr: { play: "Voir la vidéo", stop: "Arrêter", stopLabel: "Arrêter la vidéo", title: "Présentation de la carte de fidélité digitale SB Marketing" },
+    en: { play: "Watch the video", stop: "Stop", stopLabel: "Stop the video", title: "SB Marketing digital loyalty card presentation" },
+    es: { play: "Ver el vídeo", stop: "Detener", stopLabel: "Detener el vídeo", title: "Presentación de la tarjeta de fidelización digital de SB Marketing" },
+    it: { play: "Guarda il video", stop: "Ferma", stopLabel: "Ferma il video", title: "Presentazione della carta fedeltà digitale di SB Marketing" },
+    de: { play: "Video ansehen", stop: "Stoppen", stopLabel: "Video stoppen", title: "Vorstellung der digitalen Kundenkarte von SB Marketing" }
+  };
+  var text = texts[(document.documentElement.lang || "fr").toLowerCase().slice(0, 2)] || texts.en;
   var player = null;
 
   function button(className, icon, label) {

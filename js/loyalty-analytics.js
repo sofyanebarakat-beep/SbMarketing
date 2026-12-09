@@ -1,4 +1,4 @@
-// Google Analytics 4 for the loyalty landing and sign-up pages (FR + EN).
+// Google Analytics 4 for the loyalty landing and sign-up pages (FR, EN, ES, IT, DE).
 // Nothing is requested from Google until the visitor accepts.
 // Events: page_view, loyalty_cta_click (a link to the sign-up form) and
 // generate_lead (a request saved by signup.js). Never send form contents.
@@ -14,7 +14,9 @@
 
   var KEY = "sb-loyalty-consent";
   var MAX_AGE = 182 * 24 * 60 * 60 * 1000; // ask again after 6 months
-  var english = document.documentElement.lang.toLowerCase().indexOf("en") === 0;
+  var pageLanguage = (document.documentElement.lang || "fr").toLowerCase().slice(0, 2);
+  // The banner is in French or English: Spanish, Italian and German pages use the English one.
+  var english = pageLanguage !== "fr";
   var text = english ? {
     label: "Cookie choice",
     body: "We would like to use Google Analytics to count visits and sign-up requests on our loyalty card pages. It is only used if you accept.",
@@ -71,7 +73,7 @@
 
   window.sbLoyaltyTrack = function (name, params) {
     if (choice !== "granted") return;
-    gtag("event", name, Object.assign({ page_language: english ? "en" : "fr" }, params));
+    gtag("event", name, Object.assign({ page_language: pageLanguage }, params));
   };
 
   // Every sign-up link, including the header button, carries its position in ?source=.

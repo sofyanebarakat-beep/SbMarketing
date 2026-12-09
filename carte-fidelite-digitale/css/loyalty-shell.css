@@ -47,7 +47,7 @@
 .lc-footer .sb-footer-contact__icon svg{fill:currentColor}
 .lc-footer__bottom{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 2rem;margin-top:1.5rem;color:rgba(255,255,255,.76);font-size:.875rem}
 .lc-footer__legal-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
-.lc-footer__languages{display:flex;gap:.25rem;margin-left:auto}
+.lc-footer__languages{display:flex;flex-wrap:wrap;gap:.25rem;margin-left:auto}
 .lc-footer__languages a{padding:.4rem .8rem;border-radius:99rem}
 .lc-footer__languages a[aria-current]{background:rgba(255,255,255,.12);color:#fff}
 .lc-footer .sb-footer-legal{max-width:none;margin:1.25rem 0 0;color:rgba(255,255,255,.6);font-size:.8rem;line-height:1.5}

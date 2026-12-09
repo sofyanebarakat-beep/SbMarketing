@@ -3,7 +3,9 @@
 
   if (document.querySelector(".sb-site-header")) return;
 
-  var english = document.documentElement.lang.toLowerCase().indexOf("en") === 0;
+  // Only the loyalty card pages exist in Spanish, Italian and German: elsewhere those visitors get English.
+  var lang = (document.documentElement.lang || "fr").toLowerCase().slice(0, 2);
+  var english = lang !== "fr";
   var prefix = english ? "/en" : "";
   var phone = "+33745115391";
   var labels = english ? {
@@ -25,22 +27,51 @@
     announcement: "Audit croissance offert", announcementCta: "Réserver", dismiss: "Fermer l’annonce",
     studio: "Studio de croissance", servicesIntro: "Une seule équipe pour développer toute votre présence digitale", allServices: "Découvrir tous les services"
   };
-  // The loyalty card landing and sign-up pages (FR + EN) get their own links, tagline and sign-up CTA.
-  var loyalty = /^\/(carte-fidelite-digitale\/(inscription\/)?|en\/digital-loyalty-card\/(signup\/)?)(index\.html)?$/.test(window.location.pathname);
-  var onSignup = loyalty && /\/(inscription|signup)\//.test(window.location.pathname);
-  var signup = english ? "/en/digital-loyalty-card/signup/" : "/carte-fidelite-digitale/inscription/";
-  var loyaltyLinks = english ? [
-    ["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["FAQ", "#faq"]
-  ] : [
-    ["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["FAQ", "#faq"]
-  ];
-  if (onSignup) loyaltyLinks.forEach(function (link) { link[1] = (english ? "/en/digital-loyalty-card/" : "/carte-fidelite-digitale/") + link[1]; });
+  // The loyalty card landing and sign-up pages get their own links, tagline, sign-up CTA and language switcher.
+  var loyaltyPages = {
+    fr: ["/carte-fidelite-digitale/", "/carte-fidelite-digitale/inscription/"],
+    en: ["/en/digital-loyalty-card/", "/en/digital-loyalty-card/signup/"],
+    es: ["/es/tarjeta-fidelizacion-digital/", "/es/tarjeta-fidelizacion-digital/registro/"],
+    it: ["/it/carta-fedelta-digitale/", "/it/carta-fedelta-digitale/iscrizione/"],
+    de: ["/de/digitale-kundenkarte/", "/de/digitale-kundenkarte/anmeldung/"]
+  };
+  var languageNames = { fr: "Français", en: "English", es: "Español", it: "Italiano", de: "Deutsch" };
+  var currentPath = window.location.pathname.replace(/index\.html$/, "");
+  var loyalty = Object.keys(loyaltyPages).some(function (code) { return loyaltyPages[code].indexOf(currentPath) > -1; });
+  var onSignup = loyalty && Object.keys(loyaltyPages).some(function (code) { return loyaltyPages[code][1] === currentPath; });
+  var loyaltyBase = (loyaltyPages[lang] || loyaltyPages.en)[0];
+  var signup = (loyaltyPages[lang] || loyaltyPages.en)[1];
+  var loyaltyCopy = {
+    fr: { links: [["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["FAQ", "#faq"]],
+      studio: "Carte fidélité", contact: "Créer ma carte gratuite", contactShort: "Ma carte gratuite", announcement: "Carte gratuite, sans application", announcementCta: "Créer la mienne" },
+    en: { links: [["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["FAQ", "#faq"]],
+      studio: "Loyalty card", contact: "Create my free card", contactShort: "My free card", announcement: "Free loyalty card, no app needed", announcementCta: "Get mine" },
+    es: { links: [["Ventajas", "#benefits"], ["Cómo funciona", "#how-it-works"], ["Negocios", "#businesses"], ["FAQ", "#faq"]],
+      studio: "Fidelización", contact: "Crear mi tarjeta gratis", contactShort: "Mi tarjeta gratis", announcement: "Tarjeta gratis, sin app", announcementCta: "Crear la mía",
+      ui: { home: "Inicio", menu: "Abrir menú", close: "Cerrar menú", email: "Correo", call: "Llamar", skip: "Ir al contenido", dismiss: "Cerrar el aviso", navigation: "Navegación principal", language: "Elegir idioma" } },
+    it: { links: [["Vantaggi", "#benefits"], ["Come funziona", "#how-it-works"], ["Attività", "#businesses"], ["FAQ", "#faq"]],
+      studio: "Carta fedeltà", contact: "Crea la mia carta gratuita", contactShort: "La mia carta", announcement: "Carta gratuita, senza app", announcementCta: "Crea la mia",
+      ui: { home: "Home", menu: "Apri il menu", close: "Chiudi il menu", email: "Email", call: "Chiama", skip: "Vai al contenuto", dismiss: "Chiudi l’avviso", navigation: "Navigazione principale", language: "Scegli la lingua" } },
+    de: { links: [["Vorteile", "#benefits"], ["So funktioniert’s", "#how-it-works"], ["Branchen", "#businesses"], ["FAQ", "#faq"]],
+      studio: "Kundenkarte", contact: "Kostenlose Karte erstellen", contactShort: "Meine Karte", announcement: "Kostenlose Karte, ohne App", announcementCta: "Jetzt erstellen",
+      ui: { home: "Startseite", menu: "Menü öffnen", close: "Menü schließen", email: "E-Mail", call: "Anrufen", skip: "Zum Inhalt springen", dismiss: "Hinweis schließen", navigation: "Hauptnavigation", language: "Sprache wählen" } }
+  };
+  var copy = loyaltyCopy[lang] || loyaltyCopy.en;
+  var ui = Object.assign({ home: labels.home, navigation: english ? "Main navigation" : "Navigation principale", language: english ? "Choose language" : "Choisir la langue" }, loyalty && copy.ui ? copy.ui : {});
+  var loyaltyLinks = copy.links.map(function (link) { return [link[0], (onSignup ? loyaltyBase : "") + link[1]]; });
   if (loyalty) {
-    labels.studio = english ? "Loyalty card" : "Carte fidélité";
-    labels.contact = english ? "Create my free card" : "Créer ma carte gratuite";
-    labels.contactShort = english ? "My free card" : "Ma carte gratuite";
-    labels.announcement = english ? "Free loyalty card, no app needed" : "Carte gratuite, sans application";
-    labels.announcementCta = english ? "Get mine" : "Créer la mienne";
+    ["studio", "contact", "contactShort", "announcement", "announcementCta"].forEach(function (key) { labels[key] = copy[key]; });
+    ["menu", "close", "email", "call", "skip", "dismiss"].forEach(function (key) { if (ui[key]) labels[key] = ui[key]; });
+  }
+  // Loyalty pages list every language they have an hreflang link for; other pages are in French and English.
+  var languages = ["fr", "en", "es", "it", "de"].filter(function (code) {
+    if (!loyalty) return code === "fr" || code === "en";
+    return code === lang || !!document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
+  });
+  function languageLinks(className) {
+    return languages.map(function (code) {
+      return '<a class="' + className + '" data-language="' + code + '" lang="' + code + '" hreflang="' + code + '" href="' + localizedPath(code) + '"' + (code === lang ? ' aria-current="page"' : '') + '>' + languageNames[code] + '</a>';
+    }).join("");
   }
   // On the sign-up page the CTA scrolls to the form: reloading would clear what the visitor typed.
   function ctaHref(source) { return onSignup ? "#signup-form" : loyalty ? signup + "?source=" + source : prefix + "/contact/"; }
@@ -93,7 +124,7 @@
     if (language === "en" && path.indexOf("/marketing-boucherie/") === 0) return "/butcher-marketing/";
     if (language === "fr" && path.indexOf("/butcher-marketing/") === 0) return "/marketing-boucherie/";
     // Loyalty pages and blog articles can have different slugs in each language: follow the page's own hreflang link.
-    var alternate = /^\/(?:carte-fidelite-digitale|en\/digital-loyalty-card|(?:en\/)?blog)\//.test(path) && document.querySelector('link[rel="alternate"][hreflang="' + language + '"]');
+    var alternate = (loyalty || /^\/(?:en\/)?blog\//.test(path)) && document.querySelector('link[rel="alternate"][hreflang="' + language + '"]');
     if (alternate) return new URL(alternate.href).pathname;
     if (language === "en" && path.indexOf("/carte-fidelite-digitale/") === 0) return path.indexOf("/inscription/") > -1 ? "/en/digital-loyalty-card/signup/" : "/en/digital-loyalty-card/";
     if (language === "fr" && path.indexOf("/en/digital-loyalty-card/") === 0) return path.indexOf("/signup/") > -1 ? "/carte-fidelite-digitale/inscription/" : "/carte-fidelite-digitale/";
@@ -114,8 +145,8 @@
   header.className = "sb-site-header" + (loyalty ? " sb-site-header--loyalty" : "");
   header.innerHTML = '<div class="sb-site-header__announcement"><span>' + labels.announcement + '</span><a data-header-track="announcement" href="' + ctaHref("bandeau") + '">' + labels.announcementCta + ' <span aria-hidden="true">→</span></a><button type="button" aria-label="' + labels.dismiss + '">×</button></div>' +
     '<div class="sb-site-header__inner">' +
-    '<a class="sb-site-header__logo" data-header-track="logo" href="' + (english ? "/en/" : "/") + '" aria-label="Sb Marketing — ' + (english ? "Home" : "Accueil") + '"><img src="/images/logo-climanova.svg" alt="Sb Marketing"><span>' + labels.studio + '</span></a>' +
-    '<nav class="sb-site-header__nav" id="sb-site-navigation" aria-label="' + (english ? "Main navigation" : "Navigation principale") + '">' +
+    '<a class="sb-site-header__logo" data-header-track="logo" href="' + (english ? "/en/" : "/") + '" aria-label="Sb Marketing — ' + ui.home + '"><img src="/images/logo-climanova.svg" alt="Sb Marketing"><span>' + labels.studio + '</span></a>' +
+    '<nav class="sb-site-header__nav" id="sb-site-navigation" aria-label="' + ui.navigation + '">' +
       (loyalty ? loyaltyLinks.map(function (link) {
         return '<a class="sb-site-header__link" data-section-link data-header-track="section:' + link[1].split("#")[1] + '" href="' + link[1] + '">' + link[0] + '</a>';
       }).join("") :
@@ -131,11 +162,13 @@
           '<div class="sb-mega-services__goals"><strong>' + labels.goalsTitle + '</strong><a href="' + prefix + '/outreach/">' + labels.goalLeads + '</a><a href="' + prefix + '/contact/">' + labels.goalBrand + '</a><a href="' + prefix + '/projets/">' + labels.goalWebsite + '</a></div>' +
         '</div>' +
       '</div>') +
-      '<div class="sb-site-header__mobile-languages" aria-label="' + (english ? "Choose language" : "Choisir la langue") + '"><a data-mobile-language="fr" href="' + localizedPath("fr") + '"' + (!english ? ' aria-current="page"' : '') + '>Français</a><a data-mobile-language="en" href="' + localizedPath("en") + '"' + (english ? ' aria-current="page"' : '') + '>English</a></div>' +
+      '<div class="sb-site-header__mobile-languages" role="group" aria-label="' + ui.language + '">' + languageLinks("") + '</div>' +
       '<div class="sb-site-header__mobile-meta">' + (loyalty ? '' : '<a data-header-track="phone" href="tel:' + phone + '">' + labels.call + '</a>') + '<a data-header-track="email" href="mailto:contact@sbmarketing.fr">' + labels.email + '</a></div>' +
       '<a class="sb-site-header__mobile-cta" data-header-track="mobile-cta" href="' + ctaHref("menu") + '">' + labels.contact + '</a>' +
     '</nav>' +
     '<div class="navbar2_button-wrapper sb-site-header__actions">' +
+      (loyalty ? '<div class="sb-lang"><button class="sb-lang__button" type="button" aria-expanded="false" aria-controls="sb-lang-menu" aria-label="' + ui.language + ' — ' + languageNames[lang] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>' + lang.toUpperCase() + '</span><b aria-hidden="true">⌄</b></button>' +
+        '<div class="sb-lang__menu" id="sb-lang-menu" role="group" aria-label="' + ui.language + '" hidden>' + languageLinks("sb-lang__link") + '</div></div>' : '') +
       '<a class="sb-site-header__cta" data-header-track="' + (loyalty ? "loyalty-cta" : "desktop-cta") + '" href="' + ctaHref("header") + '">' + (loyalty ? '<span class="sb-cta-full">' + labels.contact + '</span><span class="sb-cta-short">' + labels.contactShort + '</span>' : '<span class="sb-site-header__cta-avatar"><img src="/images/soufiane-profile.jpg" alt="" aria-hidden="true"><i aria-hidden="true"></i></span><span>' + labels.contact + '</span>') + '<b aria-hidden="true">↗</b></a>' +
       (loyalty ? '' : '<span class="sb-site-header__availability"><i aria-hidden="true"></i>' + labels.available + '</span>') +
       '<button class="sb-site-header__menu-button" type="button" aria-controls="sb-site-navigation" aria-expanded="false" aria-label="' + labels.menu + '"><span class="sb-site-header__menu-icon" aria-hidden="true"></span></button>' +
@@ -207,7 +240,7 @@
     var first = header.querySelector(".sb-site-header__nav a");
     if (first) first.focus();
   }
-  function currentLanguage() { return english ? "en" : "fr"; }
+  function currentLanguage() { return lang; }
 
   menuButton.addEventListener("click", function () {
     header.classList.contains("is-menu-open") ? closeMenu(false) : openMenu();
@@ -232,11 +265,32 @@
       if (window.matchMedia("(min-width: 992px) and (hover: hover)").matches) closeServices();
     });
   }
+  var languageWrap = header.querySelector(".sb-lang");
+  var languageButton = languageWrap && languageWrap.querySelector(".sb-lang__button");
+  var languageMenu = languageWrap && languageWrap.querySelector(".sb-lang__menu");
+  function closeLanguages() {
+    if (!languageWrap) return;
+    languageMenu.hidden = true;
+    languageButton.setAttribute("aria-expanded", "false");
+  }
+  if (languageWrap) {
+    languageButton.addEventListener("click", function () {
+      var open = languageMenu.hidden;
+      languageMenu.hidden = !open;
+      languageButton.setAttribute("aria-expanded", String(open));
+      if (open) {
+        track("header_language_open", currentLanguage());
+        var current = languageMenu.querySelector('[aria-current="page"]') || languageMenu.querySelector("a");
+        if (current) current.focus();
+      }
+    });
+  }
+
   header.addEventListener("click", function (event) {
-    var languageLink = event.target.closest("[data-mobile-language]");
+    var languageLink = event.target.closest("[data-language]");
     if (languageLink) {
-      try { localStorage.setItem("sb-language", languageLink.getAttribute("data-mobile-language")); } catch (error) {}
-      track("header_language_switch", languageLink.getAttribute("data-mobile-language"));
+      try { localStorage.setItem("sb-language", languageLink.getAttribute("data-language")); } catch (error) {}
+      track("header_language_switch", languageLink.getAttribute("data-language"));
     }
     var tracked = event.target.closest("[data-header-track]");
     if (tracked) track("header_navigation_click", tracked.getAttribute("data-header-track"));
@@ -244,9 +298,13 @@
   });
   document.addEventListener("click", function (event) {
     if (!header.contains(event.target)) { closeServices(); closeMenu(false); }
+    if (languageWrap && !languageWrap.contains(event.target)) closeLanguages();
   });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") { closeServices(); closeMenu(true); return; }
+    if (event.key === "Escape") {
+      if (languageWrap && !languageMenu.hidden) { closeLanguages(); languageButton.focus(); return; }
+      closeServices(); closeMenu(true); return;
+    }
     if (event.key !== "Tab" || !header.classList.contains("is-menu-open")) return;
     var focusable = Array.prototype.slice.call(header.querySelectorAll('a[href], button:not([disabled])')).filter(function (item) { return item.offsetParent !== null; });
     if (!focusable.length) return;
@@ -301,6 +359,7 @@
     header.classList.toggle("is-hidden", !loyalty && current > 180 && current > lastScroll + 5 && !header.classList.contains("is-menu-open") && !servicesWrap.classList.contains("is-open"));
     if (current < lastScroll - 3) header.classList.remove("is-hidden");
     if (header.classList.contains("is-menu-open") && Math.abs(current - lastScroll) > 18) closeMenu(false);
+    if (languageWrap && !languageMenu.hidden && Math.abs(current - lastScroll) > 18) closeLanguages();
     lastScroll = current;
     if (loyalty) markCurrentSection();
     detectPageContrast();
