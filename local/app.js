@@ -1,4 +1,4 @@
-// SB Local — directory page. Shell (sidebar, dialog, icons) lives in shell.js.
+// SB Local — directory page. Shared pieces (icons, categories, dialog) lives in shell.js.
 (function directory() {
   const businesses = window.SB_LOCAL_BUSINESSES || [];
   const $ = s => document.querySelector(s);
@@ -33,7 +33,7 @@
 
   function render() {
     queryInput.value = state.query; citySelect.value = state.city; sectorFilter.value = state.sector;
-    document.querySelectorAll(".sbx-nav a[data-sector]").forEach(a => a.classList.toggle("active", a.dataset.sector === state.sector));
+    document.querySelectorAll(".sbl-cat").forEach(a => a.classList.toggle("active", a.dataset.sector === state.sector));
     const q = state.query.toLocaleLowerCase("fr");
     const list = businesses.map((b, i) => ({ ...b, i })).filter(b => {
       const text = `${b.name} ${b.sector} ${b.city} ${b.area} ${b.tags.join(" ")}`.toLocaleLowerCase("fr");
@@ -60,18 +60,18 @@
   }
 
   const update = () => { syncUrl(); render(); };
-  $("#top-search").addEventListener("submit", ev => { ev.preventDefault(); state.query = queryInput.value.trim(); update(); $("#businesses").scrollIntoView({ behavior: "smooth" }); });
+  $("#hero-search").addEventListener("submit", ev => { ev.preventDefault(); state.query = queryInput.value.trim(); update(); $("#businesses").scrollIntoView({ behavior: "smooth" }); });
   queryInput.addEventListener("input", () => { state.query = queryInput.value.trim(); update(); });
   citySelect.addEventListener("change", () => { state.city = citySelect.value; update(); });
   sectorFilter.addEventListener("change", () => { state.sector = sectorFilter.value; update(); });
   $("#active-filters").addEventListener("click", ev => { const c = ev.target.closest("[data-clear]"); if (c) { state[c.dataset.clear] = ""; update(); } });
   $("#clear-filters").addEventListener("click", () => { state.query = state.city = state.sector = ""; update(); });
-  document.querySelectorAll(".sbx-nav a[data-sector]").forEach(a => a.addEventListener("click", ev => {
+  $("#category-grid").addEventListener("click", ev => {
+    const a = ev.target.closest(".sbl-cat"); if (!a) return;
     ev.preventDefault();
-    state.sector = a.dataset.sector; update();
-    (state.sector ? $("#businesses") : $("#sbx-main")).scrollIntoView({ behavior: "smooth" });
-    if (!state.sector) window.scrollTo({ top: 0, behavior: "smooth" });
-  }));
+    state.sector = state.sector === a.dataset.sector ? "" : a.dataset.sector; update();
+    $("#businesses").scrollIntoView({ behavior: "smooth" });
+  });
 
   render();
 })();
