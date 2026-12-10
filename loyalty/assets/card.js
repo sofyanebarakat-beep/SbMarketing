@@ -24,6 +24,7 @@
     email_exists:'A card already exists with this email.',email_exists_action:'Restore it with a code',
     approved:'Your visit has been counted. Thank you!',pending:'Your visit is recorded. It will be counted once the shop confirms it.',
     location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “Find it” below, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
+    newsTitle:'News from the shop',
     unlocked:'Well done, you have unlocked your reward!',available:'Reward available',availableText:'Show this screen at the till to enjoy it.',reviewTitle:'Enjoyed your visit?',reviewText:'Your feedback helps this business and other customers.',reviewButton:'Leave a Google review',
     of:'of',visits:function(n){return n===1?'visit':'visits'},left:function(n){return n<=0?'Your next visit unlocks your reward!':'<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your reward'},
     keep:'Saved on this phone. Next time, just scan the shop’s QR code.',newPhone:'New phone? Tap “Find it” on the sign-up screen and we will email you a code.',
@@ -48,6 +49,7 @@
     email_exists:'Une carte existe déjà avec cet e-mail.',email_exists_action:'La retrouver avec un code',
     approved:'Votre visite est comptée. Merci !',pending:'Votre visite est enregistrée. Elle sera comptée après validation par le commerce.',
     location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « La retrouver » ci-dessous ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
+    newsTitle:'Les nouvelles du commerce',
     unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible',availableText:'Présentez cet écran en caisse pour en profiter.',reviewTitle:'Votre visite vous a plu ?',reviewText:'Votre avis aide ce commerce et les prochains clients.',reviewButton:'Donner mon avis sur Google',
     of:'sur',visits:function(n){return n>1?'visites':'visite'},left:function(n){return n<=0?'Votre prochaine visite débloque votre récompense !':'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre récompense'},
     keep:'Enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code du commerce.',newPhone:'Nouveau téléphone ? Touchez « La retrouver » sur l’écran d’inscription : nous vous enverrons un code par e-mail.',
@@ -68,7 +70,8 @@
     phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
     shield:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/>',download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
     trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
-    star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'
+    star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',arrow:'<path d="M15 6l-6 6 6 6"/>',
+    megaphone:'<path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6M7 14l1 5h2.5l-1-4.5"/>'
   };
   function icon(name){return '<svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true">'+ICON[name]+'</svg>'}
   function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -85,9 +88,16 @@
   }
   function error(message){root.innerHTML='<div class="cp-panel cp-error">'+icon('alert')+'<p>'+message+'</p></div>'}
 
+  // Shop news ("New menu this week"), shown on top of every card view.
+  var news=null;
+  function newsBox(){
+    if(!news||!news.message)return'';
+    var when=news.updated_at?new Intl.DateTimeFormat(english?'en-GB':'fr-FR',{day:'numeric',month:'long'}).format(new Date(news.updated_at)):'';
+    return '<aside class="cp-news" aria-label="'+t.newsTitle+'">'+icon('megaphone')+'<div><strong>'+t.newsTitle+(when?' <small>· '+when+'</small>':'')+'</strong><p>'+e(news.message)+'</p></div></aside>';
+  }
   function shell(p,points,right,opts){
     var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url},points,false,opts);
-    return '<div class="cp-grid"><div class="cp-card">'+card+'</div><section class="cp-panel public-form">'+right+'</section></div>';
+    return '<div class="cp-grid"><div class="cp-card">'+card+'</div><section class="cp-panel public-form">'+newsBox()+right+'</section></div>';
   }
   function status(kind,text){return '<div class="cp-status is-'+kind+'" role="status">'+icon(kind==='success'?'check':kind==='warn'?'alert':'clock')+'<p>'+text+'</p></div>'}
   function field(label,input,optional){return '<label class="cp-field"><span>'+label+(optional?' <em>'+t.optional+'</em>':'')+'</span>'+input+'</label>'}
@@ -249,7 +259,9 @@
   }
 
   if(!token){error(t.incomplete);return}
-  var r=await db.rpc('get_public_loyalty_program',{p_public_token:token});
+  // The news is optional: if it cannot be read, the card works without it.
+  var loaded=await Promise.all([db.rpc('get_public_loyalty_program',{p_public_token:token}),db.rpc('public_loyalty_news',{p_public_token:token}).then(function(x){return x},function(){return{}})]);
+  var r=loaded[0];news=loaded[1]&&!loaded[1].error?one(loaded[1].data):null;
   if(r.error){error(t.offline);return}
   var program=one(r.data),p=program;if(!p){error(t.unavailable);return}
   var member=getMember();

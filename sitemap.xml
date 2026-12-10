@@ -169,16 +169,6 @@
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.sbmarketing.fr/projets/247pay</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.sbmarketing.fr/en/projets/247pay</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.sbmarketing.fr/projets/247payshop</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
