@@ -1,4 +1,4 @@
-// SB Local — directory page. Shared pieces (icons, categories, dialog) lives in shell.js.
+// SB Localy — directory page. Shared pieces (icons, categories, dialog) lives in shell.js.
 (function directory() {
   const businesses = window.SB_LOCAL_BUSINESSES || [];
   const $ = s => document.querySelector(s);
@@ -46,7 +46,7 @@
     chipBox.hidden = !chips.length;
     chipBox.innerHTML = chips.map(([key, label]) => `<button type="button" class="badge" data-clear="${key}">${sblEsc(label)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span class="sbx-sr">Retirer ce filtre</span></button>`).join("");
     grid.innerHTML = list.map(b => `
-      <a class="sbl-card" href="/local/business.html?id=${b.i}">
+      <a class="sbl-card" href="business.html?id=${b.i}">
         <div class="sbl-card-img"><img src="${b.image}" alt="${sblEsc(b.name)}, ${sblEsc(b.sector.toLocaleLowerCase("fr"))}" loading="lazy"><span class="badge">${sblEsc(b.badge)}</span></div>
         <div class="sbl-card-body">
           <div class="sbl-card-top"><span class="sbl-sector">${sblIcon(b.sector)}${sblEsc(b.sector)}</span><span class="sbl-rating"><span aria-hidden="true">★</span> ${b.rating} <small>(${b.reviews})</small></span></div>
