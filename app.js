@@ -1,72 +1,77 @@
-const categories = [
-  { name: "Restaurants", icon: "☕", text: "Tables, cafés & saveurs" },
-  { name: "Beauté & bien-être", icon: "✦", text: "Coiffeurs, soins & beauté" },
-  { name: "Maison & travaux", icon: "⌂", text: "Artisans & dépannage" },
-  { name: "Santé", icon: "+", text: "Praticiens & spécialistes" },
-  { name: "Auto & mobilité", icon: "◉", text: "Garages & transport" },
-  { name: "Shopping", icon: "◇", text: "Boutiques & créateurs" },
-  { name: "Services", icon: "◌", text: "Experts du quotidien" },
-  { name: "Loisirs", icon: "△", text: "Sport, sorties & culture" }
-];
+// SB Local — directory page. Shell (sidebar, dialog, icons) lives in shell.js.
+(function directory() {
+  const businesses = window.SB_LOCAL_BUSINESSES || [];
+  const $ = s => document.querySelector(s);
+  const grid = $("#business-grid"), resultLine = $("#result-line"), empty = $("#empty-state");
+  const queryInput = $("#search-query"), citySelect = $("#search-city"), sectorFilter = $("#sector-filter");
+  const params = new URLSearchParams(location.search);
+  const state = { query: params.get("q") || "", city: params.get("ville") || "", sector: params.get("secteur") || "" };
 
-const businesses = window.SB_LOCAL_BUSINESSES;
+  const cities = [...new Set(businesses.map(b => b.city))].sort((a, b) => a.localeCompare(b, "fr"));
+  citySelect.insertAdjacentHTML("beforeend", cities.map(c => `<option>${sblEsc(c)}</option>`).join(""));
+  sectorFilter.insertAdjacentHTML("beforeend", SBL_CATEGORIES.map(c => `<option>${sblEsc(c)}</option>`).join(""));
 
-const categoryGrid = document.querySelector("#category-grid");
-const businessGrid = document.querySelector("#business-grid");
-const sectorFilter = document.querySelector("#sector-filter");
-const resultLine = document.querySelector("#result-line");
-const emptyState = document.querySelector("#empty-state");
-const queryInput = document.querySelector("#search-query");
-const citySelect = document.querySelector("#search-city");
-let state = { query:"", city:"", sector:"" };
+  // KPI tiles, computed from the real data.
+  const num = v => parseFloat(String(v).replace(",", "."));
+  const avg = businesses.length ? businesses.reduce((s, b) => s + num(b.rating), 0) / businesses.length : 0;
+  const reviews = businesses.reduce((s, b) => s + b.reviews, 0);
+  const sectors = new Set(businesses.map(b => b.sector)).size;
+  $("#stats").innerHTML = [
+    ["Adresses référencées", businesses.length, "Sélectionnées par SB Marketing"],
+    ["Secteurs d’activité", sectors, `${SBL_CATEGORIES.length} catégories disponibles`],
+    ["Villes couvertes", cities.length, cities.join(" · ")],
+    ["Note moyenne", avg.toFixed(1).replace(".", ",") + "/5", `${reviews.toLocaleString("fr-FR")} avis clients`]
+  ].map(([label, value, sub]) => `<div class="stat-card"><small>${label}</small><strong>${value}</strong><span>${sblEsc(sub)}</span></div>`).join("");
 
-categories.forEach(category => {
-  const count = businesses.filter(item => item.sector === category.name).length;
-  categoryGrid.insertAdjacentHTML("beforeend", `<button class="category-card" type="button" data-sector="${category.name}"><span class="cat-icon">${category.icon}</span><h3>${category.name}</h3><p>${category.text}</p><b>${count}</b></button>`);
-  sectorFilter.insertAdjacentHTML("beforeend", `<option value="${category.name}">${category.name}</option>`);
-});
+  function syncUrl() {
+    const p = new URLSearchParams();
+    if (state.query) p.set("q", state.query);
+    if (state.city) p.set("ville", state.city);
+    if (state.sector) p.set("secteur", state.sector);
+    history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
+  }
 
-function renderBusinesses() {
-  const normalized = state.query.toLocaleLowerCase("fr");
-  const filtered = businesses.filter(item => {
-    const text = `${item.name} ${item.sector} ${item.city} ${item.area} ${item.tags.join(" ")}`.toLocaleLowerCase("fr");
-    return (!normalized || text.includes(normalized)) && (!state.city || item.city === state.city) && (!state.sector || item.sector === state.sector);
-  });
-  businessGrid.innerHTML = filtered.map((item, index) => `<article class="business-card" tabindex="0" role="button" data-business="${businesses.indexOf(item)}" aria-label="Voir la fiche de ${item.name}"><div class="card-image"><img src="${item.image}" alt="${item.name}, ${item.sector.toLocaleLowerCase("fr")}" loading="lazy"><span class="card-badge">${item.badge}</span><button class="card-heart" type="button" aria-label="Enregistrer ${item.name}" data-save>♡</button></div><div class="card-body"><div class="card-meta"><span>${item.sector} · ${item.city}</span><span class="card-rating"><i>★</i> ${item.rating} (${item.reviews})</span></div><h3>${item.name}</h3><p>${item.area} · ${item.hours}</p><div class="card-tags">${item.tags.map(tag => `<span>${tag}</span>`).join("")}</div></div></article>`).join("");
-  resultLine.textContent = `${filtered.length} adresse${filtered.length > 1 ? "s" : ""} trouvée${filtered.length > 1 ? "s" : ""}${state.city ? ` à ${state.city}` : ""}`;
-  emptyState.hidden = filtered.length !== 0;
-  businessGrid.hidden = filtered.length === 0;
-}
+  function render() {
+    queryInput.value = state.query; citySelect.value = state.city; sectorFilter.value = state.sector;
+    document.querySelectorAll(".sbx-nav a[data-sector]").forEach(a => a.classList.toggle("active", a.dataset.sector === state.sector));
+    const q = state.query.toLocaleLowerCase("fr");
+    const list = businesses.map((b, i) => ({ ...b, i })).filter(b => {
+      const text = `${b.name} ${b.sector} ${b.city} ${b.area} ${b.tags.join(" ")}`.toLocaleLowerCase("fr");
+      return (!q || text.includes(q)) && (!state.city || b.city === state.city) && (!state.sector || b.sector === state.sector);
+    });
+    $("#listing-title").textContent = state.sector || "Toutes les adresses";
+    resultLine.textContent = `${list.length} adresse${list.length > 1 ? "s" : ""} trouvée${list.length > 1 ? "s" : ""}${state.city ? ` à ${state.city}` : ""}`;
+    const chips = [["query", state.query && `« ${state.query} »`], ["city", state.city], ["sector", state.sector]].filter(c => c[1]);
+    const chipBox = $("#active-filters");
+    chipBox.hidden = !chips.length;
+    chipBox.innerHTML = chips.map(([key, label]) => `<button type="button" class="badge" data-clear="${key}">${sblEsc(label)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span class="sbx-sr">Retirer ce filtre</span></button>`).join("");
+    grid.innerHTML = list.map(b => `
+      <a class="sbl-card" href="/local/business.html?id=${b.i}">
+        <div class="sbl-card-img"><img src="${b.image}" alt="${sblEsc(b.name)}, ${sblEsc(b.sector.toLocaleLowerCase("fr"))}" loading="lazy"><span class="badge">${sblEsc(b.badge)}</span></div>
+        <div class="sbl-card-body">
+          <div class="sbl-card-top"><span class="sbl-sector">${sblIcon(b.sector)}${sblEsc(b.sector)}</span><span class="sbl-rating"><span aria-hidden="true">★</span> ${b.rating} <small>(${b.reviews})</small></span></div>
+          <h3>${sblEsc(b.name)}</h3>
+          <p>${sblEsc(b.area)}, ${sblEsc(b.city)}</p>
+          <div class="sbl-card-foot"><span class="badge ${/^Ouvert|Disponible/.test(b.hours) ? "active" : ""}">${sblEsc(b.hours)}</span></div>
+        </div>
+      </a>`).join("");
+    empty.hidden = list.length !== 0;
+    grid.hidden = list.length === 0;
+  }
 
-function applySearch() {
-  state.query = queryInput.value.trim(); state.city = citySelect.value;
-  renderBusinesses(); document.querySelector("#businesses").scrollIntoView({ behavior:"smooth" });
-}
+  const update = () => { syncUrl(); render(); };
+  $("#top-search").addEventListener("submit", ev => { ev.preventDefault(); state.query = queryInput.value.trim(); update(); $("#businesses").scrollIntoView({ behavior: "smooth" }); });
+  queryInput.addEventListener("input", () => { state.query = queryInput.value.trim(); update(); });
+  citySelect.addEventListener("change", () => { state.city = citySelect.value; update(); });
+  sectorFilter.addEventListener("change", () => { state.sector = sectorFilter.value; update(); });
+  $("#active-filters").addEventListener("click", ev => { const c = ev.target.closest("[data-clear]"); if (c) { state[c.dataset.clear] = ""; update(); } });
+  $("#clear-filters").addEventListener("click", () => { state.query = state.city = state.sector = ""; update(); });
+  document.querySelectorAll(".sbx-nav a[data-sector]").forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();
+    state.sector = a.dataset.sector; update();
+    (state.sector ? $("#businesses") : $("#sbx-main")).scrollIntoView({ behavior: "smooth" });
+    if (!state.sector) window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
 
-document.querySelector("#hero-search").addEventListener("submit", event => { event.preventDefault(); applySearch(); });
-sectorFilter.addEventListener("change", () => { state.sector = sectorFilter.value; renderBusinesses(); });
-categoryGrid.addEventListener("click", event => { const card = event.target.closest("[data-sector]"); if (!card) return; state.sector = card.dataset.sector; sectorFilter.value = state.sector; renderBusinesses(); document.querySelector("#businesses").scrollIntoView({behavior:"smooth"}); });
-document.querySelector("#clear-filters").addEventListener("click", () => { state={query:"",city:"",sector:""}; queryInput.value=""; citySelect.value=""; sectorFilter.value=""; renderBusinesses(); });
-
-businessGrid.addEventListener("click", event => {
-  const save = event.target.closest("[data-save]");
-  if (save) { event.stopPropagation(); save.classList.toggle("is-saved"); save.textContent = save.classList.contains("is-saved") ? "♥" : "♡"; return; }
-  const card = event.target.closest("[data-business]"); if (card) openBusiness(Number(card.dataset.business));
-});
-businessGrid.addEventListener("keydown", event => { if ((event.key === "Enter" || event.key === " ") && !event.target.matches("button")) { event.preventDefault(); openBusiness(Number(event.target.closest("[data-business]").dataset.business)); } });
-
-function openBusiness(index) { window.location.href = `business.html?id=${index}`; }
-
-document.querySelectorAll("dialog .dialog-close").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
-document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); }));
-
-const listingDialog = document.querySelector("#listing-dialog");
-document.querySelectorAll("[data-open-listing]").forEach(button => button.addEventListener("click", () => { document.querySelector(".mobile-nav").hidden = true; listingDialog.showModal(); }));
-document.querySelector("#listing-form").addEventListener("submit", event => { event.preventDefault(); event.currentTarget.hidden = true; listingDialog.querySelector(".form-success").hidden = false; });
-
-const menuButton = document.querySelector(".menu-button");
-const mobileNav = document.querySelector(".mobile-nav");
-menuButton.addEventListener("click", () => { const open = menuButton.getAttribute("aria-expanded") === "true"; menuButton.setAttribute("aria-expanded", String(!open)); mobileNav.hidden = open; mobileNav.classList.toggle("is-open", !open); });
-mobileNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => { mobileNav.hidden = true; mobileNav.classList.remove("is-open"); menuButton.setAttribute("aria-expanded","false"); }));
-
-renderBusinesses();
+  render();
+})();
