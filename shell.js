@@ -1,4 +1,4 @@
-// SB Local — shared pieces (category icons, category cards, listing dialog), same patterns as /loyalty/dashboard/.
+// SB Localy — shared pieces (category icons, category cards, listing dialog), same patterns as /loyalty/dashboard/.
 const SBL_ICONS = {
   "Restaurants": '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
   "Beauté & bien-être": '<path d="M9.94 14.06 2 22M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z"/>',
@@ -21,7 +21,7 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
   const cats = document.querySelector("#category-grid");
   if (cats) cats.innerHTML = SBL_CATEGORIES.map(name => {
     const count = businesses.filter(b => b.sector === name).length;
-    return `<a class="sbl-cat" href="/local/?secteur=${encodeURIComponent(name)}#businesses" data-sector="${sblEsc(name)}"><i>${sblIcon(name)}</i><span>${sblEsc(name)}</span><b>${count} adresse${count > 1 ? "s" : ""}</b></a>`;
+    return `<a class="sbl-cat" href="./?secteur=${encodeURIComponent(name)}#businesses" data-sector="${sblEsc(name)}"><i>${sblIcon(name)}</i><span>${sblEsc(name)}</span><b>${count} adresse${count > 1 ? "s" : ""}</b></a>`;
   }).join("");
 
   // "/" focuses the search, like the dashboard.
@@ -48,8 +48,8 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
   form.addEventListener("submit", ev => {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(form));
-    const body = `Bonjour SB Marketing,\n\nJe souhaite référencer mon entreprise sur SB Local.\n\nEntreprise : ${d.business}\nSecteur : ${d.sector}\nVille : ${d.city}\nTéléphone : ${d.phone}\nE-mail : ${d.email}\n`;
-    location.href = `mailto:contact@sbmarketing.fr?subject=${encodeURIComponent("Référencement SB Local — " + d.business)}&body=${encodeURIComponent(body)}`;
+    const body = `Bonjour SB Marketing,\n\nJe souhaite référencer mon entreprise sur SB Localy.\n\nEntreprise : ${d.business}\nSecteur : ${d.sector}\nVille : ${d.city}\nTéléphone : ${d.phone}\nE-mail : ${d.email}\n`;
+    location.href = `mailto:contact@sbmarketing.fr?subject=${encodeURIComponent("Référencement SB Localy — " + d.business)}&body=${encodeURIComponent(body)}`;
     form.hidden = true; success.hidden = false;
   });
 })();
