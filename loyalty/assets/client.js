@@ -52,7 +52,8 @@
     function name(m){return m?[m.first_name,m.last_name].filter(Boolean).join(' ')||m.email||'Un client':'Un client'}
     return state.visits.map(function(v){
       var m=members[v.membership_id],won=state.rewards.some(function(r){return r.membership_id===v.membership_id&&Math.abs(new Date(r.unlocked_at)-new Date(v.requested_at))<5000});
-      return{id:v.id,at:v.requested_at,text:name(m)+' vient de scanner : '+(v.status==='pending'?'visite à valider':won?'récompense débloquée !':'visite comptée'+(m&&required?' ('+m.points_balance+'/'+required+')':''))};
+      var party=v.status==='approved'&&m?{name:name(m),count:m.points_balance,required:required,reward:won?(state.version||{}).reward_description||'sa récompense':null}:null;
+      return{id:v.id,at:v.requested_at,celebrate:party,text:name(m)+' vient de scanner : '+(v.status==='pending'?'visite à valider':won?'récompense débloquée !':'visite comptée'+(m&&required?' ('+m.points_balance+'/'+required+')':''))};
     }).concat(state.repeats.map(function(x){return{id:x.id,at:x.created_at,text:name(members[x.entity_reference])+' a scanné à nouveau : visite du jour déjà comptée'}}))
       .sort(function(a,b){return new Date(b.at)-new Date(a.at)});
   }
