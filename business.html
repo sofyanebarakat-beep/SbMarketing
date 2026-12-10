@@ -5,38 +5,21 @@
   <meta name="description" content="Découvrez cette entreprise locale sur SB Local.">
   <title>Entreprise locale — SB Local</title>
   <link rel="icon" href="/images/sb-favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/loyalty/assets/dashboard.css?v=3"><link rel="stylesheet" href="/local/styles.css?v=10">
-  <script defer src="/local/data.js?v=10"></script><script defer src="/local/shell.js?v=10"></script><script defer src="/local/business.js?v=10"></script>
+  <link rel="stylesheet" href="/loyalty/assets/dashboard.css?v=3"><link rel="stylesheet" href="/local/styles.css?v=12">
+  <script defer src="/local/data.js?v=11"></script><script defer src="/local/shell.js?v=11"></script><script defer src="/local/business.js?v=11"></script>
 </head>
 <body class="sbx sbl">
   <a class="sbx-skip" href="#sbx-main">Aller au contenu</a>
   <header class="sbx-topbar">
     <div class="sbx-topbar-start">
-      <button class="sbx-icon-btn sbx-menu-btn" type="button" data-menu aria-label="Ouvrir le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <a class="sbx-logo" href="/local/" aria-label="SB Local — Accueil"><img src="/images/logo-climanova.svg" alt="SB Marketing" width="118" height="24"></a>
       <span class="sbl-product">Local</span>
     </div>
-    <form class="sbx-search" id="top-search" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label class="sbx-sr" for="search-query">Rechercher une adresse</label><input id="search-query" type="search" placeholder="Rechercher une autre adresse" autocomplete="off"><kbd aria-hidden="true">/</kbd></form>
+    <nav class="sbl-topnav" aria-label="Navigation principale"><a href="/local/#categories">Catégories</a><a href="/local/#businesses">Adresses</a><a href="/local/#how">Comment ça marche</a></nav>
     <div class="sbx-topbar-end">
       <button class="sbx-top-btn" type="button" data-open-listing><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Ajouter mon entreprise</span></button>
     </div>
   </header>
-
-  <aside class="sbx-sidebar" aria-label="Navigation principale">
-    <nav class="sbx-nav">
-      <div class="sbx-nav-section"><p class="sbx-nav-label">Découvrir</p>
-        <a href="/local/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Toutes les adresses</span><b class="sbl-count" data-total-count></b></a>
-        <a href="/local/#how"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Comment ça marche</span></a>
-      </div>
-      <div class="sbx-nav-section"><p class="sbx-nav-label">Catégories</p><div class="sbl-cat-nav" id="category-nav"></div></div>
-      <div class="sbx-nav-section sbx-nav-bottom">
-        <button type="button" data-open-listing><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9M12 3v6"/></svg><span>Ajouter mon entreprise</span></button>
-        <a href="mailto:contact@sbmarketing.fr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Nous contacter</span></a>
-        <a href="https://www.sbmarketing.fr/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>SB Marketing</span></a>
-      </div>
-    </nav>
-  </aside>
-  <div class="sbx-backdrop" data-menu></div>
 
   <main class="sbx-main" id="sbx-main" tabindex="-1">
     <div class="sbx-page">

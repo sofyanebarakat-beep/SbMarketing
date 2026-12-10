@@ -1,4 +1,4 @@
-// SB Local — shared shell (top bar, sidebar, listing dialog), same patterns as /loyalty/dashboard/.
+// SB Local — shared pieces (category icons, category cards, listing dialog), same patterns as /loyalty/dashboard/.
 const SBL_ICONS = {
   "Restaurants": '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
   "Beauté & bien-être": '<path d="M9.94 14.06 2 22M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z"/>',
@@ -17,34 +17,19 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
   const businesses = window.SB_LOCAL_BUSINESSES || [];
   const onHome = !!document.querySelector("#business-grid");
 
-  // Sidebar categories with counts (dashboard nav style).
-  const nav = document.querySelector("#category-nav");
-  if (nav) nav.innerHTML = SBL_CATEGORIES.map(name => {
+  // Category cards (landing page).
+  const cats = document.querySelector("#category-grid");
+  if (cats) cats.innerHTML = SBL_CATEGORIES.map(name => {
     const count = businesses.filter(b => b.sector === name).length;
-    return `<a href="/local/?secteur=${encodeURIComponent(name)}" data-sector="${sblEsc(name)}">${sblIcon(name)}<span>${sblEsc(name)}</span><b class="sbl-count">${count}</b></a>`;
+    return `<a class="sbl-cat" href="/local/?secteur=${encodeURIComponent(name)}#businesses" data-sector="${sblEsc(name)}"><i>${sblIcon(name)}</i><span>${sblEsc(name)}</span><b>${count} adresse${count > 1 ? "s" : ""}</b></a>`;
   }).join("");
-  const total = document.querySelector("[data-total-count]");
-  if (total) total.textContent = businesses.length;
-
-  // Mobile menu.
-  document.querySelectorAll("[data-menu]").forEach(el => el.addEventListener("click", () => document.body.classList.toggle("menu-open")));
-  document.querySelectorAll(".sbx-sidebar a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
 
   // "/" focuses the search, like the dashboard.
   document.addEventListener("keydown", ev => {
-    if (ev.key === "Escape") document.body.classList.remove("menu-open");
     if (ev.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
       const search = document.querySelector("#search-query");
       if (search && search.offsetParent) { ev.preventDefault(); search.focus(); }
     }
-  });
-
-  // Search from a detail page goes back to the directory.
-  const topSearch = document.querySelector("#top-search");
-  if (topSearch && !onHome) topSearch.addEventListener("submit", ev => {
-    ev.preventDefault();
-    const q = topSearch.querySelector("input").value.trim();
-    location.href = "/local/" + (q ? "?q=" + encodeURIComponent(q) : "") + "#businesses";
   });
 
   // Listing dialog: opens the visitor's mail app with the request filled in.
@@ -55,7 +40,6 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
   const sector = dialog.querySelector("#listing-sector");
   sector.insertAdjacentHTML("beforeend", SBL_CATEGORIES.map(n => `<option>${sblEsc(n)}</option>`).join(""));
   document.querySelectorAll("[data-open-listing]").forEach(btn => btn.addEventListener("click", () => {
-    document.body.classList.remove("menu-open");
     form.hidden = false; success.hidden = true; form.reset();
     dialog.showModal();
   }));

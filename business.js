@@ -10,7 +10,6 @@
 
   document.title = `${item.name} à ${item.city} — SB Local`;
   document.querySelector('meta[name="description"]').content = `${item.name}, ${item.sector.toLocaleLowerCase("fr")} à ${item.city}. Horaires, contact et informations sur SB Local.`;
-  document.querySelectorAll(".sbx-nav a[data-sector]").forEach(a => a.classList.toggle("active", a.dataset.sector === item.sector));
 
   const crumb = $("#crumb-sector"); crumb.textContent = item.sector; crumb.href = `/local/?secteur=${encodeURIComponent(item.sector)}`;
   set("#crumb-name", item.name); set("#detail-name", item.name); set("#detail-avatar", item.name.slice(0, 1));
