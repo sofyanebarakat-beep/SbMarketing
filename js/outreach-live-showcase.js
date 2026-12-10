@@ -53,6 +53,17 @@
   }
   launch.addEventListener('click', function () { loadFrame('click'); });
 
+  // Pages marked data-ors-click-open send any click on the preview to the real site.
+  if (section.hasAttribute('data-ors-click-open')) {
+    var opener = document.createElement('a');
+    opener.className = 'ors-click-open';
+    opener.href = siteUrl;
+    opener.setAttribute('aria-label', section.getAttribute('data-ors-click-open') || siteUrl);
+    opener.setAttribute('data-event', 'showcase_preview_click_open');
+    opener.addEventListener('click', function () { track('showcase_preview_click_open'); });
+    stage.appendChild(opener);
+  }
+
   var VIEWPORT_DIMS = { desktop: '1280 × 800', tablet: '768 × 1024', mobile: '390 × 844' };
   function setDims(name) {
     if (!dims || !VIEWPORT_DIMS[name]) return;

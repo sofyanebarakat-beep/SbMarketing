@@ -19,3 +19,4 @@
 @keyframes ors-dims-pop{0%{opacity:.3}100%{opacity:1}}
 @media(max-width:767px){.ors-showcase{padding-inline:.65rem}.ors-stage{padding-inline:.85rem}.ors-heading{align-items:flex-start;flex-direction:column}.ors-actions{justify-content:flex-start}.ors-viewports,.ors-callouts{display:none}.ors-iframe-stage,.ors-iframe-viewport{height:28rem;min-height:28rem}}
 @media(prefers-reduced-motion:reduce){.ors-showcase.has-reveal .ors-device{opacity:1;transform:none;transition:none}.ors-dims.is-changing{animation:none}}
+.ors-click-open{position:absolute;inset:0;z-index:2;cursor:pointer}.ors-iframe-stage:has(.ors-click-open) .ors-hint{display:block}
