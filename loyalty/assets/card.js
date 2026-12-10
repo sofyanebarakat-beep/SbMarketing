@@ -11,7 +11,7 @@
   var english=(locales.find(function(l){return l==='fr'||l==='en'})||'en')==='en';
   var t=english?{
     page:'My digital loyalty card',kicker:'DIGITAL CARD',card:'My loyalty card',reward:'Your visits earn rewards.',terms:'Show your card on your next visit.',
-    create:'Create my card',free:'Free to join, with no app to download.',first:'First name',last:'Last name',email:'Email',phone:'Phone',optional:'optional',
+    create:'Create my card',free:'Free to join, with no app to download.',first:'Full name',namePh:'e.g. Emma Martin',phoneInvalid:'Please check your phone number.',country:'Country',email:'Email',phone:'Phone',optional:'optional',
     consent:'I accept the <a href="/en/politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">privacy policy</a> and the management of my loyalty card.',
     submit:'Create my card for free',have:'Already have a card?',haveLink:'Find it',creating:'Creating…',retry:'Try again',hello:'Hello',welcome:'Welcome',
     bonusPill:function(n){return '<strong>'+n+' free '+(n===1?'stamp':'stamps')+'</strong> when you sign up'},
@@ -33,10 +33,10 @@
     deletedTitle:'Your card has been deleted',deletedText:'All your data linked to this card has been erased from our systems.',
     powered:'Powered by',policy:'Privacy',
     incomplete:'This card link is incomplete.',unavailable:'This loyalty card is not available.',offline:'Your card could not be loaded. Check your connection, then try again.',
-    invalid_email:'Please check your email address.',first_name_required:'Please enter your first name.',failed:'Your card could not be created. Please try again.',card_not_found:'This card no longer exists on this phone.'
+    invalid_email:'Please check your email address.',first_name_required:'Please enter your name.',failed:'Your card could not be created. Please try again.',card_not_found:'This card no longer exists on this phone.'
   }:{
     page:'Ma carte de fidélité digitale',kicker:'CARTE DIGITALE',card:'Ma fidélité',reward:'Vos visites vous récompensent.',terms:'Présentez votre carte lors de votre prochaine visite.',
-    create:'Créer ma carte',free:'Inscription gratuite, sans application à télécharger.',first:'Prénom',last:'Nom',email:'E-mail',phone:'Téléphone',optional:'facultatif',
+    create:'Créer ma carte',free:'Inscription gratuite, sans application à télécharger.',first:'Nom complet',namePh:'Ex. : Emma Martin',phoneInvalid:'Vérifiez votre numéro de téléphone.',country:'Pays',email:'E-mail',phone:'Téléphone',optional:'facultatif',
     consent:'J’accepte la <a href="/politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">politique de confidentialité</a> et la gestion de ma carte de fidélité.',
     submit:'Créer ma carte gratuitement',have:'Vous avez déjà une carte ?',haveLink:'La retrouver',creating:'Création…',retry:'Réessayer',hello:'Bonjour',welcome:'Bienvenue',
     bonusPill:function(n){return '<strong>'+n+' tampon'+(n>1?'s':'')+' offert'+(n>1?'s':'')+'</strong> à l’inscription'},
@@ -58,7 +58,7 @@
     deletedTitle:'Votre carte a été supprimée',deletedText:'Toutes les données liées à cette carte ont été effacées de nos systèmes.',
     powered:'Propulsé par',policy:'Confidentialité',
     incomplete:'Lien de carte incomplet.',unavailable:'Cette carte de fidélité n’est pas disponible.',offline:'Votre carte n’a pas pu être chargée. Vérifiez votre connexion, puis réessayez.',
-    invalid_email:'Vérifiez votre adresse e-mail.',first_name_required:'Indiquez votre prénom.',failed:'Votre carte n’a pas pu être créée. Réessayez.',card_not_found:'Cette carte n’existe plus sur ce téléphone.'
+    invalid_email:'Vérifiez votre adresse e-mail.',first_name_required:'Indiquez votre nom.',failed:'Votre carte n’a pas pu être créée. Réessayez.',card_not_found:'Cette carte n’existe plus sur ce téléphone.'
   };
   document.documentElement.lang=english?'en':'fr';document.title=t.page;
   var footer=document.querySelector('[data-footer]');
@@ -101,6 +101,40 @@
   }
   function status(kind,text){return '<div class="cp-status is-'+kind+'" role="status">'+icon(kind==='success'?'check':kind==='warn'?'alert':'clock')+'<p>'+text+'</p></div>'}
   function field(label,input,optional){return '<label class="cp-field"><span>'+label+(optional?' <em>'+t.optional+'</em>':'')+'</span>'+input+'</label>'}
+  // Phone with a country picker: the country is guessed from the browser, or from a number typed with "+".
+  var COUNTRIES=[['FR',33],['BE',32],['CH',41],['LU',352],['MC',377],['DE',49],['ES',34],['IT',39],['PT',351],['GB',44],['IE',353],['NL',31],['AT',43],['PL',48],['RO',40],['GR',30],['SE',46],['DK',45],['NO',47],['FI',358],['CZ',420],['HU',36],['BG',359],['HR',385],['US',1],['CA',1],['MA',212],['DZ',213],['TN',216],['SN',221],['CI',225],['ML',223],['CM',237],['TR',90],['RE',262],['YT',262],['GP',590],['MQ',596],['GF',594],['PF',689],['NC',687],['IL',972],['AE',971],['SA',966],['EG',20],['LB',961],['CN',86],['JP',81],['IN',91],['BR',55],['MX',52],['AU',61]];
+  var regionNames=null;try{regionNames=new Intl.DisplayNames([english?'en':'fr'],{type:'region'})}catch(x){}
+  function cname(c){try{return regionNames?regionNames.of(c):c}catch(x){return c}}
+  function flag(c){return String.fromCodePoint.apply(null,c.split('').map(function(x){return 127397+x.charCodeAt(0)}))}
+  function guessCountry(){
+    var langs=navigator.languages||[navigator.language||''],codes=COUNTRIES.map(function(x){return x[0]});
+    for(var i=0;i<langs.length;i++){var m=/[-_]([A-Za-z]{2})$/.exec(langs[i]||'');if(m&&codes.indexOf(m[1].toUpperCase())>=0)return m[1].toUpperCase()}
+    return 'FR';
+  }
+  function dial(c){var x=COUNTRIES.find(function(y){return y[0]===c});return x?x[1]:33}
+  function phoneField(value){
+    var c=guessCountry(),sorted=COUNTRIES.slice().sort(function(a,b){return cname(a[0]).localeCompare(cname(b[0]),english?'en':'fr')});
+    return '<div class="cp-field"><span id="cp-phone-label">'+t.phone+' <em>'+t.optional+'</em></span><div class="cp-phone" data-phone><label class="cp-country"><span class="cp-country-face" aria-hidden="true"><b data-flag>'+flag(c)+'</b><small data-dial>+'+dial(c)+'</small><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><select name="country" aria-label="'+t.country+'">'+sorted.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===c?' selected':'')+'>'+flag(x[0])+' '+e(cname(x[0]))+' (+'+x[1]+')</option>'}).join('')+'</select></label><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" aria-labelledby="cp-phone-label" placeholder="'+(c==='FR'?'6 12 34 56 78':'')+'" value="'+e(value||'')+'"></div></div>';
+  }
+  function bindPhone(f){
+    var box=f.querySelector('[data-phone]');if(!box)return;var sel=box.querySelector('select'),input=box.querySelector('input');
+    function face(){var c=sel.value;box.querySelector('[data-flag]').textContent=flag(c);box.querySelector('[data-dial]').textContent='+'+dial(c);input.placeholder=c==='FR'?'6 12 34 56 78':'';input.setCustomValidity('')}
+    sel.onchange=function(){face();input.focus()};
+    // "+44 7…" or "0044 7…" typed or pasted: switch to that country and keep the national number.
+    input.addEventListener('input',function(){
+      input.setCustomValidity('');var v=input.value.replace(/[^\d+]/g,'').replace(/^00/,'+');if(v.charAt(0)!=='+')return;
+      var digits=v.slice(1),best=null;COUNTRIES.forEach(function(x){var d=String(x[1]);if(digits.indexOf(d)===0&&(!best||d.length>String(best[1]).length||(d.length===String(best[1]).length&&x[0]===sel.value)))best=x});
+      if(best&&digits.length>String(best[1]).length+3){sel.value=best[0];input.value=digits.slice(String(best[1]).length);face()}
+    });
+    face();
+  }
+  // International format (+33612345678), or '' when empty, or null when the number is not valid.
+  function phoneValue(f){
+    var box=f.querySelector('[data-phone]');if(!box)return'';var raw=box.querySelector('input').value.trim();if(!raw)return'';
+    var d=raw.replace(/\D/g,'').replace(/^0+/,''),c=box.querySelector('select').value;
+    if(c==='FR'?d.length!==9:(d.length<6||d.length>13))return null;
+    return '+'+dial(c)+d;
+  }
   function back(label){return '<button class="cp-back" type="button" data-back>'+icon('arrow')+'<span>'+label+'</span></button>'}
   // A shower of small pieces when a reward is unlocked (skipped when the phone asks for less motion).
   function confetti(){
@@ -199,17 +233,19 @@
   function showForm(p,values){
     values=values||{};var bonus=Number(p.welcome_bonus_points)||0;
     root.innerHTML=shell(p,0,'<h2>'+t.create+'</h2><p class="cp-lead">'+t.free+'</p>'+(bonus>0?'<p class="cp-pill">'+icon('gift')+'<span>'+t.bonusPill(bonus)+'</span></p>':'')
-      +'<form data-enroll novalidate><div class="cp-row">'+field(t.first,'<input name="first_name" autocomplete="given-name" required value="'+e(values.first_name||'')+'">')+field(t.last,'<input name="last_name" autocomplete="family-name" value="'+e(values.last_name||'')+'">',true)+'</div>'
-      +field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(values.email||'')+'">')
+      +'<form data-enroll novalidate>'+field(t.first,'<input name="full_name" autocomplete="name" autocapitalize="words" required minlength="2" maxlength="120" placeholder="'+e(t.namePh)+'" value="'+e(values.full_name||'')+'">')
+      +field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(values.email||'')+'">')+phoneField(values.phone_raw)
       +'<label class="cp-check"><input type="checkbox" name="consent" required><span>'+t.consent+'</span></label><button class="cp-button" type="submit">'+t.submit+'</button><div class="cp-message" data-message role="alert"></div></form>'
       +'<p class="cp-switch">'+t.have+' <button class="cp-link" type="button" data-have>'+t.haveLink+'</button></p>');
     var f=root.querySelector('[data-enroll]'),msg=f.querySelector('[data-message]');
-    root.querySelector('[data-have]').onclick=function(){showFind(p,{email:f.elements.email.value})};
+    bindPhone(f);root.querySelector('[data-have]').onclick=function(){showFind(p,{email:f.elements.email.value})};
     f.onsubmit=async function(ev){
       ev.preventDefault();msg.textContent='';
+      var phone=phoneValue(f),phoneInput=f.elements.phone;if(phoneInput)phoneInput.setCustomValidity(phone===null?t.phoneInvalid:'');
       if(!f.reportValidity())return;
-      var b=f.querySelector('[type=submit]'),v=Object.fromEntries(new FormData(f));b.disabled=true;b.textContent=t.creating;
-      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-09'},await knownPosition(p)));
+      // One "full name" field: the first word is the first name, the rest the last name.
+      var b=f.querySelector('[type=submit]'),v=Object.fromEntries(new FormData(f)),parts=String(v.full_name||'').trim().split(/\s+/);b.disabled=true;b.textContent=t.creating;
+      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:parts[0]||'',p_email:v.email,p_last_name:parts.slice(1).join(' ')||null,p_phone:phone||null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-09'},await knownPosition(p)));
       var err=rpcError(r);
       if(err){
         b.disabled=false;b.textContent=t.retry;

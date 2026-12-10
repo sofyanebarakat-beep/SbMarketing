@@ -164,3 +164,16 @@
 .cp-news strong{display:block;margin:0 0 .2rem;color:#fabb32;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
 .cp-news strong small{color:rgba(255,255,255,.7);font-size:inherit;letter-spacing:0;text-transform:none;font-weight:500}
 .cp-news p{margin:0;font-size:.98rem;line-height:1.45;overflow-wrap:anywhere}
+/* Phone with country picker (sign-up form). */
+.cp-phone{display:flex;min-height:3.1rem;border:1.5px solid var(--cp-line);border-radius:.85rem;background:#f8f9fc;transition:border-color .2s,box-shadow .2s,background .2s}
+.cp-phone:hover{border-color:#cfd5e2}
+.cp-phone:focus-within{border-color:var(--cp-navy);background:#fff;box-shadow:0 0 0 4px rgba(4,16,33,.08)}
+.cp-country{position:relative;display:flex;flex:none;align-items:center;border-right:1.5px solid var(--cp-line);cursor:pointer}
+.cp-country-face{display:flex;align-items:center;gap:.35rem;padding:0 .6rem 0 .85rem;color:var(--cp-text);font-size:1rem}
+.cp-country-face b{font-size:1.3rem;font-weight:400;line-height:1}
+.cp-country-face small{font-size:.95rem;font-weight:600}
+.cp-country-face svg{width:.9rem;height:.9rem;fill:none;stroke:var(--cp-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-country select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:1rem}
+.cp-country:has(select:focus-visible) .cp-country-face{outline:2px solid var(--cp-navy);outline-offset:-4px;border-radius:.6rem}
+.cp-field .cp-phone input{flex:1;min-width:0;min-height:0;border:0;border-radius:0 .85rem .85rem 0;background:transparent;box-shadow:none}
+.cp-field .cp-phone input:focus{box-shadow:none;background:transparent}
