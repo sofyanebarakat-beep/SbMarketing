@@ -1,6 +1,8 @@
 // Public loyalty card, opened by the shop's QR code (/loyalty/card/?token=…).
 // Scanning the code counts one visit a day. The address then becomes "&view=1", so reloading
 // the page or opening it from a bookmark shows the card without adding a visit.
+// The phone keeps a secret member token. On a new phone the card is restored with a code sent by e-mail.
+// The customer can also download (GDPR art. 15/20) or delete (art. 17) their data from the card.
 (async function(){
   'use strict';
   var cfg=window.SB_SUPABASE,db=window.supabase.createClient(cfg.url,cfg.key),root=document.querySelector('[data-public]');
@@ -9,33 +11,69 @@
   var english=(locales.find(function(l){return l==='fr'||l==='en'})||'en')==='en';
   var t=english?{
     page:'My digital loyalty card',kicker:'DIGITAL CARD',card:'My loyalty card',reward:'Your visits earn rewards.',terms:'Show your card on your next visit.',
-    create:'Create my card',free:'Free to join, with no app to download.',first:'First name *',last:'Last name',email:'Email *',phone:'Phone',
+    create:'Create my card',free:'Free to join, with no app to download.',first:'First name',last:'Last name',email:'Email',phone:'Phone',optional:'optional',
     consent:'I accept the <a href="/en/politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">privacy policy</a> and the management of my loyalty card.',
-    submit:'Create my card for free',have:'I already have a card',find:'Find my card',findText:'Enter the email you signed up with. Today’s visit is added too.',finding:'Searching…',unknown:'No card was found with this email. Check it, or create your card.',back:'Create a new card',creating:'Creating…',retry:'Try again',hello:'Hello',welcome:'Welcome',
+    submit:'Create my card for free',have:'Already have a card?',haveLink:'Find it',creating:'Creating…',retry:'Try again',hello:'Hello',welcome:'Welcome',
+    bonusPill:function(n){return '<strong>'+n+' free '+(n===1?'stamp':'stamps')+'</strong> when you sign up'},
+    bonusGift:function(n){return '<strong>Welcome gift:</strong> '+n+' free '+(n===1?'stamp is':'stamps are')+' already on your card.'},
+    find:'Find my card',findText:'Enter the email you signed up with. We will send you a 6-digit code to restore your card on this phone.',sendCode:'Send me a code',sending:'Sending…',
+    codeTitle:'Check your inbox',codeText:function(m){return 'If a card exists for <strong>'+m+'</strong>, a 6-digit code is on its way. It is valid for 15 minutes.'},
+    code:'6-digit code',verify:'Restore my card',verifying:'Checking…',resend:'Send a new code',resendIn:function(s){return 'New code in '+s+' s'},changeEmail:'Use another email',
+    code_invalid:'This code is not correct. Check it and try again.',code_expired:'This code has expired. Ask for a new one.',send_failed:'The email could not be sent. Please try again in a moment.',
+    back:'Create a new card',
+    email_exists:'A card already exists with this email.',email_exists_action:'Restore it with a code',
     approved:'Your visit has been counted. Thank you!',pending:'Your visit is recorded. It will be counted once the shop confirms it.',
-    location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “I already have a card”, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
-    unlocked:'Well done, you have unlocked your reward!',available:'Reward available: show this screen at the till.',reviewTitle:'Enjoyed your visit?',reviewText:'Your feedback helps this business and other customers.',reviewButton:'Leave a Google review',
-    visits:function(n){return n===1?'visit':'visits'},left:function(n){return '<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your next reward.'},
-    keep:'Your card is saved on this phone. Next time, just scan the shop’s QR code: no need to sign up again.',
-    incomplete:'This card link is incomplete.',unavailable:'This loyalty card is not available.',offline:'Your card could not be loaded. Check your connection, then scan the QR code again.',
-    invalid_email:'Please check your email address.',first_name_required:'Please enter your first name.',failed:'Your card could not be created. Please try again.'
+    location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “Find it” below, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
+    unlocked:'Well done, you have unlocked your reward!',available:'Reward available',availableText:'Show this screen at the till to enjoy it.',reviewTitle:'Enjoyed your visit?',reviewText:'Your feedback helps this business and other customers.',reviewButton:'Leave a Google review',
+    of:'of',visits:function(n){return n===1?'visit':'visits'},left:function(n){return n<=0?'Your next visit unlocks your reward!':'<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your reward'},
+    keep:'Saved on this phone. Next time, just scan the shop’s QR code.',newPhone:'New phone? Tap “Find it” on the sign-up screen and we will email you a code.',
+    data:'My data & privacy',dataText:'Your card belongs to you. Download everything we keep about it, or delete it at any time.',download:'Download my data',downloading:'Preparing…',downloaded:'Your data has been downloaded.',
+    remove:'Delete my card',removeTitle:'Delete your card for good?',removeText:function(n){return 'Your card'+(n?', your <strong>'+n+' '+(n===1?'stamp':'stamps')+'</strong>':'')+' and your rewards will be permanently erased. This cannot be undone.'},removeConfirm:'Yes, delete everything',removing:'Deleting…',cancel:'Cancel',
+    deletedTitle:'Your card has been deleted',deletedText:'All your data linked to this card has been erased from our systems.',
+    powered:'Powered by',policy:'Privacy',
+    incomplete:'This card link is incomplete.',unavailable:'This loyalty card is not available.',offline:'Your card could not be loaded. Check your connection, then try again.',
+    invalid_email:'Please check your email address.',first_name_required:'Please enter your first name.',failed:'Your card could not be created. Please try again.',card_not_found:'This card no longer exists on this phone.'
   }:{
     page:'Ma carte de fidélité digitale',kicker:'CARTE DIGITALE',card:'Ma fidélité',reward:'Vos visites vous récompensent.',terms:'Présentez votre carte lors de votre prochaine visite.',
-    create:'Créer ma carte',free:'Inscription gratuite, sans application à télécharger.',first:'Prénom *',last:'Nom',email:'E-mail *',phone:'Téléphone',
+    create:'Créer ma carte',free:'Inscription gratuite, sans application à télécharger.',first:'Prénom',last:'Nom',email:'E-mail',phone:'Téléphone',optional:'facultatif',
     consent:'J’accepte la <a href="/politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">politique de confidentialité</a> et la gestion de ma carte de fidélité.',
-    submit:'Créer ma carte gratuitement',have:'J’ai déjà une carte',find:'Retrouver ma carte',findText:'Saisissez l’e-mail de votre inscription. Votre visite du jour est ajoutée en même temps.',finding:'Recherche…',unknown:'Aucune carte trouvée avec cet e-mail. Vérifiez-le ou créez votre carte.',back:'Créer une nouvelle carte',creating:'Création…',retry:'Réessayer',hello:'Bonjour',welcome:'Bienvenue',
+    submit:'Créer ma carte gratuitement',have:'Vous avez déjà une carte ?',haveLink:'La retrouver',creating:'Création…',retry:'Réessayer',hello:'Bonjour',welcome:'Bienvenue',
+    bonusPill:function(n){return '<strong>'+n+' tampon'+(n>1?'s':'')+' offert'+(n>1?'s':'')+'</strong> à l’inscription'},
+    bonusGift:function(n){return '<strong>Cadeau de bienvenue :</strong> '+n+' tampon'+(n>1?'s':'')+' offert'+(n>1?'s sont':' est')+' déjà sur votre carte.'},
+    find:'Retrouver ma carte',findText:'Saisissez l’e-mail de votre inscription. Nous vous envoyons un code à 6 chiffres pour retrouver votre carte sur ce téléphone.',sendCode:'Recevoir un code',sending:'Envoi…',
+    codeTitle:'Consultez vos e-mails',codeText:function(m){return 'Si une carte existe pour <strong>'+m+'</strong>, un code à 6 chiffres vient de vous être envoyé. Il est valable 15 minutes.'},
+    code:'Code à 6 chiffres',verify:'Retrouver ma carte',verifying:'Vérification…',resend:'Renvoyer un code',resendIn:function(s){return 'Nouveau code dans '+s+' s'},changeEmail:'Utiliser un autre e-mail',
+    code_invalid:'Ce code n’est pas correct. Vérifiez-le et réessayez.',code_expired:'Ce code a expiré. Demandez-en un nouveau.',send_failed:'L’e-mail n’a pas pu être envoyé. Réessayez dans un instant.',
+    back:'Créer une nouvelle carte',
+    email_exists:'Une carte existe déjà avec cet e-mail.',email_exists_action:'La retrouver avec un code',
     approved:'Votre visite est comptée. Merci !',pending:'Votre visite est enregistrée. Elle sera comptée après validation par le commerce.',
-    location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « J’ai déjà une carte » ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
-    unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible : présentez cet écran en caisse.',reviewTitle:'Votre visite vous a plu ?',reviewText:'Votre avis aide ce commerce et les prochains clients.',reviewButton:'Donner mon avis sur Google',
-    visits:function(n){return n>1?'visites':'visite'},left:function(n){return 'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre prochaine récompense.'},
-    keep:'Votre carte est enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code : aucune nouvelle inscription.',
-    incomplete:'Lien de carte incomplet.',unavailable:'Cette carte de fidélité n’est pas disponible.',offline:'Votre carte n’a pas pu être chargée. Vérifiez votre connexion, puis scannez à nouveau le QR code.',
-    invalid_email:'Vérifiez votre adresse e-mail.',first_name_required:'Indiquez votre prénom.',failed:'Votre carte n’a pas pu être créée. Réessayez.'
+    location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « La retrouver » ci-dessous ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
+    unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible',availableText:'Présentez cet écran en caisse pour en profiter.',reviewTitle:'Votre visite vous a plu ?',reviewText:'Votre avis aide ce commerce et les prochains clients.',reviewButton:'Donner mon avis sur Google',
+    of:'sur',visits:function(n){return n>1?'visites':'visite'},left:function(n){return n<=0?'Votre prochaine visite débloque votre récompense !':'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre récompense'},
+    keep:'Enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code du commerce.',newPhone:'Nouveau téléphone ? Touchez « La retrouver » sur l’écran d’inscription : nous vous enverrons un code par e-mail.',
+    data:'Mes données et confidentialité',dataText:'Votre carte vous appartient. Téléchargez tout ce que nous conservons, ou supprimez-la à tout moment.',download:'Télécharger mes données',downloading:'Préparation…',downloaded:'Vos données ont été téléchargées.',
+    remove:'Supprimer ma carte',removeTitle:'Supprimer définitivement votre carte ?',removeText:function(n){return 'Votre carte'+(n?', vos <strong>'+n+' tampon'+(n>1?'s':'')+'</strong>':'')+' et vos récompenses seront effacés pour toujours. Cette action est irréversible.'},removeConfirm:'Oui, tout supprimer',removing:'Suppression…',cancel:'Annuler',
+    deletedTitle:'Votre carte a été supprimée',deletedText:'Toutes les données liées à cette carte ont été effacées de nos systèmes.',
+    powered:'Propulsé par',policy:'Confidentialité',
+    incomplete:'Lien de carte incomplet.',unavailable:'Cette carte de fidélité n’est pas disponible.',offline:'Votre carte n’a pas pu être chargée. Vérifiez votre connexion, puis réessayez.',
+    invalid_email:'Vérifiez votre adresse e-mail.',first_name_required:'Indiquez votre prénom.',failed:'Votre carte n’a pas pu être créée. Réessayez.',card_not_found:'Cette carte n’existe plus sur ce téléphone.'
   };
   document.documentElement.lang=english?'en':'fr';document.title=t.page;
+  var footer=document.querySelector('[data-footer]');
+  if(footer)footer.innerHTML=t.powered+' <a href="https://www.sbmarketing.fr/'+(english?'en/':'')+'carte-fidelite-digitale/" target="_blank" rel="noopener">SB Marketing</a> · <a href="/'+(english?'en/':'')+'politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">'+t.policy+'</a>';
 
+  var ICON={
+    check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alert:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/>',
+    gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/>',
+    phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    shield:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/>',download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+    trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'
+  };
+  function icon(name){return '<svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true">'+ICON[name]+'</svg>'}
   function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function one(d){return Array.isArray(d)?d[0]:d}
+  function rpcError(r){if(!r.error&&r.data&&r.data.error)return r.data.error;return r.error?(r.error.message||'failed'):null}
   // The card is remembered on the phone, with a one-year cookie as a backup.
   function getMember(){
     try{var v=localStorage.getItem(key);if(v)return v}catch(x){}
@@ -45,10 +83,21 @@
     try{v?localStorage.setItem(key,v):localStorage.removeItem(key)}catch(x){}
     if(/^[\w-]+$/.test(token))document.cookie=key+'='+(v||'')+';path=/loyalty/card;max-age='+(v?31536000:0)+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'');
   }
-  function error(message){root.innerHTML='<div class="notice error">'+message+'</div>'}
+  function error(message){root.innerHTML='<div class="cp-panel cp-error">'+icon('alert')+'<p>'+message+'</p></div>'}
 
-  function shell(p,points,right){
-    return '<div class="public-grid">'+window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url},points)+right+'</div>';
+  function shell(p,points,right,opts){
+    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url},points,false,opts);
+    return '<div class="cp-grid"><div class="cp-card">'+card+'</div><section class="cp-panel public-form">'+right+'</section></div>';
+  }
+  function status(kind,text){return '<div class="cp-status is-'+kind+'" role="status">'+icon(kind==='success'?'check':kind==='warn'?'alert':'clock')+'<p>'+text+'</p></div>'}
+  function field(label,input,optional){return '<label class="cp-field"><span>'+label+(optional?' <em>'+t.optional+'</em>':'')+'</span>'+input+'</label>'}
+  function back(label){return '<button class="cp-back" type="button" data-back>'+icon('arrow')+'<span>'+label+'</span></button>'}
+  // A shower of small pieces when a reward is unlocked (skipped when the phone asks for less motion).
+  function confetti(){
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var box=document.createElement('div'),colors=['#fabb32','#fcd05a','#45d571','#5b8cff','#ff6b8b','#ffffff'];box.className='cp-confetti';box.setAttribute('aria-hidden','true');
+    for(var i=0;i<70;i++){var s=document.createElement('i');s.style.cssText='left:'+Math.random()*100+'%;background:'+colors[i%colors.length]+';animation-delay:'+(Math.random()*.6)+'s;animation-duration:'+(2.2+Math.random()*1.6)+'s;transform:rotate('+Math.random()*360+'deg)';box.appendChild(s)}
+    document.body.appendChild(box);setTimeout(function(){box.remove()},4500);
   }
 
   // Some shops only count visits made on site.
@@ -77,45 +126,132 @@
     };
   }
 
+  function ring(points,required){
+    var r=52,c=2*Math.PI*r,pct=Math.min(1,points/required);
+    return '<div class="cp-progress"><div class="cp-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="cp-ring-track" cx="60" cy="60" r="'+r+'"/><circle class="cp-ring-value" cx="60" cy="60" r="'+r+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+c.toFixed(1)+'" data-offset="'+(c*(1-pct)).toFixed(1)+'"/></svg><div><strong>'+points+'</strong><span>'+t.of+' '+required+'</span></div></div><p>'+t.left(required-points)+'</p></div>';
+  }
+
   function showMember(p,m,isNew){
-    var points=Number(m.points_balance)||0,required=Number(m.points_required||p.points_required)||10,visit=m.visit||{},near=NEAR.indexOf(visit.result)>-1;
-    var message=visit.reward_unlocked?t.unlocked:t[visit.result]||t.view;
-    root.innerHTML=shell(p,points,'<section class="public-form"><h2>'+(isNew?t.welcome:t.hello)+' '+e(m.first_name||'')+'</h2><p role="status">'+message+'</p>'+(near?'<button class="lp-primary green" type="button" data-confirm>'+t.confirm+'</button><p class="lp-message" role="alert" data-confirm-message></p><p><small>'+t.privacy+'</small></p>':'')+(Number(m.available_rewards)>0?'<p class="notice"><strong>'+t.available+'</strong></p>':'')+'<div class="member-balance"><div><strong>'+points+'</strong><span> '+t.visits(points)+'</span></div></div><p>'+t.left(Math.max(0,required-points))+'</p>'+(m.google_review_url?'<aside class="public-review"><div aria-hidden="true">★★★★★</div><h3>'+t.reviewTitle+'</h3><p>'+t.reviewText+'</p><a class="lp-primary" href="'+e(m.google_review_url)+'" target="_blank" rel="noopener">'+t.reviewButton+'</a></aside>':'')+'<p class="notice">'+t.keep+'</p></section>');
-    bindConfirm(p,isNew);
+    var points=Number(m.points_balance)||0,required=Number(m.points_required||p.points_required)||10,visit=m.visit||{},near=NEAR.indexOf(visit.result)>-1,bonus=isNew?Number(m.welcome_bonus)||0:0;
+    var fresh=visit.reward_unlocked?0:isNew?points:visit.result==='approved'?1:0;
+    var kind=visit.reward_unlocked||visit.result==='approved'?'success':near||['too_far','scan_limit','membership_inactive'].indexOf(visit.result)>-1?'warn':'info';
+    var message=visit.reward_unlocked?t.unlocked:t[visit.result]||t.view,rewards=Number(m.available_rewards)||0;
+    var html='<header class="cp-hello"><span class="cp-avatar" aria-hidden="true">'+e(String(m.first_name||'?').charAt(0).toUpperCase())+'</span><div><h2>'+(isNew?t.welcome:t.hello)+' '+e(m.first_name||'')+'</h2><small>'+e(p.business_name||'')+'</small></div></header>'
+      +status(kind,message)
+      +(near?'<button class="cp-button" type="button" data-confirm>'+icon('pin')+t.confirm+'</button><p class="cp-message" role="alert" data-confirm-message></p><p class="cp-note">'+t.privacy+'</p>':'')
+      +(bonus>0?'<div class="cp-gift">'+icon('gift')+'<p>'+t.bonusGift(bonus)+'</p></div>':'')
+      +(rewards>0?'<div class="cp-reward">'+icon('gift')+'<div><strong>'+t.available+(rewards>1?' ×'+rewards:'')+'</strong><p>'+e(m.reward_description||p.reward_description||'')+'</p><small>'+t.availableText+'</small></div></div>':'')
+      +ring(points,required)
+      +(m.google_review_url?'<aside class="cp-review"><div aria-hidden="true">★★★★★</div><h3>'+t.reviewTitle+'</h3><p>'+t.reviewText+'</p><a class="cp-button is-light" href="'+e(m.google_review_url)+'" target="_blank" rel="noopener">'+icon('star')+t.reviewButton+'</a></aside>':'')
+      +'<p class="cp-saved">'+icon('phone')+'<span>'+t.keep+'</span></p>'
+      +'<details class="cp-data"><summary>'+icon('shield')+'<span>'+t.data+'</span></summary><p>'+t.dataText+'</p><div class="cp-data-actions"><button class="cp-button is-light" type="button" data-export>'+icon('download')+t.download+'</button><button class="cp-button is-danger-light" type="button" data-delete>'+icon('trash')+t.remove+'</button></div><p class="cp-message" role="status" data-data-message></p><p class="cp-note">'+t.newPhone+'</p></details>';
+    root.innerHTML=shell(p,points,html,{fresh:fresh});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){var c=root.querySelector('.cp-ring-value');if(c)c.style.strokeDashoffset=c.dataset.offset})});
+    if(visit.reward_unlocked)confetti();
+    bindConfirm(p,isNew);bindData(p,points);
     if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
   }
 
-  function showForm(p){
-    root.innerHTML=shell(p,0,'<section class="public-form"><h2>'+t.create+'</h2><p>'+t.free+'</p><form data-enroll><label class="lp-field"><span>'+t.first+'</span><input name="first_name" autocomplete="given-name" required></label><label class="lp-field"><span>'+t.last+'</span><input name="last_name" autocomplete="family-name"></label><label class="lp-field"><span>'+t.email+'</span><input name="email" type="email" autocomplete="email" required></label><label class="lp-field"><span>'+t.phone+'</span><input name="phone" type="tel" autocomplete="tel"></label><label style="font-size:.78rem"><input type="checkbox" name="consent" required> '+t.consent+'</label><button class="lp-primary green">'+t.submit+'</button><p class="lp-message" data-message role="alert"></p></form><button class="lp-link-button" type="button" data-have>'+t.have+'</button></section>');
-    var f=root.querySelector('[data-enroll]');
-    root.querySelector('[data-have]').onclick=function(){showFind(p)};
+  // GDPR self-service: everything is authorised by the secret token kept on this phone.
+  function bindData(p,points){
+    var box=root.querySelector('.cp-data'),msg=root.querySelector('[data-data-message]'),exp=root.querySelector('[data-export]'),del=root.querySelector('[data-delete]');
+    exp.onclick=async function(){
+      exp.disabled=true;msg.className='cp-message';msg.textContent=t.downloading;
+      var r=await db.rpc('public_loyalty_export',{p_public_token:token,p_member_token:getMember()});
+      exp.disabled=false;
+      if(r.error){msg.textContent=t[r.error.message]||t.offline;return}
+      var blob=new Blob([JSON.stringify(r.data,null,2)],{type:'application/json'}),a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=(english?'my-loyalty-card-':'ma-carte-fidelite-')+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+      msg.className='cp-message is-success';msg.textContent=t.downloaded;
+    };
+    del.onclick=function(){
+      var actions=box.querySelector('.cp-data-actions');
+      actions.outerHTML='<div class="cp-confirm" role="alertdialog" aria-labelledby="cp-del-title"><h3 id="cp-del-title">'+t.removeTitle+'</h3><p>'+t.removeText(points)+'</p><div class="cp-data-actions"><button class="cp-button is-danger" type="button" data-delete-yes>'+t.removeConfirm+'</button><button class="cp-button is-light" type="button" data-delete-no>'+t.cancel+'</button></div></div>';
+      var yes=box.querySelector('[data-delete-yes]');yes.focus();
+      box.querySelector('[data-delete-no]').onclick=function(){showMemberAgain()};
+      yes.onclick=async function(){
+        yes.disabled=true;yes.textContent=t.removing;
+        var r=await db.rpc('public_loyalty_delete',{p_public_token:token,p_member_token:getMember()});
+        if(r.error){yes.disabled=false;yes.textContent=t.removeConfirm;msg.textContent=t[r.error.message]||t.offline;return}
+        setMember(null);showDeleted(p);
+      };
+    };
+  }
+  async function showMemberAgain(){var c=await db.rpc('public_loyalty_card',{p_public_token:token,p_member_token:getMember()});if(!c.error&&c.data){showMember(program,one(c.data),false);var d=root.querySelector('.cp-data');if(d)d.open=true}else error(t.offline)}
+
+  function showDeleted(p){
+    root.innerHTML=shell(p,0,'<div class="cp-done">'+icon('check')+'<h2>'+t.deletedTitle+'</h2><p>'+t.deletedText+'</p>'+(p.status==='active'?'<button class="cp-button" type="button" data-new>'+t.back+'</button>':'')+'</div>');
+    var b=root.querySelector('[data-new]');if(b)b.onclick=function(){showForm(p)};
+    history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
+  }
+
+  function showForm(p,values){
+    values=values||{};var bonus=Number(p.welcome_bonus_points)||0;
+    root.innerHTML=shell(p,0,'<h2>'+t.create+'</h2><p class="cp-lead">'+t.free+'</p>'+(bonus>0?'<p class="cp-pill">'+icon('gift')+'<span>'+t.bonusPill(bonus)+'</span></p>':'')
+      +'<form data-enroll novalidate><div class="cp-row">'+field(t.first,'<input name="first_name" autocomplete="given-name" required value="'+e(values.first_name||'')+'">')+field(t.last,'<input name="last_name" autocomplete="family-name" value="'+e(values.last_name||'')+'">',true)+'</div>'
+      +field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(values.email||'')+'">')+field(t.phone,'<input name="phone" type="tel" autocomplete="tel" value="'+e(values.phone||'')+'">',true)
+      +'<label class="cp-check"><input type="checkbox" name="consent" required><span>'+t.consent+'</span></label><button class="cp-button" type="submit">'+t.submit+'</button><div class="cp-message" data-message role="alert"></div></form>'
+      +'<p class="cp-switch">'+t.have+' <button class="cp-link" type="button" data-have>'+t.haveLink+'</button></p>');
+    var f=root.querySelector('[data-enroll]'),msg=f.querySelector('[data-message]');
+    root.querySelector('[data-have]').onclick=function(){showFind(p,{email:f.elements.email.value})};
     f.onsubmit=async function(ev){
-      ev.preventDefault();var b=f.querySelector('button'),v=Object.fromEntries(new FormData(f));b.disabled=true;b.textContent=t.creating;
-      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:v.phone||null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-07'},await knownPosition(p)));
-      if(!r.error&&r.data&&r.data.error)r.error={message:r.data.error};
-      if(r.error){f.querySelector('[data-message]').textContent=r.error.message==='programme_unavailable'?t.unavailable:t[r.error.message]||t.failed;b.disabled=false;b.textContent=t.retry;return}
+      ev.preventDefault();msg.textContent='';
+      if(!f.reportValidity())return;
+      var b=f.querySelector('[type=submit]'),v=Object.fromEntries(new FormData(f));b.disabled=true;b.textContent=t.creating;
+      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:v.phone||null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-09'},await knownPosition(p)));
+      var err=rpcError(r);
+      if(err){
+        b.disabled=false;b.textContent=t.retry;
+        if(err==='email_exists'){msg.innerHTML=t.email_exists+' <button class="cp-link" type="button" data-recover>'+t.email_exists_action+'</button>';msg.querySelector('[data-recover]').onclick=function(){showFind(p,{email:v.email,send:true})};return}
+        msg.textContent=err==='programme_unavailable'?t.unavailable:t[err]||t.failed;return;
+      }
       // Enrolment already counts today's visit.
       var m=one(r.data);setMember(m.member_token);showMember(p,m,m.is_new);
     };
   }
 
-  // For a customer whose phone no longer remembers the card.
-  function showFind(p){
-    root.innerHTML=shell(p,0,'<section class="public-form"><h2>'+t.find+'</h2><p>'+t.findText+'</p><form data-find><label class="lp-field"><span>'+t.email+'</span><input name="email" type="email" autocomplete="email" required></label><button class="lp-primary green">'+t.find+'</button><p class="lp-message" data-message role="alert"></p></form><button class="lp-link-button" type="button" data-back>'+t.back+'</button></section>');
+  // A new phone: the card is restored with a code sent to the e-mail of the card.
+  function showFind(p,opts){
+    opts=opts||{};
+    root.innerHTML=shell(p,0,back(t.back)+'<div class="cp-step-icon">'+icon('mail')+'</div><h2>'+t.find+'</h2><p class="cp-lead">'+t.findText+'</p><form data-find novalidate>'+field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(opts.email||'')+'">')+'<button class="cp-button" type="submit">'+t.sendCode+'</button><div class="cp-message" data-message role="alert"></div></form>');
     var f=root.querySelector('[data-find]'),b=f.querySelector('button'),msg=f.querySelector('[data-message]');
-    root.querySelector('[data-back]').onclick=function(){showForm(p)};f.elements.email.focus();
+    root.querySelector('[data-back]').onclick=function(){showForm(p,{email:f.elements.email.value})};
     f.onsubmit=async function(ev){
-      ev.preventDefault();b.disabled=true;b.textContent=t.finding;msg.textContent='';
-      var r=await db.rpc('public_loyalty_return',Object.assign({p_public_token:token,p_email:f.elements.email.value},await knownPosition(p))),m=one(r.data);
-      if(r.error||!m){msg.textContent=!r.error?t.unknown:r.error.message==='programme_unavailable'?t.unavailable:t.offline;b.disabled=false;b.textContent=t.find;return}
-      setMember(m.member_token);showMember(p,m,false);
+      ev.preventDefault();msg.textContent='';
+      var email=f.elements.email.value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){msg.textContent=t.invalid_email;f.elements.email.focus();return}
+      b.disabled=true;b.textContent=t.sending;
+      if(await sendCode(email))return showCode(p,email);
+      msg.textContent=t.send_failed;b.disabled=false;b.textContent=t.sendCode;
+    };
+    if(opts.send&&opts.email)f.requestSubmit();else f.elements.email.focus();
+  }
+  async function sendCode(email){
+    try{var r=await db.functions.invoke('loyalty-card-recovery',{body:{public_token:token,email:email,lang:english?'en':'fr'}});return !r.error}catch(x){return false}
+  }
+  function showCode(p,email){
+    root.innerHTML=shell(p,0,back(t.changeEmail)+'<div class="cp-step-icon">'+icon('mail')+'</div><h2>'+t.codeTitle+'</h2><p class="cp-lead">'+t.codeText(e(email))+'</p><form data-code novalidate>'+field(t.code,'<input class="cp-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="••••••">')+'<button class="cp-button" type="submit">'+t.verify+'</button><div class="cp-message" data-message role="alert"></div></form><p class="cp-switch"><button class="cp-link" type="button" data-resend disabled></button></p>');
+    var f=root.querySelector('[data-code]'),input=f.elements.code,b=f.querySelector('[type=submit]'),msg=f.querySelector('[data-message]'),resend=root.querySelector('[data-resend]'),timer;
+    root.querySelector('[data-back]').onclick=function(){clearInterval(timer);showFind(p,{email:email})};
+    function countdown(){var s=30;resend.disabled=true;resend.textContent=t.resendIn(s);clearInterval(timer);timer=setInterval(function(){s--;if(s<=0){clearInterval(timer);resend.disabled=false;resend.textContent=t.resend}else resend.textContent=t.resendIn(s)},1000)}
+    countdown();input.focus();
+    input.oninput=function(){input.value=input.value.replace(/\D/g,'').slice(0,6);if(input.value.length===6)f.requestSubmit()};
+    resend.onclick=async function(){resend.disabled=true;msg.textContent='';if(await sendCode(email)){countdown();msg.className='cp-message is-success';msg.textContent=t.codeTitle}else{msg.className='cp-message';msg.textContent=t.send_failed;resend.disabled=false}};
+    f.onsubmit=async function(ev){
+      ev.preventDefault();msg.className='cp-message';msg.textContent='';
+      if(input.value.length!==6){msg.textContent=t.code_invalid;input.focus();return}
+      b.disabled=true;b.textContent=t.verifying;
+      var r=await db.rpc('public_loyalty_recover',Object.assign({p_public_token:token,p_email:email,p_code:input.value},await knownPosition(p))),err=rpcError(r);
+      if(err||!r.data){msg.textContent=err==='programme_unavailable'?t.unavailable:t[err]||t.offline;b.disabled=false;b.textContent=t.verify;input.select();return}
+      clearInterval(timer);var m=one(r.data);setMember(m.member_token);showMember(p,m,false);
     };
   }
 
   if(!token){error(t.incomplete);return}
   var r=await db.rpc('get_public_loyalty_program',{p_public_token:token});
   if(r.error){error(t.offline);return}
-  var p=one(r.data);if(!p){error(t.unavailable);return}
+  var program=one(r.data),p=program;if(!p){error(t.unavailable);return}
   var member=getMember();
   if(member){
     // A paused programme still shows the card but counts nothing.

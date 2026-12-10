@@ -418,3 +418,7 @@ verify_jwt = false
 # Public scheduler target: processes only pre-authorized, consent-checked loyalty messages.
 [functions.butcher-loyalty-automation]
 verify_jwt = false
+
+# Public: e-mails a one-time code so a customer can restore their loyalty card on a new phone.
+[functions.loyalty-card-recovery]
+verify_jwt = false

@@ -45,6 +45,8 @@
     if(m.indexOf('invalid_email')>-1)return'Adresse e-mail invalide. Vérifiez-la puis réessayez.';
     if(m.indexOf('first_name_required')>-1)return'Indiquez votre prénom.';
     if(m.indexOf('programme_unavailable')>-1)return'Cette carte de fidélité n’est pas disponible pour le moment.';
+    if(m.indexOf('email_exists')>-1)return'Une carte existe déjà avec cet e-mail. Ouvrez-la depuis le lien reçu par e-mail ou depuis le téléphone utilisé à l’inscription.';
+    if(m.indexOf('card_limit')>-1)return'Trop de cartes ont été créées depuis ce téléphone aujourd’hui. Demandez au commerce.';
     return'Impossible de créer la carte pour le moment. Réessayez dans un instant.'}
 
   form.addEventListener('submit',async function(event){
@@ -52,6 +54,7 @@
     var d=draft();try{localStorage.setItem(draftKey,JSON.stringify(d))}catch(e){}
     try{
       var r=await client.rpc('public_enroll_loyalty',{p_public_token:token,p_first_name:d.first_name,p_email:d.email,p_last_name:d.last_name||null,p_phone:d.phone||null,p_email_marketing:d.email_marketing,p_sms_marketing:d.sms_marketing,p_policy_version:'2026-11-30'});
+      if(!r.error&&r.data&&r.data.error)r.error={message:r.data.error};
       if(r.error)throw r.error;
       setMember(r.data.member_token);try{localStorage.removeItem(draftKey)}catch(e){}
       setStatus('');showCard(r.data,{isNew:r.data.is_new});
