@@ -1,4 +1,5 @@
 // The loyalty card as customers see it. Shared by the public card, the shop dashboard and the admin preview.
+// The card design (colours, background, stamps, font…) is set by SB Marketing in the super admin.
 window.LoyaltyCard=(function(){
   'use strict';
   function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -7,14 +8,71 @@ window.LoyaltyCard=(function(){
     var l=[1,3,5].map(function(i){var c=parseInt(hex.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)});
     return .2126*l[0]+.7152*l[1]+.0722*l[2]>.179?'#07110d':'#ffffff';
   }
-  var GIFT='<svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/></svg>',CHECK='<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>';
-  // card: business_name, name, reward_description, terms, points_required, primary_color, logo, placeholder
+  function svg(p){return '<svg viewBox="0 0 24 24">'+p+'</svg>'}
+  var ICONS={
+    check:'<path d="m6 12.5 4 4 8-9"/>',
+    gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/>',
+    star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+    heart:'<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/>',
+    coffee:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8ZM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M11 3v2M14 3v2"/>',
+    scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
+    utensils:'<path d="M5 3v8a2 2 0 0 0 2 2v8M9 3v8a2 2 0 0 1-2 2M7 3v6M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+    paw:'<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6" r="1.8"/><circle cx="14.5" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12.5 11c-3 0-5.5 4-5.5 6.2C7 19 8.5 20 10 19.6c1-.3 1.6-.6 2.5-.6s1.5.3 2.5.6c1.5.4 3-.6 3-2.4C18 15 15.5 11 12.5 11Z"/>',
+    flower:'<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 6 10.5 3 12 3s2 3 0 6.5ZM12 14.5c2 3.5 1.5 6.5 0 6.5s-2-3 0-6.5ZM9.5 12C6 14 3 13.5 3 12s3-2 6.5 0ZM14.5 12c3.5-2 6.5-1.5 6.5 0s-3 2-6.5 0Z"/>',
+    smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+    bag:'<path d="M5 8h14l-1 12H6L5 8ZM9 8V6a3 3 0 0 1 6 0v2"/>',
+    trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+    crown:'<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/>'
+  };
+  // Allowed design values (the database keeps the same list).
+  var DESIGN={background:['solid','gradient','dots','lines'],stamp_icon:['check','star','heart','coffee','scissors','utensils','paw','flower','smile','bag'],reward_icon:['gift','star','heart','coffee','trophy','crown'],stamp_shape:['circle','rounded','square'],empty_style:['dashed','solid','soft'],font:['modern','classic','elegant','rounded'],corner:['round','soft','sharp'],header_align:['left','center'],logo_size:['s','m','l']};
+  function hex(v){return /^#[0-9a-f]{6}$/i.test(v||'')?v:''}
+  function clean(d){
+    d=d&&typeof d==='object'?d:{};var o={};
+    Object.keys(DESIGN).forEach(function(k){if(DESIGN[k].indexOf(d[k])>=0)o[k]=d[k]});
+    ['text_color','accent_color','gradient_to'].forEach(function(k){if(hex(d[k]))o[k]=d[k]});
+    ['show_business_name','logo_plate'].forEach(function(k){if(typeof d[k]==='boolean')o[k]=d[k]});
+    if(typeof d.tagline==='string'&&d.tagline.trim())o.tagline=d.tagline.trim().slice(0,80);
+    return o;
+  }
+  var CSS='.public-loyalty .card-tagline{margin:-.2rem 0 .9rem;font-size:.92em;line-height:1.35;opacity:.85}'
+    +'.public-loyalty.has-accent .card-reward{background:var(--card-accent)!important;color:var(--card-accent-ink)!important}'
+    +'.public-loyalty.has-accent .stamp-row i.filled{background:var(--card-accent)!important;border-color:var(--card-accent)!important}'
+    +'.public-loyalty.has-accent .stamp-row i.filled svg{stroke:var(--card-accent-ink)!important}'
+    +'.public-loyalty.shape-rounded .stamp-row i{border-radius:28%!important}.public-loyalty.shape-square .stamp-row i{border-radius:10%!important}'
+    +'.public-loyalty.empty-dashed .stamp-row i:not(.filled){border-style:dashed!important}.public-loyalty.empty-solid .stamp-row i:not(.filled){border-style:solid!important}'
+    +'.public-loyalty.empty-soft .stamp-row i:not(.filled){border-color:transparent!important;background:color-mix(in srgb,var(--card-ink) 12%,transparent)}'
+    +'.public-loyalty.font-classic h1,.public-loyalty.font-classic h2{font-family:Georgia,"Times New Roman",serif!important;letter-spacing:-.01em!important}'
+    +'.public-loyalty.font-elegant h1,.public-loyalty.font-elegant h2{font-family:Didot,"Bodoni 72","Playfair Display",Georgia,serif!important;font-weight:600!important;letter-spacing:0!important}'
+    +'.public-loyalty.font-rounded{font-family:ui-rounded,"SF Pro Rounded",Nunito,"Arial Rounded MT Bold",system-ui,sans-serif!important}.public-loyalty.font-rounded h1,.public-loyalty.font-rounded h2{font-family:inherit!important}'
+    +'.public-loyalty.corner-soft{border-radius:12px!important}.public-loyalty.corner-sharp{border-radius:4px!important}'
+    +'.public-loyalty.align-center header{justify-content:center;flex-direction:column;gap:.5rem}.public-loyalty.align-center h1,.public-loyalty.align-center h2,.public-loyalty.align-center .card-tagline,.public-loyalty.align-center .card-terms{text-align:center}.public-loyalty.align-center .card-reward{align-self:center!important}.public-loyalty.align-center .stamp-row{margin-left:auto;margin-right:auto}'
+    +'.public-loyalty.logo-s .public-logo{max-height:2rem!important;max-width:5rem!important}.public-loyalty.logo-l .public-logo{max-height:4.6rem!important;max-width:11rem!important}'
+    +'.public-loyalty.no-plate .public-logo{padding:0!important;background:transparent!important}'
+    +'.public-loyalty.no-name header small{display:none}';
+  function injectCss(){if(typeof document==='undefined'||document.getElementById('loyalty-card-design-css'))return;var s=document.createElement('style');s.id='loyalty-card-design-css';s.textContent=CSS;document.head.appendChild(s)}
+  function background(color,d,text){
+    if(!color)return'';
+    if(d.background==='gradient')return'background:linear-gradient(135deg,'+color+','+(d.gradient_to||(text==='#ffffff'?'#000000':'#ffffff'))+')';
+    if(d.background==='dots')return'background:radial-gradient(color-mix(in srgb,'+text+' 16%,transparent) 1.2px,transparent 1.6px) 0 0/14px 14px,'+color;
+    if(d.background==='lines')return'background:repeating-linear-gradient(135deg,color-mix(in srgb,'+text+' 9%,transparent) 0 2px,transparent 2px 13px),'+color;
+    return'background:'+color;
+  }
+  // card: business_name, name, reward_description, terms, points_required, primary_color, logo, placeholder, design
   // opts.fresh: how many of the last filled stamps were just earned (they get a small animation).
   function html(card,points,preview,opts){
-    var fresh=Math.max(0,Number(opts&&opts.fresh)||0);
-    var color=/^#[0-9a-f]{6}$/i.test(card.primary_color||'')?card.primary_color:'',text=color?ink(color):'#07110d',required=Number(card.points_required)||10,tag=preview?'h2':'h1';
+    injectCss();
+    var fresh=Math.max(0,Number(opts&&opts.fresh)||0),d=clean(card.design);
+    var color=hex(card.primary_color),text=d.text_color||(color?ink(color):'#07110d'),required=Number(card.points_required)||10,tag=preview?'h2':'h1';
+    var stampIcon=svg(ICONS[d.stamp_icon||'check']),rewardIcon=svg(ICONS[d.reward_icon||'gift']),accent=d.accent_color;
+    var cls=['public-loyalty'];if(preview)cls.push('is-preview');if(accent)cls.push('has-accent');
+    if(d.stamp_shape&&d.stamp_shape!=='circle')cls.push('shape-'+d.stamp_shape);if(d.empty_style)cls.push('empty-'+d.empty_style);
+    if(d.font&&d.font!=='modern')cls.push('font-'+d.font);if(d.corner&&d.corner!=='round')cls.push('corner-'+d.corner);
+    if(d.header_align==='center')cls.push('align-center');if(d.logo_size&&d.logo_size!=='m')cls.push('logo-'+d.logo_size);
+    if(d.logo_plate===false)cls.push('no-plate');if(d.show_business_name===false)cls.push('no-name');
+    var style='--card-ink:'+text+';--card-paper:'+(color||'#a9fb68')+(accent?';--card-accent:'+accent+';--card-accent-ink:'+ink(accent):'')+';color:'+text+(color?';'+background(color,d,text):'');
     var logo=/^(https:|blob:)/.test(card.logo||'')?'<img class="public-logo" src="'+e(card.logo)+'" alt="">':card.placeholder?'<span class="logo-placeholder">Votre logo</span>':'';
-    return '<section class="public-loyalty'+(preview?' is-preview':'')+'" style="--card-ink:'+text+';--card-paper:'+(color||'#a9fb68')+(color?';background:'+color:'')+'"><header>'+logo+'<small>'+e(card.business_name)+'</small></header><'+tag+'>'+e(card.name)+'</'+tag+'><p class="card-reward">'+GIFT+'<span>'+e(card.reward_description)+'</span></p><div class="stamp-row" style="--stamps:'+(required===8?4:required===12?6:5)+'" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<points?'filled'+(i>=points-fresh?' fresh':''):'')+'" style="--i:'+i+'">'+(i<points?CHECK:i===required-1?GIFT:'')+'</i>'}).join('')+'</div><p class="card-terms">'+e(card.terms)+'</p></section>';
+    return '<section class="'+cls.join(' ')+'" style="'+style+'"><header>'+logo+'<small>'+e(card.business_name)+'</small></header><'+tag+'>'+e(card.name)+'</'+tag+'>'+(d.tagline?'<p class="card-tagline">'+e(d.tagline)+'</p>':'')+'<p class="card-reward">'+rewardIcon+'<span>'+e(card.reward_description)+'</span></p><div class="stamp-row" style="--stamps:'+(required===8?4:required===12?6:5)+'" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<points?'filled'+(i>=points-fresh?' fresh':''):'')+'" style="--i:'+i+'">'+(i<points?stampIcon:i===required-1?rewardIcon:'')+'</i>'}).join('')+'</div><p class="card-terms">'+e(card.terms)+'</p></section>';
   }
-  return{html:html,ink:ink};
+  return{html:html,ink:ink,clean:clean,ICONS:ICONS,DESIGN:DESIGN};
 })();

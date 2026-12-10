@@ -147,27 +147,62 @@ function editor(id){
   var logo=p.logo_url||'',logoBlob=null,mode=live||pr.status==='suspended'?pr.validation_mode:'automatic';
   function field(label,html,wide){return'<label class="lp-field'+(wide?' wide':'')+'"><span>'+label+'</span>'+html+'</label>'}
   function options(list,value){return list.map(function(o){return'<option value="'+o[0]+'"'+(String(o[0])===String(value)?' selected':'')+'>'+o[1]+'</option>'}).join('')}
+  // Detailed design, kept in loyalty_programs.card_design.
+  var dz=window.LoyaltyCard.clean(pr.card_design),color=pr.primary_color||(rq&&rq.primary_color)||'#8dfb79';
+  function group(label,html,wide){return'<div class="lp-field'+(wide?' wide':'')+'"><span>'+label+'</span>'+html+'</div>'}
+  function section(title,sub){return'<div class="editor-section wide"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+  function icons(name,list,value){return'<div class="icon-picker" role="radiogroup">'+list.map(function(k){return'<label title="'+k+'"><input type="radio" name="'+name+'" value="'+k+'"'+(k===value?' checked':'')+'><span><svg viewBox="0 0 24 24">'+window.LoyaltyCard.ICONS[k]+'</svg></span></label>'}).join('')+'</div>'}
+  function check(name,label,on){return'<label class="editor-check"><input type="checkbox" name="'+name+'"'+(on?' checked':'')+'><span>'+label+'</span></label>'}
+  function design(o){
+    var d={background:o.d_background,stamp_icon:o.d_stamp_icon,reward_icon:o.d_reward_icon,stamp_shape:o.d_stamp_shape,empty_style:o.d_empty_style,font:o.d_font,corner:o.d_corner,header_align:o.d_header_align,logo_size:o.d_logo_size,logo_plate:o.d_logo_plate==='on',show_business_name:o.d_show_business_name==='on',tagline:o.d_tagline||''};
+    if(o.d_background==='gradient')d.gradient_to=o.d_gradient_to;if(o.d_text_mode==='custom')d.text_color=o.d_text_color;if(o.d_accent_mode==='custom')d.accent_color=o.d_accent_color;
+    return window.LoyaltyCard.clean(d);
+  }
   box.innerHTML=head('CARTE DIGITALE',e(p.business_name),live?'Cette carte est en ligne. Vos changements seront visibles dès l’enregistrement.':'Complétez la carte, vérifiez l’aperçu, puis publiez-la.','<a class="small-btn" style="text-decoration:none" href="#designs">Retour</a>')+
     (rq?'<section class="panel editor-brief"><div class="panel-head"><div><h2>Demande du commerce</h2><p>'+d(rq.submitted_at)+'</p></div>'+badge(rq.status)+'</div><p>'+e(rq.notes||'Aucune indication complémentaire.')+'</p>'+(rq.asset_path?'<div class="toolbar"><button class="small-btn" data-design-file="'+e(rq.asset_path)+'">Télécharger '+e(rq.asset_name||'le fichier')+'</button>'+(/\.(png|jpe?g|webp|svg)$/i.test(rq.asset_path)?'<button class="small-btn" data-use-file>Utiliser comme logo</button>':'')+'</div>':'')+'</section>':'')+
     '<div class="card-editor"><section class="panel"><form data-editor><div class="form-grid">'+
+    section('Identité','Logo et en-tête de la carte.')+
     field('Logo','<input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">')+
-    field('Couleur de la carte','<input type="color" name="primary_color" value="'+e(pr.primary_color||(rq&&rq.primary_color)||'#8dfb79')+'">')+
+    field('Taille du logo','<select name="d_logo_size">'+options([['s','Petit'],['m','Moyen'],['l','Grand']],dz.logo_size||'m')+'</select>')+
+    field('Alignement','<select name="d_header_align">'+options([['left','À gauche'],['center','Centré']],dz.header_align||'left')+'</select>')+
+    '<div class="lp-field"><span>Affichage</span>'+check('d_logo_plate','Fond blanc derrière le logo',dz.logo_plate!==false)+check('d_show_business_name','Afficher le nom du commerce',dz.show_business_name!==false)+'</div>'+
+    section('Couleurs et fond')+
+    field('Couleur principale','<input type="color" name="primary_color" value="'+e(color)+'">')+
+    field('Style du fond','<select name="d_background">'+options([['solid','Uni'],['gradient','Dégradé'],['dots','Points'],['lines','Rayures']],dz.background||'solid')+'</select>')+
+    field('Deuxième couleur (dégradé)','<input type="color" name="d_gradient_to" value="'+e(dz.gradient_to||'#ffffff')+'">')+
+    group('Couleur du texte','<div class="editor-pair"><select name="d_text_mode">'+options([['auto','Automatique (lisible)'],['custom','Personnalisée']],dz.text_color?'custom':'auto')+'</select><input type="color" name="d_text_color" value="'+e(dz.text_color||'#07110d')+'"></div>')+
+    group('Couleur d’accent (tampons, récompense)','<div class="editor-pair"><select name="d_accent_mode">'+options([['auto','Comme le texte'],['custom','Personnalisée']],dz.accent_color?'custom':'auto')+'</select><input type="color" name="d_accent_color" value="'+e(dz.accent_color||'#111827')+'"></div>')+
+    section('Tampons')+
+    group('Icône des tampons',icons('d_stamp_icon',window.LoyaltyCard.DESIGN.stamp_icon,dz.stamp_icon||'check'),true)+
+    group('Icône de la récompense',icons('d_reward_icon',window.LoyaltyCard.DESIGN.reward_icon,dz.reward_icon||'gift'),true)+
+    field('Forme des tampons','<select name="d_stamp_shape">'+options([['circle','Ronds'],['rounded','Carrés arrondis'],['square','Carrés']],dz.stamp_shape||'circle')+'</select>')+
+    field('Cases vides','<select name="d_empty_style">'+options([['dashed','Pointillés'],['solid','Contour plein'],['soft','Fond léger']],dz.empty_style||'dashed')+'</select>')+
+    section('Textes et forme')+
     field('Nom de la carte','<input name="name" required minlength="2" maxlength="120" value="'+e(pr.name||'Ma carte de fidélité')+'">')+
+    field('Phrase d’accroche','<input name="d_tagline" maxlength="80" placeholder="Ex. : Merci de votre fidélité !" value="'+e(dz.tagline||'')+'">')+
+    field('Police du titre','<select name="d_font">'+options([['modern','Moderne'],['classic','Classique'],['elegant','Élégante'],['rounded','Arrondie']],dz.font||'modern')+'</select>')+
+    field('Coins de la carte','<select name="d_corner">'+options([['round','Très arrondis'],['soft','Légèrement arrondis'],['sharp','Droits']],dz.corner||'round')+'</select>')+
+    section('Offre fidélité')+
     field('Visites avant récompense','<select name="points_required">'+options([5,8,10,12,15].map(function(x){return[x,x]}),v.points_required||10)+'</select>')+
     field('Type de récompense','<select name="reward_type">'+options([['fixed_discount','Réduction en euros'],['percentage_discount','Réduction en pourcentage'],['free_product','Produit offert'],['custom','Sur mesure']],v.reward_type||'fixed_discount')+'</select>')+
     field('Valeur (€ ou %)','<input name="reward_value" type="number" min="0" step="0.01" value="'+e(v.id?v.reward_value:5)+'">')+
     field('Récompense affichée','<input name="reward_description" required minlength="2" maxlength="300" value="'+e(v.reward_description||'10 visites = 5 € offerts')+'">',true)+
     field('Conditions','<textarea name="terms" rows="3">'+e(v.id?v.terms:'Valable sur le prochain achat. Non cumulable.')+'</textarea>',true)+
     field('Comptage des visites (1 par jour)','<select name="validation_mode">'+options([['automatic','Automatique au scan'],['merchant_approval','Validé par le commerce']],mode)+'</select>',true)+
-    '</div><div class="form-actions">'+(live?'':'<button class="small-btn" type="submit" value="draft">Enregistrer le brouillon</button>')+'<button class="lp-primary green" type="submit" value="publish">'+(live?'Mettre à jour la carte':'Publier la carte')+'</button></div><p class="lp-message" role="status" data-message></p></form></section>'+
+    section('Bonus et nouvelles','Réglés par SB Marketing pour le commerce.')+
+    field('Bonus de bienvenue','<select name="welcome_bonus">'+options([[0,'Aucun'],[1,'1 tampon offert (recommandé)'],[2,'2 tampons offerts'],[3,'3 tampons offerts']],pr.welcome_bonus_points==null?1:pr.welcome_bonus_points)+'</select>')+
+    field('Nouvelles sur la carte <em data-news-count>'+(pr.news_message||'').length+' / 200</em>','<textarea name="news" rows="2" maxlength="200" placeholder="Ex. : Nouveau menu cette semaine ! (vide = rien d’affiché)">'+e(pr.news_message||'')+'</textarea>',true)+
+    '</div><div class="form-actions"><button class="small-btn" type="button" data-reset-design>Style par défaut</button>'+(live?'':'<button class="small-btn" type="submit" value="draft">Enregistrer le brouillon</button>')+'<button class="lp-primary green" type="submit" value="publish">'+(live?'Mettre à jour la carte':'Publier la carte')+'</button></div><p class="lp-message" role="status" data-message></p></form></section>'+
     '<aside><div data-preview></div><div class="toolbar" style="margin-top:.8rem"><button class="small-btn" type="button" data-remove-logo>Retirer le logo</button></div></aside></div>';
   var f=box.querySelector('[data-editor]'),m=f.querySelector('[data-message]'),preview=box.querySelector('[data-preview]'),remove=box.querySelector('[data-remove-logo]'),use=box.querySelector('[data-use-file]');
   function say(text,ok){m.textContent=text;m.style.color=ok?'#287c48':''}
-  function draw(){var o=Object.fromEntries(new FormData(f));o.business_name=p.business_name;o.logo=logo;preview.innerHTML=window.LoyaltyCard.html(o,3,true);remove.hidden=!logo}
+  function draw(){var o=Object.fromEntries(new FormData(f));o.business_name=p.business_name;o.logo=logo;o.design=design(o);preview.innerHTML=window.LoyaltyCard.html(o,3,true);remove.hidden=!logo;
+    f.elements.d_gradient_to.closest('.lp-field').hidden=o.d_background!=='gradient';f.elements.d_text_color.hidden=o.d_text_mode!=='custom';f.elements.d_accent_color.hidden=o.d_accent_mode!=='custom';f.querySelector('[data-news-count]').textContent=(o.news||'').length+' / 200'}
   async function setLogo(file){logoBlob=await toLogo(file);logo=URL.createObjectURL(logoBlob);say('');draw()}
   f.oninput=draw;draw();bindFiles();
   f.elements.logo.onchange=function(){var file=this.files[0];if(file)setLogo(file).catch(function(x){f.elements.logo.value='';say(x.message)})};
   remove.onclick=function(){logo='';logoBlob=null;f.elements.logo.value='';draw()};
+  box.querySelector('[data-reset-design]').onclick=function(){var def={d_logo_size:'m',d_header_align:'left',d_background:'solid',d_text_mode:'auto',d_accent_mode:'auto',d_stamp_shape:'circle',d_empty_style:'dashed',d_font:'modern',d_corner:'round',d_tagline:''};Object.keys(def).forEach(function(k){f.elements[k].value=def[k]});f.elements.d_logo_plate.checked=true;f.elements.d_show_business_name.checked=true;f.querySelector('[name=d_stamp_icon][value=check]').checked=true;f.querySelector('[name=d_reward_icon][value=gift]').checked=true;draw()};
   if(use)use.onclick=async function(){use.disabled=true;try{var r=await db.storage.from('loyalty-card-assets').download(rq.asset_path);if(r.error)throw r.error;await setLogo(r.data)}catch(x){say('Erreur : '+x.message)}finally{use.disabled=false}};
   f.onsubmit=async function(ev){
     ev.preventDefault();var publish=!ev.submitter||ev.submitter.value==='publish',o=Object.fromEntries(new FormData(f)),buttons=f.querySelectorAll('button');
@@ -179,6 +214,7 @@ function editor(id){
       }
       var r=await db.rpc('admin_save_loyalty_card',{p_establishment_id:id,p_name:o.name,p_points_required:Number(o.points_required),p_reward_type:o.reward_type,p_reward_value:Number(o.reward_value||0),p_reward_description:o.reward_description,p_terms:o.terms,p_primary_color:o.primary_color,p_logo_url:logo||null,p_validation_mode:o.validation_mode,p_publish:publish});
       if(r.error)throw r.error;
+      var x=await db.rpc('admin_save_loyalty_card_extras',{p_establishment_id:id,p_design:design(o),p_welcome_bonus:Number(o.welcome_bonus),p_news:o.news||''});if(x.error)throw x.error;
       await load();m=box.querySelector('[data-message]');if(m)say(publish?'Carte en ligne ✓ Le commerce peut utiliser son QR code.':'Brouillon enregistré ✓',true);
     }catch(x){say('Erreur : '+x.message);buttons.forEach(function(b){b.disabled=false})}
   };

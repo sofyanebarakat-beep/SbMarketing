@@ -96,7 +96,7 @@
     return '<aside class="cp-news" aria-label="'+t.newsTitle+'">'+icon('megaphone')+'<div><strong>'+t.newsTitle+(when?' <small>· '+when+'</small>':'')+'</strong><p>'+e(news.message)+'</p></div></aside>';
   }
   function shell(p,points,right,opts){
-    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url},points,false,opts);
+    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url,design:p.card_design},points,false,opts);
     return '<div class="cp-grid"><div class="cp-card">'+card+'</div><section class="cp-panel public-form">'+newsBox()+right+'</section></div>';
   }
   function status(kind,text){return '<div class="cp-status is-'+kind+'" role="status">'+icon(kind==='success'?'check':kind==='warn'?'alert':'clock')+'<p>'+text+'</p></div>'}
