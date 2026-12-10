@@ -200,7 +200,7 @@
     values=values||{};var bonus=Number(p.welcome_bonus_points)||0;
     root.innerHTML=shell(p,0,'<h2>'+t.create+'</h2><p class="cp-lead">'+t.free+'</p>'+(bonus>0?'<p class="cp-pill">'+icon('gift')+'<span>'+t.bonusPill(bonus)+'</span></p>':'')
       +'<form data-enroll novalidate><div class="cp-row">'+field(t.first,'<input name="first_name" autocomplete="given-name" required value="'+e(values.first_name||'')+'">')+field(t.last,'<input name="last_name" autocomplete="family-name" value="'+e(values.last_name||'')+'">',true)+'</div>'
-      +field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(values.email||'')+'">')+field(t.phone,'<input name="phone" type="tel" autocomplete="tel" value="'+e(values.phone||'')+'">',true)
+      +field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(values.email||'')+'">')
       +'<label class="cp-check"><input type="checkbox" name="consent" required><span>'+t.consent+'</span></label><button class="cp-button" type="submit">'+t.submit+'</button><div class="cp-message" data-message role="alert"></div></form>'
       +'<p class="cp-switch">'+t.have+' <button class="cp-link" type="button" data-have>'+t.haveLink+'</button></p>');
     var f=root.querySelector('[data-enroll]'),msg=f.querySelector('[data-message]');
@@ -209,7 +209,7 @@
       ev.preventDefault();msg.textContent='';
       if(!f.reportValidity())return;
       var b=f.querySelector('[type=submit]'),v=Object.fromEntries(new FormData(f));b.disabled=true;b.textContent=t.creating;
-      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:v.phone||null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-09'},await knownPosition(p)));
+      var r=await db.rpc('public_enroll_loyalty',Object.assign({p_device:[screen.width,screen.height,window.devicePixelRatio,navigator.language].join('x'),p_public_token:token,p_first_name:v.first_name,p_email:v.email,p_last_name:v.last_name||null,p_phone:null,p_email_marketing:false,p_sms_marketing:false,p_policy_version:'2026-12-09'},await knownPosition(p)));
       var err=rpcError(r);
       if(err){
         b.disabled=false;b.textContent=t.retry;
