@@ -21,7 +21,7 @@
     code:'6-digit code',verify:'Restore my card',verifying:'Checking…',resend:'Send a new code',resendIn:function(s){return 'New code in '+s+' s'},changeEmail:'Use another email',
     code_invalid:'This code is not correct. Check it and try again.',code_expired:'This code has expired. Ask for a new one.',send_failed:'The email could not be sent. Please try again in a moment.',
     back:'Create a new card',
-    email_exists:'A card already exists with this email.',email_exists_action:'Restore it with a code',
+    email_exists:'A card already exists with this email.',phone_exists:'A card already exists with this phone number: one number, one card.',phone_exists_action:'Find my card',email_exists_action:'Restore it with a code',
     approved:'Your visit has been counted. Thank you!',pending:'Your visit is recorded. It will be counted once the shop confirms it.',
     location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “Find it” below, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
     newsTitle:'News from the shop',
@@ -55,7 +55,7 @@
     code:'Code à 6 chiffres',verify:'Retrouver ma carte',verifying:'Vérification…',resend:'Renvoyer un code',resendIn:function(s){return 'Nouveau code dans '+s+' s'},changeEmail:'Utiliser un autre e-mail',
     code_invalid:'Ce code n’est pas correct. Vérifiez-le et réessayez.',code_expired:'Ce code a expiré. Demandez-en un nouveau.',send_failed:'L’e-mail n’a pas pu être envoyé. Réessayez dans un instant.',
     back:'Créer une nouvelle carte',
-    email_exists:'Une carte existe déjà avec cet e-mail.',email_exists_action:'La retrouver avec un code',
+    email_exists:'Une carte existe déjà avec cet e-mail.',phone_exists:'Une carte existe déjà avec ce numéro : un numéro, une seule carte.',phone_exists_action:'Retrouver ma carte',email_exists_action:'La retrouver avec un code',
     approved:'Votre visite est comptée. Merci !',pending:'Votre visite est enregistrée. Elle sera comptée après validation par le commerce.',
     location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « La retrouver » ci-dessous ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
     newsTitle:'Les nouvelles du commerce',
@@ -161,8 +161,9 @@
   }
   // International format (+33612345678), or '' when empty, or null when the number is not valid.
   function phoneValue(f){
-    var box=f.querySelector('[data-phone]');if(!box)return'';var raw=box.querySelector('input').value.trim();if(!raw)return'';
+    var box=f.querySelector('[data-phone]');if(!box)return'';var raw=box.querySelector('[name=phone]').value.trim();if(!raw)return'';
     var d=raw.replace(/\D/g,'').replace(/^0+/,''),c=box.querySelector('[name=country]').value;
+    if(c==='FR'&&d.length===11&&d.indexOf('33')===0)d=d.slice(2); // "33 6 12…" typed without the +
     if(c==='FR'?d.length!==9:(d.length<6||d.length>13))return null;
     return '+'+dial(c)+d;
   }
@@ -431,6 +432,7 @@
       if(err){
         b.disabled=false;b.textContent=t.retry;
         if(err==='email_exists'){msg.innerHTML=t.email_exists+' <button class="cp-link" type="button" data-recover>'+t.email_exists_action+'</button>';msg.querySelector('[data-recover]').onclick=function(){showFind(p,{email:v.email,send:true})};return}
+        if(err==='phone_exists'){msg.innerHTML=t.phone_exists+' <button class="cp-link" type="button" data-recover>'+t.phone_exists_action+'</button>';msg.querySelector('[data-recover]').onclick=function(){showFind(p,{})};return}
         msg.textContent=err==='programme_unavailable'?t.unavailable:t[err]||t.failed;return;
       }
       // Enrolment already counts today's visit.
