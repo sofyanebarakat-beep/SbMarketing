@@ -27,6 +27,7 @@
     invalid_date: 'Choisissez une date dans les 60 prochains jours.'
   };
 
+  var TABS = [['send', 'Nouveau message', 'Message'], ['winback', 'Relance automatique', 'Relance auto'], ['history', 'Historique', 'Historique']], tab = 'send';
   function render(ctx) {
     var box = ctx.box, db = ctx.db, state = ctx.state, esc = ctx.esc, icon = ctx.icon;
     var shop = (state.profile && state.profile.business_name) || 'Votre commerce';
@@ -51,6 +52,8 @@
     box.innerHTML = ctx.head('', 'Notifications push', 'Envoyez une offre ou une nouvelle directement sur le téléphone de vos clients.') +
       (active ? '' : '<div class="sbx-banner warning">' + I.lock + '<div><strong>Disponible quand votre carte est en ligne</strong><p>Terminez la configuration de votre carte de fidélité pour écrire à vos clients.</p></div><a class="lp-secondary" href="#card" style="margin-left:auto">Ma carte</a></div>') +
       '<section class="stats-grid push-stats" data-push-stats><div class="stat-card"><small>Clients avec la carte</small><strong>—</strong><span>Chargement…</span></div><div class="stat-card"><small>Notifications activées</small><strong>—</strong><span></span></div><div class="stat-card"><small>Messages envoyés</small><strong>—</strong><span></span></div><div class="stat-card"><small>Aujourd’hui</small><strong>—</strong><span></span></div></section>' +
+      '<div class="ov-tabs push-tabs" role="tablist" aria-label="Notifications">' + TABS.map(function (t) { return '<button type="button" role="tab" data-push-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '"><span class="tab-long">' + t[1] + '</span><span class="tab-short">' + t[2] + '</span>' + (t[0] === 'history' ? ' <span class="push-tab-count" data-hist-count></span>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div data-tab-panel="send"' + (tab === 'send' ? '' : ' hidden') + '>' +
       '<div class="push-layout">' +
         '<form class="push-form" data-push-form novalidate>' +
           '<section class="panel"><h2 class="push-step"><i>1</i>Message</h2>' +
@@ -89,12 +92,20 @@
             '<div class="health-row"><span>Aujourd’hui</span><b data-sum-limit>—</b></div></section>' +
         '</aside>' +
       '</div>' +
-      '<section class="panel push-winback" data-winback><div class="empty-state"><p>Chargement de la relance automatique…</p></div></section>' +
-      '<section class="panel" style="padding:0;overflow:hidden"><div class="panel-head" style="padding:16px 16px 0"><div><h2>Historique</h2><p>Vos 30 derniers messages.</p></div></div><div data-history><div class="empty-state"><p>Chargement…</p></div></div></section>' +
       '<section class="panel push-how"><div class="panel-head"><div><h2>Comment vos clients activent les notifications</h2><p>Expliquez-le en caisse : c’est gratuit et se désactive à tout moment.</p></div></div>' +
         '<ol class="push-how-steps"><li><i>1</i><div><strong>Ils ouvrent leur carte</strong><small>En scannant votre QR code, comme d’habitude.</small></div></li>' +
         '<li><i>2</i><div><strong>Ils touchent « Activer les notifications »</strong><small>Sur Android et ordinateur, c’est immédiat.</small></div></li>' +
-        '<li><i>3</i><div><strong>Sur iPhone</strong><small>Partager → « Sur l’écran d’accueil », puis ouvrir la carte depuis l’icône et activer.</small></div></li></ol></section>';
+        '<li><i>3</i><div><strong>Sur iPhone</strong><small>Partager → « Sur l’écran d’accueil », puis ouvrir la carte depuis l’icône et activer.</small></div></li></ol></section>' +
+      '</div>' +
+      '<div data-tab-panel="winback"' + (tab === 'winback' ? '' : ' hidden') + '><section class="panel push-winback" data-winback><div class="empty-state"><p>Chargement de la relance automatique…</p></div></section></div>' +
+      '<div data-tab-panel="history"' + (tab === 'history' ? '' : ' hidden') + '><section class="panel" style="padding:0;overflow:hidden"><div class="panel-head" style="padding:16px 16px 0"><div><h2>Historique</h2><p>Vos 30 derniers messages, avec le nombre de clients touchés.</p></div><button class="small-btn" type="button" data-tab-go="send">+ Nouveau message</button></div><div data-history><div class="empty-state"><p>Chargement…</p></div></div></section></div>';
+    box.querySelectorAll('[data-push-tab],[data-tab-go]').forEach(function (b) {
+      b.onclick = function () {
+        tab = b.dataset.pushTab || b.dataset.tabGo;
+        box.querySelectorAll('[data-push-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x.dataset.pushTab === tab)); });
+        box.querySelectorAll('[data-tab-panel]').forEach(function (x) { x.hidden = x.dataset.tabPanel !== tab; });
+      };
+    });
 
     var f = box.querySelector('[data-push-form]');
     function $(s) { return box.querySelector(s); }
@@ -171,7 +182,7 @@
       AUDIENCES.forEach(function (a) { var o = f.audience.querySelector('option[value="' + a[0] + '"]'); if (o) o.textContent = a[1] + ' — ' + aud(a[0]).recipients; });
     }
     function history() {
-      var list = data.campaigns || [], h = $('[data-history]');
+      var list = data.campaigns || [], h = $('[data-history]'), hc = $('[data-hist-count]'); if (hc) hc.textContent = list.length || '';
       if (!list.length) { h.innerHTML = '<div class="empty-state"><span class="empty-icon">' + I.bell + '</span><strong>Aucun message envoyé</strong><p>Votre premier message apparaîtra ici avec ses statistiques.</p></div>'; return; }
       h.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Message</th><th>Public</th><th>Date</th><th>Statut</th><th class="num">Portée</th><th></th></tr></thead><tbody>' +
         list.map(function (c) {

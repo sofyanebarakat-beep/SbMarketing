@@ -245,11 +245,11 @@ function printStudio(id){
   box.innerHTML=head('IMPRESSION',e(p.business_name),'Affiches et stickers sur mesure, en PDF prêt pour l’imprimeur : CMYK, 3 mm de fonds perdus, traits de coupe.','<a class="small-btn" style="text-decoration:none" href="#edit/'+e(id)+'">Retour à la carte</a>')+
     '<div class="poster-layout"><form class="panel" data-print-form>'+
     '<fieldset><legend>Modèle</legend><div class="poster-models">'+P.MODELS.map(function(m){return choice('model',m)}).join('')+'</div></fieldset>'+
-    '<fieldset><legend>Format</legend><div class="poster-sizes">'+P.SIZES.map(function(x){return choice('size',[x[0],x[1],x[2]+' · '+x[3]+' × '+x[4]+' mm'])}).join('')+'</div></fieldset>'+
-    '<div class="form-grid">'+field('Titre','<input name="title" maxlength="60" value="Votre fidélité récompensée">')+field('Texte de la récompense','<input name="reward" maxlength="120" value="'+e(v.reward_description||'')+'">')+
+    '<fieldset><legend>Format</legend><div class="poster-sizes">'+P.SIZES.map(function(x){return choice('size',[x[0],x[1],x[2]+' · '+P.dims(x)])}).join('')+'</div></fieldset>'+
+    '<div class="form-grid">'+field('Titre','<input name="title" maxlength="60" value="Votre fidélité récompensée"><span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+P.TITLES.map(function(x){return'<button type="button" class="small-btn" data-title-preset="'+e(x[1])+'">'+e(x[0])+'</button>'}).join('')+'</span>')+field('Texte de la récompense','<input name="reward" maxlength="120" value="'+e(v.reward_description||'')+'">')+
     field('Couleur de fond','<input type="color" name="color" value="'+e(pr.primary_color||'#111827')+'">')+field('Couleur d’accent','<input type="color" name="accent" value="'+e(dz.accent_color||'#F1CA4B')+'">')+
     '<label class="editor-check"><input type="checkbox" name="logo"'+(p.logo_url?' checked':' disabled')+'><span>Afficher le logo'+(p.logo_url?'':' (aucun logo)')+'</span></label></div>'+
-    '<div class="poster-actions"><button class="lp-primary green" type="button" data-cmyk>PDF imprimeur (CMYK) · ce format</button><button class="small-btn" type="button" data-cmyk-all>PDF imprimeur · tous les formats</button><button class="small-btn" type="button" data-rgb>PDF écran / imprimante de bureau</button></div>'+
+    '<div class="poster-actions"><button class="lp-primary green" type="button" data-cmyk>PDF imprimeur (CMYK) · ce format</button><button class="small-btn" type="button" data-cmyk-all>PDF imprimeur · tous les formats</button><button class="small-btn" type="button" data-rgb>PDF écran / imprimante de bureau</button><button class="small-btn" type="button" data-kit>Kit de démarrage (CMYK, avec quantités)</button></div>'+
     '<p class="lp-message" role="status" data-message></p></form>'+
     '<div class="poster-view"><canvas data-view role="img" aria-label="Aperçu"></canvas><p style="margin-top:.8rem;font-size:.8rem;color:#6b7280">QR code : '+e(url)+'</p></div></div>';
   var f=box.querySelector('[data-print-form]'),view=box.querySelector('[data-view]'),m=f.querySelector('[data-message]'),ready=null,timer;
@@ -257,7 +257,10 @@ function printStudio(id){
   async function refresh(){ready=await P.prepare(data());ready.title=f.elements.title.value.trim();var s=P.SIZES.find(function(x){return x[0]===studio.size});P.draw(view,ready,studio.model,studio.size,900/Math.max(s[3],s[4]))}
   f.oninput=function(ev){if(ev.target.name==='model'||ev.target.name==='size')studio[ev.target.name]=ev.target.value;clearTimeout(timer);timer=setTimeout(function(){refresh().catch(function(x){m.textContent='Aperçu impossible : '+x.message})},120)};
   async function make(b,fn){if(!ready)return;var label=b.textContent;b.disabled=true;b.textContent='Préparation…';m.textContent='';await new Promise(function(ok){setTimeout(ok,50)});try{await fn();m.textContent='PDF téléchargé ✓';m.style.color='#287c48'}catch(x){m.textContent='Erreur : '+x.message;m.style.color=''}b.disabled=false;b.textContent=label}
+  f.addEventListener('click',function(ev){if(ev.target.name==='size'&&ev.target.type==='radio'&&ready)P.explain(ev.target.value,ready,studio.model)});
+  f.querySelectorAll('[data-title-preset]').forEach(function(b){b.onclick=function(ev){ev.preventDefault();f.elements.title.value=b.dataset.titlePreset;f.oninput({target:f.elements.title})}});
   var slug=(pr.link_slug||'carte');
+  f.querySelector('[data-kit]').onclick=function(){make(this,function(){return P.printPdf(ready,studio.model,P.KIT.ids,slug+'-kit-cmyk.pdf',P.KIT.qty)})};
   f.querySelector('[data-cmyk]').onclick=function(){make(this,function(){return P.printPdf(ready,studio.model,[studio.size],slug+'-'+studio.model+'-'+studio.size+'-cmyk.pdf')})};
   f.querySelector('[data-cmyk-all]').onclick=function(){make(this,function(){return P.printPdf(ready,studio.model,P.SIZES.map(function(x){return x[0]}),slug+'-'+studio.model+'-tous-formats-cmyk.pdf')})};
   f.querySelector('[data-rgb]').onclick=function(){make(this,function(){return P.pdf(ready,studio.model,[studio.size],slug+'-'+studio.model+'-'+studio.size+'.pdf')})};
