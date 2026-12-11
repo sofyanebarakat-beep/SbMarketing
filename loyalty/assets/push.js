@@ -92,6 +92,10 @@
             '<div class="health-row"><span>Aujourd’hui</span><b data-sum-limit>—</b></div></section>' +
         '</aside>' +
       '</div>' +
+      '<section class="panel push-optin"><div class="push-optin-head"><div><h2>Clients joignables sur leur téléphone</h2><p>Votre carte leur propose d’activer les notifications au bon moment : juste après un tampon, puis au maximum une fois par semaine. Sur iPhone, un guide les aide à ajouter votre carte à l’écran d’accueil, avec <b>votre logo</b> comme icône.</p></div><strong data-optin-pct>—</strong></div>' +
+        '<div class="push-optin-bar"><i data-optin-bar style="width:0"></i></div><p class="push-optin-count" data-optin-count></p>' +
+        '<label class="cx-switch push-optin-bonus"><input type="checkbox" data-push-bonus' + (state.program && state.program.push_bonus ? ' checked' : '') + (active ? '' : ' disabled') + '><span aria-hidden="true"></span><b>Offrir 1 tampon aux clients qui activent les notifications</b></label>' +
+        '<p class="push-hint">Une seule fois par client. C’est la meilleure façon d’augmenter le nombre de clients joignables.</p></section>' +
       '<section class="panel push-how"><div class="panel-head"><div><h2>Comment vos clients activent les notifications</h2><p>Expliquez-le en caisse : c’est gratuit et se désactive à tout moment.</p></div></div>' +
         '<ol class="push-how-steps"><li><i>1</i><div><strong>Ils ouvrent leur carte</strong><small>En scannant votre QR code, comme d’habitude.</small></div></li>' +
         '<li><i>2</i><div><strong>Ils touchent « Activer les notifications »</strong><small>Sur Android et ordinateur, c’est immédiat.</small></div></li>' +
@@ -108,6 +112,14 @@
     });
 
     var f = box.querySelector('[data-push-form]');
+    var bonusBox = box.querySelector('[data-push-bonus]');
+    bonusBox.onchange = async function () {
+      bonusBox.disabled = true; var on = bonusBox.checked, r = await db.rpc('merchant_set_push_bonus', { p_enabled: on });
+      bonusBox.disabled = false;
+      if (r.error || (r.data && r.data.error)) { bonusBox.checked = !on; ctx.toast('Enregistrement impossible. Réessayez.'); return; }
+      if (state.program) state.program.push_bonus = on;
+      ctx.toast(on ? '1 tampon offert à l’activation des notifications' : 'Tampon d’activation désactivé');
+    };
     function $(s) { return box.querySelector(s); }
     // Automatic win-back: inactive customers of the bottom 30 % get a push and double stamps.
     async function winback() {
@@ -179,6 +191,9 @@
         '<div class="stat-card"><small>Messages envoyés</small><strong>' + sent.length + '</strong><span>' + reached + ' client' + (reached > 1 ? 's' : '') + ' touché' + (reached > 1 ? 's' : '') + '</span></div>' +
         '<div class="stat-card"><small>Aujourd’hui</small><strong>' + data.sent_today + ' / 3</strong><span>Messages sur 24 h</span></div>';
       $('[data-sum-limit]').textContent = data.sent_today + ' / 3 messages';
+      var pct = all.recipients ? Math.round(data.subscribers / all.recipients * 100) : 0;
+      $('[data-optin-pct]').textContent = pct + ' %'; $('[data-optin-bar]').style.width = Math.min(100, pct) + '%';
+      $('[data-optin-count]').textContent = data.subscribers + ' client' + (data.subscribers > 1 ? 's' : '') + ' sur ' + all.recipients + ' reçoi' + (data.subscribers > 1 ? 'vent' : 't') + ' vos messages en notification.' + (pct < 30 && all.recipients ? ' Objectif : 30 % et plus.' : '');
       AUDIENCES.forEach(function (a) { var o = f.audience.querySelector('option[value="' + a[0] + '"]'); if (o) o.textContent = a[1] + ' — ' + aud(a[0]).recipients; });
     }
     function history() {

@@ -712,3 +712,12 @@ a.health-row b:after{margin-left:6px;color:var(--text-3);content:"›"}
 .poster-kit strong{font-size:14px}.poster-kit p{margin:0;color:var(--text-2);font-size:12.5px;line-height:1.45}
 .push-tabs .tab-short{display:none}
 @media (max-width:640px){.push-tabs .tab-long{display:none}.push-tabs .tab-short{display:inline}}
+.push-optin{margin-bottom:var(--s4)}
+.push-optin-head{display:flex;gap:var(--s4);align-items:flex-start;justify-content:space-between}
+.push-optin-head h2{font-size:15px;font-weight:600}
+.push-optin-head p{margin-top:4px;color:var(--text-2);font-size:13px;line-height:1.5;max-width:640px}
+.push-optin-head strong{font-size:28px;font-weight:600;line-height:1}
+.push-optin-bar{height:8px;margin:var(--s3) 0 6px;border-radius:4px;background:var(--hover);overflow:hidden}
+.push-optin-bar i{display:block;height:100%;border-radius:4px;background:var(--brand);transition:width .6s ease}
+.push-optin-count{color:var(--text-2);font-size:12.5px}
+.push-optin-bonus{margin-top:var(--s3)}

@@ -26,7 +26,7 @@
     location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “Find it” below, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
     newsTitle:'News from the shop',
     inbox:function(s){return 'Messages from '+s},pushTitle:'Get the offers on your phone',pushText:function(s){return 'Turn on notifications to receive offers and news from '+s+'. You can turn them off at any time.'},
-    pushEnable:'Turn on notifications',pushEnabling:'Turning on…',pushOn:'Notifications are on',pushOnText:'You will receive this shop’s offers on this phone.',pushOff:'Turn off',
+    pushEnable:'Turn on notifications',pushEnabling:'Turning on…',pushOn:'Notifications are on',pushOnText:'You will receive this shop’s offers on this phone.',askTitle:function(s){return 'Never miss an offer from '+s},askB1:'Exclusive offers and double stamps',askB2:'A reminder when your reward is ready',askB3:'No spam, turn it off at any time',askBonus:'+1 stamp for turning on notifications',askYes:'Turn on notifications',askLater:'Not now',askNow:'now',askSampleT:'Your reward is waiting',askSampleB:function(r){return r?'Only a few visits left before: '+r:'A new offer is waiting for you on your card.'},iosAskTitle:'Get the offers on your iPhone',iosAskText:'3 quick steps, once only:',iosS1:'Tap <b>Share</b> in Safari (the square with an arrow, at the bottom or in the <b>•••</b> menu)',iosS2:'Choose <b>“Add to Home Screen”</b>, then <b>Add</b>',iosS3:function(n){return 'Open <b>'+n+'</b> from your home screen and tap “Turn on notifications”'},iosOk:'Got it',iosArrow:'Share is down here',pushBonusDone:'Thanks! +1 stamp added to your card',pushOff:'Turn off',
     pushDenied:'Notifications are blocked for this site. Allow them in your browser or phone settings, then reload the card.',pushError:'Notifications could not be turned on. Please try again.',
     iosTitle:'Offers on your iPhone',iosText:'To receive notifications on iPhone, add your card to the home screen first.',iosPrepare:'Add to home screen',
     iosSteps:'Tap <b>Share</b> at the bottom of Safari, then <b>“Add to Home Screen”</b>. Open the card from the new icon and tap “Turn on notifications”.',
@@ -60,7 +60,7 @@
     location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « La retrouver » ci-dessous ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
     newsTitle:'Les nouvelles du commerce',
     inbox:function(s){return 'Messages de '+s},pushTitle:'Recevez les offres sur votre téléphone',pushText:function(s){return 'Activez les notifications pour recevoir les offres et nouveautés de '+s+'. Vous pouvez les couper à tout moment.'},
-    pushEnable:'Activer les notifications',pushEnabling:'Activation…',pushOn:'Notifications activées',pushOnText:'Vous recevrez les offres de ce commerce sur ce téléphone.',pushOff:'Désactiver',
+    pushEnable:'Activer les notifications',pushEnabling:'Activation…',pushOn:'Notifications activées',pushOnText:'Vous recevrez les offres de ce commerce sur ce téléphone.',askTitle:function(s){return 'Ne ratez aucune offre de '+s},askB1:'Offres exclusives et doubles tampons',askB2:'Un rappel quand votre récompense est prête',askB3:'Pas de spam, désactivable à tout moment',askBonus:'+1 tampon offert en activant les notifications',askYes:'Activer les notifications',askLater:'Plus tard',askNow:'maintenant',askSampleT:'Votre récompense vous attend',askSampleB:function(r){return r?'Plus que quelques visites avant : '+r:'Une nouvelle offre vous attend sur votre carte.'},iosAskTitle:'Recevez les offres sur votre iPhone',iosAskText:'3 étapes rapides, une seule fois :',iosS1:'Touchez <b>Partager</b> dans Safari (le carré avec une flèche, en bas ou dans le menu <b>•••</b>)',iosS2:'Choisissez <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>',iosS3:function(n){return 'Ouvrez <b>'+n+'</b> depuis votre écran d’accueil et touchez « Activer les notifications »'},iosOk:'J’ai compris',iosArrow:'Partager est ici',pushBonusDone:'Merci ! +1 tampon ajouté à votre carte',pushOff:'Désactiver',
     pushDenied:'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur ou du téléphone, puis rechargez la carte.',pushError:'Les notifications n’ont pas pu être activées. Réessayez.',
     iosTitle:'Les offres sur votre iPhone',iosText:'Pour recevoir les notifications sur iPhone, ajoutez d’abord votre carte à l’écran d’accueil.',iosPrepare:'Ajouter à l’écran d’accueil',
     iosSteps:'Touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>. Ouvrez la carte depuis la nouvelle icône et touchez « Activer les notifications ».',
@@ -249,7 +249,7 @@
     var won=(visit.rewards||[]).map(function(x){return x.description}).filter(Boolean);
     if(visit.result==='approved'||visit.reward_unlocked)party(Object.assign(won.length?{reward:won.join(' + ')}:{points:Math.max(1,Number(visit.points)||1),have:points,required:required},{note:m.referral_rewarded&&m.referrer_name?t.referDone(m.referrer_name):''}));
     bindRefer(p,m);
-    bindConfirm(p,isNew);bindData(p,points);bindInbox(p);bindPush(p);
+    bindConfirm(p,isNew);bindData(p,points);bindInbox(p);bindPush(p,{moment:isNew||visit.result==='approved'||!!visit.reward_unlocked,points:points,required:required,reward:m.reward_description||p.reward_description||''});
     if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
   }
 
@@ -272,55 +272,101 @@
   function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
   function vapidKey(){var b=VAPID.replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b+'='.repeat((4-b.length%4)%4)),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
   // The home-screen icon opens this card with its own token (Safari and the icon do not share storage on iPhone).
-  function addManifest(){
-    var m=getMember(),href=cfg.url+'/functions/v1/loyalty-push?manifest=1&token='+encodeURIComponent(token)+(m?'&m='+encodeURIComponent(m):''),l=document.querySelector('link[rel=manifest]');
-    if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l);
-      var meta=document.createElement('meta');meta.name='apple-mobile-web-app-capable';meta.content='yes';document.head.appendChild(meta);
-      var ic=document.createElement('link');ic.rel='apple-touch-icon';ic.href='/images/sb-favicon.png';document.head.appendChild(ic)}
-    l.href=href;
+  var FN=cfg.url+'/functions/v1/loyalty-push';
+  function appIcon(size){return FN+'?icon=1&s='+size+'&token='+encodeURIComponent(token)}
+  function shortName(n){n=String(n||'');if(n.length<=12)return n;var out='';n.split(/\s+/).forEach(function(w){if(!out)out=w;else if((out+' '+w).length<=12)out+=' '+w});return(out||n).slice(0,12)}
+  function meta(name,content){var m=document.querySelector('meta[name="'+name+'"]');if(!m){m=document.createElement('meta');m.name=name;document.head.appendChild(m)}m.content=content}
+  // The home-screen icon is the shop's own app: its logo and name (and it opens this card, with its own token).
+  function addManifest(p){
+    var m=getMember(),href=FN+'?manifest=1&token='+encodeURIComponent(token)+(m?'&m='+encodeURIComponent(m):''),l=document.querySelector('link[rel=manifest]');
+    if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l)}
+    l.href=href;meta('apple-mobile-web-app-capable','yes');meta('mobile-web-app-capable','yes');meta('apple-mobile-web-app-status-bar-style','default');
+    if(p&&p.business_name)meta('apple-mobile-web-app-title',shortName(p.business_name));
+    var ic=document.querySelector('link[rel=apple-touch-icon]');if(!ic){ic=document.createElement('link');ic.rel='apple-touch-icon';document.head.appendChild(ic)}ic.href=appIcon(180);
   }
-  function pushBox(kind,p,extra){
+  // ---- Asking at the right moment: after a stamp or the sign-up, then at most once a week (4 times in all). ----
+  var askKey='lp-ask-'+token;
+  function askLog(){try{return JSON.parse(localStorage.getItem(askKey)||'{}')}catch(x){return{}}}
+  function askSave(o){try{localStorage.setItem(askKey,JSON.stringify(o))}catch(x){}}
+  function askDue(moment){var a=askLog();if(a.n>=4)return false;return !!moment||!a.at||Date.now()-a.at>7*864e5}
+  function afterParty(fn){var tries=0;(function wait(){if(document.querySelector('.cp-party')&&tries++<30)return setTimeout(wait,400);setTimeout(fn,600)})()}
+  function closeAsk(node){node.classList.add('is-leaving');document.documentElement.classList.remove('cp-cc-open');setTimeout(function(){node.remove()},300)}
+  function askSheet(p,o,info,enable){
+    if(document.querySelector('.cp-ask'))return;
+    var shop=p.business_name||'',node=document.createElement('div');node.className='cp-ask';node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-label',t.askYes);
+    var hm=new Date().toLocaleTimeString(english?'en-GB':'fr-FR',{hour:'2-digit',minute:'2-digit'});
+    node.innerHTML='<div class="cp-ask-box"><div class="cp-ask-screen"><b class="cp-ask-clock">'+hm+'</b><div class="cp-ask-notif"><img src="'+e(appIcon(192))+'" alt="" width="40" height="40"><div><span><b>'+e(shortName(shop)||shop)+'</b><small>'+t.askNow+'</small></span><strong>'+e(t.askSampleT)+' 🎁</strong><p>'+e(t.askSampleB(o.reward))+'</p></div></div></div>'
+      +'<h2>'+e(t.askTitle(shop))+'</h2><ul class="cp-ask-list"><li>'+icon('gift')+t.askB1+'</li><li>'+icon('bell')+t.askB2+'</li><li>'+icon('shield')+t.askB3+'</li></ul>'
+      +(info&&info.bonus?'<p class="cp-ask-bonus">'+icon('star')+t.askBonus+'</p>':'')
+      +'<button class="cp-button" type="button" data-ask-yes>'+icon('bell')+'<span>'+t.askYes+'</span></button><button class="cp-ask-later" type="button" data-ask-later>'+t.askLater+'</button><p class="cp-message" role="alert" data-ask-msg></p></div>';
+    document.body.appendChild(node);document.documentElement.classList.add('cp-cc-open');
+    node.querySelector('[data-ask-later]').onclick=function(){closeAsk(node)};
+    node.onclick=function(ev){if(ev.target===node)closeAsk(node)};
+    var yes=node.querySelector('[data-ask-yes]');
+    yes.onclick=async function(){yes.disabled=true;yes.lastChild.textContent=t.pushEnabling;var r=await enable();if(r!=='error')closeAsk(node);else{yes.disabled=false;yes.lastChild.textContent=t.askYes;node.querySelector('[data-ask-msg]').textContent=t.pushError}};
+  }
+  function iosGuide(p){
+    if(document.querySelector('.cp-ask'))return;
+    var name=shortName(p.business_name||'')||'la carte',node=document.createElement('div');node.className='cp-ask is-ios';node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-label',t.iosAskTitle);
+    node.innerHTML='<div class="cp-ask-box"><h2>'+t.iosAskTitle+'</h2><p class="cp-ask-sub">'+t.iosAskText+'</p><ol class="cp-ios-steps">'
+      +'<li><i>'+icon('share')+'</i><span>'+t.iosS1+'</span></li>'
+      +'<li><i><svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></i><span>'+t.iosS2+'</span></li>'
+      +'<li><i class="is-app"><img src="'+e(appIcon(180))+'" alt="" width="34" height="34"></i><span>'+t.iosS3(e(name))+'</span></li></ol>'
+      +'<button class="cp-button" type="button" data-ios-ok>'+t.iosOk+'</button></div><div class="cp-ios-arrow" aria-hidden="true"><span>'+t.iosArrow+'</span><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>';
+    document.body.appendChild(node);document.documentElement.classList.add('cp-cc-open');
+    node.querySelector('[data-ios-ok]').onclick=function(){closeAsk(node)};node.onclick=function(ev){if(ev.target===node)closeAsk(node)};
+  }
+  function pushBox(kind,p,extra,info){
+    var gift=info&&info.bonus?'<p class="cp-ask-bonus">'+icon('star')+t.askBonus+'</p>':'';
     var shop=p.business_name||'';
     if(kind==='on')return '<aside class="cp-push is-on">'+icon('check')+'<div><strong>'+t.pushOn+'</strong><p>'+t.pushOnText+'</p></div><button class="cp-link" type="button" data-push-off>'+t.pushOff+'</button></aside>';
     if(kind==='denied')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+t.pushDenied+'</p></div></aside>';
-    if(kind==='ios')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.iosTitle+'</strong><p>'+t.iosText+'</p><div data-ios-steps hidden><p class="cp-push-steps">'+t.iosSteps+'</p></div><button class="cp-button is-light" type="button" data-ios>'+icon('phone')+t.iosPrepare+'</button></div></aside>';
-    return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+e(t.pushText(shop))+'</p><button class="cp-button" type="button" data-push-on>'+icon('bell')+t.pushEnable+'</button><p class="cp-message" role="alert" data-push-msg>'+(extra||'')+'</p></div></aside>';
+    if(kind==='ios')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.iosTitle+'</strong><p>'+t.iosText+'</p>'+gift+'<div data-ios-steps hidden><p class="cp-push-steps">'+t.iosSteps+'</p></div><button class="cp-button is-light" type="button" data-ios>'+icon('phone')+t.iosPrepare+'</button></div></aside>';
+    return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+e(t.pushText(shop))+'</p>'+gift+'<button class="cp-button" type="button" data-push-on>'+icon('bell')+t.pushEnable+'</button><p class="cp-message" role="alert" data-push-msg>'+(extra||'')+'</p></div></aside>';
   }
   async function saveSub(sub){
     var j=sub.toJSON(),r=await db.rpc('public_loyalty_push_subscribe',{p_public_token:token,p_member_token:getMember(),p_endpoint:j.endpoint,p_p256dh:j.keys&&j.keys.p256dh,p_auth:j.keys&&j.keys.auth,p_user_agent:navigator.userAgent.slice(0,300)});
     if(r.error||(r.data&&r.data.error))throw r.error||new Error(r.data.error);
+    return r.data;
   }
-  async function bindPush(p){
-    var slot=root.querySelector('[data-push]');if(!slot||!getMember())return;
-    addManifest();
+  async function bindPush(p,o){
+    o=o||{};var slot=root.querySelector('[data-push]');if(!slot||!getMember())return;
+    addManifest(p);
+    var info=null;try{var ir=await db.rpc('public_loyalty_push_info',{p_public_token:token,p_member_token:getMember()});if(!ir.error&&ir.data&&!ir.data.error)info=ir.data}catch(x){}
+    if(!slot.isConnected)return;
+    function carry(){history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1&m='+encodeURIComponent(getMember()))}
     if(isIos()&&!standalone()){
-      slot.innerHTML=pushBox('ios',p);
+      slot.innerHTML=pushBox('ios',p,null,info);
       slot.querySelector('[data-ios]').onclick=function(){
         // The address now carries the card, so the icon added from Safari opens it.
-        history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1&m='+encodeURIComponent(getMember()));
-        slot.querySelector('[data-ios-steps]').hidden=false;this.hidden=true;
+        carry();slot.querySelector('[data-ios-steps]').hidden=false;this.hidden=true;iosGuide(p);
       };
+      if(askDue(o.moment))afterParty(function(){if(!slot.isConnected)return;var a=askLog();askSave({n:(a.n||0)+1,at:Date.now()});carry();iosGuide(p)});
       return;
     }
     if(!pushSupported())return;
     var reg;
-    try{reg=await navigator.serviceWorker.register('/loyalty/card/sw.js',{scope:'/loyalty/card/'})}catch(x){return}
+    try{reg=await navigator.serviceWorker.register('/loyalty/card/sw.js',{scope:'/loyalty/card/',updateViaCache:'none'})}catch(x){return}
     var sub=await reg.pushManager.getSubscription().catch(function(){return null});
     if(!slot.isConnected)return;
     if(sub&&Notification.permission==='granted'){saveSub(sub).catch(function(){});show('on');return}
     show(Notification.permission==='denied'?'denied':'off');
+    // The same switch for the card's button and the sheet: 'ok', 'denied', 'later' or 'error'.
+    async function enable(){
+      try{
+        var perm=await Notification.requestPermission();
+        if(perm!=='granted'){show(perm==='denied'?'denied':'off');return perm==='denied'?'denied':'later'}
+        var s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
+        var res=await saveSub(s);show('on');askSave({n:9,at:Date.now()});
+        if(res&&res.bonus){party({points:1,have:Math.min(Number(res.balance)||0,o.required||10),required:o.required||10,note:t.pushBonusDone});setTimeout(function(){location.replace(location.pathname+'?token='+encodeURIComponent(token)+'&view=1')},4200)}
+        return'ok';
+      }catch(x){show('off',t.pushError);return'error'}
+    }
+    if(Notification.permission==='default'&&askDue(o.moment||(standalone()&&!askLog().app)))afterParty(function(){if(!slot.isConnected||Notification.permission!=='default')return;var a=askLog();askSave({n:(a.n||0)+1,at:Date.now(),app:a.app||standalone()});askSheet(p,o,info,enable)});
     function show(kind,extra){
-      slot.innerHTML=pushBox(kind,p,extra);
+      slot.innerHTML=pushBox(kind,p,extra,info);
       var on=slot.querySelector('[data-push-on]'),off=slot.querySelector('[data-push-off]');
-      if(on)on.onclick=async function(){
-        on.disabled=true;on.lastChild.textContent=t.pushEnabling;
-        try{
-          var perm=await Notification.requestPermission();
-          if(perm!=='granted')return show(perm==='denied'?'denied':'off');
-          var s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
-          await saveSub(s);show('on');
-        }catch(x){show('off',t.pushError)}
-      };
+      if(on)on.onclick=async function(){on.disabled=true;on.lastChild.textContent=t.pushEnabling;await enable()};
       if(off)off.onclick=async function(){
         off.disabled=true;
         try{var s=await reg.pushManager.getSubscription();if(s){await db.rpc('public_loyalty_push_unsubscribe',{p_public_token:token,p_member_token:getMember(),p_endpoint:s.endpoint});await s.unsubscribe()}}catch(x){}
