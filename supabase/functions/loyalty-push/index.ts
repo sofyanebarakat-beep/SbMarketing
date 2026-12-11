@@ -73,13 +73,13 @@ type Sub = { id: string; endpoint: string; p256dh: string; auth: string };
 type Campaign = { id: string; title: string; body: string; business_name: string; public_token: string; subscriptions: Sub[] };
 
 async function sendCampaign(db: ReturnType<typeof createClient>, c: Campaign) {
-  const url = `${SITE}/loyalty/card/?token=${encodeURIComponent(c.public_token)}&view=1`;
+  const url = `${SITE}/loyalty/card/?token=${encodeURIComponent(c.public_token)}&view=1&open=inbox`;
   const payload = JSON.stringify({ title: c.title, body: c.body, shop: c.business_name, url, tag: `loyalty-${c.id}`, icon: iconUrl(c.public_token, 192), badge: `${SITE}/images/loyalty-badge.png` });
   const ok: string[] = [], gone: string[] = [];
   let failed = 0;
   for (let i = 0; i < c.subscriptions.length; i += 50) {
     const batch = c.subscriptions.slice(i, i + 50);
-    const res = await Promise.allSettled(batch.map((s) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400, urgency: "normal" })));
+    const res = await Promise.allSettled(batch.map((s) => webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400, urgency: "high" })));
     res.forEach((r, k) => {
       if (r.status === "fulfilled") ok.push(batch[k].id);
       else {
@@ -125,6 +125,29 @@ Deno.serve(async (req) => {
     }
     if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     const body = await req.json().catch(() => ({}));
+    // A customer checks that notifications reach this phone: one test per card every 30 seconds.
+    if (body.action === "test") {
+      const token = String(body.token || ""), member = String(body.m || "");
+      if (!/^[\w-]{8,100}$/.test(token) || !/^[\w-]{8,200}$/.test(member)) return json({ error: "invalid_request" }, 400);
+      const { data: prog } = await db.from("loyalty_programs").select("establishment_id,butcher_profiles(business_name)").eq("public_token", token).maybeSingle();
+      if (!prog) return json({ error: "not_found" }, 404);
+      const { data: mem } = await db.from("loyalty_memberships").select("id").eq("establishment_id", prog.establishment_id).eq("member_token", member).maybeSingle();
+      if (!mem) return json({ error: "not_found" }, 404);
+      const { data: subs } = await db.from("loyalty_push_subscriptions").select("id,endpoint,p256dh,auth,last_test_at").eq("membership_id", mem.id);
+      if (!subs?.length) return json({ error: "no_subscription" }, 404);
+      if (subs.some((s) => s.last_test_at && Date.now() - new Date(s.last_test_at).getTime() < 30000)) return json({ error: "too_soon" }, 429);
+      await db.from("loyalty_push_subscriptions").update({ last_test_at: new Date().toISOString() }).eq("membership_id", mem.id);
+      webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:contact@sbmarketing.fr", Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
+      // deno-lint-ignore no-explicit-any
+      const shop = String((prog as any).butcher_profiles?.business_name || "Votre commerce");
+      const payload = JSON.stringify({ title: "Test réussi ✓", body: `Les notifications de ${shop} arrivent bien sur ce téléphone.`, shop, url: `${SITE}/loyalty/card/?token=${encodeURIComponent(token)}&view=1`, tag: "loyalty-test", icon: iconUrl(token, 192), badge: `${SITE}/images/loyalty-badge.png` });
+      let delivered = 0; const errors: number[] = [];
+      for (const s of subs) {
+        try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 300, urgency: "high" }); delivered++; }
+        catch (e) { const code = (e as { statusCode?: number })?.statusCode || 0; errors.push(code); if (code === 404 || code === 410) await db.from("loyalty_push_subscriptions").delete().eq("id", s.id); }
+      }
+      return json({ ok: true, delivered, errors });
+    }
     if (body.action !== "process") return json({ error: "unknown_action" }, 400);
 
     // Allowed: the cron job (secret header) or any signed-in shop owner. Only campaigns already validated and due are sent.

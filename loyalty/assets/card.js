@@ -25,7 +25,7 @@
     approved:'Your visit has been counted. Thank you!',pending:'Your visit is recorded. It will be counted once the shop confirms it.',
     location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “Find it” below, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
     newsTitle:'News from the shop',
-    inbox:function(s){return 'Messages from '+s},pushTitle:'Get the offers on your phone',pushText:function(s){return 'Turn on notifications to receive offers and news from '+s+'. You can turn them off at any time.'},
+    inbox:function(s){return 'Messages from '+s},msgTitle:'Messages',msgSub:function(s){return 'Offers and news from '+s},referSub:'+1 stamp for you and your friend',pageBack:'Back to my card',inboxEmpty:'No messages yet. The shop’s offers will appear here.',testPush:'Send me a test notification',testSent:'Test sent. It should appear within a few seconds.',testHelp:'Nothing? On Android: Settings › Apps › Chrome › Notifications must be on, and battery saver / Do not disturb off. On iPhone: open the card from its home-screen icon.',testFail:'The test could not be sent. Try again in a minute.',pushTitle:'Get the offers on your phone',pushText:function(s){return 'Turn on notifications to receive offers and news from '+s+'. You can turn them off at any time.'},
     pushEnable:'Turn on notifications',pushEnabling:'Turning on…',pushOn:'Notifications are on',pushOnText:'You will receive this shop’s offers on this phone.',askTitle:function(s){return 'Never miss an offer from '+s},askB1:'Exclusive offers and double stamps',askB2:'A reminder when your reward is ready',askB3:'No spam, turn it off at any time',askBonus:'+1 stamp for turning on notifications',askYes:'Turn on notifications',askLater:'Not now',askNow:'now',askSampleT:'Your reward is waiting',askSampleB:function(r){return r?'Only a few visits left before: '+r:'A new offer is waiting for you on your card.'},iosAskTitle:'Get the offers on your iPhone',iosAskText:'3 quick steps, once only:',iosS1:'Tap <b>Share</b> in Safari (the square with an arrow, at the bottom or in the <b>•••</b> menu)',iosS2:'Choose <b>“Add to Home Screen”</b>, then <b>Add</b>',iosS3:function(n){return 'Open <b>'+n+'</b> from your home screen and tap “Turn on notifications”'},iosOk:'Got it',iosArrow:'Share is down here',pushBonusDone:'Thanks! +1 stamp added to your card',pushOff:'Turn off',
     pushDenied:'Notifications are blocked for this site. Allow them in your browser or phone settings, then reload the card.',pushError:'Notifications could not be turned on. Please try again.',
     iosTitle:'Offers on your iPhone',iosText:'To receive notifications on iPhone, add your card to the home screen first.',iosPrepare:'Add to home screen',
@@ -59,7 +59,7 @@
     approved:'Votre visite est comptée. Merci !',pending:'Votre visite est enregistrée. Elle sera comptée après validation par le commerce.',
     location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « La retrouver » ci-dessous ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
     newsTitle:'Les nouvelles du commerce',
-    inbox:function(s){return 'Messages de '+s},pushTitle:'Recevez les offres sur votre téléphone',pushText:function(s){return 'Activez les notifications pour recevoir les offres et nouveautés de '+s+'. Vous pouvez les couper à tout moment.'},
+    inbox:function(s){return 'Messages de '+s},msgTitle:'Messages',msgSub:function(s){return 'Offres et nouvelles de '+s},referSub:'+1 tampon pour vous et votre ami',pageBack:'Retour à ma carte',inboxEmpty:'Aucun message pour l’instant. Les offres du commerce apparaîtront ici.',testPush:'Recevoir une notification test',testSent:'Test envoyé. Il doit apparaître dans quelques secondes.',testHelp:'Rien reçu ? Sur Android : Réglages › Applications › Chrome › Notifications doit être activé, et l’économie d’énergie / Ne pas déranger désactivés. Sur iPhone : ouvrez la carte depuis son icône sur l’écran d’accueil.',testFail:'Le test n’a pas pu être envoyé. Réessayez dans une minute.',pushTitle:'Recevez les offres sur votre téléphone',pushText:function(s){return 'Activez les notifications pour recevoir les offres et nouveautés de '+s+'. Vous pouvez les couper à tout moment.'},
     pushEnable:'Activer les notifications',pushEnabling:'Activation…',pushOn:'Notifications activées',pushOnText:'Vous recevrez les offres de ce commerce sur ce téléphone.',askTitle:function(s){return 'Ne ratez aucune offre de '+s},askB1:'Offres exclusives et doubles tampons',askB2:'Un rappel quand votre récompense est prête',askB3:'Pas de spam, désactivable à tout moment',askBonus:'+1 tampon offert en activant les notifications',askYes:'Activer les notifications',askLater:'Plus tard',askNow:'maintenant',askSampleT:'Votre récompense vous attend',askSampleB:function(r){return r?'Plus que quelques visites avant : '+r:'Une nouvelle offre vous attend sur votre carte.'},iosAskTitle:'Recevez les offres sur votre iPhone',iosAskText:'3 étapes rapides, une seule fois :',iosS1:'Touchez <b>Partager</b> dans Safari (le carré avec une flèche, en bas ou dans le menu <b>•••</b>)',iosS2:'Choisissez <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>',iosS3:function(n){return 'Ouvrez <b>'+n+'</b> depuis votre écran d’accueil et touchez « Activer les notifications »'},iosOk:'J’ai compris',iosArrow:'Partager est ici',pushBonusDone:'Merci ! +1 tampon ajouté à votre carte',pushOff:'Désactiver',
     pushDenied:'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur ou du téléphone, puis rechargez la carte.',pushError:'Les notifications n’ont pas pu être activées. Réessayez.',
     iosTitle:'Les offres sur votre iPhone',iosText:'Pour recevoir les notifications sur iPhone, ajoutez d’abord votre carte à l’écran d’accueil.',iosPrepare:'Ajouter à l’écran d’accueil',
@@ -82,7 +82,7 @@
   var footer=document.querySelector('[data-footer]');
   if(footer)footer.innerHTML=t.powered+' <a href="https://www.sbmarketing.fr/'+(english?'en/':'')+'carte-fidelite-digitale/" target="_blank" rel="noopener">SB Marketing</a> · <a href="/'+(english?'en/':'')+'politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">'+t.policy+'</a>';
 
-  var ICON={share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  var ICON={chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="M15 6l-6 6 6 6"/>',share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alert:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/>',
     gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/>',
     phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
@@ -241,27 +241,56 @@
       +(rewards>0?'<div class="cp-reward">'+icon('gift')+'<div><strong>'+(rewards>1?t.rewardsReady+' ×'+rewards:t.available)+'</strong>'+((m.available_list||[]).length?'<ul class="cp-reward-list">'+m.available_list.map(function(x){return'<li>'+e(x)+'</li>'}).join('')+'</ul>':'<p>'+e(m.reward_description||p.reward_description||'')+'</p>')+'<small>'+t.availableText+'</small></div></div>':'')
       +recent(m.recent_visits)
       +(m.referral_pending?'<p class="cp-note cp-ref-note">'+icon('users')+t.referPending+'</p>':'')
-      +(m.referral_code?'<section class="cp-refer"><div class="cp-refer-head">'+icon('users')+'<div><h3>'+t.referTitle+'</h3><p>'+t.referText+'</p></div></div><div class="cp-refer-actions"><button class="cp-button" type="button" data-share>'+icon('share')+t.referShare+'</button><button class="cp-button is-light" type="button" data-copy>'+icon('copy')+t.referCopy+'</button></div>'+(m.referrals_rewarded>0?'<p class="cp-refer-count">'+t.referCount(m.referrals_rewarded)+'</p>':'')+'</section>':'')
-      +'<div data-inbox></div><div data-push></div>'
+      +'<nav class="cp-menu"><button class="cp-menu-item" type="button" data-open="inbox"><span class="cp-menu-ic">'+icon('megaphone')+'</span><span class="cp-menu-txt"><b>'+t.msgTitle+'</b><small>'+e(t.msgSub(p.business_name||''))+'</small></span><em class="cp-badge" data-inbox-count hidden></em>'+icon('chev')+'</button>'
+        +(m.referral_code?'<button class="cp-menu-item" type="button" data-open="refer"><span class="cp-menu-ic">'+icon('users')+'</span><span class="cp-menu-txt"><b>'+t.referTitle+'</b><small>'+t.referSub+'</small></span>'+icon('chev')+'</button>':'')+'</nav>'
+      +'<div class="cp-page" data-page="inbox" hidden><header class="cp-page-head"><button class="cp-page-back" type="button" data-page-back>'+icon('back')+'<span>'+t.pageBack+'</span></button><h2>'+t.msgTitle+'</h2></header><div class="cp-page-body" data-inbox><p class="cp-note">…</p></div></div>'
+      +(m.referral_code?'<div class="cp-page" data-page="refer" hidden><header class="cp-page-head"><button class="cp-page-back" type="button" data-page-back>'+icon('back')+'<span>'+t.pageBack+'</span></button><h2>'+t.referTitle+'</h2></header><div class="cp-page-body">'+'<section class="cp-refer"><div class="cp-refer-head">'+icon('users')+'<div><h3>'+t.referTitle+'</h3><p>'+t.referText+'</p></div></div><div class="cp-refer-actions"><button class="cp-button" type="button" data-share>'+icon('share')+t.referShare+'</button><button class="cp-button is-light" type="button" data-copy>'+icon('copy')+t.referCopy+'</button></div>'+(m.referrals_rewarded>0?'<p class="cp-refer-count">'+t.referCount(m.referrals_rewarded)+'</p>':'')+'</section>'+'</div></div>':'')
+      +'<div data-push></div>'
       +(m.google_review_url?'<aside class="cp-review"><div aria-hidden="true">★★★★★</div><h3>'+t.reviewTitle+'</h3><p>'+t.reviewText+'</p><a class="cp-button is-light" href="'+e(m.google_review_url)+'" target="_blank" rel="noopener">'+icon('star')+t.reviewButton+'</a></aside>':'')
       +'<p class="cp-saved">'+icon('phone')+'<span>'+t.keep+'</span></p>'
       +'<details class="cp-data"><summary>'+icon('shield')+'<span>'+t.data+'</span></summary><p>'+t.dataText+'</p><div class="cp-data-actions"><button class="cp-button is-light" type="button" data-export>'+icon('download')+t.download+'</button><button class="cp-button is-danger-light" type="button" data-delete>'+icon('trash')+t.remove+'</button></div><p class="cp-message" role="status" data-data-message></p><p class="cp-note">'+t.newPhone+'</p></details>';
     root.innerHTML=shell(p,points,html,{fresh:fresh});
     var won=(visit.rewards||[]).map(function(x){return x.description}).filter(Boolean);
     if(visit.result==='approved'||visit.reward_unlocked)party(Object.assign(won.length?{reward:won.join(' + ')}:{points:Math.max(1,Number(visit.points)||1),have:points,required:required},{note:m.referral_rewarded&&m.referrer_name?t.referDone(m.referrer_name):''}));
-    bindRefer(p,m);
+    bindRefer(p,m);bindPages();
     bindConfirm(p,isNew);bindData(p,points);bindInbox(p);bindPush(p,{moment:isNew||visit.result==='approved'||!!visit.reward_unlocked,points:points,required:required,reward:m.reward_description||p.reward_description||''});
     if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
   }
 
   // Messages sent by the shop (also delivered as push notifications to phones that turned them on).
+  // "Messages" and "Invite a friend" open as their own page; Back (or the phone's back button) returns to the card.
+  function bindPages(){
+    // The pages sit directly in <body> so they cover the whole screen (the card's frame would otherwise clip them).
+    document.querySelectorAll('body > .cp-page').forEach(function(x){x.remove()});
+    root.querySelectorAll('.cp-page').forEach(function(x){document.body.appendChild(x)});
+    root.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){openPage(b.dataset.open)}});
+    document.querySelectorAll('[data-page-back]').forEach(function(b){b.onclick=function(){if(history.state&&history.state.cpPage)history.back();else closePages()}});
+    if(params.get('open')==='inbox')setTimeout(function(){openPage('inbox')},300);
+  }
+  function openPage(name){
+    var pg=document.querySelector('[data-page="'+name+'"]');if(!pg)return;
+    closePages(true);pg.hidden=false;pg.scrollTop=0;document.documentElement.classList.add('cp-page-open');
+    if(!(history.state&&history.state.cpPage))history.pushState({cpPage:name},'',location.href);
+    if(name==='inbox')seenInbox();
+    var back=pg.querySelector('[data-page-back]');if(back)back.focus();
+  }
+  function closePages(keep){document.querySelectorAll('.cp-page').forEach(function(x){x.hidden=true});if(!keep)document.documentElement.classList.remove('cp-page-open')}
+  window.addEventListener('popstate',function(){if(document.querySelector('.cp-page:not([hidden])'))closePages()});
+  var seenKey='lp-seen-'+token,inboxLatest=0;
+  function seenInbox(){try{localStorage.setItem(seenKey,String(inboxLatest||Date.now()))}catch(x){}var c=root.querySelector('[data-inbox-count]');if(c)c.hidden=true}
+  // Messages sent by the shop (also delivered as push notifications to phones that turned them on).
   async function bindInbox(p){
-    var slot=root.querySelector('[data-inbox]');if(!slot)return;
+    var slot=document.querySelector('[data-inbox]');if(!slot)return;
     try{
       var r=await db.rpc('public_loyalty_inbox',{p_public_token:token,p_member_token:getMember()}),list=r.data||[];
-      if(r.error||!list.length||!slot.isConnected)return;
-      var fmt=new Intl.DateTimeFormat(english?'en-GB':'fr-FR',{day:'numeric',month:'long'});
-      slot.innerHTML='<section class="cp-inbox"><h3>'+icon('megaphone')+'<span>'+e(t.inbox(p.business_name||''))+'</span></h3>'+list.map(function(x){return '<article><strong>'+e(x.title)+'</strong><p>'+e(x.body)+'</p><small>'+fmt.format(new Date(x.sent_at))+'</small></article>'}).join('')+'</section>';
+      if(!slot.isConnected)return;
+      if(r.error||!list.length){slot.innerHTML='<div class="cp-page-empty">'+icon('megaphone')+'<p>'+t.inboxEmpty+'</p></div>';return}
+      var fmt=new Intl.DateTimeFormat(english?'en-GB':'fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),seen=0;try{seen=Number(localStorage.getItem(seenKey))||0}catch(x){}
+      inboxLatest=Math.max.apply(null,list.map(function(x){return new Date(x.sent_at).getTime()}));
+      slot.innerHTML='<section class="cp-inbox">'+list.map(function(x){var fresh=new Date(x.sent_at).getTime()>seen;return '<article'+(fresh?' class="is-new"':'')+'><strong>'+e(x.title)+'</strong><p>'+e(x.body)+'</p><small>'+fmt.format(new Date(x.sent_at))+'</small></article>'}).join('')+'</section>';
+      var unread=list.filter(function(x){return new Date(x.sent_at).getTime()>seen}).length,c=root.querySelector('[data-inbox-count]');
+      if(c&&unread&&document.querySelector('[data-page="inbox"]').hidden){c.textContent=unread;c.hidden=false}
+      if(!document.querySelector('[data-page="inbox"]').hidden)seenInbox();
     }catch(x){}
   }
 
@@ -320,7 +349,7 @@
   function pushBox(kind,p,extra,info){
     var gift=info&&info.bonus?'<p class="cp-ask-bonus">'+icon('star')+t.askBonus+'</p>':'';
     var shop=p.business_name||'';
-    if(kind==='on')return '<aside class="cp-push is-on">'+icon('check')+'<div><strong>'+t.pushOn+'</strong><p>'+t.pushOnText+'</p></div><button class="cp-link" type="button" data-push-off>'+t.pushOff+'</button></aside>';
+    if(kind==='on')return '<aside class="cp-push is-on">'+icon('check')+'<div><strong>'+t.pushOn+'</strong><p>'+t.pushOnText+'</p><button class="cp-button is-light cp-push-test" type="button" data-push-test>'+icon('bell')+'<span>'+t.testPush+'</span></button><p class="cp-message" role="status" data-test-msg></p></div><button class="cp-link" type="button" data-push-off>'+t.pushOff+'</button></aside>';
     if(kind==='denied')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+t.pushDenied+'</p></div></aside>';
     if(kind==='ios')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.iosTitle+'</strong><p>'+t.iosText+'</p>'+gift+'<div data-ios-steps hidden><p class="cp-push-steps">'+t.iosSteps+'</p></div><button class="cp-button is-light" type="button" data-ios>'+icon('phone')+t.iosPrepare+'</button></div></aside>';
     return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+e(t.pushText(shop))+'</p>'+gift+'<button class="cp-button" type="button" data-push-on>'+icon('bell')+t.pushEnable+'</button><p class="cp-message" role="alert" data-push-msg>'+(extra||'')+'</p></div></aside>';
@@ -366,7 +395,15 @@
     if(Notification.permission==='default'&&askDue(o.moment||(standalone()&&!askLog().app)))afterParty(function(){if(!slot.isConnected||Notification.permission!=='default')return;var a=askLog();askSave({n:(a.n||0)+1,at:Date.now(),app:a.app||standalone()});askSheet(p,o,info,enable)});
     function show(kind,extra){
       slot.innerHTML=pushBox(kind,p,extra,info);
-      var on=slot.querySelector('[data-push-on]'),off=slot.querySelector('[data-push-off]');
+      var on=slot.querySelector('[data-push-on]'),off=slot.querySelector('[data-push-off]'),test=slot.querySelector('[data-push-test]');
+      if(test)test.onclick=async function(){
+        var msg=slot.querySelector('[data-test-msg]');test.disabled=true;msg.textContent='';
+        try{var s=await reg.pushManager.getSubscription();if(s)await saveSub(s).catch(function(){});
+          var res=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.key},body:JSON.stringify({action:'test',token:token,m:getMember()})}),d=await res.json();
+          if(!res.ok||!d.delivered)throw new Error(d.error||'failed');msg.innerHTML=t.testSent+'<br><small>'+t.testHelp+'</small>'}
+        catch(x){msg.textContent=t.testFail}
+        setTimeout(function(){test.disabled=false},30000);
+      };
       if(on)on.onclick=async function(){on.disabled=true;on.lastChild.textContent=t.pushEnabling;await enable()};
       if(off)off.onclick=async function(){
         off.disabled=true;
