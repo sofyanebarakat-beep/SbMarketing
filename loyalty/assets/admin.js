@@ -193,7 +193,9 @@ function editor(id){
     field('Bonus de bienvenue','<select name="welcome_bonus">'+options([[0,'Aucun'],[1,'1 tampon offert (recommandé)'],[2,'2 tampons offerts'],[3,'3 tampons offerts']],pr.welcome_bonus_points==null?1:pr.welcome_bonus_points)+'</select>')+
     field('Nouvelles sur la carte <em data-news-count>'+(pr.news_message||'').length+' / 200</em>','<textarea name="news" rows="2" maxlength="200" placeholder="Ex. : Nouveau menu cette semaine ! (vide = rien d’affiché)">'+e(pr.news_message||'')+'</textarea>',true)+
     '</div><div class="form-actions"><button class="small-btn" type="button" data-reset-design>Style par défaut</button>'+(live?'':'<button class="small-btn" type="submit" value="draft">Enregistrer le brouillon</button>')+'<button class="lp-primary green" type="submit" value="publish">'+(live?'Mettre à jour la carte':'Publier la carte')+'</button></div><p class="lp-message" role="status" data-message></p></form></section>'+
-    '<aside><div data-preview></div><div class="toolbar" style="margin-top:.8rem"><button class="small-btn" type="button" data-remove-logo>Retirer le logo</button></div></aside></div>';
+    '<aside><div data-preview></div><div class="toolbar" style="margin-top:.8rem"><button class="small-btn" type="button" data-remove-logo>Retirer le logo</button></div>'+
+    '<section class="panel admin-tpl"><h3>Modèles de carte</h3><p>Enregistrez ce style : le commerce (ou tous les commerces) le retrouve dans « Modèle » sur sa page Carte.</p><button class="small-btn" type="button" data-save-tpl>Enregistrer ce style comme modèle</button><div data-tpl-list></div></section>'+
+    '<section class="panel admin-tpl"><h3>Affiches et stickers</h3><p>Créez des affiches sur mesure en PDF imprimeur (CMYK, fonds perdus, traits de coupe).</p>'+(pr.id?'<a class="lp-primary" style="text-decoration:none;display:inline-flex" href="#print/'+e(id)+'">Ouvrir le studio d’impression</a>':'<p><em>Disponible après le premier enregistrement de la carte.</em></p>')+'</section></aside></div>';
   var f=box.querySelector('[data-editor]'),m=f.querySelector('[data-message]'),preview=box.querySelector('[data-preview]'),remove=box.querySelector('[data-remove-logo]'),use=box.querySelector('[data-use-file]');
   function say(text,ok){m.textContent=text;m.style.color=ok?'#287c48':''}
   function draw(){var o=Object.fromEntries(new FormData(f));o.business_name=p.business_name;o.logo=logo;o.design=design(o);preview.innerHTML=window.LoyaltyCard.html(o,3,true);remove.hidden=!logo;
@@ -204,6 +206,19 @@ function editor(id){
   remove.onclick=function(){logo='';logoBlob=null;f.elements.logo.value='';draw()};
   box.querySelector('[data-reset-design]').onclick=function(){var def={d_logo_size:'m',d_header_align:'left',d_background:'solid',d_text_mode:'auto',d_accent_mode:'auto',d_stamp_shape:'circle',d_empty_style:'dashed',d_font:'modern',d_corner:'round',d_tagline:''};Object.keys(def).forEach(function(k){f.elements[k].value=def[k]});f.elements.d_logo_plate.checked=true;f.elements.d_show_business_name.checked=true;f.querySelector('[name=d_stamp_icon][value=check]').checked=true;f.querySelector('[name=d_reward_icon][value=gift]').checked=true;draw()};
   if(use)use.onclick=async function(){use.disabled=true;try{var r=await db.storage.from('loyalty-card-assets').download(rq.asset_path);if(r.error)throw r.error;await setLogo(r.data)}catch(x){say('Erreur : '+x.message)}finally{use.disabled=false}};
+  var tplList=box.querySelector('[data-tpl-list]');
+  async function listTpl(){
+    var r=await db.from('loyalty_card_templates').select('*').or('establishment_id.is.null,establishment_id.eq.'+id).order('created_at');if(!tplList.isConnected)return;
+    var rows=r.data||[];tplList.innerHTML=rows.length?rows.map(function(t){return'<div class="admin-tpl-row"><i style="background:'+e(t.primary_color||'#111827')+'"></i><b>'+e(t.name)+'</b><small>'+(t.establishment_id?'Ce commerce':'Tous les commerces')+'</small><button class="small-btn" type="button" data-del-tpl="'+e(t.id)+'">Supprimer</button></div>'}).join(''):'<p class="admin-tpl-empty">Aucun modèle personnalisé pour l’instant.</p>';
+    tplList.querySelectorAll('[data-del-tpl]').forEach(function(b){b.onclick=async function(){if(!confirm('Supprimer ce modèle ? Les cartes qui l’utilisent gardent leur style.'))return;b.disabled=true;var x=await db.rpc('admin_delete_card_template',{p_id:b.dataset.delTpl});if(x.error){say('Erreur : '+x.error.message);b.disabled=false;return}listTpl()}});
+  }
+  box.querySelector('[data-save-tpl]').onclick=async function(){
+    var name=prompt('Nom du modèle (ex. « Boulangerie chaleureuse »)');if(!name||name.trim().length<2)return;
+    var all=confirm('Proposer ce modèle à tous les commerces ?\n\nOK : tous les commerces\nAnnuler : seulement '+p.business_name);
+    var o=Object.fromEntries(new FormData(f)),r=await db.rpc('admin_save_card_template',{p_name:name.trim(),p_establishment_id:all?null:id,p_primary_color:o.primary_color,p_design:design(o)});
+    if(r.error){say('Erreur : '+r.error.message);return}say('Modèle « '+name.trim()+' » enregistré ✓',true);listTpl();
+  };
+  listTpl();
   f.onsubmit=async function(ev){
     ev.preventDefault();var publish=!ev.submitter||ev.submitter.value==='publish',o=Object.fromEntries(new FormData(f)),buttons=f.querySelectorAll('button');
     buttons.forEach(function(b){b.disabled=true});say('Enregistrement…',true);
@@ -219,4 +234,33 @@ function editor(id){
     }catch(x){say('Erreur : '+x.message);buttons.forEach(function(b){b.disabled=false})}
   };
 }
-function route(){var r=(location.hash||'#overview').slice(1);return names[r]?r:'overview'}function render(quiet){quiet=quiet===true;var focus=quiet&&document.activeElement&&document.activeElement.matches('[data-scan-search]')?document.activeElement.selectionStart:null,edit=/^#edit\/([0-9a-f-]+)$/i.exec(location.hash),r=edit?'designs':route();cardCount();document.querySelector('[data-page-title]').textContent=names[r];document.querySelectorAll('[data-route]').forEach(function(a){a.classList.toggle('active',a.dataset.route===r)});if(edit)editor(edit[1]);else ({overview:overview,leads:leads,designs:designs,businesses:businesses,create:create,activity:activity}[r])();if(r==='overview'||r==='businesses')bindActions();if(focus!==null){var search=box.querySelector('[data-scan-search]');if(search){search.focus();search.setSelectionRange(focus,focus)}}if(!quiet)document.body.classList.remove('menu-open')}window.LoyaltyLive.soundButton(document.querySelector('[data-sound]'));window.addEventListener('hashchange',render);document.querySelector('[data-menu]').onclick=function(){document.body.classList.toggle('menu-open')};document.querySelector('[data-logout]').onclick=async function(){await db.auth.signOut();location.replace('/loyalty/')};load().catch(function(x){box.innerHTML='<div class="notice error">Impossible de charger la plateforme : '+e(x.message)+'</div>'})})();
+// Print studio: posters and stickers made by SB Marketing for one shop, as a print-ready CMYK PDF.
+var studio={model:'color',size:'a4'};
+function printStudio(id){
+  var p=shopOf(id),pr=state.programs.find(function(x){return x.establishment_id===id})||{},v=offerOf(pr)||{},P=window.LoyaltyPoster;
+  if(!p||!pr.id||!P){box.innerHTML='<div class="notice error">Carte introuvable pour ce commerce.</div>';return}
+  var dz=window.LoyaltyCard.clean(pr.card_design),url=location.origin+(pr.link_slug?'/carte/'+pr.link_slug:'/loyalty/card/?token='+encodeURIComponent(pr.public_token));
+  function choice(name,o){return'<label><input type="radio" name="'+name+'" value="'+e(o[0])+'"'+(studio[name]===o[0]?' checked':'')+'><span class="poster-option"><strong>'+e(o[1])+'</strong><small>'+e(o[2])+'</small></span></label>'}
+  function field(label,html){return'<label class="lp-field"><span>'+label+'</span>'+html+'</label>'}
+  box.innerHTML=head('IMPRESSION',e(p.business_name),'Affiches et stickers sur mesure, en PDF prêt pour l’imprimeur : CMYK, 3 mm de fonds perdus, traits de coupe.','<a class="small-btn" style="text-decoration:none" href="#edit/'+e(id)+'">Retour à la carte</a>')+
+    '<div class="poster-layout"><form class="panel" data-print-form>'+
+    '<fieldset><legend>Modèle</legend><div class="poster-models">'+P.MODELS.map(function(m){return choice('model',m)}).join('')+'</div></fieldset>'+
+    '<fieldset><legend>Format</legend><div class="poster-sizes">'+P.SIZES.map(function(x){return choice('size',[x[0],x[1],x[2]+' · '+x[3]+' × '+x[4]+' mm'])}).join('')+'</div></fieldset>'+
+    '<div class="form-grid">'+field('Titre','<input name="title" maxlength="60" value="Votre fidélité récompensée">')+field('Texte de la récompense','<input name="reward" maxlength="120" value="'+e(v.reward_description||'')+'">')+
+    field('Couleur de fond','<input type="color" name="color" value="'+e(pr.primary_color||'#111827')+'">')+field('Couleur d’accent','<input type="color" name="accent" value="'+e(dz.accent_color||'#F1CA4B')+'">')+
+    '<label class="editor-check"><input type="checkbox" name="logo"'+(p.logo_url?' checked':' disabled')+'><span>Afficher le logo'+(p.logo_url?'':' (aucun logo)')+'</span></label></div>'+
+    '<div class="poster-actions"><button class="lp-primary green" type="button" data-cmyk>PDF imprimeur (CMYK) · ce format</button><button class="small-btn" type="button" data-cmyk-all>PDF imprimeur · tous les formats</button><button class="small-btn" type="button" data-rgb>PDF écran / imprimante de bureau</button></div>'+
+    '<p class="lp-message" role="status" data-message></p></form>'+
+    '<div class="poster-view"><canvas data-view role="img" aria-label="Aperçu"></canvas><p style="margin-top:.8rem;font-size:.8rem;color:#6b7280">QR code : '+e(url)+'</p></div></div>';
+  var f=box.querySelector('[data-print-form]'),view=box.querySelector('[data-view]'),m=f.querySelector('[data-message]'),ready=null,timer;
+  function data(){var o=Object.fromEntries(new FormData(f));return{business:p.business_name,name:pr.name,reward:o.reward||v.reward_description,required:v.points_required,color:o.color,accent:o.accent,logo:o.logo?p.logo_url:null,url:url,title:o.title}}
+  async function refresh(){ready=await P.prepare(data());ready.title=f.elements.title.value.trim();var s=P.SIZES.find(function(x){return x[0]===studio.size});P.draw(view,ready,studio.model,studio.size,900/Math.max(s[3],s[4]))}
+  f.oninput=function(ev){if(ev.target.name==='model'||ev.target.name==='size')studio[ev.target.name]=ev.target.value;clearTimeout(timer);timer=setTimeout(function(){refresh().catch(function(x){m.textContent='Aperçu impossible : '+x.message})},120)};
+  async function make(b,fn){if(!ready)return;var label=b.textContent;b.disabled=true;b.textContent='Préparation…';m.textContent='';await new Promise(function(ok){setTimeout(ok,50)});try{await fn();m.textContent='PDF téléchargé ✓';m.style.color='#287c48'}catch(x){m.textContent='Erreur : '+x.message;m.style.color=''}b.disabled=false;b.textContent=label}
+  var slug=(pr.link_slug||'carte');
+  f.querySelector('[data-cmyk]').onclick=function(){make(this,function(){return P.printPdf(ready,studio.model,[studio.size],slug+'-'+studio.model+'-'+studio.size+'-cmyk.pdf')})};
+  f.querySelector('[data-cmyk-all]').onclick=function(){make(this,function(){return P.printPdf(ready,studio.model,P.SIZES.map(function(x){return x[0]}),slug+'-'+studio.model+'-tous-formats-cmyk.pdf')})};
+  f.querySelector('[data-rgb]').onclick=function(){make(this,function(){return P.pdf(ready,studio.model,[studio.size],slug+'-'+studio.model+'-'+studio.size+'.pdf')})};
+  refresh().catch(function(x){m.textContent='Aperçu impossible : '+x.message});
+}
+function route(){var r=(location.hash||'#overview').slice(1);return names[r]?r:'overview'}function render(quiet){quiet=quiet===true;var focus=quiet&&document.activeElement&&document.activeElement.matches('[data-scan-search]')?document.activeElement.selectionStart:null,edit=/^#edit\/([0-9a-f-]+)$/i.exec(location.hash),print=/^#print\/([0-9a-f-]+)$/i.exec(location.hash),r=edit||print?'designs':route();cardCount();document.querySelector('[data-page-title]').textContent=names[r];document.querySelectorAll('[data-route]').forEach(function(a){a.classList.toggle('active',a.dataset.route===r)});if(edit)editor(edit[1]);else if(print)printStudio(print[1]);else ({overview:overview,leads:leads,designs:designs,businesses:businesses,create:create,activity:activity}[r])();if(r==='overview'||r==='businesses')bindActions();if(focus!==null){var search=box.querySelector('[data-scan-search]');if(search){search.focus();search.setSelectionRange(focus,focus)}}if(!quiet)document.body.classList.remove('menu-open')}window.LoyaltyLive.soundButton(document.querySelector('[data-sound]'));window.addEventListener('hashchange',render);document.querySelector('[data-menu]').onclick=function(){document.body.classList.toggle('menu-open')};document.querySelector('[data-logout]').onclick=async function(){await db.auth.signOut();location.replace('/loyalty/')};load().catch(function(x){box.innerHTML='<div class="notice error">Impossible de charger la plateforme : '+e(x.message)+'</div>'})})();

@@ -3,7 +3,7 @@
 window.LoyaltyPoster=(function(){
   'use strict';
   var MODELS=[['color','Signature','Fond marine, touches jaunes'],['clean','Épuré','Fond clair, très lisible'],['card','Carte','Votre carte en vedette']];
-  var SIZES=[['a4','A4','Vitrine, mur',210,297,300],['a3','A3','Grande vitrine',297,420,200],['a5','A5','Comptoir, caisse',148,210,300],['a6','A6','Table, présentoir',105,148,300],['square','10 × 10 cm','Autocollant',100,100,300],['mini','8,5 × 5,5 cm','Carte à distribuer',85,55,400]];
+  var SIZES=[['a4','A4','Vitrine, mur',210,297,300],['a3','A3','Grande vitrine',297,420,200],['a5','A5','Comptoir, caisse',148,210,300],['a6','A6','Table, présentoir',105,148,300],['square','10 × 10 cm','Autocollant',100,100,300],['mini','8,5 × 5,5 cm','Carte à distribuer',85,55,400],['round','Rond 8 cm','Sticker vitrine, comptoir',80,80,300],['sticker5','5 × 5 cm','Petit sticker',50,50,400]];
   var DARK='#111827',GOLD='#F1CA4B',CREAM='#FBF7EE',FONT='Inter,Arial,sans-serif';
   function lum(h){return[1,3,5].map(function(i){var c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}).reduce(function(a,c,i){return a+c*[.2126,.7152,.0722][i]},0)}
   function contrast(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
@@ -29,8 +29,11 @@ window.LoyaltyPoster=(function(){
     return Object.assign({},data,{img:img,qr:matrix(data.url),color:color,accent:accent});
   }
 
-  function draw(canvas,d,model,sizeId,ppmm){
-    var s=size(sizeId),W=canvas.width=Math.round(s[3]*ppmm),H=canvas.height=Math.round(s[4]*ppmm),g=canvas.getContext('2d');
+  // opts.bleed: extra margin in mm painted around the page for the printer (3 mm); opts.print: no screen-only effects.
+  function draw(canvas,d,model,sizeId,ppmm,opts){
+    opts=opts||{};
+    var s=size(sizeId),W=Math.round(s[3]*ppmm),H=Math.round(s[4]*ppmm),bl=Math.round((opts.bleed||0)*ppmm);
+    canvas.width=W+2*bl;canvas.height=H+2*bl;var g=canvas.getContext('2d');g.translate(bl,bl);
     var wide=W>H*1.2,square=!wide&&W>H*.9,u=wide?H/60:W/100,on=window.LoyaltyCard.ink(d.color),acc=d.accent||GOLD,accInk=window.LoyaltyCard.ink(acc),accent=on==='#ffffff'?d.color:DARK;
     g.textBaseline='alphabetic';
 
@@ -67,7 +70,7 @@ window.LoyaltyPoster=(function(){
     }
     function star(cx,cy,R,color){g.beginPath();for(var k=0;k<10;k++){var a=-Math.PI/2+k*Math.PI/5,rr=k%2?R*.45:R;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.closePath();g.fillStyle=color;g.fill()}
     // Soft yellow light in a corner, like the card.
-    function glow(x,y,r){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(241,202,75,.28)');gr.addColorStop(1,'rgba(241,202,75,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+    function glow(x,y,r){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(241,202,75,.28)');gr.addColorStop(1,'rgba(241,202,75,0)');g.fillStyle=gr;g.fillRect(-bl,-bl,W+2*bl,H+2*bl)}
     // Stacks the blocks from top to bottom and shares the free space between them.
     function stack(blocks,top,bottom){
       var used=blocks.reduce(function(a,b){return a+b.h},0),gap=Math.max(0,(bottom-top-used)/(blocks.length-1||1)),y=top;
@@ -78,18 +81,26 @@ window.LoyaltyPoster=(function(){
 
     var title=d.title||'Votre fidélité récompensée',note='Gratuit, sans application',scan='Scannez pour créer votre carte';
     var paper=model==='color'?d.color:CREAM,text=model==='color'?on:DARK,strong=model==='color'?acc:accent;
-    g.fillStyle=paper;g.fillRect(0,0,W,H);
+    g.fillStyle=paper;g.fillRect(-bl,-bl,W+2*bl,H+2*bl);
     if(model==='color'&&on==='#ffffff')glow(W,0,Math.max(W,H)*.7);
 
     if(wide){ // card to hand out: text on the left, QR code on the right
       var q=H-u*14,left=u*6,col=W-q-u*19;
-      if(model==='card'){g.fillStyle=d.color;g.fillRect(0,0,col+u*9,H);text=strong=on}
-      if(model==='clean'){g.fillStyle=acc;g.fillRect(0,0,u*2.2,H)}
+      if(model==='card'){g.fillStyle=d.color;g.fillRect(-bl,-bl,col+u*9+bl,H+2*bl);text=strong=on}
+      if(model==='clean'){g.fillStyle=acc;g.fillRect(-bl,-bl,u*2.2+bl,H+2*bl)}
       var b=brand(col,u*13,text,model!=='clean'),t1=fit(title,col,u*6.4,3,800),t2=fit(d.reward,col,u*4,2,600),t3=fit(note,col,u*2.9,1,600),total=b.h+t1.h+t2.h+t3.h,space=Math.min(u*4,(H-u*10-total)/3),y=(H-total-space*3)/2;
       b.draw(left,y,'left');y+=b.h+space;write(t1,left,y,strong,'left');y+=t1.h+space;write(t2,left,y,text,'left');y+=t2.h+space;write(t3,left,y,text,'left');
       qr(W-q-u*6,u*7,q,model==='clean'?acc:null);return;
     }
 
+    // Round sticker: everything stays inside the circle (3 mm safe margin).
+    if(sizeId==='round'){
+      var rb=brand(u*52,u*12,text,model!=='clean');rb.draw((W-u*52)/2,u*12);
+      qr((W-u*44)/2,u*28,u*44,acc);
+      var rs=fit(scan,u*58,u*5.4,2,800);write(rs,W/2,u*76,model==='color'?acc:text);
+      if(!opts.print){g.globalCompositeOperation='destination-in';g.beginPath();g.arc(W/2,H/2,W/2,0,7);g.fill();g.globalCompositeOperation='source-over'}
+      return;
+    }
     var blocks=[],topEdge=u*8,bottomEdge=H-u*8,qrW=square?u*47:u*49;
     function qrBlock(w){return{h:w,draw:function(y){qr((W-w)/2,y,w,model==='color'?acc:acc)}}}
     if(model==='card'){
@@ -102,7 +113,7 @@ window.LoyaltyPoster=(function(){
       if(!square)blocks.push(textBlock(title,u*6.4,1,800,DARK));
       blocks.push(qrBlock(square?u*44:u*41));blocks.push(textBlock(square?scan:scan+'. '+note+'.',u*(square?3.8:3.6),1,600,DARK));
     }else{
-      if(model==='clean'){g.fillStyle=d.color;g.fillRect(0,0,W,u*(square?3:5));g.fillRect(0,H-u*(square?3:5),W,u*(square?3:5));g.fillStyle=acc;g.fillRect(0,u*(square?3:5),W,u*.8);g.fillRect(0,H-u*(square?3.8:5.8),W,u*.8)}
+      if(model==='clean'){g.fillStyle=d.color;g.fillRect(-bl,-bl,W+2*bl,u*(square?3:5)+bl);g.fillRect(-bl,H-u*(square?3:5),W+2*bl,u*(square?3:5)+bl);g.fillStyle=acc;g.fillRect(-bl,u*(square?3:5),W+2*bl,u*.8);g.fillRect(-bl,H-u*(square?3.8:5.8),W+2*bl,u*.8)}
       var bb=brand(u*(square?50:60),u*(square?11:19),text,model==='color');
       blocks.push({h:bb.h,draw:function(y){bb.draw((W-u*(square?50:60))/2,y)}});
       blocks.push(textBlock(title,u*(square?6.4:9.8),square?1:2,800,strong));
@@ -126,11 +137,65 @@ window.LoyaltyPoster=(function(){
     var lib=await library(),doc=null;
     ids.forEach(function(id){
       var s=size(id),format=[s[3],s[4]],way=s[3]>s[4]?'landscape':'portrait',c=document.createElement('canvas');
-      draw(c,d,model,id,s[5]/25.4);
+      draw(c,d,model,id,s[5]/25.4,{print:true});
       if(doc)doc.addPage(format,way);else doc=new lib.jsPDF({unit:'mm',format:format,orientation:way,compress:true});
       doc.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,s[3],s[4]);c.width=c.height=0;
     });
     doc.save(filename);
   }
-  return{MODELS:MODELS,SIZES:SIZES,prepare:prepare,draw:draw,pdf:pdf};
+  // ---- Print-ready PDF for a printer: CMYK, 3 mm bleed, crop marks, trim and bleed boxes. ----
+  function pdfLib(){
+    if(window.PDFLib)return Promise.resolve(window.PDFLib);
+    return new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=function(){ok(window.PDFLib)};s.onerror=function(){s.remove();no(new Error('connexion interrompue'))};document.head.appendChild(s)});
+  }
+  // Screen colours to CMYK (black generation: neutral greys and black text print with black ink only).
+  function toCmyk(px){
+    var out=new Uint8Array(px.length);
+    for(var i=0;i<px.length;i+=4){
+      var r=px[i]/255,gr=px[i+1]/255,b=px[i+2]/255,k=1-Math.max(r,gr,b);
+      if(k>=.999){out[i+3]=255;continue}
+      out[i]=Math.round((1-r-k)/(1-k)*255);out[i+1]=Math.round((1-gr-k)/(1-k)*255);out[i+2]=Math.round((1-b-k)/(1-k)*255);out[i+3]=Math.round(k*255);
+    }
+    return out;
+  }
+  var BLEED=3,MARKS=10;
+  async function printPdf(d,model,ids,filename){
+    var L=await pdfLib(),doc=await L.PDFDocument.create(),font=await doc.embedFont(L.StandardFonts.Helvetica),MM=72/25.4,REG=L.cmyk(1,1,1,1);
+    doc.setTitle('Affiche fidélité · '+(d.business||''));doc.setCreator('SB Marketing');doc.setProducer('SB Marketing');
+    for(var n=0;n<ids.length;n++){
+      var id=ids[n],s=size(id),c=document.createElement('canvas');
+      draw(c,d,model,id,s[5]/25.4,{bleed:BLEED,print:true});
+      var w=c.width,h=c.height,cmyk=toCmyk(c.getContext('2d').getImageData(0,0,w,h).data);c.width=c.height=0;
+      var ref=doc.context.register(doc.context.flateStream(cmyk,{Type:'XObject',Subtype:'Image',Width:w,Height:h,ColorSpace:'DeviceCMYK',BitsPerComponent:8}));cmyk=null;
+      var tw=s[3]*MM,th=s[4]*MM,b=BLEED*MM,m=MARKS*MM,page=doc.addPage([tw+2*b+2*m,th+2*b+2*m]),pw=page.getWidth(),ph=page.getHeight();
+      var im=page.node.newXObject('Poster',ref);
+      page.pushOperators(L.pushGraphicsState(),L.concatTransformationMatrix(tw+2*b,0,0,th+2*b,m,m),L.drawObject(im),L.popGraphicsState());
+      page.setBleedBox(m,m,tw+2*b,th+2*b);page.setTrimBox(m+b,m+b,tw,th);page.setArtBox(m+b,m+b,tw,th);
+      // Crop marks at the trim corners, outside the bleed.
+      var x0=m+b,y0=m+b,x1=x0+tw,y1=y0+th,gap=b+2,line={thickness:.25,color:REG};
+      [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].forEach(function(p){
+        var left=p[0]===x0,bottom=p[1]===y0;
+        page.drawLine(Object.assign({start:{x:left?p[0]-gap:p[0]+gap,y:p[1]},end:{x:left?2:pw-2,y:p[1]}},line));
+        page.drawLine(Object.assign({start:{x:p[0],y:bottom?p[1]-gap:p[1]+gap},end:{x:p[0],y:bottom?2:ph-2}},line));
+      });
+      var slug=(d.business||'')+'  ·  '+s[1]+' ('+s[3]+' x '+s[4]+' mm)  ·  CMYK  ·  fonds perdus '+BLEED+' mm  ·  SB Marketing',fs=Math.min(6,(pw-x0-4)*6/font.widthOfTextAtSize(slug,6));
+      page.drawText(slug,{x:x0,y:Math.max(3,m-b-12),size:fs,font:font,color:L.cmyk(0,0,0,1)});
+      // Round sticker: the cutting line, as the "CutContour" spot colour used by sticker printers.
+      if(id==='round'){
+        var fn=doc.context.register(doc.context.obj({FunctionType:2,Domain:[0,1],C0:[0,0,0,0],C1:[0,1,0,0],N:1}));
+        var cs=doc.context.register(doc.context.obj([L.PDFName.of('Separation'),L.PDFName.of('CutContour'),L.PDFName.of('DeviceCMYK'),fn]));
+        var res=page.node.normalizedEntries().Resources,dict=res.lookup(L.PDFName.of('ColorSpace'));
+        if(!dict){dict=doc.context.obj({});res.set(L.PDFName.of('ColorSpace'),dict)}
+        dict.set(L.PDFName.of('CutContour'),cs);
+        var cx=x0+tw/2,cy=y0+th/2,r=tw/2,k=.5523*r,O=L.PDFOperator,N=L.PDFOperatorNames;
+        page.pushOperators(L.pushGraphicsState(),O.of(N.StrokingColorspace,[L.PDFName.of('CutContour')]),O.of(N.StrokingColorN,[L.PDFNumber.of(1)]),L.setLineWidth(.5),
+          L.moveTo(cx+r,cy),L.appendBezierCurve(cx+r,cy+k,cx+k,cy+r,cx,cy+r),L.appendBezierCurve(cx-k,cy+r,cx-r,cy+k,cx-r,cy),
+          L.appendBezierCurve(cx-r,cy-k,cx-k,cy-r,cx,cy-r),L.appendBezierCurve(cx+k,cy-r,cx+r,cy-k,cx+r,cy),L.closePath(),L.stroke(),L.popGraphicsState());
+      }
+      await new Promise(function(ok){setTimeout(ok,0)}); // lets the page breathe between large formats
+    }
+    var bytes=await doc.save({useObjectStreams:false}),a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  }
+  return{MODELS:MODELS,SIZES:SIZES,prepare:prepare,draw:draw,pdf:pdf,printPdf:printPdf,BLEED:BLEED};
 })();

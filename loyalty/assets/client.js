@@ -77,6 +77,10 @@
     if(s==='suspended')return['suspended','Suspendue','Votre carte est suspendue','Vérifiez votre offre, puis demandez sa remise en ligne.'];
     return null;
   }
+  // Card templates: [id, name, colour, design]. SB Marketing can add more from the super admin.
+  var TEMPLATES=[['signature','Signature SB','',{}],['clair','Clair','#FBF7EE',{accent_color:'#111827'}],['vif','Couleur vive','#1D4ED8',{background:'gradient',gradient_to:'#0F172A',accent_color:'#F1CA4B'}],['minimal','Minimal','#FFFFFF',{accent_color:'#111827',corner:'soft',empty_style:'solid',stamp_shape:'rounded'}],['nuit','Nuit dorée','#0B0B0B',{accent_color:'#D4AF37',font:'elegant',background:'lines'}],['nature','Nature','#0F3D2E',{accent_color:'#A3E635',font:'rounded',background:'dots'}],['douceur','Douceur','#FCE7F3',{accent_color:'#DB2777',font:'rounded',stamp_shape:'rounded',empty_style:'soft'}]];
+  var TPL_KEYS=['font','corner','background','gradient_to','accent_color','text_color','stamp_shape','empty_style'],shopTemplates=null;
+  function tplDesignOf(d){var o={};TPL_KEYS.forEach(function(k){if(d[k]!=null)o[k]=d[k]});return o}
   var SWATCHES=['#0F3D2E','#7A3E1D','#B91C1C','#EA580C','#CA8A04','#15803D','#0F766E','#1D4ED8','#7C3AED','#DB2777'];
   var STAMP_ICONS=[['star','Étoile'],['check','Coche'],['heart','Cœur'],['coffee','Café'],['utensils','Couverts'],['scissors','Ciseaux'],['bag','Sac'],['flower','Fleur'],['paw','Patte'],['smile','Sourire']];
   var REWARD_ICONS=[['gift','Cadeau'],['star','Étoile'],['heart','Cœur'],['coffee','Café'],['trophy','Trophée'],['crown','Couronne']];
@@ -88,25 +92,28 @@
     var action=live?'Enregistrer les modifications':waiting?'Enregistrer':p.status==='suspended'?'Enregistrer et demander la remise en ligne':'Enregistrer et activer la carte';
     function step(n,title,sub){return'<div class="cx-step"><span>'+n+'</span><div><h3>'+title+'</h3><p>'+sub+'</p></div></div>'}
     function icons(name,list,current){return'<div class="cx-icons" role="radiogroup" aria-label="'+(name==='stamp_icon'?'Icône du tampon':'Icône de la récompense')+'">'+list.map(function(x){return'<label title="'+x[1]+'"><input type="radio" name="'+name+'" value="'+x[0]+'"'+(x[0]===current?' checked':'')+'><span><svg viewBox="0 0 24 24" aria-hidden="true">'+window.LoyaltyCard.ICONS[x[0]]+'</svg><i class="sbx-sr">'+x[1]+'</i></span></label>'}).join('')+'</div>'}
+    var tplId=d.template||(p.primary_color||Object.keys(tplDesignOf(d)).length?'':'signature'),tpl=tplDesignOf(d);
+    function tplTile(t){var html=window.LoyaltyCard.html({business_name:state.profile.business_name,name:p.name||'Ma carte',reward_description:v.reward_description||'Votre récompense',points_required:8,primary_color:t[2],logo:state.profile.logo_url,design:Object.assign({stamp_icon:d.stamp_icon},t[3])},3,true);return'<button type="button" class="cx-tpl" data-tpl="'+esc(t[0])+'" aria-pressed="false"><span class="cx-tpl-card" aria-hidden="true">'+html+'</span><b>'+esc(t[1])+'</b>'+(t[4]?'<small>'+esc(t[4])+'</small>':'')+'</button>'}
     var form='<form class="panel offer-form cx-form" data-offer-form novalidate>'+
-      '<section class="cx-section">'+step(1,'Tampons','Combien de visites avant la récompense ?')+
+      '<section class="cx-section">'+step(1,'Modèle','Choisissez un style, puis ajustez la couleur et le logo plus bas.')+'<div class="cx-tpls" data-tpls>'+TEMPLATES.map(tplTile).join('')+'</div></section>'+
+      '<section class="cx-section">'+step(2,'Tampons','Combien de visites avant la récompense ?')+
         '<div class="cx-stamps"><button type="button" class="cx-round" data-stamp="-1" aria-label="Un tampon de moins">−</button><output data-stamp-count>'+points+'</output><button type="button" class="cx-round" data-stamp="1" aria-label="Un tampon de plus">+</button><input type="range" name="points_required" min="3" max="20" step="1" value="'+points+'" aria-label="Nombre de tampons"></div>'+
         '<div class="cx-presets">'+[5,8,10,12,15].map(function(x){return'<button type="button" data-points="'+x+'">'+x+'</button>'}).join('')+'</div>'+
         '<label class="lp-field"><span>Icône du tampon</span></label>'+icons('stamp_icon',STAMP_ICONS,d.stamp_icon||'star')+'</section>'+
-      '<section class="cx-section">'+step(2,'Récompense','Ce que vos clients gagnent : café offert, −20 %, pâtisserie… tout est possible.')+
+      '<section class="cx-section">'+step(3,'Récompense','Ce que vos clients gagnent : café offert, −20 %, pâtisserie… tout est possible.')+
         '<div class="offer-ideas cx-ideas" role="group" aria-label="Idées de récompenses">'+OFFERS.map(function(o,i){return'<button type="button" data-offer="'+i+'"><strong>'+o[3]+'</strong><small>après '+o[0]+' visites</small></button>'}).join('')+'<button type="button" class="cx-own" data-own><strong>✍️ Ma propre offre</strong><small>Écrivez ce que vous voulez</small></button></div>'+
         '<div class="form-grid"><label class="lp-field"><span>Type de récompense</span><select name="reward_type">'+[['free_product','Produit offert'],['percentage_discount','Réduction en pourcentage'],['fixed_discount','Réduction en euros'],['custom','Sur mesure']].map(function(o){return'<option value="'+o[0]+'"'+(o[0]===type?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
         '<label class="lp-field" data-value-field><span data-value-label>Montant</span><input name="reward_value" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(value)+'"></label>'+
         '<label class="lp-field wide"><span>Texte de la récompense</span><input name="reward_description" required minlength="2" maxlength="300" placeholder="Ex. 1 menu du midi offert, 1 brushing offert, −15 % sur la carte…" value="'+esc(v.reward_description||offerText(points,type,value))+'"></label></div>'+
         '<label class="lp-field"><span>Icône de la récompense</span></label>'+icons('reward_icon',REWARD_ICONS,d.reward_icon||'gift')+
         '<div class="cx-tiers"><p class="cx-sub"><b>Petites récompenses en chemin</b> <em>optionnel</em><br>Ex. un café offert à 5 visites, puis la grande récompense à la fin de la carte. 3 au maximum.</p><div data-tiers>'+(v.extra_rewards||[]).map(tierRow).join('')+'</div><button type="button" class="small-btn" data-tier-add>+ Ajouter une petite récompense</button></div></section>'+
-      '<section class="cx-section">'+step(3,'Image de marque','Votre logo et vos couleurs : la carte devient celle de votre commerce.')+
+      '<section class="cx-section">'+step(4,'Image de marque','Votre logo et vos couleurs : la carte devient celle de votre commerce.')+
         '<div class="cx-logo"><div class="cx-logo-box" data-logo-box>'+(logo?'<img src="'+esc(logo)+'" alt="Votre logo">':icon('image'))+'</div><div><b>Logo</b><p>PNG, JPG ou WebP · 3 Mo maximum · fond transparent conseillé</p><div class="cx-logo-actions"><label class="lp-secondary cx-upload">'+(logo?'Changer le logo':'Ajouter votre logo')+'<input type="file" accept="image/png,image/jpeg,image/webp" data-logo-file hidden></label><button type="button" class="small-btn" data-logo-remove'+(logo?'':' hidden')+'>Retirer</button></div></div></div>'+
         '<input type="hidden" name="primary_color" value="'+esc(color)+'"><label class="lp-field"><span>Couleur de la carte</span></label><div class="cx-swatches" role="group" aria-label="Couleur de la carte"><button type="button" class="cx-swatch is-default" data-color="" title="Style SB Marketing (par défaut)"><span class="sbx-sr">Style SB Marketing</span></button>'+SWATCHES.map(function(c){return'<button type="button" class="cx-swatch" data-color="'+c+'" style="--c:'+c+'" title="'+c+'"><span class="sbx-sr">'+c+'</span></button>'}).join('')+'<label class="cx-swatch cx-custom" title="Autre couleur"><input type="color" data-color-pick value="'+esc(color||'#111827')+'"><span class="sbx-sr">Autre couleur</span></label></div></section>'+
-      '<section class="cx-section">'+step(4,'Nom et conditions','Ce qui s’affiche en haut et en bas de la carte.')+
+      '<section class="cx-section">'+step(5,'Nom et conditions','Ce qui s’affiche en haut et en bas de la carte.')+
         '<div class="form-grid"><label class="lp-field wide"><span>Nom de la carte</span><input name="program_name" required minlength="2" maxlength="120" value="'+esc(p.name||'Ma carte de fidélité')+'"></label>'+
         '<label class="lp-field wide"><span>Conditions</span><textarea name="terms" rows="2" maxlength="500">'+esc(v.id?v.terms||'':'Valable sur le prochain achat. Non cumulable.')+'</textarea></label></div></section>'+
-      '<section class="cx-section">'+step(5,'Parrainage','Vos clients font venir leurs amis.')+
+      '<section class="cx-section">'+step(6,'Parrainage','Vos clients font venir leurs amis.')+
         '<label class="cx-switch"><input type="checkbox" name="referral_enabled"'+(p.referral_enabled===false?'':' checked')+'><span aria-hidden="true"></span><b>Activer le parrainage</b></label><p class="cx-sub">Chaque client reçoit un lien à partager. Quand un ami s’inscrit et fait sa <b>première vraie visite</b>, les deux gagnent 1 tampon.</p></section>'+
       '<div class="cx-save"><p>'+(live?icon('check')+'Les changements s’appliquent tout de suite chez vos clients.':'Votre carte est enregistrée à chaque clic sur le bouton.')+'</p><button class="lp-primary green offer-submit" type="submit">'+action+'</button></div><p class="lp-message" role="alert" data-form-message></p></form>';
     content.innerHTML=head('','Carte de fidélité','Personnalisez votre carte quand vous voulez, même depuis votre téléphone.')+
@@ -116,9 +123,10 @@
     var f=content.querySelector('[data-offer-form]'),preview=content.querySelector('[data-preview]'),msg=f.querySelector('[data-form-message]');
     f.dataset.logo=logo;
     function draw(){
-      var o=Object.fromEntries(new FormData(f)),n=Number(o.points_required),design=Object.assign({},d,{stamp_icon:o.stamp_icon,reward_icon:o.reward_icon});
+      var o=Object.fromEntries(new FormData(f)),n=Number(o.points_required),base=Object.assign({},d);TPL_KEYS.forEach(function(k){delete base[k]});var design=Object.assign(base,tpl,{stamp_icon:o.stamp_icon,reward_icon:o.reward_icon});
       f.querySelector('[data-stamp-count]').textContent=n;
       f.querySelectorAll('[data-points]').forEach(function(b){b.classList.toggle('selected',Number(b.dataset.points)===n)});
+      f.querySelectorAll('[data-tpl]').forEach(function(b){var on=b.dataset.tpl===tplId;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
       f.querySelectorAll('[data-color]').forEach(function(b){b.classList.toggle('selected',b.dataset.color.toLowerCase()===String(o.primary_color).toLowerCase())});
       f.querySelector('.cx-custom').classList.toggle('selected',!!o.primary_color&&SWATCHES.indexOf(o.primary_color.toUpperCase())<0);
       preview.innerHTML=window.LoyaltyCard.html({business_name:state.profile.business_name,name:o.program_name,reward_description:o.reward_description,terms:o.terms,points_required:n,primary_color:o.primary_color,logo:f.dataset.logo,placeholder:true,design:design,extra_rewards:tiersOf(f)},Math.min(3,n-1),true)+'<div class="phone-visits"><b>Dernières visites</b>'+['Aujourd’hui','Mardi','Samedi'].slice(0,Math.min(3,n-1)).map(function(x){return'<span>'+x+'<em>+1 visite</em></span>'}).join('')+'</div>';
@@ -139,6 +147,11 @@
     f.querySelectorAll('[data-color]').forEach(function(b){b.onclick=function(){f.elements.primary_color.value=b.dataset.color;dirty=true;draw()}});
     f.querySelectorAll('[data-offer]').forEach(function(b){b.onclick=function(){var x=OFFERS[b.dataset.offer];f.elements.points_required.value=x[0];f.elements.reward_type.value=x[1];f.elements.reward_value.value=x[2];text.value=x[3];last=auto();dirty=true;draw()}});
     f.querySelector('[data-own]').onclick=function(){f.elements.reward_type.value='custom';text.value='';last=auto();dirty=true;draw();text.focus()};
+    function allTemplates(){return TEMPLATES.concat((shopTemplates||[]).map(function(x){return['c-'+x.id,x.name,x.primary_color||'',x.design||{},x.establishment_id?'Créé pour vous':'Nouveau']}))}
+    function bindTpl(){f.querySelectorAll('[data-tpl]').forEach(function(b){b.onclick=function(){var t=allTemplates().find(function(x){return x[0]===b.dataset.tpl});if(!t)return;tplId=t[0];tpl=tplDesignOf(t[3]);f.elements.primary_color.value=t[2]||'';if(t[3].stamp_icon){var r=f.querySelector('[name=stamp_icon][value="'+t[3].stamp_icon+'"]');if(r)r.checked=true}if(t[3].reward_icon){var q=f.querySelector('[name=reward_icon][value="'+t[3].reward_icon+'"]');if(q)q.checked=true}dirty=true;draw()}})}
+    bindTpl();
+    // Templates made by SB Marketing for every shop or for this one.
+    (shopTemplates?Promise.resolve():db.from('loyalty_card_templates').select('*').order('created_at').then(function(r){shopTemplates=r.error?[]:r.data||[]})).then(function(){if(!f.isConnected||!shopTemplates.length)return;f.querySelector('[data-tpls]').insertAdjacentHTML('beforeend',allTemplates().slice(TEMPLATES.length).map(tplTile).join(''));bindTpl();draw()});
     var tierBox=f.querySelector('[data-tiers]'),tierAdd=f.querySelector('[data-tier-add]');
     function tierState(){var rows=tierBox.querySelectorAll('.cx-tier');tierAdd.hidden=rows.length>=3;rows.forEach(function(r){r.querySelector('[data-tier-at]').max=Number(f.elements.points_required.value)-1})}
     tierAdd.onclick=function(){var used=tiersOf(f).map(function(x){return x.at}),n=Number(f.elements.points_required.value),at=Math.max(1,Math.floor(n/2));while(used.indexOf(at)>-1&&at>1)at--;tierBox.insertAdjacentHTML('beforeend',tierRow({at:at}));tierState();tierBox.lastElementChild.querySelector('[data-tier-desc]').focus();dirty=true;draw()};
@@ -159,6 +172,7 @@
       }catch(x){msg.textContent='Le logo n’a pas pu être envoyé. Réessayez. ('+x.message+')'}
       box.classList.remove('is-loading');
     };
+    f.tplDesign=function(){return Object.assign({},tpl,tplId?{template:tplId}:{})};
     f.onsubmit=function(ev){ev.preventDefault();sendOffer(f,live,action)};
   }
   async function sendOffer(f,live,action){
@@ -170,7 +184,7 @@
     if(String(o.reward_description||'').trim().length<2){msg.textContent='Écrivez la récompense affichée sur la carte.';f.elements.reward_description.focus();return}
     buttonBusy(b,true,'Enregistrement…');
     try{
-      var r=await db.rpc('merchant_save_loyalty_card',{p_name:o.program_name,p_points_required:Number(o.points_required),p_reward_type:o.reward_type,p_reward_value:valued?Number(o.reward_value||0):0,p_reward_description:o.reward_description,p_terms:o.terms,p_primary_color:o.primary_color||null,p_logo_url:f.dataset.logo||null,p_design:{stamp_icon:o.stamp_icon,reward_icon:o.reward_icon},p_extra_rewards:tiersOf(f),p_referral_enabled:!!f.elements.referral_enabled.checked});if(r.error)throw r.error;
+      var r=await db.rpc('merchant_save_loyalty_card',{p_name:o.program_name,p_points_required:Number(o.points_required),p_reward_type:o.reward_type,p_reward_value:valued?Number(o.reward_value||0):0,p_reward_description:o.reward_description,p_terms:o.terms,p_primary_color:o.primary_color||null,p_logo_url:f.dataset.logo||null,p_design:Object.assign({},f.tplDesign(),{stamp_icon:o.stamp_icon,reward_icon:o.reward_icon}),p_extra_rewards:tiersOf(f),p_referral_enabled:!!f.elements.referral_enabled.checked});if(r.error)throw r.error;
       // A card not yet online still needs SB Marketing to put it live.
       if(!live&&!(state.designRequest&&state.designRequest.status!=='ready'&&(state.program||{}).status!=='suspended')){
         var saved=await db.from('loyalty_card_design_requests').upsert({establishment_id:state.session.user.id},{onConflict:'establishment_id'}).select().single();if(saved.error)throw saved.error;
@@ -193,9 +207,9 @@
   function qr(){
     posterData=posterKey();
     if(!state.program||state.program.status!=='active'){lockedPosters();return}
-    var P=window.LoyaltyPoster,v=state.version||{},url=location.origin+'/loyalty/card/?token='+encodeURIComponent(state.program.public_token);
+    var P=window.LoyaltyPoster,v=state.version||{},url=state.program.link_slug?location.origin+'/carte/'+state.program.link_slug:location.origin+'/loyalty/card/?token='+encodeURIComponent(state.program.public_token),shortUrl=url.replace(/^https?:\/\/(www\.)?/,'');
     function choice(name,o,extra){return'<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(poster[name]===o[0]?' checked':'')+'><span class="poster-option">'+(extra||'')+'<strong>'+o[1]+'</strong><small>'+o[2]+'</small></span></label>'}
-    content.innerHTML=head('','QR code & affiches','Choisissez un modèle et un format, puis imprimez. Le QR code est déjà dessus.')+'<div class="poster-layout"><form class="panel" data-poster><fieldset><legend>Modèle</legend><div class="poster-models">'+P.MODELS.map(function(m){return choice('model',m,'<canvas data-thumb="'+m[0]+'"></canvas>')}).join('')+'</div></fieldset><fieldset><legend>Format</legend><div class="poster-sizes">'+P.SIZES.map(function(x){return choice('size',x)}).join('')+'</div></fieldset><label class="lp-field"><span>Titre de l’affiche</span><input name="title" maxlength="60" value="'+esc(poster.title)+'"></label><div class="poster-actions"><button class="lp-primary green" type="submit">Télécharger le PDF</button><button class="small-btn" type="button" data-all>Télécharger tous les formats (1 PDF)</button><button class="small-btn" type="button" data-copy>Copier le lien de la carte</button></div><p class="lp-message" role="alert" data-form-message></p></form><div class="poster-view"><canvas data-poster-view role="img" aria-label="Aperçu de l’affiche"></canvas></div></div>';
+    content.innerHTML=head('','QR code & affiches','Choisissez un modèle et un format, puis imprimez. Le QR code est déjà dessus.')+'<section class="panel qr-link"><span class="qr-link-icon">'+icon('qr')+'</span><div><small>Lien de votre carte</small><strong>'+esc(shortUrl)+'</strong><p>C’est l’adresse de votre QR code. Partagez-la aussi sur Instagram, WhatsApp ou votre site.</p></div><div class="qr-link-actions"><button class="small-btn" type="button" data-copy-top>Copier</button><a class="small-btn" href="'+esc(url)+'" target="_blank" rel="noopener">Ouvrir</a></div></section><div class="poster-layout"><form class="panel" data-poster><fieldset><legend>Modèle</legend><div class="poster-models">'+P.MODELS.map(function(m){return choice('model',m,'<canvas data-thumb="'+m[0]+'"></canvas>')}).join('')+'</div></fieldset><fieldset><legend>Format</legend><div class="poster-sizes">'+P.SIZES.map(function(x){return choice('size',x)}).join('')+'</div></fieldset><label class="lp-field"><span>Titre de l’affiche</span><input name="title" maxlength="60" value="'+esc(poster.title)+'"></label><div class="poster-actions"><button class="lp-primary green" type="submit">Télécharger le PDF</button><button class="lp-secondary" type="button" data-print>PDF pour imprimeur (CMYK)</button><p class="poster-print-note">Pour une imprimerie ou des stickers : couleurs CMJN, 3 mm de fonds perdus, traits de coupe. Le rond 8 cm inclut la ligne de découpe « CutContour ».</p><button class="small-btn" type="button" data-all>Télécharger tous les formats (1 PDF)</button><button class="small-btn" type="button" data-copy>Copier le lien de la carte</button></div><p class="lp-message" role="alert" data-form-message></p></form><div class="poster-view"><canvas data-poster-view role="img" aria-label="Aperçu de l’affiche"></canvas></div></div>';
     var f=content.querySelector('[data-poster]'),view=content.querySelector('[data-poster-view]'),message=f.querySelector('[data-form-message]'),ready=null;
     function draw(thumbs){
       if(!ready||!view.isConnected)return;ready.title=poster.title.trim();
@@ -212,6 +226,12 @@
     f.onsubmit=function(ev){ev.preventDefault();download(f.querySelector('[type=submit]'),[poster.size],'affiche-fidelite-'+poster.model+'-'+poster.size)};
     f.querySelector('[data-all]').onclick=function(){download(this,P.SIZES.map(function(x){return x[0]}),'affiches-fidelite-'+poster.model)};
     f.querySelector('[data-copy]').onclick=function(){var b=this;navigator.clipboard.writeText(url).then(function(){b.textContent='Lien copié ✓'},function(){message.textContent='Copie impossible. Lien : '+url})};
+    content.querySelector('[data-copy-top]').onclick=function(){var b=this;navigator.clipboard.writeText(url).then(function(){b.textContent='Copié ✓';toast('Lien copié')},function(){toast('Lien : '+url)})};
+    f.querySelector('[data-print]').onclick=async function(){
+      if(!ready)return;var b=this,label=b.textContent;b.disabled=true;b.textContent='Préparation (CMYK)…';message.textContent='';await new Promise(function(ok){setTimeout(ok,50)});
+      try{await P.printPdf(ready,poster.model,[poster.size],'imprimeur-fidelite-'+poster.model+'-'+poster.size+'-cmyk.pdf');toast('PDF imprimeur téléchargé')}catch(x){message.textContent='Le PDF imprimeur n’a pas pu être créé. Réessayez. ('+x.message+')'}
+      b.disabled=false;b.textContent=label;
+    };
   }
   function featurePayload(extra){
     var p=state.program||{},a=state.automation||{},base={p_max_scans_per_day:Number(p.max_scans_per_day||3),p_rapid_scan_window_seconds:Number(p.rapid_scan_window_seconds||90),p_location_required:!!p.location_required,p_geofence_radius:Number(p.geofence_radius||100),p_google_review_enabled:!!a.google_review_enabled,p_google_review_url:state.profile.google_review_url||'',p_review_after_visits:Number(a.review_after_visits||3)};

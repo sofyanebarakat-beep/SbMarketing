@@ -74,8 +74,14 @@
           '</section>' +
         '</form>' +
         '<aside class="push-side">' +
-          '<div class="push-phone" aria-label="Aperçu sur le téléphone"><div class="push-screen"><div class="push-clock"><b data-clock></b><span data-day></span></div>' +
-            '<div class="push-notif"><span class="push-app">' + esc(initials(shop)) + '</span><div><div class="push-notif-top"><b>' + esc(shop) + '</b><small>maintenant</small></div><strong data-prev-title>Votre titre</strong><p data-prev-body>Votre message apparaîtra ici.</p></div></div></div></div>' +
+          '<p class="push-phone-label">Aperçu sur le téléphone du client</p>' +
+          '<div class="push-phone" aria-label="Aperçu sur le téléphone"><span class="push-btn push-btn-a"></span><span class="push-btn push-btn-b"></span><span class="push-btn push-btn-c"></span><div class="push-screen">' +
+            '<div class="push-status"><b data-clock-small></b><span class="push-island"></span><span class="push-icons"><i class="push-sig"><i></i><i></i><i></i><i></i></i><i class="push-wifi"></i><i class="push-bat"><i></i></i></span></div>' +
+            '<div class="push-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>' +
+            '<div class="push-clock"><span data-day></span><b data-clock></b></div>' +
+            '<div class="push-notif"><span class="push-app">' + esc(initials(shop)) + '</span><div><div class="push-notif-top"><b>' + esc(shop) + '</b><small>maintenant</small></div><strong data-prev-title>Votre titre</strong><p data-prev-body>Votre message apparaîtra ici.</p></div></div>' +
+            '<div class="push-dock" aria-hidden="true"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9 2h6l-1 6h3l-7 14 1-9H8z"/></svg></span><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></div>' +
+            '<i class="push-home"></i></div></div>' +
           '<section class="panel push-summary"><h2>Résumé</h2>' +
             '<div class="health-row"><span>Public</span><b data-sum-aud>—</b></div>' +
             '<div class="health-row"><span>Envoi</span><b data-sum-when>Maintenant</b></div>' +
@@ -150,7 +156,7 @@
       $('[data-sum-when]').textContent = later ? (d ? when(d) : 'À choisir') : 'Maintenant';
       $('[data-send-label]').textContent = later ? 'Programmer l’envoi' : 'Envoyer maintenant';
       var now = new Date();
-      $('[data-clock]').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      var hm = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); $('[data-clock]').textContent = hm; $('[data-clock-small]').textContent = hm;
       var day = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); $('[data-day]').textContent = day.charAt(0).toUpperCase() + day.slice(1);
     }
     function stats() {

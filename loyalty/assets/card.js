@@ -1,4 +1,4 @@
-// Public loyalty card, opened by the shop's QR code (/loyalty/card/?token=…).
+// Public loyalty card, opened by the shop's QR code (/loyalty/card/?token=… or the short link /carte/<shop>).
 // Scanning the code counts one visit a day. The address then becomes "&view=1", so reloading
 // the page or opening it from a bookmark shows the card without adding a visit.
 // The phone keeps a secret member token. On a new phone the card is restored with a code sent by e-mail.
@@ -420,6 +420,11 @@
     };
   }
 
+  // Short link sbmarketing.fr/carte/<shop>: the shop's name is turned into the card's token.
+  var shop=params.get('shop');
+  if(!token&&shop&&/^[a-z0-9-]{1,60}$/i.test(shop)){
+    try{var sr=await db.rpc('public_loyalty_resolve',{p_slug:shop.toLowerCase()}),sd=one(sr.data);if(sd&&sd.public_token){token=sd.public_token;key='sb_loyalty_member_'+token;history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+(refCode?'&ref='+encodeURIComponent(refCode):''))}}catch(x){}
+  }
   if(!token){error(t.incomplete);return}
   // The news is optional: if it cannot be read, the card works without it.
   var loaded=await Promise.all([db.rpc('get_public_loyalty_program',{p_public_token:token}),db.rpc('public_loyalty_news',{p_public_token:token}).then(function(x){return x},function(){return{}})]);

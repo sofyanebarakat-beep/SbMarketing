@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page introuvable | SB Marketing</title>
+  <link rel="icon" href="/images/sb-favicon.png">
+  <script>
+    // Short loyalty card links: /carte/<shop> opens the shop's card.
+    (function () {
+      var m = location.pathname.match(/^\/carte\/([a-z0-9-]{1,60})\/?$/i);
+      if (m) location.replace('/loyalty/card/?shop=' + m[1].toLowerCase() + location.search.replace(/^\?/, '&'));
+      else if (/^\/carte\/?$/i.test(location.pathname)) location.replace('/carte-fidelite-digitale/');
+    }());
+  </script>
+  <style>
+    *{box-sizing:border-box}
+    body{display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;background:radial-gradient(circle at 100% 0,rgba(241,202,75,.18),transparent 45%),#111827;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+    main{max-width:420px}
+    .brand{display:inline-block;margin-bottom:28px;color:#fff;font-size:20px;font-weight:800;text-decoration:none}.brand span{color:#F1CA4B}
+    h1{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}
+    p{margin:0 0 24px;color:#D1D5DB;line-height:1.5}
+    a.button{display:inline-block;padding:12px 20px;border-radius:12px;background:#F1CA4B;color:#111827;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/">SB <span>Marketing</span></a>
+    <h1>Page introuvable</h1>
+    <p>Cette page n’existe pas ou a été déplacée. Si vous avez scanné un QR code de carte de fidélité, demandez au commerce de vous montrer le bon code.</p>
+    <a class="button" href="/">Retour à l’accueil</a>
+  </main>
+</body>
+</html>
