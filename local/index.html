@@ -6,8 +6,8 @@
   <link rel="canonical" href="https://sblocaly.sbmarketing.fr/">
   <title>SB Localy — Les bonnes adresses près de chez vous | SB Marketing</title>
   <link rel="icon" href="https://www.sbmarketing.fr/images/sb-favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://www.sbmarketing.fr/loyalty/assets/dashboard.css?v=3"><link rel="stylesheet" href="styles.css?v=17">
-  <script defer src="data.js?v=15"></script><script defer src="shell.js?v=16"></script><script defer src="app.js?v=15"></script>
+  <link rel="stylesheet" href="https://www.sbmarketing.fr/loyalty/assets/dashboard.css?v=3"><link rel="stylesheet" href="styles.css?v=18">
+  <script defer src="data.js?v=15"></script><script defer src="localy.js?v=1"></script><script defer src="shell.js?v=17"></script><script defer src="app.js?v=16"></script>
 </head>
 <body class="sbx sbl">
   <a class="sbx-skip" href="#sbx-main">Aller au contenu</a>
@@ -18,7 +18,7 @@
     </div>
     <nav class="sbl-topnav" aria-label="Navigation principale"><a href="#categories">Catégories</a><a href="#businesses">Adresses</a><a href="#how">Comment ça marche</a></nav>
     <div class="sbx-topbar-end">
-      <button class="sbx-top-btn" type="button" data-open-listing><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Ajouter mon entreprise</span></button>
+      <a class="sbx-top-btn sbl-login" href="espace/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Espace pro</span></a><a class="sbx-top-btn" href="espace/#inscription" data-open-listing><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Ajouter mon entreprise</span></a>
     </div>
   </header>
 
@@ -66,8 +66,8 @@
         <section class="panel sbl-owner">
           <span class="badge active">Pour les professionnels</span>
           <h2>Votre entreprise mérite d’être trouvée.</h2>
-          <p>Créez votre fiche SB Localy, présentez vos services et transformez les recherches locales en nouveaux clients.</p>
-          <button class="lp-primary" type="button" data-open-listing>Référencer mon entreprise</button>
+          <p>Créez votre compte gratuit, remplissez votre fiche et envoyez-la : SB Marketing la vérifie et la met en ligne.</p>
+          <div class="sbl-owner-actions"><a class="lp-primary" href="espace/#inscription">Référencer mon entreprise</a><a class="lp-secondary" href="espace/">J’ai déjà un compte</a></div>
         </section>
       </div>
 
@@ -75,20 +75,5 @@
   </main>
   <footer class="sbl-site-footer" data-site-footer></footer>
 
-  <dialog id="listing-dialog" class="sbl-dialog" aria-labelledby="listing-dialog-title">
-    <header><h2 id="listing-dialog-title">Ajouter votre entreprise</h2><button class="sbx-icon-btn dialog-close" type="button" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
-    <form id="listing-form">
-      <p class="sbl-dialog-intro">Présentez-nous votre activité. L’équipe SB Marketing vous recontactera pour préparer votre fiche.</p>
-      <div class="form-grid">
-        <label class="lp-field wide"><span>Nom de l’entreprise</span><input name="business" required placeholder="Ex. Atelier Riviera"></label>
-        <label class="lp-field wide"><span>Secteur</span><select name="sector" required id="listing-sector"><option value="">Choisir un secteur</option></select></label>
-        <label class="lp-field"><span>Ville</span><input name="city" required placeholder="Nice"></label>
-        <label class="lp-field"><span>Téléphone</span><input name="phone" required type="tel" placeholder="06 00 00 00 00"></label>
-        <label class="lp-field wide"><span>E-mail</span><input name="email" required type="email" placeholder="bonjour@entreprise.fr"></label>
-      </div>
-      <div class="form-actions"><button class="lp-secondary dialog-close" type="button">Annuler</button><button class="lp-primary" type="submit">Envoyer ma demande</button></div>
-    </form>
-    <div class="sbl-success" hidden><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><strong>Demande prête</strong><p>Votre messagerie s’ouvre avec la demande pré-remplie. Envoyez-la et nous vous recontactons sous 48 h.</p><button class="lp-secondary dialog-close" type="button">Fermer</button></div>
-  </dialog>
 </body>
 </html>

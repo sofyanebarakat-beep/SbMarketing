@@ -422,3 +422,6 @@ verify_jwt = false
 # Public: e-mails a one-time code so a customer can restore their loyalty card on a new phone.
 [functions.loyalty-card-recovery]
 verify_jwt = false
+
+[functions.localy-auth]
+verify_jwt = false

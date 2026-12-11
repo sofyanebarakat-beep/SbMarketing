@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><meta name="robots" content="noindex,nofollow">
+  <title>Administration — SB Localy</title>
+  <link rel="icon" href="https://www.sbmarketing.fr/images/sb-favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://www.sbmarketing.fr/loyalty/assets/dashboard.css?v=3"><link rel="stylesheet" href="../styles.css?v=18"><link rel="stylesheet" href="../account.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../localy.js?v=1"></script><script defer src="../shell.js?v=17"></script><script defer src="admin.js?v=1"></script>
+</head>
+<body class="sbx sbl-app is-auth" data-base="../">
+  <a class="sbx-skip" href="#sbx-main">Aller au contenu</a>
+  <header class="sbx-topbar">
+    <div class="sbx-topbar-start">
+      <button class="sbx-icon-btn sbx-menu-btn" type="button" data-menu aria-label="Ouvrir le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <a class="sbx-logo" href="#overview" aria-label="Administration SB Localy"><img src="https://www.sbmarketing.fr/images/logo-climanova.svg" alt="SB Marketing" width="118" height="24"></a>
+      <span class="sbl-product">Localy · Admin</span>
+    </div>
+    <label class="sbx-search" data-signed-in><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sbx-sr">Rechercher une fiche</span><input type="search" placeholder="Rechercher une entreprise, un e-mail, une ville…" data-search autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+    <div class="sbx-topbar-end">
+      <a class="sbx-top-btn" href="../" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Voir l’annuaire</span></a>
+      <details class="sbx-menu sbx-profile" data-signed-in>
+        <summary aria-label="Mon compte"><span class="sbx-avatar">SB</span></summary>
+        <div class="sbx-menu-list">
+          <div class="sbx-menu-head"><span class="sbx-avatar">SB</span><div><strong>Super admin</strong><small data-user-email>—</small></div></div>
+          <a href="https://www.sbmarketing.fr/loyalty/admin/">Admin fidélité</a><button type="button" data-logout>Se déconnecter</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <aside class="sbx-sidebar" aria-label="Navigation de l’administration">
+    <nav class="sbx-nav">
+      <div class="sbx-nav-section"><p class="sbx-nav-label">Accueil</p>
+        <a href="#overview" data-route="overview"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Vue d’ensemble</span></a>
+      </div>
+      <div class="sbx-nav-section"><p class="sbx-nav-label">Fiches</p>
+        <a href="#list/pending" data-route="pending"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>À valider</span><b class="sbx-nav-count" data-count="pending" hidden></b></a>
+        <a href="#list/all" data-route="all"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9M12 3v6"/></svg><span>Toutes les fiches</span></a>
+        <a href="#list/approved" data-route="approved"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>En ligne</span></a>
+        <a href="#list/draft" data-route="draft"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/></svg><span>Brouillons</span></a>
+        <a href="#list/blocked" data-route="blocked"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg><span>Refusées &amp; suspendues</span></a>
+      </div>
+      <div class="sbx-nav-section sbx-nav-bottom">
+        <a href="../espace/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Espace professionnel</span></a>
+        <button type="button" data-logout><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Déconnexion</span></button>
+      </div>
+    </nav>
+  </aside>
+  <div class="sbx-backdrop" data-menu></div>
+
+  <main class="sbx-main" id="sbx-main" tabindex="-1">
+    <div class="sbx-page" data-content aria-busy="true"><div class="sbx-skeleton" aria-hidden="true"><span></span><div><i></i><i></i><i></i><i></i></div><b></b></div></div>
+  </main>
+</body>
+</html>

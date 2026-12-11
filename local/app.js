@@ -1,23 +1,25 @@
 // SB Localy — directory page. Shared pieces (icons, categories, dialog) lives in shell.js.
-(function directory() {
-  const businesses = window.SB_LOCAL_BUSINESSES || [];
+(async function directory() {
+  const businesses = await sblAllBusinesses();
+  sblRenderCats(businesses);
   const $ = s => document.querySelector(s);
   const grid = $("#business-grid"), resultLine = $("#result-line"), empty = $("#empty-state");
   const queryInput = $("#search-query"), citySelect = $("#search-city"), sectorFilter = $("#sector-filter");
   const params = new URLSearchParams(location.search);
   const state = { query: params.get("q") || "", city: params.get("ville") || "", sector: params.get("secteur") || "" };
 
-  const cities = [...new Set(businesses.map(b => b.city))].sort((a, b) => a.localeCompare(b, "fr"));
+  const cities = [...new Set(businesses.map(b => b.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
   citySelect.insertAdjacentHTML("beforeend", cities.map(c => `<option>${sblEsc(c)}</option>`).join(""));
   sectorFilter.insertAdjacentHTML("beforeend", SBL_CATEGORIES.map(c => `<option>${sblEsc(c)}</option>`).join(""));
 
   // KPI tiles, computed from the real data.
   const num = v => parseFloat(String(v).replace(",", "."));
-  const avg = businesses.length ? businesses.reduce((s, b) => s + num(b.rating), 0) / businesses.length : 0;
+  const rated = businesses.filter(b => b.rating);
+  const avg = rated.length ? rated.reduce((s, b) => s + num(b.rating), 0) / rated.length : 0;
   const reviews = businesses.reduce((s, b) => s + b.reviews, 0);
   const sectors = new Set(businesses.map(b => b.sector)).size;
   $("#stats").innerHTML = [
-    ["Adresses référencées", businesses.length, "Sélectionnées par SB Marketing"],
+    ["Adresses référencées", businesses.length, "Vérifiées par SB Marketing"],
     ["Secteurs d’activité", sectors, `${SBL_CATEGORIES.length} catégories disponibles`],
     ["Villes couvertes", cities.length, cities.join(" · ")],
     ["Note moyenne", avg.toFixed(1).replace(".", ",") + "/5", `${reviews.toLocaleString("fr-FR")} avis clients`]
@@ -36,7 +38,7 @@
     document.querySelectorAll(".sbl-cat").forEach(a => a.classList.toggle("active", a.dataset.sector === state.sector));
     const q = state.query.toLocaleLowerCase("fr");
     const list = businesses.map((b, i) => ({ ...b, i })).filter(b => {
-      const text = `${b.name} ${b.sector} ${b.city} ${b.area} ${b.tags.join(" ")}`.toLocaleLowerCase("fr");
+      const text = `${b.name} ${b.sector} ${b.city} ${b.area} ${(b.tags || []).join(" ")}`.toLocaleLowerCase("fr");
       return (!q || text.includes(q)) && (!state.city || b.city === state.city) && (!state.sector || b.sector === state.sector);
     });
     $("#listing-title").textContent = state.sector || "Toutes les adresses";
@@ -46,13 +48,13 @@
     chipBox.hidden = !chips.length;
     chipBox.innerHTML = chips.map(([key, label]) => `<button type="button" class="badge" data-clear="${key}">${sblEsc(label)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span class="sbx-sr">Retirer ce filtre</span></button>`).join("");
     grid.innerHTML = list.map(b => `
-      <a class="sbl-card" href="business.html?id=${b.i}">
-        <div class="sbl-card-img"><img src="${b.image}" alt="${sblEsc(b.name)}, ${sblEsc(b.sector.toLocaleLowerCase("fr"))}" loading="lazy"><span class="badge">${sblEsc(b.badge)}</span></div>
+      <a class="sbl-card" href="${sblEsc(b.href)}">
+        <div class="sbl-card-img">${b.image ? `<img src="${sblEsc(b.image)}" alt="${sblEsc(b.name)}, ${sblEsc(b.sector.toLocaleLowerCase("fr"))}" loading="lazy">` : `<span class="sbl-card-ph">${sblIcon(b.sector)}</span>`}<span class="badge">${sblEsc(b.badge)}</span></div>
         <div class="sbl-card-body">
-          <div class="sbl-card-top"><span class="sbl-sector">${sblIcon(b.sector)}${sblEsc(b.sector)}</span><span class="sbl-rating"><span aria-hidden="true">★</span> ${b.rating} <small>(${b.reviews})</small></span></div>
+          <div class="sbl-card-top"><span class="sbl-sector">${sblIcon(b.sector)}${sblEsc(b.sector)}</span>${b.rating ? `<span class="sbl-rating"><span aria-hidden="true">★</span> ${sblEsc(b.rating)} <small>(${b.reviews})</small></span>` : ""}</div>
           <h3>${sblEsc(b.name)}</h3>
-          <p>${sblEsc(b.area)}, ${sblEsc(b.city)}</p>
-          <div class="sbl-card-foot"><span class="badge ${/^Ouvert|Disponible/.test(b.hours) ? "active" : ""}">${sblEsc(b.hours)}</span></div>
+          <p>${[b.area, b.city].filter(Boolean).map(sblEsc).join(", ")}</p>
+          ${b.hours ? `<div class="sbl-card-foot"><span class="badge ${/^Ouvert|Disponible/.test(b.hours) ? "active" : ""}">${sblEsc(b.hours)}</span></div>` : ""}
         </div>
       </a>`).join("");
     empty.hidden = list.length !== 0;

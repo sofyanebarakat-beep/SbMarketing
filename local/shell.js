@@ -1,4 +1,4 @@
-// SB Localy — shared pieces (category icons, category cards, listing dialog), same patterns as /loyalty/dashboard/.
+// SB Localy — shared pieces (category icons, category cards, site footer), same patterns as /loyalty/dashboard/.
 const SBL_ICONS = {
   "Restaurants": '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
   "Beauté & bien-être": '<path d="M9.94 14.06 2 22M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z"/>',
@@ -14,8 +14,9 @@ const sblIcon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">$
 const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 
 (function shell() {
-  const businesses = window.SB_LOCAL_BUSINESSES || [];
-  const onHome = !!document.querySelector("#business-grid");
+  // Pages in a subfolder (espace/, admin/) set data-base="../" on <body>.
+  const base = document.body.dataset.base || "./";
+  const signup = base + "espace/#inscription";
 
   // Site footer, shared by the landing page and the business pages.
   const footer = document.querySelector("[data-site-footer]");
@@ -24,12 +25,12 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
     footer.innerHTML = `<div class="sbl-footer-inner">
       <div class="sbl-footer-grid">
         <div class="sbl-footer-brand">
-          <a class="sbl-footer-logo" href="./" aria-label="SB Localy — Accueil"><img src="https://www.sbmarketing.fr/images/logo-climanova.svg" alt="SB Marketing" width="118" height="24"><span class="sbl-product">Localy</span></a>
+          <a class="sbl-footer-logo" href="${base}" aria-label="SB Localy — Accueil"><img src="https://www.sbmarketing.fr/images/logo-climanova.svg" alt="SB Marketing" width="118" height="24"><span class="sbl-product">Localy</span></a>
           <p>Les bonnes adresses de la Côte d’Azur : restaurants, artisans, boutiques et services sélectionnés par SB Marketing.</p>
           <div class="sbl-footer-social">${social("https://www.instagram.com/sb.marketing06/", "Instagram", '<rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>')}${social("https://www.facebook.com/profile.php?id=61556671255980", "Facebook", '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>')}</div>
         </div>
-        <nav aria-label="Catégories"><h2>Catégories</h2><ul>${SBL_CATEGORIES.map(n => `<li><a href="./?secteur=${encodeURIComponent(n)}#businesses">${sblEsc(n)}</a></li>`).join("")}</ul></nav>
-        <nav aria-label="Explorer"><h2>Explorer</h2><ul><li><a href="./#businesses">Toutes les adresses</a></li><li><a href="./#categories">Catégories</a></li><li><a href="./#how">Comment ça marche</a></li><li><button type="button" data-open-listing>Ajouter mon entreprise</button></li></ul></nav>
+        <nav aria-label="Catégories"><h2>Catégories</h2><ul>${SBL_CATEGORIES.map(n => `<li><a href="${base}?secteur=${encodeURIComponent(n)}#businesses">${sblEsc(n)}</a></li>`).join("")}</ul></nav>
+        <nav aria-label="Explorer"><h2>Explorer</h2><ul><li><a href="${base}#businesses">Toutes les adresses</a></li><li><a href="${base}#categories">Catégories</a></li><li><a href="${base}#how">Comment ça marche</a></li><li><a href="${signup}">Ajouter mon entreprise</a></li><li><a href="${base}espace/">Espace professionnel</a></li></ul></nav>
         <div><h2>Contact</h2><ul><li><a href="mailto:contact@sbmarketing.fr">contact@sbmarketing.fr</a></li><li><a href="tel:+33745115391">07 45 11 53 91</a></li><li><span>Nice, Côte d’Azur</span></li></ul></div>
       </div>
       <div class="sbl-footer-bottom"><span>© ${new Date().getFullYear()} SB Localy · Une initiative <a href="https://www.sbmarketing.fr/">SB Marketing</a></span><span><a href="https://www.sbmarketing.fr/politique-de-confidentialite/">Confidentialité</a><a href="https://www.sbmarketing.fr/">sbmarketing.fr</a></span></div>
@@ -37,11 +38,14 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
   }
 
   // Category cards (landing page).
-  const cats = document.querySelector("#category-grid");
-  if (cats) cats.innerHTML = SBL_CATEGORIES.map(name => {
+  window.sblRenderCats = businesses => {
+    const cats = document.querySelector("#category-grid");
+    if (cats) cats.innerHTML = SBL_CATEGORIES.map(name => {
     const count = businesses.filter(b => b.sector === name).length;
     return `<a class="sbl-cat" href="./?secteur=${encodeURIComponent(name)}#businesses" data-sector="${sblEsc(name)}"><i>${sblIcon(name)}</i><span>${sblEsc(name)}</span><b>${count} adresse${count > 1 ? "s" : ""}</b></a>`;
-  }).join("");
+    }).join("");
+  };
+  window.sblRenderCats(window.SB_LOCAL_BUSINESSES || []);
 
   // "/" focuses the search, like the dashboard.
   document.addEventListener("keydown", ev => {
@@ -51,24 +55,6 @@ const sblEsc = value => String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "
     }
   });
 
-  // Listing dialog: opens the visitor's mail app with the request filled in.
-  const dialog = document.querySelector("#listing-dialog");
-  if (!dialog) return;
-  const form = dialog.querySelector("#listing-form");
-  const success = dialog.querySelector(".sbl-success");
-  const sector = dialog.querySelector("#listing-sector");
-  sector.insertAdjacentHTML("beforeend", SBL_CATEGORIES.map(n => `<option>${sblEsc(n)}</option>`).join(""));
-  document.querySelectorAll("[data-open-listing]").forEach(btn => btn.addEventListener("click", () => {
-    form.hidden = false; success.hidden = true; form.reset();
-    dialog.showModal();
-  }));
-  dialog.querySelectorAll(".dialog-close").forEach(btn => btn.addEventListener("click", () => dialog.close()));
-  dialog.addEventListener("click", ev => { if (ev.target === dialog) dialog.close(); });
-  form.addEventListener("submit", ev => {
-    ev.preventDefault();
-    const d = Object.fromEntries(new FormData(form));
-    const body = `Bonjour SB Marketing,\n\nJe souhaite référencer mon entreprise sur SB Localy.\n\nEntreprise : ${d.business}\nSecteur : ${d.sector}\nVille : ${d.city}\nTéléphone : ${d.phone}\nE-mail : ${d.email}\n`;
-    location.href = `mailto:contact@sbmarketing.fr?subject=${encodeURIComponent("Référencement SB Localy — " + d.business)}&body=${encodeURIComponent(body)}`;
-    form.hidden = true; success.hidden = false;
-  });
+  // "Ajouter mon entreprise": businesses create their account and their listing in the professional space.
+  document.querySelectorAll("button[data-open-listing]").forEach(el => el.addEventListener("click", () => { location.href = signup; }));
 })();

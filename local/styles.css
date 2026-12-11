@@ -189,3 +189,17 @@ html{scroll-padding-top:calc(var(--topbar-h) + var(--s4))}
   .sbl-footer-brand{grid-column:1/-1}
 }
 @media (max-width:340px){.sbl-footer-grid{grid-template-columns:1fr}}
+
+/* Business accounts: listings without photos, smaller galleries, owner actions */
+.sbl-card-ph{display:grid;place-items:center;width:100%;height:100%;color:var(--text-3)}
+.sbl-card-ph svg.i{width:36px;height:36px;stroke-width:1.4}
+.sbl-gallery[data-count="1"]{grid-template-columns:1fr;grid-template-rows:360px}
+.sbl-gallery[data-count="2"]{grid-template-columns:1fr 1fr;grid-template-rows:360px}
+.sbl-gallery[data-count="2"] img:first-child{grid-row:auto}
+.sbl-owner-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.sbx-top-btn.sbl-login{background:transparent;color:#E5E7EB;text-decoration:none}
+a.sbx-top-btn{text-decoration:none}
+@media (max-width:640px){
+  .sbl-gallery[data-count="1"],.sbl-gallery[data-count="2"]{grid-template-rows:220px}
+  .sbx-top-btn.sbl-login span{display:none}
+}

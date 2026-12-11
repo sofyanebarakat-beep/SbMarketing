@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Espace professionnel SB Localy : créez et gérez la fiche de votre entreprise.">
+  <title>Espace professionnel — SB Localy</title>
+  <link rel="icon" href="https://www.sbmarketing.fr/images/sb-favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://www.sbmarketing.fr/loyalty/assets/dashboard.css?v=3"><link rel="stylesheet" href="../styles.css?v=18"><link rel="stylesheet" href="../account.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../localy.js?v=1"></script><script defer src="../shell.js?v=17"></script><script defer src="espace.js?v=1"></script>
+</head>
+<body class="sbx sbl-app is-auth" data-base="../">
+  <a class="sbx-skip" href="#sbx-main">Aller au contenu</a>
+  <header class="sbx-topbar">
+    <div class="sbx-topbar-start">
+      <button class="sbx-icon-btn sbx-menu-btn" type="button" data-menu aria-label="Ouvrir le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <a class="sbx-logo" href="../" aria-label="SB Localy — Accueil"><img src="https://www.sbmarketing.fr/images/logo-climanova.svg" alt="SB Marketing" width="118" height="24"></a>
+      <span class="sbl-product">Localy</span>
+    </div>
+    <div></div>
+    <div class="sbx-topbar-end">
+      <a class="sbx-top-btn" href="../"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Voir l’annuaire</span></a>
+      <details class="sbx-menu sbx-profile" data-signed-in>
+        <summary aria-label="Mon compte"><span class="sbx-avatar" data-user-initials>SB</span></summary>
+        <div class="sbx-menu-list">
+          <div class="sbx-menu-head"><span class="sbx-avatar" data-user-initials>SB</span><div><strong data-user-business>Mon entreprise</strong><small data-user-email>—</small></div></div>
+          <a href="#account">Mon compte</a><a href="mailto:contact@sbmarketing.fr">Aide &amp; support</a><button type="button" data-logout>Se déconnecter</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <aside class="sbx-sidebar" aria-label="Navigation de l’espace professionnel">
+    <nav class="sbx-nav">
+      <div class="sbx-nav-section"><p class="sbx-nav-label">Mon entreprise</p>
+        <a href="#listing" data-route="listing"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9l2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9M12 3v6"/></svg><span>Ma fiche</span><b class="sbx-nav-count" data-status-dot hidden></b></a>
+        <a href="#account" data-route="account"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Mon compte</span></a>
+      </div>
+      <div class="sbx-nav-section sbx-nav-bottom">
+        <a href="../" data-public-link><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Voir l’annuaire</span></a>
+        <a href="mailto:contact@sbmarketing.fr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Aide &amp; support</span></a>
+        <button type="button" data-logout><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Déconnexion</span></button>
+      </div>
+    </nav>
+  </aside>
+  <div class="sbx-backdrop" data-menu></div>
+
+  <main class="sbx-main" id="sbx-main" tabindex="-1">
+    <div class="sbx-page" data-content aria-busy="true"><div class="sbx-skeleton" aria-hidden="true"><span></span><b></b></div></div>
+  </main>
+  <footer class="sbl-site-footer" data-site-footer data-auth-only></footer>
+</body>
+</html>
