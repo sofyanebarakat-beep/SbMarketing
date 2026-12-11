@@ -425,3 +425,7 @@ verify_jwt = false
 
 [functions.localy-auth]
 verify_jwt = false
+
+# Public: manifest (GET) and campaign sending (cron secret or signed-in shop, checked in the function).
+[functions.loyalty-push]
+verify_jwt = false

@@ -25,6 +25,11 @@
     approved:'Your visit has been counted. Thank you!',pending:'Your visit is recorded. It will be counted once the shop confirms it.',
     location_required:'Last step: confirm that you are at the shop to add today’s visit.',too_far:'You seem to be too far from the shop. Scan again when you are there.',location_imprecise:'Your position is not precise enough. Turn on precise location, move closer to the entrance, then try again.',confirm:'Confirm I am at the shop',locating:'Checking…',privacy:'Your position is only used for this check. It is not saved.',denied:'Location is blocked for this site. Allow it in your browser settings, then try again.',noposition:'Your position could not be found. Turn on location on your phone, then try again.',card_limit:'Too many cards were created from this phone today. Use “Find it” below, or ask the shop.',scan_limit:'You have reached today’s scan limit. Your visit is already counted: see you next time!',already_today:'Today’s visit is already on your card. See you soon!',membership_inactive:'Your card is not active. Please ask the shop.',view:'Here is your loyalty card.',
     newsTitle:'News from the shop',
+    inbox:function(s){return 'Messages from '+s},pushTitle:'Get the offers on your phone',pushText:function(s){return 'Turn on notifications to receive offers and news from '+s+'. You can turn them off at any time.'},
+    pushEnable:'Turn on notifications',pushEnabling:'Turning on…',pushOn:'Notifications are on',pushOnText:'You will receive this shop’s offers on this phone.',pushOff:'Turn off',
+    pushDenied:'Notifications are blocked for this site. Allow them in your browser or phone settings, then reload the card.',pushError:'Notifications could not be turned on. Please try again.',
+    iosTitle:'Offers on your iPhone',iosText:'To receive notifications on iPhone, add your card to the home screen first.',iosPrepare:'Add to home screen',
+    iosSteps:'Tap <b>Share</b> at the bottom of Safari, then <b>“Add to Home Screen”</b>. Open the card from the new icon and tap “Turn on notifications”.',
     unlocked:'Well done, you have unlocked your reward!',available:'Reward available',availableText:'Show this screen at the till to enjoy it.',reviewTitle:'Enjoyed your visit?',reviewText:'Your feedback helps this business and other customers.',reviewButton:'Leave a Google review',
     of:'of',visits:function(n){return n===1?'visit':'visits'},left:function(n){return n<=0?'Your next visit unlocks your reward!':'<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your reward'},
     keep:'Saved on this phone. Next time, just scan the shop’s QR code.',newPhone:'New phone? Tap “Find it” on the sign-up screen and we will email you a code.',
@@ -50,6 +55,11 @@
     approved:'Votre visite est comptée. Merci !',pending:'Votre visite est enregistrée. Elle sera comptée après validation par le commerce.',
     location_required:'Dernière étape : confirmez que vous êtes au commerce pour ajouter votre visite du jour.',too_far:'Vous semblez trop loin du commerce. Scannez à nouveau une fois sur place.',location_imprecise:'Votre position n’est pas assez précise. Activez la position exacte, rapprochez-vous de l’entrée, puis réessayez.',confirm:'Confirmer que je suis sur place',locating:'Vérification…',privacy:'Votre position sert uniquement à cette vérification. Elle n’est pas enregistrée.',denied:'La position est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, puis réessayez.',noposition:'Votre position est introuvable. Activez la localisation du téléphone, puis réessayez.',card_limit:'Trop de cartes ont été créées avec ce téléphone aujourd’hui. Utilisez « La retrouver » ci-dessous ou demandez au commerce.',scan_limit:'Vous avez atteint le nombre de scans du jour. Votre visite est déjà comptée : à bientôt !',already_today:'Votre visite du jour est déjà sur votre carte. À bientôt !',membership_inactive:'Votre carte n’est pas active. Demandez au commerce.',view:'Voici votre carte de fidélité.',
     newsTitle:'Les nouvelles du commerce',
+    inbox:function(s){return 'Messages de '+s},pushTitle:'Recevez les offres sur votre téléphone',pushText:function(s){return 'Activez les notifications pour recevoir les offres et nouveautés de '+s+'. Vous pouvez les couper à tout moment.'},
+    pushEnable:'Activer les notifications',pushEnabling:'Activation…',pushOn:'Notifications activées',pushOnText:'Vous recevrez les offres de ce commerce sur ce téléphone.',pushOff:'Désactiver',
+    pushDenied:'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur ou du téléphone, puis rechargez la carte.',pushError:'Les notifications n’ont pas pu être activées. Réessayez.',
+    iosTitle:'Les offres sur votre iPhone',iosText:'Pour recevoir les notifications sur iPhone, ajoutez d’abord votre carte à l’écran d’accueil.',iosPrepare:'Ajouter à l’écran d’accueil',
+    iosSteps:'Touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>. Ouvrez la carte depuis la nouvelle icône et touchez « Activer les notifications ».',
     unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible',availableText:'Présentez cet écran en caisse pour en profiter.',reviewTitle:'Votre visite vous a plu ?',reviewText:'Votre avis aide ce commerce et les prochains clients.',reviewButton:'Donner mon avis sur Google',
     of:'sur',visits:function(n){return n>1?'visites':'visite'},left:function(n){return n<=0?'Votre prochaine visite débloque votre récompense !':'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre récompense'},
     keep:'Enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code du commerce.',newPhone:'Nouveau téléphone ? Touchez « La retrouver » sur l’écran d’inscription : nous vous enverrons un code par e-mail.',
@@ -86,6 +96,8 @@
     try{v?localStorage.setItem(key,v):localStorage.removeItem(key)}catch(x){}
     if(/^[\w-]+$/.test(token))document.cookie=key+'='+(v||'')+';path=/loyalty/card;max-age='+(v?31536000:0)+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'');
   }
+  // Opened from the home-screen icon (iPhone): the card's member token comes with the address, then is removed from it.
+  (function(){var m=params.get('m');if(m&&/^[\w-]{8,200}$/.test(m)){setMember(m);params.delete('m');history.replaceState(null,'',location.pathname+'?'+params.toString())}})();
   function error(message){root.innerHTML='<div class="cp-panel cp-error">'+icon('alert')+'<p>'+message+'</p></div>'}
 
   // Shop news ("New menu this week"), shown on top of every card view.
@@ -186,14 +198,91 @@
       +(bonus>0?'<div class="cp-gift">'+icon('gift')+'<p>'+t.bonusGift(bonus)+'</p></div>':'')
       +(rewards>0?'<div class="cp-reward">'+icon('gift')+'<div><strong>'+t.available+(rewards>1?' ×'+rewards:'')+'</strong><p>'+e(m.reward_description||p.reward_description||'')+'</p><small>'+t.availableText+'</small></div></div>':'')
       +ring(points,required)
+      +'<div data-inbox></div><div data-push></div>'
       +(m.google_review_url?'<aside class="cp-review"><div aria-hidden="true">★★★★★</div><h3>'+t.reviewTitle+'</h3><p>'+t.reviewText+'</p><a class="cp-button is-light" href="'+e(m.google_review_url)+'" target="_blank" rel="noopener">'+icon('star')+t.reviewButton+'</a></aside>':'')
       +'<p class="cp-saved">'+icon('phone')+'<span>'+t.keep+'</span></p>'
       +'<details class="cp-data"><summary>'+icon('shield')+'<span>'+t.data+'</span></summary><p>'+t.dataText+'</p><div class="cp-data-actions"><button class="cp-button is-light" type="button" data-export>'+icon('download')+t.download+'</button><button class="cp-button is-danger-light" type="button" data-delete>'+icon('trash')+t.remove+'</button></div><p class="cp-message" role="status" data-data-message></p><p class="cp-note">'+t.newPhone+'</p></details>';
     root.innerHTML=shell(p,points,html,{fresh:fresh});
     requestAnimationFrame(function(){requestAnimationFrame(function(){var c=root.querySelector('.cp-ring-value');if(c)c.style.strokeDashoffset=c.dataset.offset})});
     if(visit.reward_unlocked)confetti();
-    bindConfirm(p,isNew);bindData(p,points);
+    bindConfirm(p,isNew);bindData(p,points);bindInbox(p);bindPush(p);
     if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
+  }
+
+  // Messages sent by the shop (also delivered as push notifications to phones that turned them on).
+  async function bindInbox(p){
+    var slot=root.querySelector('[data-inbox]');if(!slot)return;
+    try{
+      var r=await db.rpc('public_loyalty_inbox',{p_public_token:token,p_member_token:getMember()}),list=r.data||[];
+      if(r.error||!list.length||!slot.isConnected)return;
+      var fmt=new Intl.DateTimeFormat(english?'en-GB':'fr-FR',{day:'numeric',month:'long'});
+      slot.innerHTML='<section class="cp-inbox"><h3>'+icon('megaphone')+'<span>'+e(t.inbox(p.business_name||''))+'</span></h3>'+list.map(function(x){return '<article><strong>'+e(x.title)+'</strong><p>'+e(x.body)+'</p><small>'+fmt.format(new Date(x.sent_at))+'</small></article>'}).join('')+'</section>';
+    }catch(x){}
+  }
+
+  // Web push: Android, computers and iPhones (iOS 16.4+, once the card is on the home screen).
+  var VAPID='BINKrC5BYuL0naWiM7JI9W7it7h7YSnzM-Xh5wMnjGfSknYzdwDPij-eimNSkYEZVsNpJuX0DclhHA-trB1ElQ4';
+  ICON.bell='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+  function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function isIos(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+  function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+  function vapidKey(){var b=VAPID.replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b+'='.repeat((4-b.length%4)%4)),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+  // The home-screen icon opens this card with its own token (Safari and the icon do not share storage on iPhone).
+  function addManifest(){
+    var m=getMember(),href=cfg.url+'/functions/v1/loyalty-push?manifest=1&token='+encodeURIComponent(token)+(m?'&m='+encodeURIComponent(m):''),l=document.querySelector('link[rel=manifest]');
+    if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l);
+      var meta=document.createElement('meta');meta.name='apple-mobile-web-app-capable';meta.content='yes';document.head.appendChild(meta);
+      var ic=document.createElement('link');ic.rel='apple-touch-icon';ic.href='/images/sb-favicon.png';document.head.appendChild(ic)}
+    l.href=href;
+  }
+  function pushBox(kind,p,extra){
+    var shop=p.business_name||'';
+    if(kind==='on')return '<aside class="cp-push is-on">'+icon('check')+'<div><strong>'+t.pushOn+'</strong><p>'+t.pushOnText+'</p></div><button class="cp-link" type="button" data-push-off>'+t.pushOff+'</button></aside>';
+    if(kind==='denied')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+t.pushDenied+'</p></div></aside>';
+    if(kind==='ios')return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.iosTitle+'</strong><p>'+t.iosText+'</p><div data-ios-steps hidden><p class="cp-push-steps">'+t.iosSteps+'</p></div><button class="cp-button is-light" type="button" data-ios>'+icon('phone')+t.iosPrepare+'</button></div></aside>';
+    return '<aside class="cp-push">'+icon('bell')+'<div><strong>'+t.pushTitle+'</strong><p>'+e(t.pushText(shop))+'</p><button class="cp-button" type="button" data-push-on>'+icon('bell')+t.pushEnable+'</button><p class="cp-message" role="alert" data-push-msg>'+(extra||'')+'</p></div></aside>';
+  }
+  async function saveSub(sub){
+    var j=sub.toJSON(),r=await db.rpc('public_loyalty_push_subscribe',{p_public_token:token,p_member_token:getMember(),p_endpoint:j.endpoint,p_p256dh:j.keys&&j.keys.p256dh,p_auth:j.keys&&j.keys.auth,p_user_agent:navigator.userAgent.slice(0,300)});
+    if(r.error||(r.data&&r.data.error))throw r.error||new Error(r.data.error);
+  }
+  async function bindPush(p){
+    var slot=root.querySelector('[data-push]');if(!slot||!getMember())return;
+    addManifest();
+    if(isIos()&&!standalone()){
+      slot.innerHTML=pushBox('ios',p);
+      slot.querySelector('[data-ios]').onclick=function(){
+        // The address now carries the card, so the icon added from Safari opens it.
+        history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1&m='+encodeURIComponent(getMember()));
+        slot.querySelector('[data-ios-steps]').hidden=false;this.hidden=true;
+      };
+      return;
+    }
+    if(!pushSupported())return;
+    var reg;
+    try{reg=await navigator.serviceWorker.register('/loyalty/card/sw.js',{scope:'/loyalty/card/'})}catch(x){return}
+    var sub=await reg.pushManager.getSubscription().catch(function(){return null});
+    if(!slot.isConnected)return;
+    if(sub&&Notification.permission==='granted'){saveSub(sub).catch(function(){});show('on');return}
+    show(Notification.permission==='denied'?'denied':'off');
+    function show(kind,extra){
+      slot.innerHTML=pushBox(kind,p,extra);
+      var on=slot.querySelector('[data-push-on]'),off=slot.querySelector('[data-push-off]');
+      if(on)on.onclick=async function(){
+        on.disabled=true;on.lastChild.textContent=t.pushEnabling;
+        try{
+          var perm=await Notification.requestPermission();
+          if(perm!=='granted')return show(perm==='denied'?'denied':'off');
+          var s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
+          await saveSub(s);show('on');
+        }catch(x){show('off',t.pushError)}
+      };
+      if(off)off.onclick=async function(){
+        off.disabled=true;
+        try{var s=await reg.pushManager.getSubscription();if(s){await db.rpc('public_loyalty_push_unsubscribe',{p_public_token:token,p_member_token:getMember(),p_endpoint:s.endpoint});await s.unsubscribe()}}catch(x){}
+        show('off');
+      };
+    }
   }
 
   // GDPR self-service: everything is authorised by the secret token kept on this phone.

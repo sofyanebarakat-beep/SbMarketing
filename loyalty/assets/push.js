@@ -1,0 +1,191 @@
+// Shop dashboard — "Notifications push" (#push).
+// The shop writes a short offer, picks a group of card holders and sends it now or later.
+// Every customer of the group sees it on their card; those who turned notifications on also get it on their phone.
+// Rendered by client.js, which passes its Supabase client, state and helpers.
+(function () {
+  'use strict';
+  var AUDIENCES = [
+    ['all', 'Tous les clients', 'Toutes les personnes qui ont votre carte.'],
+    ['top10', 'Meilleurs clients (top 10 %)', 'Ceux qui viennent le plus souvent.'],
+    ['near_reward', 'Proches d’une récompense', 'À 2 tampons ou moins de leur cadeau.'],
+    ['inactive30', 'Clients inactifs (30 jours)', 'Pas venus depuis plus d’un mois.'],
+    ['new30', 'Nouveaux clients (30 jours)', 'Inscrits ce dernier mois.']
+  ];
+  var IDEAS = [
+    ['Offre du jour', 'Offre du jour ☀️', 'Aujourd’hui seulement : -10 % sur votre commande. Présentez votre carte en caisse.'],
+    ['Double tampon', 'Double tampon ce week-end', 'Samedi et dimanche, chaque visite compte double sur votre carte. À très vite !'],
+    ['Nouveauté', 'Nouveau chez nous ✨', 'Venez découvrir notre nouveauté de la semaine, on vous attend !'],
+    ['On vous attend', 'Vous nous manquez !', 'Cela fait un moment… Passez nous voir cette semaine, une surprise vous attend.']
+  ];
+  var STATUS = { scheduled: ['Programmé', 'pending'], sending: ['En cours', 'in_progress'], sent: ['Envoyé', 'approved'], failed: ['Échec', 'rejected'], cancelled: ['Annulé', ''] };
+  var ERRORS = {
+    daily_limit: 'Limite atteinte : 3 messages par jour au maximum, pour ne pas lasser vos clients.',
+    empty_audience: 'Aucun client dans ce groupe pour le moment. Choisissez un autre public.',
+    program_not_active: 'Votre carte doit être en ligne pour envoyer des notifications.',
+    invalid_title: 'Le titre doit faire entre 2 et 60 caractères.',
+    invalid_body: 'Le message doit faire entre 2 et 200 caractères.',
+    invalid_date: 'Choisissez une date dans les 60 prochains jours.'
+  };
+
+  function render(ctx) {
+    var box = ctx.box, db = ctx.db, state = ctx.state, esc = ctx.esc, icon = ctx.icon;
+    var shop = (state.profile && state.profile.business_name) || 'Votre commerce';
+    var active = state.program && state.program.status === 'active';
+    var data = null;
+
+    function svg(p) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
+    var I = {
+      bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+      users: svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'),
+      send: svg('<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>'),
+      info: svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'),
+      lock: svg('<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+      phone: svg('<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>')
+    };
+    function when(v) { return v ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(v)) : '—'; }
+    function aud(k) { return (data && data.audiences && data.audiences[k]) || { recipients: 0, push: 0 }; }
+    function label(k) { var a = AUDIENCES.find(function (x) { return x[0] === k; }); return a ? a[1] : k; }
+    function initials(v) { return String(v).split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'SB'; }
+    function localInput(d) { var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+
+    box.innerHTML = ctx.head('', 'Notifications push', 'Envoyez une offre ou une nouvelle directement sur le téléphone de vos clients.') +
+      (active ? '' : '<div class="sbx-banner warning">' + I.lock + '<div><strong>Disponible quand votre carte est en ligne</strong><p>Terminez la configuration de votre carte de fidélité pour écrire à vos clients.</p></div><a class="lp-secondary" href="#card" style="margin-left:auto">Ma carte</a></div>') +
+      '<section class="stats-grid push-stats" data-push-stats><div class="stat-card"><small>Clients avec la carte</small><strong>—</strong><span>Chargement…</span></div><div class="stat-card"><small>Notifications activées</small><strong>—</strong><span></span></div><div class="stat-card"><small>Messages envoyés</small><strong>—</strong><span></span></div><div class="stat-card"><small>Aujourd’hui</small><strong>—</strong><span></span></div></section>' +
+      '<div class="push-layout">' +
+        '<form class="push-form" data-push-form novalidate>' +
+          '<section class="panel"><h2 class="push-step"><i>1</i>Message</h2>' +
+            '<div class="push-ideas" aria-label="Idées de message">' + IDEAS.map(function (x, i) { return '<button type="button" class="push-idea" data-idea="' + i + '">' + esc(x[0]) + '</button>'; }).join('') + '</div>' +
+            '<label class="lp-field"><span>Titre <em><b data-count="title">0</b>/60</em></span><input name="title" maxlength="60" placeholder="Ex. Menu du midi à 14,99 €" required></label>' +
+            '<label class="lp-field" style="margin-top:12px"><span>Message <em><b data-count="body">0</b>/200</em></span><textarea name="body" maxlength="200" rows="4" placeholder="Ex. Aujourd’hui seulement : café + déjeuner à 14,99 €. Présentez votre carte en caisse." required></textarea></label>' +
+          '</section>' +
+          '<section class="panel"><h2 class="push-step"><i>2</i>Public</h2>' +
+            '<label class="lp-field"><span>Qui reçoit ce message ?</span><select name="audience">' + AUDIENCES.map(function (a) { return '<option value="' + a[0] + '">' + esc(a[1]) + '</option>'; }).join('') + '</select></label>' +
+            '<p class="push-hint" data-aud-hint></p>' +
+            '<div class="push-estimate" data-estimate>' + I.users + '<div><strong>Estimation des destinataires</strong><p>Chargement…</p></div></div>' +
+          '</section>' +
+          '<section class="panel"><h2 class="push-step"><i>3</i>Envoi</h2>' +
+            '<div class="push-when">' +
+              '<label class="push-choice"><input type="radio" name="when" value="now" checked><span><b>Envoyer maintenant</b><small>Le message part immédiatement.</small></span></label>' +
+              '<label class="push-choice"><input type="radio" name="when" value="later"><span><b>Programmer</b><small>Choisissez la date et l’heure d’envoi.</small></span></label>' +
+            '</div>' +
+            '<label class="lp-field push-date" data-date hidden><span>Date et heure</span><input type="datetime-local" name="send_at"></label>' +
+            '<p class="push-note">' + I.info + '<span>Le délai de réception peut varier selon le réseau et les réglages du téléphone. Les clients sans notifications voient le message en ouvrant leur carte.</span></p>' +
+            '<div class="push-actions"><p class="lp-message" data-msg role="alert"></p><button class="lp-primary push-send" type="submit" ' + (active ? '' : 'disabled') + '>' + I.send + '<span data-send-label>Envoyer maintenant</span></button></div>' +
+          '</section>' +
+        '</form>' +
+        '<aside class="push-side">' +
+          '<div class="push-phone" aria-label="Aperçu sur le téléphone"><div class="push-screen"><div class="push-clock"><b data-clock></b><span data-day></span></div>' +
+            '<div class="push-notif"><span class="push-app">' + esc(initials(shop)) + '</span><div><div class="push-notif-top"><b>' + esc(shop) + '</b><small>maintenant</small></div><strong data-prev-title>Votre titre</strong><p data-prev-body>Votre message apparaîtra ici.</p></div></div></div></div>' +
+          '<section class="panel push-summary"><h2>Résumé</h2>' +
+            '<div class="health-row"><span>Public</span><b data-sum-aud>—</b></div>' +
+            '<div class="health-row"><span>Envoi</span><b data-sum-when>Maintenant</b></div>' +
+            '<div class="health-row"><span>Commerce</span><b>' + esc(shop) + '</b></div>' +
+            '<div class="health-row"><span>Aujourd’hui</span><b data-sum-limit>—</b></div></section>' +
+        '</aside>' +
+      '</div>' +
+      '<section class="panel" style="padding:0;overflow:hidden"><div class="panel-head" style="padding:16px 16px 0"><div><h2>Historique</h2><p>Vos 30 derniers messages.</p></div></div><div data-history><div class="empty-state"><p>Chargement…</p></div></div></section>' +
+      '<section class="panel push-how"><div class="panel-head"><div><h2>Comment vos clients activent les notifications</h2><p>Expliquez-le en caisse : c’est gratuit et se désactive à tout moment.</p></div></div>' +
+        '<ol class="push-how-steps"><li><i>1</i><div><strong>Ils ouvrent leur carte</strong><small>En scannant votre QR code, comme d’habitude.</small></div></li>' +
+        '<li><i>2</i><div><strong>Ils touchent « Activer les notifications »</strong><small>Sur Android et ordinateur, c’est immédiat.</small></div></li>' +
+        '<li><i>3</i><div><strong>Sur iPhone</strong><small>Partager → « Sur l’écran d’accueil », puis ouvrir la carte depuis l’icône et activer.</small></div></li></ol></section>';
+
+    var f = box.querySelector('[data-push-form]');
+    function $(s) { return box.querySelector(s); }
+    function sendAt() {
+      if (f.when.value !== 'later') return null;
+      var v = f.send_at.value; return v ? new Date(v) : undefined;
+    }
+    function preview() {
+      var t = f.title.value.trim(), b = f.body.value.trim();
+      $('[data-count="title"]').textContent = f.title.value.length;
+      $('[data-count="body"]').textContent = f.body.value.length;
+      $('[data-prev-title]').textContent = t || 'Votre titre';
+      $('[data-prev-body]').textContent = b || 'Votre message apparaîtra ici.';
+      var a = aud(f.audience.value), k = f.audience.value;
+      $('[data-aud-hint]').textContent = (AUDIENCES.find(function (x) { return x[0] === k; }) || [])[2] || '';
+      $('[data-estimate]').classList.toggle('is-empty', data && !a.recipients);
+      $('[data-estimate] p').innerHTML = data ? (a.recipients ? '<b>' + a.recipients + ' client' + (a.recipients > 1 ? 's' : '') + '</b> recevr' + (a.recipients > 1 ? 'ont' : 'a') + ' ce message sur leur carte, dont <b>' + a.push + '</b> en notification sur leur téléphone.' : 'Aucun client dans ce groupe pour le moment.') : 'Chargement…';
+      $('[data-sum-aud]').textContent = label(k) + (data ? ' (' + a.recipients + ')' : '');
+      var later = f.when.value === 'later', d = sendAt();
+      $('[data-date]').hidden = !later;
+      $('[data-sum-when]').textContent = later ? (d ? when(d) : 'À choisir') : 'Maintenant';
+      $('[data-send-label]').textContent = later ? 'Programmer l’envoi' : 'Envoyer maintenant';
+      var now = new Date();
+      $('[data-clock]').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      var day = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); $('[data-day]').textContent = day.charAt(0).toUpperCase() + day.slice(1);
+    }
+    function stats() {
+      var all = aud('all'), sent = (data.campaigns || []).filter(function (c) { return c.status === 'sent'; });
+      var reached = sent.reduce(function (s, c) { return s + (c.recipients || 0); }, 0);
+      $('[data-push-stats]').innerHTML =
+        '<div class="stat-card"><small>Clients avec la carte</small><strong>' + all.recipients + '</strong><span>Peuvent lire vos messages</span></div>' +
+        '<div class="stat-card"><small>Notifications activées</small><strong>' + data.subscribers + '</strong><span>' + (all.recipients ? Math.round(data.subscribers / all.recipients * 100) : 0) + ' % de vos clients</span></div>' +
+        '<div class="stat-card"><small>Messages envoyés</small><strong>' + sent.length + '</strong><span>' + reached + ' client' + (reached > 1 ? 's' : '') + ' touché' + (reached > 1 ? 's' : '') + '</span></div>' +
+        '<div class="stat-card"><small>Aujourd’hui</small><strong>' + data.sent_today + ' / 3</strong><span>Messages sur 24 h</span></div>';
+      $('[data-sum-limit]').textContent = data.sent_today + ' / 3 messages';
+      AUDIENCES.forEach(function (a) { var o = f.audience.querySelector('option[value="' + a[0] + '"]'); if (o) o.textContent = a[1] + ' — ' + aud(a[0]).recipients; });
+    }
+    function history() {
+      var list = data.campaigns || [], h = $('[data-history]');
+      if (!list.length) { h.innerHTML = '<div class="empty-state"><span class="empty-icon">' + I.bell + '</span><strong>Aucun message envoyé</strong><p>Votre premier message apparaîtra ici avec ses statistiques.</p></div>'; return; }
+      h.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Message</th><th>Public</th><th>Date</th><th>Statut</th><th class="num">Portée</th><th></th></tr></thead><tbody>' +
+        list.map(function (c) {
+          var st = STATUS[c.status] || [c.status, ''];
+          return '<tr><td style="max-width:360px"><strong>' + esc(c.title) + '</strong><small style="white-space:normal">' + esc(c.body) + '</small></td><td>' + esc(label(c.audience)) + '</td><td>' + when(c.sent_at || c.send_at) + '</td>' +
+            '<td><span class="badge ' + st[1] + '">' + st[0] + '</span></td>' +
+            '<td class="num">' + (c.status === 'sent' ? c.recipients + ' carte' + (c.recipients > 1 ? 's' : '') + '<small>' + c.delivered + ' notification' + (c.delivered > 1 ? 's' : '') + '</small>' : '—') + '</td>' +
+            '<td>' + (c.status === 'scheduled' ? '<button class="small-btn danger" type="button" data-cancel="' + esc(c.id) + '">Annuler</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      h.querySelectorAll('[data-cancel]').forEach(function (b) {
+        b.onclick = async function () {
+          if (!confirm('Annuler ce message programmé ?')) return;
+          b.disabled = true;
+          var r = await db.rpc('merchant_push_cancel', { p_id: b.dataset.cancel });
+          if (r.error || (r.data && r.data.error)) { b.disabled = false; ctx.toast('Ce message ne peut plus être annulé'); return; }
+          ctx.toast('Message annulé'); load();
+        };
+      });
+    }
+    async function load() {
+      var r = await db.rpc('merchant_push_overview');
+      if (!box.contains(f)) return;
+      if (r.error) { $('[data-history]').innerHTML = '<div class="notice error" style="margin:16px">Impossible de charger les notifications : ' + esc(r.error.message) + '</div>'; return; }
+      data = r.data; stats(); history(); preview();
+    }
+
+    box.querySelectorAll('[data-idea]').forEach(function (b) {
+      b.onclick = function () { var x = IDEAS[Number(b.dataset.idea)]; f.title.value = x[1]; f.body.value = x[2]; ctx.setDirty(true); preview(); f.title.focus(); };
+    });
+    f.addEventListener('input', function () { ctx.setDirty(true); preview(); });
+    f.addEventListener('change', function () {
+      if (f.when.value === 'later' && !f.send_at.value) { var d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0); f.send_at.value = localInput(d); }
+      f.send_at.min = localInput(new Date(Date.now() + 5 * 60e3));
+      preview();
+    });
+    f.onsubmit = async function (ev) {
+      ev.preventDefault();
+      var m = $('[data-msg]'), b = f.querySelector('.push-send'), title = f.title.value.trim(), body = f.body.value.trim(), d = sendAt(), a = aud(f.audience.value);
+      m.textContent = '';
+      if (title.length < 2) { m.textContent = ERRORS.invalid_title; f.title.focus(); return; }
+      if (body.length < 2) { m.textContent = ERRORS.invalid_body; f.body.focus(); return; }
+      if (d === undefined || (d && d < new Date(Date.now() + 60e3))) { m.textContent = 'Choisissez une date et une heure à venir.'; f.send_at.focus(); return; }
+      if (data && !a.recipients) { m.textContent = ERRORS.empty_audience; return; }
+      if (!confirm((d ? 'Programmer ce message pour le ' + when(d) : 'Envoyer ce message maintenant') + ' à ' + a.recipients + ' client' + (a.recipients > 1 ? 's' : '') + ' ?')) return;
+      b.disabled = true; b.classList.add('is-loading'); $('[data-send-label]').textContent = d ? 'Programmation…' : 'Envoi…';
+      try {
+        var r = await db.rpc('merchant_push_create', { p_title: title, p_body: body, p_audience: f.audience.value, p_send_at: d ? d.toISOString() : null });
+        if (r.error) throw r.error;
+        if (r.data && r.data.error) { m.textContent = ERRORS[r.data.error] || r.data.error; return; }
+        if (!d) { try { await db.functions.invoke('loyalty-push', { body: { action: 'process' } }); } catch (x) { /* the cron job sends it within a minute */ } }
+        ctx.setDirty(false);
+        f.reset(); ctx.toast(d ? 'Message programmé pour le ' + when(d) : 'Message envoyé à ' + a.recipients + ' client' + (a.recipients > 1 ? 's' : ''));
+        await load();
+      } catch (x) { m.textContent = 'Envoi impossible : ' + esc(x.message || x); }
+      finally { b.disabled = !active; b.classList.remove('is-loading'); preview(); }
+    };
+    preview();
+    load();
+  }
+
+  window.LoyaltyPush = { render: render };
+})();
