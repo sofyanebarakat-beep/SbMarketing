@@ -159,3 +159,13 @@
 .card-editor .lp-field{align-content:start}
 .card-editor .editor-check input,.card-editor .icon-picker input{width:1.05rem;min-height:0;padding:0;border:0;box-shadow:none}
 .card-editor .icon-picker input{width:100%;height:100%}
+
+/* Stamup Butterfly Bloom brand tokens & typography */
+:root{--ink:#171717;--ink-2:#2A2A2A;--green:#F1CA4B;--lime:#FFF8DF;--paper:#F8F7F2;--line:#E7E4DA;--muted:#5C5B55;--white:#FFFFFF}
+body{background:#F8F7F2;color:#171717}
+h1,h2,h3,.view-head h1,.panel-head h2,.stat-card strong{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,sans-serif}
+.app-sidebar{background:#FFFFFF;border-right-color:#E7E4DA}
+.app-nav a.active,.app-nav a[aria-current="page"]{background:#FFF8DF;color:#171717}
+.lp-primary,.lp-primary.green{background:#171717;color:#FFFFFF}
+.lp-primary:hover,.lp-primary.green:hover{background:#2A2A2A}
+.top-pill{background:#FFF8DF;color:#171717}

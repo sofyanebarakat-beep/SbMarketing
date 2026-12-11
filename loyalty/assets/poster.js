@@ -4,7 +4,7 @@ window.LoyaltyPoster=(function(){
   'use strict';
   var MODELS=[['color','Signature','Fond marine, touches jaunes'],['clean','Épuré','Fond clair, très lisible'],['card','Carte','Votre carte en vedette']];
   var SIZES=[['a4','A4','Vitrine, mur',210,297,300],['a3','A3','Grande vitrine',297,420,200],['a5','A5','Comptoir, caisse',148,210,300],['a6','A6','Table, présentoir',105,148,300],['square','10 × 10 cm','Autocollant',100,100,300],['mini','8,5 × 5,5 cm','Carte à distribuer',85,55,400],['round','Rond 8 cm','Sticker vitrine, comptoir',80,80,300,'round'],['sticker5','5 × 5 cm','Petit sticker',50,50,400],['tent','Chevalet de table','A6 plié en deux',105,297,300,'tent'],['dl','Flyer DL','Flyer, boîte aux lettres',99,210,300],['floor','Sticker sol Ø 40 cm','File d’attente, entrée',400,400,150,'round']];
-  var DARK='#111827',GOLD='#F1CA4B',CREAM='#FBF7EE',FONT='Inter,Arial,sans-serif';
+  var DARK='#171717',GOLD='#F1CA4B',CREAM='#F8F7F2',FONT='"Plus Jakarta Sans",Inter,Arial,sans-serif';
   function lum(h){return[1,3,5].map(function(i){var c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}).reduce(function(a,c,i){return a+c*[.2126,.7152,.0722][i]},0)}
   function contrast(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
   function size(id){return SIZES.find(function(x){return x[0]===id})||SIZES[0]}

@@ -19,7 +19,7 @@ WWW, HOME = "https://www.sbmarketing.fr", "https://stamup.sbmarketing.fr"
 
 # Directories copied as they are.
 DIRS = ["loyalty", "carte-fidelite-digitale", "en/digital-loyalty-card", "es/tarjeta-fidelizacion-digital",
-        "it/carta-fedelta-digitale", "de/digitale-kundenkarte", "css", "fonts"]
+        "it/carta-fedelta-digitale", "de/digitale-kundenkarte", "css", "fonts", "images/stamup-brand"]
 # French pages that also get a short path on Stamup.
 SHORT = {"/carte-fidelite-digitale/": "/", "/carte-fidelite-digitale/tarifs/": "/tarifs/",
          "/carte-fidelite-digitale/inscription/": "/inscription/"}

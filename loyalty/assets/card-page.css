@@ -1,19 +1,22 @@
-/* Public loyalty card page (/loyalty/card/). Loaded after app.css. */
+/* Public loyalty card page (/loyalty/card/). Loaded after app.css.
+   Stamup Butterfly Bloom palette: #F8F7F2 warm white, #FFFFFF white, #F1CA4B yellow, #171717 black, #C79D18 gold, #FFF8DF soft yellow. */
 .public-card-page{
-  --cp-navy:#041021;--cp-navy-2:#0b1a33;--cp-gold:#fabb32;--cp-gold-2:#fcd05a;--cp-text:#0b1729;--cp-muted:#5d6577;--cp-line:#e6e9f0;
-  --cp-green:#1f9d55;--cp-green-bg:#e8f7ee;--cp-blue-bg:#eef3ff;--cp-blue:#2f5bd3;--cp-warn:#b7791f;--cp-warn-bg:#fff6e5;--cp-red:#c53939;
+  --cp-navy:#171717;--cp-navy-2:#2A2A2A;--cp-gold:#F1CA4B;--cp-gold-2:#C79D18;--cp-soft:#FFF8DF;--cp-warm:#F8F7F2;
+  --cp-text:#171717;--cp-muted:#5C5B55;--cp-line:#E7E4DA;
+  --cp-green:#15803D;--cp-green-bg:#DCFCE7;--cp-blue-bg:#FFF8DF;--cp-blue:#171717;--cp-warn:#C79D18;--cp-warn-bg:#FFF8DF;--cp-red:#C53939;
   min-height:100vh;min-height:100dvh;margin:0;padding:1.5rem 1rem 2rem;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cp-text);
-  background:radial-gradient(60rem 40rem at 0% -10%,rgba(250,187,50,.22),transparent 60%),radial-gradient(50rem 35rem at 110% 10%,rgba(47,91,211,.28),transparent 60%),var(--cp-navy);
+  background:radial-gradient(52rem 34rem at 0% -10%,rgba(241,202,75,.28),transparent 62%),radial-gradient(46rem 32rem at 105% 15%,rgba(255,248,223,.95),transparent 60%),var(--cp-warm);
   -webkit-font-smoothing:antialiased;
 }
+.public-card-page h1,.public-card-page h2,.public-card-page h3{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .public-card-page .public-wrap{width:min(100%,64rem);margin:0 auto}
-.public-card-page .public-brand{display:inline-flex;align-items:center;gap:.5rem;margin:0 0 1.5rem;color:#fff;font-size:1.15rem;font-weight:800;letter-spacing:-.02em;text-decoration:none}
-.public-card-page .public-brand span{color:var(--cp-gold)}
-.public-card-page .public-brand::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:var(--cp-gold);box-shadow:0 0 0 4px rgba(250,187,50,.2)}
-.cp-loading{display:grid;gap:1rem;place-items:center;padding:5rem 1rem;color:rgba(255,255,255,.7);font-size:.95rem}
-.cp-loading::before{content:"";width:2.4rem;height:2.4rem;border:3px solid rgba(255,255,255,.15);border-top-color:var(--cp-gold);border-radius:50%;animation:cpSpin .8s linear infinite}
-.cp-footer{margin:2rem 0 0;color:rgba(255,255,255,.55);font-size:.8rem;text-align:center}
-.cp-footer a{color:rgba(255,255,255,.85);text-decoration:none}
+.public-card-page .public-brand{display:inline-flex;align-items:center;gap:.5rem;margin:0 0 1.5rem;color:var(--cp-text);font-size:1.15rem;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+.public-card-page .public-brand span{color:var(--cp-gold-2)}
+.public-card-page .public-brand::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:var(--cp-gold);box-shadow:0 0 0 4px rgba(241,202,75,.3)}
+.cp-loading{display:grid;gap:1rem;place-items:center;padding:5rem 1rem;color:var(--cp-muted);font-size:.95rem}
+.cp-loading::before{content:"";width:2.4rem;height:2.4rem;border:3px solid #E7E4DA;border-top-color:var(--cp-navy);border-radius:50%;animation:cpSpin .8s linear infinite}
+.cp-footer{margin:2rem 0 0;color:var(--cp-muted);font-size:.8rem;text-align:center}
+.cp-footer a{color:var(--cp-text);font-weight:600;text-decoration:none}
 .cp-footer a:hover{text-decoration:underline}
 
 /* Layout */
@@ -21,19 +24,8 @@
 .cp-card{position:sticky;top:1.25rem}
 .cp-icon{flex:none;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* The card itself: a wallet pass look */
-.public-card-page .public-loyalty{position:relative;overflow:hidden;min-height:23rem;padding:1.6rem;border-radius:1.6rem;box-shadow:0 30px 60px -20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);isolation:isolate}
-.public-card-page .public-loyalty::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 42%),radial-gradient(circle at 100% 0,rgba(255,255,255,.18),transparent 45%);pointer-events:none}
-.public-card-page .public-loyalty::after{content:"";position:absolute;right:-4rem;bottom:-4rem;z-index:-1;width:14rem;height:14rem;border:2.2rem solid currentColor;border-radius:50%;opacity:.06;pointer-events:none}
-.public-card-page .public-loyalty h1{margin:1.3rem 0 .8rem;font-size:clamp(2rem,4.6vw,3rem)}
-.public-card-page .public-loyalty .stamp-row{gap:.55rem;max-width:24rem}
-.public-card-page .public-loyalty .stamp-row i{border-width:2px;border-style:dashed;transition:transform .3s}
-.public-card-page .public-loyalty .stamp-row i.filled{border-style:solid;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
-.public-card-page .public-loyalty .stamp-row i.fresh{animation:cpStamp .65s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.25s + var(--i,0) * 60ms)}
-.public-card-page .public-loyalty .card-terms{opacity:.85}
-
 /* Right panel */
-.cp-panel{padding:1.75rem;border-radius:1.6rem;background:#fff;box-shadow:0 30px 60px -25px rgba(0,0,0,.45)}
+.cp-panel{padding:1.75rem;border:1px solid var(--cp-line);border-radius:1.6rem;background:#FFFFFF;box-shadow:0 20px 44px -28px rgba(23,23,23,.14)}
 .cp-panel h2{margin:0 0 .35rem;font-size:1.65rem;font-weight:800;letter-spacing:-.035em;line-height:1.15}
 .cp-lead{margin:0 0 1.25rem;color:var(--cp-muted);font-size:.95rem;line-height:1.55}
 .cp-note{margin:.6rem 0 0;color:var(--cp-muted);font-size:.78rem;line-height:1.5}
@@ -319,7 +311,7 @@ html.cp-cc-open{overflow:hidden}
 .cp-menu-item>.cp-icon{flex:none;width:1.2rem;height:1.2rem;color:var(--cp-muted)}
 .cp-badge{display:grid;flex:none;min-width:1.5rem;height:1.5rem;padding:0 .4rem;place-items:center;border-radius:1rem;background:#dc2626;color:#fff;font-size:.8rem;font-style:normal;font-weight:700}
 .cp-badge[hidden]{display:none}
-.cp-page{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#f4f6fa;animation:cpPageIn .25s ease;-webkit-overflow-scrolling:touch}
+.cp-page{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#F8F7F2;animation:cpPageIn .25s ease;-webkit-overflow-scrolling:touch}
 .cp-page[hidden]{display:none}
 .cp-page-head{position:sticky;top:0;z-index:1;display:grid;gap:.35rem;padding:max(.8rem,env(safe-area-inset-top)) 1rem .9rem;background:var(--cp-navy);color:#fff;box-shadow:0 6px 20px rgba(4,16,33,.18)}
 .cp-page-back{display:inline-flex;gap:.35rem;align-items:center;justify-self:start;min-height:2.6rem;padding:0 1rem 0 .65rem;border:0;border-radius:2rem;background:var(--cp-gold);color:var(--cp-navy);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
@@ -342,4 +334,4 @@ html.cp-page-open{overflow:hidden}
 
 /* Stamup logo at the top of the card page */
 .public-card-page .public-brand--logo::before{display:none}
-.public-card-page .public-brand--logo img{display:block;height:1.85rem;width:auto}
+.public-card-page .public-brand--logo img{display:block;height:2.1rem;width:auto}

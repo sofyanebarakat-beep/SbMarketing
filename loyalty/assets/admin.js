@@ -148,7 +148,7 @@ function editor(id){
   function field(label,html,wide){return'<label class="lp-field'+(wide?' wide':'')+'"><span>'+label+'</span>'+html+'</label>'}
   function options(list,value){return list.map(function(o){return'<option value="'+o[0]+'"'+(String(o[0])===String(value)?' selected':'')+'>'+o[1]+'</option>'}).join('')}
   // Detailed design, kept in loyalty_programs.card_design.
-  var dz=window.LoyaltyCard.clean(pr.card_design),color=pr.primary_color||(rq&&rq.primary_color)||'#8dfb79';
+  var dz=window.LoyaltyCard.clean(pr.card_design),color=pr.primary_color||(rq&&rq.primary_color)||'#F1CA4B';
   function group(label,html,wide){return'<div class="lp-field'+(wide?' wide':'')+'"><span>'+label+'</span>'+html+'</div>'}
   function section(title,sub){return'<div class="editor-section wide"><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
   function icons(name,list,value){return'<div class="icon-picker" role="radiogroup">'+list.map(function(k){return'<label title="'+k+'"><input type="radio" name="'+name+'" value="'+k+'"'+(k===value?' checked':'')+'><span><svg viewBox="0 0 24 24">'+window.LoyaltyCard.ICONS[k]+'</svg></span></label>'}).join('')+'</div>'}

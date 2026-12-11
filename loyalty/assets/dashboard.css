@@ -1,16 +1,16 @@
 /* Stamup — shop dashboard design system (/loyalty/dashboard/).
    Self-contained: this page does not load app.css. Tokens first, then shell, components and views. */
 :root{
-  --brand:#F1CA4B;--brand-hover:#E6BC32;--brand-soft:#FDF6DD;
-  --text:#111827;--text-2:#6B7280;--text-3:#9CA3AF;
-  --bg:#F6F6F7;--surface:#FFFFFF;--surface-2:#F9FAFB;--sidebar:#EBEBEB;--nav-active:#FFFFFF;
-  --border:#E5E7EB;--border-strong:#D1D5DB;--hover:#F3F4F6;
-  --success:#15803D;--success-bg:#DCFCE7;--warning:#B45309;--warning-bg:#FEF3C7;--error:#DC2626;--error-bg:#FEE2E2;--info:#2563EB;--info-bg:#DBEAFE;
-  --topbar:#111827;--topbar-h:56px;--sidebar-w:240px;
+  --brand:#F1CA4B;--brand-hover:#C79D18;--brand-soft:#FFF8DF;
+  --text:#171717;--text-2:#5C5B55;--text-3:#8E8C84;
+  --bg:#F8F7F2;--surface:#FFFFFF;--surface-2:#F8F7F2;--sidebar:#F1EFE7;--nav-active:#FFFFFF;
+  --border:#E7E4DA;--border-strong:#D4D0C3;--hover:#F2EFE6;
+  --success:#15803D;--success-bg:#DCFCE7;--warning:#C79D18;--warning-bg:#FFF8DF;--error:#DC2626;--error-bg:#FEE2E2;--info:#171717;--info-bg:#FFF8DF;
+  --topbar:#171717;--topbar-h:56px;--sidebar-w:240px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;
-  --r-card:8px;--r-btn:6px;--r-input:6px;--r-modal:12px;
-  --shadow-card:0 1px 2px rgba(17,24,39,.05);--shadow-pop:0 4px 16px rgba(17,24,39,.12),0 1px 3px rgba(17,24,39,.08);
-  --focus:0 0 0 2px #fff,0 0 0 4px var(--info);
+  --r-card:12px;--r-btn:8px;--r-input:8px;--r-modal:14px;
+  --shadow-card:0 1px 2px rgba(23,23,23,.05);--shadow-pop:0 6px 20px rgba(23,23,23,.1),0 1px 3px rgba(23,23,23,.06);
+  --focus:0 0 0 2px #FFFFFF,0 0 0 4px #F1CA4B;
 }
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.43;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -19,6 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 img,svg,canvas{display:block}
 h1,h2,h3,p{margin:0}
+h1,h2,h3,.stat-card strong{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,sans-serif}
 .hidden,[hidden]{display:none!important}
 :focus-visible{outline:0;box-shadow:var(--focus)}
 .sbx-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -31,7 +32,7 @@ svg.i{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-widt
 .sbx-topbar{position:fixed;inset:0 0 auto 0;z-index:50;display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr) auto;align-items:center;gap:var(--s4);height:var(--topbar-h);padding:0 var(--s3) 0 var(--s4);background:var(--topbar);color:#F9FAFB}
 .sbx-topbar-start{display:flex;align-items:center;gap:var(--s2);min-width:0}
 .sbx-logo{display:flex;align-items:center;height:32px;padding:0 var(--s1);border-radius:var(--r-btn)}
-.sbx-logo img{width:auto;height:22px}
+.sbx-logo img{width:auto;height:26px}
 .sbx-search{position:relative;display:flex;align-items:center;justify-self:center;width:100%;max-width:520px;height:34px;border:1px solid #374151;border-radius:var(--r-input);background:#1F2937;color:#9CA3AF;transition:background .15s,border-color .15s}
 .sbx-search>svg{position:absolute;left:10px;width:16px;height:16px;pointer-events:none}
 .sbx-search input{width:100%;height:100%;padding:0 36px 0 34px;border:0;outline:0;background:transparent;color:#F9FAFB;font-size:13px}
