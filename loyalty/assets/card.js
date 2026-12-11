@@ -31,7 +31,7 @@
     iosTitle:'Offers on your iPhone',iosText:'To receive notifications on iPhone, add your card to the home screen first.',iosPrepare:'Add to home screen',
     iosSteps:'Tap <b>Share</b> at the bottom of Safari, then <b>“Add to Home Screen”</b>. Open the card from the new icon and tap “Turn on notifications”.',
     unlocked:'Well done, you have unlocked your reward!',available:'Reward available',availableText:'Show this screen at the till to enjoy it.',reviewTitle:'Enjoyed your visit?',reviewText:'Your feedback helps this business and other customers.',reviewButton:'Leave a Google review',
-    of:'of',visits:function(n){return n===1?'visit':'visits'},left:function(n){return n<=0?'Your next visit unlocks your reward!':'<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your reward'},
+    recent:'Latest visits',today:'Today',yesterday:'Yesterday',plusOne:'+1 visit',pendingVisit:'Pending',of:'of',visits:function(n){return n===1?'visit':'visits'},left:function(n){return n<=0?'Your next visit unlocks your reward!':'<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your reward'},
     keep:'Saved on this phone. Next time, just scan the shop’s QR code.',newPhone:'New phone? Tap “Find it” on the sign-up screen and we will email you a code.',
     data:'My data & privacy',dataText:'Your card belongs to you. Download everything we keep about it, or delete it at any time.',download:'Download my data',downloading:'Preparing…',downloaded:'Your data has been downloaded.',
     remove:'Delete my card',removeTitle:'Delete your card for good?',removeText:function(n){return 'Your card'+(n?', your <strong>'+n+' '+(n===1?'stamp':'stamps')+'</strong>':'')+' and your rewards will be permanently erased. This cannot be undone.'},removeConfirm:'Yes, delete everything',removing:'Deleting…',cancel:'Cancel',
@@ -61,7 +61,7 @@
     iosTitle:'Les offres sur votre iPhone',iosText:'Pour recevoir les notifications sur iPhone, ajoutez d’abord votre carte à l’écran d’accueil.',iosPrepare:'Ajouter à l’écran d’accueil',
     iosSteps:'Touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>. Ouvrez la carte depuis la nouvelle icône et touchez « Activer les notifications ».',
     unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible',availableText:'Présentez cet écran en caisse pour en profiter.',reviewTitle:'Votre visite vous a plu ?',reviewText:'Votre avis aide ce commerce et les prochains clients.',reviewButton:'Donner mon avis sur Google',
-    of:'sur',visits:function(n){return n>1?'visites':'visite'},left:function(n){return n<=0?'Votre prochaine visite débloque votre récompense !':'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre récompense'},
+    recent:'Dernières visites',today:'Aujourd’hui',yesterday:'Hier',plusOne:'+1 visite',pendingVisit:'En attente',of:'sur',visits:function(n){return n>1?'visites':'visite'},left:function(n){return n<=0?'Votre prochaine visite débloque votre récompense !':'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre récompense'},
     keep:'Enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code du commerce.',newPhone:'Nouveau téléphone ? Touchez « La retrouver » sur l’écran d’inscription : nous vous enverrons un code par e-mail.',
     data:'Mes données et confidentialité',dataText:'Votre carte vous appartient. Téléchargez tout ce que nous conservons, ou supprimez-la à tout moment.',download:'Télécharger mes données',downloading:'Préparation…',downloaded:'Vos données ont été téléchargées.',
     remove:'Supprimer ma carte',removeTitle:'Supprimer définitivement votre carte ?',removeText:function(n){return 'Votre carte'+(n?', vos <strong>'+n+' tampon'+(n>1?'s':'')+'</strong>':'')+' et vos récompenses seront effacés pour toujours. Cette action est irréversible.'},removeConfirm:'Oui, tout supprimer',removing:'Suppression…',cancel:'Annuler',
@@ -108,7 +108,7 @@
     return '<aside class="cp-news" aria-label="'+t.newsTitle+'">'+icon('megaphone')+'<div><strong>'+t.newsTitle+(when?' <small>· '+when+'</small>':'')+'</strong><p>'+e(news.message)+'</p></div></aside>';
   }
   function shell(p,points,right,opts){
-    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url,design:p.card_design},points,false,opts);
+    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url,design:p.card_design,lang:english?'en':'fr'},points,false,opts);
     return '<div class="cp-grid"><div class="cp-card">'+card+'</div><section class="cp-panel public-form">'+newsBox()+right+'</section></div>';
   }
   function status(kind,text){return '<div class="cp-status is-'+kind+'" role="status">'+icon(kind==='success'?'check':kind==='warn'?'alert':'clock')+'<p>'+text+'</p></div>'}
@@ -182,9 +182,13 @@
     };
   }
 
-  function ring(points,required){
-    var r=52,c=2*Math.PI*r,pct=Math.min(1,points/required);
-    return '<div class="cp-progress"><div class="cp-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="cp-ring-track" cx="60" cy="60" r="'+r+'"/><circle class="cp-ring-value" cx="60" cy="60" r="'+r+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+c.toFixed(1)+'" data-offset="'+(c*(1-pct)).toFixed(1)+'"/></svg><div><strong>'+points+'</strong><span>'+t.of+' '+required+'</span></div></div><p>'+t.left(required-points)+'</p></div>';
+
+  // Last visits, like a receipt: "Aujourd'hui · +1 visite".
+  function recent(list){
+    if(!Array.isArray(list)||!list.length)return'';
+    var loc=english?'en-GB':'fr-FR',today=new Date();today.setHours(0,0,0,0);
+    function label(iso){var d=new Date(iso+'T00:00:00'),days=Math.round((today-d)/864e5);if(days===0)return t.today;if(days===1)return t.yesterday;var w=new Intl.DateTimeFormat(loc,days<7?{weekday:'long'}:{day:'numeric',month:'long'}).format(d);return w.charAt(0).toUpperCase()+w.slice(1)}
+    return '<section class="cp-visits"><h3>'+t.recent+'</h3><ul>'+list.map(function(v){return '<li><span>'+e(label(v.date))+'</span><b class="'+(v.status==='pending'?'is-pending':'')+'">'+(v.status==='pending'?t.pendingVisit:t.plusOne)+'</b></li>'}).join('')+'</ul></section>';
   }
 
   function showMember(p,m,isNew){
@@ -197,13 +201,12 @@
       +(near?'<button class="cp-button" type="button" data-confirm>'+icon('pin')+t.confirm+'</button><p class="cp-message" role="alert" data-confirm-message></p><p class="cp-note">'+t.privacy+'</p>':'')
       +(bonus>0?'<div class="cp-gift">'+icon('gift')+'<p>'+t.bonusGift(bonus)+'</p></div>':'')
       +(rewards>0?'<div class="cp-reward">'+icon('gift')+'<div><strong>'+t.available+(rewards>1?' ×'+rewards:'')+'</strong><p>'+e(m.reward_description||p.reward_description||'')+'</p><small>'+t.availableText+'</small></div></div>':'')
-      +ring(points,required)
+      +recent(m.recent_visits)
       +'<div data-inbox></div><div data-push></div>'
       +(m.google_review_url?'<aside class="cp-review"><div aria-hidden="true">★★★★★</div><h3>'+t.reviewTitle+'</h3><p>'+t.reviewText+'</p><a class="cp-button is-light" href="'+e(m.google_review_url)+'" target="_blank" rel="noopener">'+icon('star')+t.reviewButton+'</a></aside>':'')
       +'<p class="cp-saved">'+icon('phone')+'<span>'+t.keep+'</span></p>'
       +'<details class="cp-data"><summary>'+icon('shield')+'<span>'+t.data+'</span></summary><p>'+t.dataText+'</p><div class="cp-data-actions"><button class="cp-button is-light" type="button" data-export>'+icon('download')+t.download+'</button><button class="cp-button is-danger-light" type="button" data-delete>'+icon('trash')+t.remove+'</button></div><p class="cp-message" role="status" data-data-message></p><p class="cp-note">'+t.newPhone+'</p></details>';
     root.innerHTML=shell(p,points,html,{fresh:fresh});
-    requestAnimationFrame(function(){requestAnimationFrame(function(){var c=root.querySelector('.cp-ring-value');if(c)c.style.strokeDashoffset=c.dataset.offset})});
     if(visit.reward_unlocked)confetti();
     bindConfirm(p,isNew);bindData(p,points);bindInbox(p);bindPush(p);
     if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
