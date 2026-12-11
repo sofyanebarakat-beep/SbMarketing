@@ -27,7 +27,7 @@
     invalid_date: 'Choisissez une date dans les 60 prochains jours.'
   };
 
-  var TABS = [['send', 'Nouveau message', 'Message'], ['winback', 'Relance automatique', 'Relance auto'], ['history', 'Historique', 'Historique']], tab = 'send';
+  var TABS = [['send', 'Nouveau message', 'Message'], ['winback', 'Relance automatique', 'Relance auto'], ['track', 'Suivi des ouvertures', 'Suivi'], ['history', 'Historique', 'Historique']], tab = 'send';
   function render(ctx) {
     var box = ctx.box, db = ctx.db, state = ctx.state, esc = ctx.esc, icon = ctx.icon;
     var shop = (state.profile && state.profile.business_name) || 'Votre commerce';
@@ -102,12 +102,14 @@
         '<li><i>3</i><div><strong>Sur iPhone</strong><small>Partager → « Sur l’écran d’accueil », puis ouvrir la carte depuis l’icône et activer.</small></div></li></ol></section>' +
       '</div>' +
       '<div data-tab-panel="winback"' + (tab === 'winback' ? '' : ' hidden') + '><section class="panel push-winback" data-winback><div class="empty-state"><p>Chargement de la relance automatique…</p></div></section></div>' +
+      '<div data-tab-panel="track"' + (tab === 'track' ? '' : ' hidden') + '><div class="trk" data-track><div class="empty-state"><p>Chargement du suivi…</p></div></div></div>' +
       '<div data-tab-panel="history"' + (tab === 'history' ? '' : ' hidden') + '><section class="panel" style="padding:0;overflow:hidden"><div class="panel-head" style="padding:16px 16px 0"><div><h2>Historique</h2><p>Vos 30 derniers messages, avec le nombre de clients touchés.</p></div><button class="small-btn" type="button" data-tab-go="send">+ Nouveau message</button></div><div data-history><div class="empty-state"><p>Chargement…</p></div></div></section></div>';
     box.querySelectorAll('[data-push-tab],[data-tab-go]').forEach(function (b) {
       b.onclick = function () {
         tab = b.dataset.pushTab || b.dataset.tabGo;
         box.querySelectorAll('[data-push-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x.dataset.pushTab === tab)); });
         box.querySelectorAll('[data-tab-panel]').forEach(function (x) { x.hidden = x.dataset.tabPanel !== tab; });
+        if (tab === 'track') tracking();
       };
     });
 
@@ -196,7 +198,60 @@
       $('[data-optin-count]').textContent = data.subscribers + ' client' + (data.subscribers > 1 ? 's' : '') + ' sur ' + all.recipients + ' reçoi' + (data.subscribers > 1 ? 'vent' : 't') + ' vos messages en notification.' + (pct < 30 && all.recipients ? ' Objectif : 30 % et plus.' : '');
       AUDIENCES.forEach(function (a) { var o = f.audience.querySelector('option[value="' + a[0] + '"]'); if (o) o.textContent = a[1] + ' — ' + aud(a[0]).recipients; });
     }
+    // ---- Suivi: who received, saw, opened or read each message, channel by channel. ----
+    var trk = { list: null, id: null, filter: 'all', rows: null };
+    function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+    function tick(v, okLabel) { return v ? '<span class="trk-ok" title="' + esc(when(v)) + '">✓ ' + okLabel + '<small>' + when(v) + '</small></span>' : ''; }
+    async function tracking(id) {
+      var slot = $('[data-track]'); if (!slot) return;
+      if (!trk.list || !id) {
+        var r = await db.rpc('merchant_push_tracking', { p_campaign: null });
+        if (r.error) { slot.innerHTML = '<div class="notice error">Le suivi n’a pas pu être chargé. (' + esc(r.error.message) + ')</div>'; return; }
+        trk.list = r.data || [];
+      }
+      if (!trk.list.length) { slot.innerHTML = '<div class="empty-state"><span class="empty-icon">' + I.bell + '</span><strong>Aucun message envoyé</strong><p>Envoyez un message : vous verrez ici qui l’a reçu, vu et ouvert.</p></div>'; return; }
+      trk.id = id || trk.id || trk.list[0].id;
+      var c = trk.list.find(function (x) { return x.id === trk.id; }) || trk.list[0]; trk.id = c.id;
+      var opened = function (x) { return x.opened + 0; };
+      slot.innerHTML = '<div class="trk-layout"><aside class="trk-list" aria-label="Messages envoyés">' + trk.list.map(function (x) {
+          var seen = Math.max(x.opened, x.read);
+          return '<button type="button" class="trk-item' + (x.id === c.id ? ' is-on' : '') + '" data-trk="' + esc(x.id) + '"><b>' + esc(x.title) + '</b><small>' + when(x.sent_at) + ' · ' + esc(label(x.audience)) + '</small>' +
+            '<span class="trk-mini"><i style="width:' + pct(seen, x.recipients) + '%"></i></span><em>' + seen + ' / ' + x.recipients + ' ont lu ou ouvert</em></button>';
+        }).join('') + '</aside>' +
+        '<section class="panel trk-detail"><div class="trk-head"><div><h2>' + esc(c.title) + '</h2><p>' + esc(c.body) + '</p><small>Envoyé ' + when(c.sent_at) + ' · ' + esc(label(c.audience)) + '</small></div></div>' +
+        '<div class="trk-funnel">' +
+          [['Destinataires', c.recipients, 'reçoivent le message sur leur carte', 100],
+           ['Notification envoyée', c.push_sent, 'clients avec les notifications activées', pct(c.push_sent, c.recipients)],
+           ['Affichée sur le téléphone', c.shown, 'confirmé par le téléphone', pct(c.shown, c.recipients)],
+           ['Ouverte', c.opened, 'ont touché la notification', pct(c.opened, c.recipients)],
+           ['Lue sur la carte', c.read, 'ont ouvert « Messages » ou la notification', pct(c.read, c.recipients)]].map(function (f) {
+            return '<div class="trk-step"><span>' + f[0] + '</span><strong>' + f[1] + ' <em>' + f[3] + ' %</em></strong><i><b style="width:' + f[3] + '%"></b></i><small>' + f[2] + '</small></div>';
+          }).join('') +
+          '<div class="trk-step is-soon"><span>E-mail</span><strong>—</strong><i><b style="width:0"></b></i><small>Bientôt disponible</small></div>' +
+        '</div>' +
+        '<div class="trk-filters" role="tablist" aria-label="Filtrer les clients">' + [['all', 'Tous'], ['seen', 'Ont lu ou ouvert'], ['unseen', 'Pas encore ouvert'], ['nopush', 'Sans notifications']].map(function (f) { return '<button type="button" role="tab" data-trk-filter="' + f[0] + '" aria-selected="' + (trk.filter === f[0]) + '">' + f[1] + ' <span data-trk-n="' + f[0] + '"></span></button>'; }).join('') + '</div>' +
+        '<div data-trk-rows><div class="empty-state"><p>Chargement des clients…</p></div></div></section></div>';
+      slot.querySelectorAll('[data-trk]').forEach(function (b) { b.onclick = function () { trk.filter = 'all'; tracking(b.dataset.trk); }; });
+      slot.querySelectorAll('[data-trk-filter]').forEach(function (b) { b.onclick = function () { trk.filter = b.dataset.trkFilter; slot.querySelectorAll('[data-trk-filter]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); rows(); }; });
+      var d = await db.rpc('merchant_push_tracking', { p_campaign: c.id });
+      if (trk.id !== c.id || !slot.isConnected) return;
+      trk.rows = d.error || !Array.isArray(d.data) ? [] : d.data; rows();
+    }
+    function rows() {
+      var slot = $('[data-trk-rows]'); if (!slot) return;
+      var all = trk.rows || [], seen = function (r) { return r.opened_at || r.read_at; };
+      var groups = { all: all, seen: all.filter(seen), unseen: all.filter(function (r) { return !seen(r); }), nopush: all.filter(function (r) { return !r.push_sent_at; }) };
+      Object.keys(groups).forEach(function (k) { var n = $('[data-trk-n="' + k + '"]'); if (n) n.textContent = groups[k].length; });
+      var list = groups[trk.filter] || all;
+      if (!list.length) { slot.innerHTML = '<div class="empty-state"><p>Aucun client dans ce filtre.</p></div>'; return; }
+      slot.innerHTML = '<div class="table-wrap"><table class="data-table trk-table"><thead><tr><th>Client</th><th>Notification sur le téléphone</th><th>Carte</th><th>E-mail</th><th>Statut</th></tr></thead><tbody>' + list.map(function (r) {
+        var phone = r.push_sent_at ? tick(r.push_sent_at, 'Envoyée') + tick(r.shown_at, 'Affichée') + tick(r.opened_at, 'Ouverte') : '<span class="trk-no">Notifications non activées</span>';
+        var state = r.opened_at ? ['Ouvert', 'approved'] : r.read_at ? ['Lu', 'approved'] : r.shown_at ? ['Vu, pas ouvert', 'pending'] : ['Pas encore ouvert', ''];
+        return '<tr><td><strong>' + esc(r.name || 'Client') + '</strong><small>' + esc(r.email || r.phone || '') + '</small></td><td><div class="trk-ticks">' + phone + '</div></td><td>' + (r.read_at ? tick(r.read_at, 'Lu') : '<span class="trk-no">Pas encore lu</span>') + '</td><td><span class="trk-no">Bientôt</span></td><td><span class="badge ' + state[1] + '">' + state[0] + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }
     function history() {
+      if (tab === 'track') { trk.list = null; tracking(trk.id); }
       var list = data.campaigns || [], h = $('[data-history]'), hc = $('[data-hist-count]'); if (hc) hc.textContent = list.length || '';
       if (!list.length) { h.innerHTML = '<div class="empty-state"><span class="empty-icon">' + I.bell + '</span><strong>Aucun message envoyé</strong><p>Votre premier message apparaîtra ici avec ses statistiques.</p></div>'; return; }
       h.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Message</th><th>Public</th><th>Date</th><th>Statut</th><th class="num">Portée</th><th></th></tr></thead><tbody>' +

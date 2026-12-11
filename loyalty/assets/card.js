@@ -277,7 +277,7 @@
   function closePages(keep){document.querySelectorAll('.cp-page').forEach(function(x){x.hidden=true});if(!keep)document.documentElement.classList.remove('cp-page-open')}
   window.addEventListener('popstate',function(){if(document.querySelector('.cp-page:not([hidden])'))closePages()});
   var seenKey='lp-seen-'+token,inboxLatest=0;
-  function seenInbox(){try{localStorage.setItem(seenKey,String(inboxLatest||Date.now()))}catch(x){}var c=root.querySelector('[data-inbox-count]');if(c)c.hidden=true}
+  function seenInbox(){if(getMember())db.rpc('public_loyalty_inbox_read',{p_public_token:token,p_member_token:getMember()}).then(function(){},function(){});try{localStorage.setItem(seenKey,String(inboxLatest||Date.now()))}catch(x){}var c=root.querySelector('[data-inbox-count]');if(c)c.hidden=true}
   // Messages sent by the shop (also delivered as push notifications to phones that turned them on).
   async function bindInbox(p){
     var slot=document.querySelector('[data-inbox]');if(!slot)return;

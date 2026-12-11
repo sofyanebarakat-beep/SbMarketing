@@ -74,7 +74,7 @@ type Campaign = { id: string; title: string; body: string; business_name: string
 
 async function sendCampaign(db: ReturnType<typeof createClient>, c: Campaign) {
   const url = `${SITE}/loyalty/card/?token=${encodeURIComponent(c.public_token)}&view=1&open=inbox`;
-  const payload = JSON.stringify({ title: c.title, body: c.body, shop: c.business_name, url, tag: `loyalty-${c.id}`, icon: iconUrl(c.public_token, 192), badge: `${SITE}/images/loyalty-badge.png` });
+  const payload = JSON.stringify({ cid: c.id, title: c.title, body: c.body, shop: c.business_name, url, tag: `loyalty-${c.id}`, icon: iconUrl(c.public_token, 192), badge: `${SITE}/images/loyalty-badge.png` });
   const ok: string[] = [], gone: string[] = [];
   let failed = 0;
   for (let i = 0; i < c.subscriptions.length; i += 50) {
