@@ -203,3 +203,4 @@ a.sbx-top-btn{text-decoration:none}
   .sbl-gallery[data-count="1"],.sbl-gallery[data-count="2"]{grid-template-rows:220px}
   .sbx-top-btn.sbl-login span{display:none}
 }
+.sbl-text{white-space:pre-line}
