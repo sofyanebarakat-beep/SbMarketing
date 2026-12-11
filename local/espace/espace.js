@@ -226,17 +226,17 @@
     if (pub && l.status === "approved") { pub.href = "../business.html?fiche=" + encodeURIComponent(l.id); pub.querySelector("span").textContent = "Voir ma fiche en ligne"; }
   }
 
-  function route() { const h = location.hash.replace("#", ""); return h === "account" ? "account" : "listing"; }
+  function route() { const h = location.hash.replace("#", ""); return h === "account" || h === "loyalty" ? h : "listing"; }
 
   function render() {
     if (!S.listing) return notLocaly();
     chrome();
     const r = route();
     document.querySelectorAll("[data-route]").forEach(a => a.classList.toggle("active", a.dataset.route === r));
-    document.title = (r === "account" ? "Mon compte" : "Ma fiche") + " — SB Localy";
+    document.title = ({ account: "Mon compte", loyalty: "Carte de fidélité digitale" }[r] || "Ma fiche") + " — SB Localy";
     document.body.classList.remove("menu-open");
     box.removeAttribute("aria-busy");
-    (r === "account" ? accountView : listingView)();
+    ({ account: accountView, loyalty: loyaltyView }[r] || listingView)();
     box.classList.remove("is-ready"); void box.offsetWidth; box.classList.add("is-ready");
     window.scrollTo(0, 0);
   }
@@ -508,6 +508,67 @@
       if (error) { m.textContent = errText(error); return; }
       pf.reset(); m.className = "lp-message ok"; m.textContent = "Mot de passe modifié.";
     };
+  }
+
+  /* ---------- Digital loyalty card (SB Marketing's other product, same login) ---------- */
+  const LOYALTY_APP = "https://www.sbmarketing.fr/loyalty/dashboard/";
+  const LOYALTY_INFO = "https://www.sbmarketing.fr/loyalty/";
+
+  function loyaltyCard(name) {
+    const stamps = Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? "on" : ""}">${i < 6 ? I.check : ""}</i>`).join("");
+    return `<div class="sbl-loyalty-card" aria-hidden="true"><div class="top"><b>${esc(name || "Votre entreprise")}</b><span>Carte fidélité</span></div>
+      <div class="stamps">${stamps}</div><div class="foot"><span>6 / 10 tampons</span><span>🎁 1 offert au 10<sup>e</sup></span></div></div>`;
+  }
+
+  async function loyaltyView() {
+    const l = S.listing;
+    box.innerHTML = `<div class="view-head"><div><h1>Carte de fidélité digitale</h1><p>Une carte à tampons sur le téléphone de vos clients, sans application à installer. Un service SB Marketing, avec le même compte que votre fiche.</p></div></div>
+      <div data-loyalty-status><div class="sbx-skeleton" aria-hidden="true"><b style="height:72px"></b></div></div>
+      <div class="overview-lower" style="margin-top:16px">
+        <section class="panel" style="margin:0"><div class="panel-head"><div><h2>Ce que vous obtenez</h2><p>Faites revenir vos clients, sans carton à imprimer ni appli à télécharger.</p></div></div>
+          <div class="sbl-loyalty-grid">
+            ${loyaltyCard(l.business_name)}
+            <ul class="sbl-checks sbl-loyalty-list">
+              <li>${I.check}<div><strong>Sur le téléphone du client</strong><small>Il scanne votre QR code en boutique et sa carte s’ouvre dans son navigateur.</small></div></li>
+              <li>${I.check}<div><strong>Tampons validés par vous</strong><small>Chaque passage est vérifié depuis votre tableau de bord, avec protection anti-fraude.</small></div></li>
+              <li>${I.check}<div><strong>Récompenses automatiques</strong><small>Au bout de X passages, le cadeau de votre choix est débloqué.</small></div></li>
+              <li>${I.check}<div><strong>Affiches prêtes à imprimer</strong><small>QR code et affiches à votre nom, plus un lien vers vos avis Google.</small></div></li>
+            </ul>
+          </div></section>
+        <aside class="overview-side"><section class="panel" style="margin:0"><div class="panel-head"><div><h2>Comment ça marche</h2></div></div>
+          <ol class="sbl-steps sbl-steps-compact">
+            <li><i>1</i><div><strong>Vous faites la demande</strong><small>En un clic, depuis cette page.</small></div></li>
+            <li><i>2</i><div><strong>SB Marketing vous appelle</strong><small>Nous préparons votre carte et votre récompense.</small></div></li>
+            <li><i>3</i><div><strong>Vous affichez le QR code</strong><small>Vos clients collectent leurs tampons à chaque visite.</small></div></li>
+          </ol>
+          <div class="sbl-side-actions"><a class="lp-secondary" href="${LOYALTY_INFO}" target="_blank" rel="noopener">${I.external}Découvrir la carte</a></div></section></aside>
+      </div>`;
+    const slot = box.querySelector("[data-loyalty-status]");
+    const { data, error } = await db.rpc("localy_my_loyalty");
+    if (!slot.isConnected) return;
+    if (error) { slot.innerHTML = `<div class="notice error">Statut indisponible : ${esc(errText(error))}</div>`; return; }
+    const when = v => new Date(v).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    if (data.has_access) {
+      const live = data.program_status === "active";
+      slot.innerHTML = `<div class="sbx-banner success">${I.check}<div><strong>${live ? "Votre carte de fidélité est en ligne" : "Votre espace fidélité est ouvert"}</strong><p>${live ? "Gérez vos clients, tampons et récompenses" : "Terminez la configuration de votre carte"} dans le tableau de bord fidélité. Connectez-vous avec le même e-mail et mot de passe que votre espace SB Localy.</p></div><a class="lp-primary" href="${LOYALTY_APP}" target="_blank" rel="noopener" style="margin-left:auto">${I.external}Ouvrir le tableau de bord</a></div>`;
+    } else if (data.request) {
+      slot.innerHTML = `<div class="sbx-banner warning">${I.clock}<div><strong>Demande envoyée le ${esc(when(data.request.created_at))}</strong><p>SB Marketing vous contacte pour préparer votre carte. Elle apparaîtra ici dès qu’elle sera activée.</p></div></div>`;
+    } else {
+      slot.innerHTML = `<section class="panel sbl-loyalty-cta"><div><h2>Activez la carte de fidélité pour ${esc(l.business_name || "votre entreprise")}</h2><p>Envoyez votre demande : SB Marketing vous recontacte pour la mettre en place avec vous.</p></div>
+        <form data-loyalty-form novalidate>${field("Un message pour nous ?", '<input name="message" maxlength="150" placeholder="Ex. 1 café offert après 10 passages">', { hint: "facultatif" })}
+        <button class="lp-primary" type="submit">Demander ma carte de fidélité</button><p class="lp-message" data-msg role="alert"></p></form></section>`;
+      const f = slot.querySelector("[data-loyalty-form]");
+      f.onsubmit = async ev => {
+        ev.preventDefault();
+        const b = f.querySelector("button"), m = f.querySelector("[data-msg]");
+        busy(b, true, "Envoi…");
+        const res = await db.rpc("localy_request_loyalty", { p_message: f.message.value.trim() || null });
+        busy(b, false);
+        if (res.error) { m.textContent = errText(res.error); return; }
+        toast("Demande envoyée à SB Marketing");
+        loyaltyView();
+      };
+    }
   }
 
   /* ---------- Start ---------- */

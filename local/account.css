@@ -118,3 +118,22 @@
 .sbl-app:not(.is-auth) .sbx-main{padding-bottom:var(--s6)}
 .sbl-editor textarea[name=hours],.sbl-editor textarea[name=admin_note]{min-height:72px}
 .lp-field>span>span b{margin-left:2px}
+
+/* Digital loyalty card page */
+.sbl-loyalty-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:var(--s6);align-items:start}
+.sbl-loyalty-card{display:grid;gap:var(--s4);padding:var(--s4);border-radius:14px;background:linear-gradient(135deg,#111827,#374151);color:#fff;box-shadow:var(--shadow-pop)}
+.sbl-loyalty-card .top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+.sbl-loyalty-card .top b{overflow:hidden;font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.sbl-loyalty-card .top span{flex:none;color:var(--brand);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.sbl-loyalty-card .stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sbl-loyalty-card .stamps i{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed rgba(255,255,255,.35);border-radius:50%}
+.sbl-loyalty-card .stamps i.on{border:0;background:var(--brand);color:var(--text)}
+.sbl-loyalty-card .stamps svg.i{width:14px;height:14px;stroke-width:3}
+.sbl-loyalty-card .foot{display:flex;justify-content:space-between;color:#D1D5DB;font-size:12px}
+.sbl-loyalty-list{margin:0}
+.sbl-loyalty-cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:var(--s6);align-items:end;margin:0;border-left:3px solid var(--brand)}
+.sbl-loyalty-cta h2{font-size:16px;font-weight:600}
+.sbl-loyalty-cta p{margin-top:var(--s1);color:var(--text-2);font-size:13px}
+.sbl-loyalty-cta form{display:grid;gap:var(--s2)}
+.sbl-steps-compact{gap:var(--s3)}
+@media (max-width:900px){.sbl-loyalty-grid,.sbl-loyalty-cta{grid-template-columns:minmax(0,1fr)}.sbl-loyalty-card{max-width:320px}}

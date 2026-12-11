@@ -39,11 +39,19 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return json({error:"Adresse e-mail invalide"},400);
       if(business.length<2||contact.length<2||city.length<2)return json({error:"Nom du commerce, contact et ville requis"},400);
       const {data:created,error}=await admin.auth.admin.createUser({email,email_confirm:true,user_metadata:{business_name:business,category:"Boucherie traditionnelle",city,created_by_admin:true}});
-      if(error)return json({error:/already/i.test(error.message)?"Un compte existe déjà avec cet e-mail":error.message},400);
-      const id=created.user.id,{error:profileError}=await admin.from("butcher_profiles").upsert({id,business_name:business,contact_name:contact,city,phone:clean(body.phone,40)||null,address:clean(body.address,200)||null,postal_code:clean(body.postal_code,12)||null,category:"Boucherie traditionnelle"},{onConflict:"id"});
-      if(profileError){await admin.auth.admin.deleteUser(id);throw profileError}
+      let id=created?.user?.id,reused=false;
+      if(error){
+        if(!/already/i.test(error.message))return json({error:error.message},400);
+        // Same e-mail as an SB Localy business account: reuse it, so one login opens both spaces.
+        const {data:lx}=await admin.from("localy_listings").select("owner_id").eq("account_email",email).maybeSingle();
+        const {data:has}=lx?await admin.from("butcher_profiles").select("id").eq("id",lx.owner_id).maybeSingle():{data:null};
+        if(!lx||has)return json({error:"Un compte existe déjà avec cet e-mail"},400);
+        id=lx.owner_id;reused=true;
+      }
+      const {error:profileError}=await admin.from("butcher_profiles").upsert({id,business_name:business,contact_name:contact,city,phone:clean(body.phone,40)||null,address:clean(body.address,200)||null,postal_code:clean(body.postal_code,12)||null,category:"Boucherie traditionnelle"},{onConflict:"id"});
+      if(profileError){if(!reused)await admin.auth.admin.deleteUser(id!);throw profileError}
       if(body.send_email!==false){const p=await magic(admin,email),verify=accessUrl(p.hashed_token);await emailAccess(email,business,contact,verify,true)}
-      return json({ok:true,id});
+      return json({ok:true,id,reused});
     }
     if(body.action==="send_access"||body.action==="open_dashboard"){
       const client=await getClient(admin,clean(body.client_id,50)),p=await magic(admin,client.email);
