@@ -53,35 +53,50 @@ window.LoyaltyLive=(function(){
     });
   }
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  // SB Marketing brand celebration: navy card, yellow stamp, gold confetti.
   var CSS='.scan-party{position:fixed;inset:0;z-index:1100;pointer-events:none;overflow:hidden}'
-    +'.scan-party__card{position:absolute;left:50%;top:84px;width:min(380px,calc(100vw - 32px));padding:26px 24px 22px;border-radius:22px;background:#fff;color:#041021;text-align:center;box-shadow:0 30px 80px rgba(4,16,33,.28);pointer-events:auto;z-index:2;transform:translateX(-50%);animation:scanPartyIn .55s cubic-bezier(.2,1.4,.4,1) both}'
+    +'.scan-party:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(241,202,75,.22),transparent 55%);animation:scanPartyGlow 1.2s ease both}'
+    +'.scan-party__card{position:absolute;left:50%;top:84px;width:min(380px,calc(100vw - 32px));padding:28px 24px 22px;border-radius:24px;background:radial-gradient(circle at 100% 0,rgba(241,202,75,.18),transparent 50%),#111827;color:#fff;text-align:center;box-shadow:0 30px 80px rgba(11,18,32,.45),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:auto;z-index:2;transform:translateX(-50%);animation:scanPartyIn .6s cubic-bezier(.2,1.4,.4,1) both;font-family:Inter,system-ui,sans-serif}'
     +'.scan-party.is-leaving .scan-party__card{animation:scanPartyOut .35s ease forwards}'
-    +'.scan-party__icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#e9fbe4;font-size:32px;animation:scanPartyPop .7s .2s ease both}'
-    +'.scan-party.is-reward .scan-party__icon{background:#fff4cf}'
-    +'.scan-party__card h2{margin:0 0 4px;font-size:26px;letter-spacing:-.03em}.scan-party__card p{margin:0;color:#4b5563;font-size:15px;line-height:1.45}.scan-party__card p strong{color:#041021}'
-    +'.scan-party__bar{height:10px;margin:16px 0 6px;border-radius:99px;background:#eef0f3;overflow:hidden}.scan-party__bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#34c759,#8dfb79);transform-origin:left;animation:scanPartyBar 1s .3s ease both}'
-    +'.scan-party__count{font-size:13px;font-weight:700;color:#6b7280}'
-    +'.scan-party__close{position:absolute;top:10px;right:12px;border:0;background:none;color:#9ca3af;font-size:22px;line-height:1;cursor:pointer}'
+    +'.scan-party__stamp{position:relative;display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:#F1CA4B;color:#111827;box-shadow:0 0 0 8px rgba(241,202,75,.18),0 14px 30px -10px rgba(241,202,75,.7);animation:scanPartyStamp .8s .15s cubic-bezier(.3,1.6,.5,1) both}'
+    +'.scan-party__stamp svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
+    +'.scan-party__stamp b{position:absolute;right:-8px;top:-6px;padding:3px 8px;border-radius:999px;background:#fff;color:#111827;font-size:13px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.25);animation:scanPartyPop .5s .7s cubic-bezier(.3,1.6,.5,1) both}'
+    +'.scan-party__stamp:after{content:"";position:absolute;inset:-6px;border:2px solid #F1CA4B;border-radius:50%;opacity:0;animation:scanPartyRing 1.1s .35s ease-out both}'
+    +'.scan-party__kicker{margin:0 0 2px;color:#F1CA4B;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}'
+    +'.scan-party__card h2{margin:0 0 6px;color:#fff;font-size:26px;font-weight:800;letter-spacing:-.03em}'
+    +'.scan-party__card p{margin:0;color:#D1D5DB;font-size:15px;line-height:1.45}.scan-party__card p strong{color:#fff}'
+    +'.scan-party__reward{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:12px;background:#F1CA4B;color:#111827;font-size:15px;font-weight:800}'
+    +'.scan-party__dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px auto 6px;max-width:300px}'
+    +'.scan-party__dots i{width:18px;height:18px;border:1.5px dashed rgba(255,255,255,.3);border-radius:50%}'
+    +'.scan-party__dots i.on{border:0;background:#F1CA4B}'
+    +'.scan-party__dots i.new{animation:scanPartyPop .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.6s + var(--n) * .12s)}'
+    +'.scan-party__count{color:#9CA3AF;font-size:13px;font-weight:600}.scan-party__count b{color:#fff}'
+    +'.scan-party__close{position:absolute;top:10px;right:12px;border:0;background:none;color:#9CA3AF;font-size:22px;line-height:1;cursor:pointer}'
     +'.scan-party__bit{position:absolute;z-index:1;top:-16px;width:9px;height:14px;border-radius:2px;animation:scanPartyFall linear forwards}'
+    +'.scan-party__bit.is-round{width:10px;height:10px;border-radius:50%}'
     +'@keyframes scanPartyIn{from{opacity:0;transform:translate(-50%,-30px) scale(.85)}}@keyframes scanPartyOut{to{opacity:0;transform:translate(-50%,-20px) scale(.95)}}'
-    +'@keyframes scanPartyPop{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:scale(1)}}@keyframes scanPartyBar{from{transform:scaleX(0)}}'
+    +'@keyframes scanPartyStamp{0%{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.15) rotate(8deg);opacity:1}100%{transform:none}}'
+    +'@keyframes scanPartyPop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}'
+    +'@keyframes scanPartyRing{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}'
+    +'@keyframes scanPartyGlow{from{opacity:0}}'
     +'@keyframes scanPartyFall{to{transform:translate3d(var(--x),105vh,0) rotate(var(--r))}}'
-    +'@media(prefers-reduced-motion:reduce){.scan-party__card,.scan-party__icon,.scan-party__bar i{animation:none}.scan-party__bit{display:none}}';
-  // Big congratulation when a visit is counted. c: {name, count, required, reward}
+    +'@media(prefers-reduced-motion:reduce){.scan-party__card,.scan-party__stamp,.scan-party__stamp b,.scan-party__stamp:after,.scan-party__dots i.new{animation:none}.scan-party__bit{display:none}}';
+  var STAR='<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',GIFT='<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/>';
+  // Big congratulation when a visit is counted. c: {name, count, required, reward, points}
   function celebrate(c){
     if(!document.getElementById('scan-party-css')){var st=document.createElement('style');st.id='scan-party-css';st.textContent=CSS;document.head.appendChild(st)}
     var old=document.querySelector('.scan-party');if(old)old.remove();
-    var won=!!c.reward,node=document.createElement('div'),pct=c.required?Math.min(100,Math.round(100*c.count/c.required)):0;
+    var won=!!c.reward,pts=Math.max(1,Number(c.points)||1),req=Number(c.required)||0,count=Math.max(0,Number(c.count)||0),node=document.createElement('div');
+    var dots=req&&req<=20&&!won?'<div class="scan-party__dots" aria-hidden="true">'+Array.from({length:req},function(_,i){var on=i<count,isNew=on&&i>=count-pts;return'<i class="'+(on?'on':'')+(isNew?' new':'')+'" style="--n:'+(i-(count-pts))+'"></i>'}).join('')+'</div><div class="scan-party__count"><b>'+count+'</b> / '+req+' tampons</div>':'';
     node.className='scan-party'+(won?' is-reward':'');
     node.innerHTML='<div class="scan-party__card" role="status" aria-live="polite"><button class="scan-party__close" type="button" aria-label="Fermer">×</button>'
-      +'<div class="scan-party__icon" aria-hidden="true">'+(won?'🎁':'🎉')+'</div>'
-      +(won?'<h2>Récompense débloquée !</h2><p><strong>'+esc(c.name)+'</strong> a gagné : '+esc(c.reward)+'</p>'
-        :'<h2>Bravo !</h2><p>Nouvelle visite pour <strong>'+esc(c.name)+'</strong></p>'
-          +(c.required?'<div class="scan-party__bar"><i style="width:'+pct+'%"></i></div><div class="scan-party__count">'+c.count+' / '+c.required+' visites</div>':''))
+      +'<div class="scan-party__stamp" aria-hidden="true"><svg viewBox="0 0 24 24">'+(won?GIFT:STAR)+'</svg>'+(won?'':'<b>+'+pts+'</b>')+'</div>'
+      +(won?'<p class="scan-party__kicker">Récompense débloquée</p><h2>Félicitations !</h2><p><strong>'+esc(c.name)+'</strong> a gagné</p><span class="scan-party__reward">'+esc(c.reward)+'</span>'
+        :'<p class="scan-party__kicker">'+(pts>1?'Double tampon':'Nouveau tampon')+'</p><h2>Bravo '+esc(String(c.name||'').split(' ')[0])+' !</h2><p>'+(pts>1?pts+' tampons ajoutés':'1 tampon ajouté')+' sur la carte de <strong>'+esc(c.name)+'</strong></p>'+dots)
       +'</div>';
-    var colors=['#fcd05a','#34c759','#ff6b6b','#4f8cff','#b57bff','#ff9f43'];
-    for(var i=0;i<(won?90:45);i++){
-      var b=document.createElement('i');b.className='scan-party__bit';
+    var colors=['#F1CA4B','#FCD05A','#E6BC32','#FFFFFF','#111827','#FDF6DD'];
+    for(var i=0;i<(won?100:55);i++){
+      var b=document.createElement('i');b.className='scan-party__bit'+(i%3===0?' is-round':'');
       b.style.cssText='left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-duration:'+(1.8+Math.random()*1.8)+'s;animation-delay:'+(Math.random()*.6)+'s;--x:'+(Math.random()*160-80)+'px;--r:'+(Math.random()*720-360)+'deg';
       node.appendChild(b);
     }

@@ -44,7 +44,7 @@
     };
     function when(v) { return v ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(v)) : '—'; }
     function aud(k) { return (data && data.audiences && data.audiences[k]) || { recipients: 0, push: 0 }; }
-    function label(k) { var a = AUDIENCES.find(function (x) { return x[0] === k; }); return a ? a[1] : k; }
+    function label(k) { if (k === 'winback') return 'Relance automatique (bas 30 %)'; var a = AUDIENCES.find(function (x) { return x[0] === k; }); return a ? a[1] : k; }
     function initials(v) { return String(v).split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || 'SB'; }
     function localInput(d) { var p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 
@@ -83,6 +83,7 @@
             '<div class="health-row"><span>Aujourd’hui</span><b data-sum-limit>—</b></div></section>' +
         '</aside>' +
       '</div>' +
+      '<section class="panel push-winback" data-winback><div class="empty-state"><p>Chargement de la relance automatique…</p></div></section>' +
       '<section class="panel" style="padding:0;overflow:hidden"><div class="panel-head" style="padding:16px 16px 0"><div><h2>Historique</h2><p>Vos 30 derniers messages.</p></div></div><div data-history><div class="empty-state"><p>Chargement…</p></div></div></section>' +
       '<section class="panel push-how"><div class="panel-head"><div><h2>Comment vos clients activent les notifications</h2><p>Expliquez-le en caisse : c’est gratuit et se désactive à tout moment.</p></div></div>' +
         '<ol class="push-how-steps"><li><i>1</i><div><strong>Ils ouvrent leur carte</strong><small>En scannant votre QR code, comme d’habitude.</small></div></li>' +
@@ -91,6 +92,44 @@
 
     var f = box.querySelector('[data-push-form]');
     function $(s) { return box.querySelector(s); }
+    // Automatic win-back: inactive customers of the bottom 30 % get a push and double stamps.
+    async function winback() {
+      var slot = $('[data-winback]'), r = await db.rpc('merchant_winback_overview');
+      if (!slot || !box.contains(slot)) return;
+      if (r.error || !r.data || r.data.error) { slot.innerHTML = '<div class="notice error">La relance automatique n’a pas pu être chargée.' + (r.error ? ' (' + esc(r.error.message) + ')' : '') + '</div>'; return; }
+      var w = r.data, pct = w.sent_90d ? Math.round(100 * w.returned_90d / w.sent_90d) : 0;
+      function opts(list, cur, unit) { return list.map(function (x) { return '<option value="' + x + '"' + (Number(cur) === x ? ' selected' : '') + '>' + x + ' ' + unit + '</option>'; }).join(''); }
+      slot.innerHTML = '<div class="panel-head"><div class="wb-title"><span class="wb-icon">' + svg('<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>') + '</span><div><h2>Relance automatique <span class="badge ' + (w.enabled ? 'active' : 'redeemed') + '">' + (w.enabled ? 'Active' : 'Désactivée') + '</span></h2><p>Chaque jour à 10 h, vos clients du <b>bas 30 %</b> absents depuis un moment reçoivent une notification et un <b>double tampon</b> pendant quelques jours.</p></div></div></div>' +
+        '<div class="wb-stats"><div><strong>' + Number(w.eligible) + '</strong><small>à relancer aujourd’hui</small></div><div><strong>' + Number(w.sent_90d) + '</strong><small>relancés (90 jours)</small></div><div><strong>' + Number(w.returned_90d) + (w.sent_90d ? ' <em>' + pct + ' %</em>' : '') + '</strong><small>revenus après la relance</small></div><div><strong>' + Number(w.active_offers) + '</strong><small>doubles tampons en cours</small></div></div>' +
+        '<form class="wb-form" data-wb-form novalidate>' +
+          '<label class="cx-switch"><input type="checkbox" name="enabled"' + (w.enabled ? ' checked' : '') + '><span aria-hidden="true"></span><b>Relancer automatiquement</b></label>' +
+          '<div class="wb-grid"><label class="lp-field"><span>Absents depuis</span><select name="days">' + opts([21, 30, 45, 60, 90], w.days, 'jours') + '</select></label>' +
+          '<label class="lp-field"><span>Double tampon pendant</span><select name="offer_days">' + opts([3, 7, 14], w.offer_days, 'jours') + '</select></label>' +
+          '<label class="lp-field wide"><span>Titre de la notification</span><input name="title" maxlength="60" required value="' + esc(w.title) + '"></label>' +
+          '<label class="lp-field wide"><span>Message</span><textarea name="body" rows="2" maxlength="200" required>' + esc(w.body) + '</textarea></label></div>' +
+          '<p class="wb-note">Un client n’est relancé qu’une fois tous les ' + (w.days * 2) + ' jours. Ces relances ne comptent pas dans vos 3 envois par jour.' + (w.last_sent ? ' Dernière relance : ' + when(w.last_sent) + '.' : '') + '</p>' +
+          '<div class="wb-actions"><button class="lp-secondary" type="submit">Enregistrer</button>' + (active ? '<button class="lp-primary" type="button" data-wb-now' + (w.eligible ? '' : ' disabled title="Aucun client à relancer aujourd’hui"') + '>Enregistrer et relancer maintenant' + (w.eligible ? ' (' + w.eligible + ')' : '') + '</button>' : '') + '</div>' +
+          '<p class="lp-message" role="alert" data-wb-msg></p></form>';
+      var wf = slot.querySelector('[data-wb-form]'), msg = slot.querySelector('[data-wb-msg]');
+      async function save(now) {
+        var o = { enabled: wf.enabled.checked, days: Number(wf.days.value), offer_days: Number(wf.offer_days.value), title: wf.title.value.trim(), body: wf.body.value.trim() };
+        msg.textContent = '';
+        if (o.title.length < 2 || o.body.length < 2) { msg.textContent = 'Écrivez un titre et un message.'; return; }
+        if (now) { wf.enabled.checked = o.enabled = true; }
+        slot.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        var x = await db.rpc('merchant_winback_save', { p_enabled: o.enabled, p_days: o.days, p_offer_days: o.offer_days, p_title: o.title, p_body: o.body, p_run_now: !!now });
+        if (x.error || (x.data && x.data.error)) { msg.textContent = 'Enregistrement impossible. Réessayez.'; slot.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); return; }
+        var sent = (x.data && x.data.sent_now) || 0;
+        if (sent) { try { await db.functions.invoke('loyalty-push', { body: { action: 'process' } }); } catch (e) { /* the cron sends it within a minute */ } }
+        ctx.setDirty(false);
+        ctx.toast(sent ? sent + ' client' + (sent > 1 ? 's' : '') + ' relancé' + (sent > 1 ? 's' : '') + ' avec un double tampon' : o.enabled ? 'Relance automatique activée' : 'Relance automatique désactivée');
+        await winback(); load();
+      }
+      wf.onsubmit = function (ev) { ev.preventDefault(); save(false); };
+      var nowBtn = slot.querySelector('[data-wb-now]'); if (nowBtn) nowBtn.onclick = function () { save(true); };
+      wf.addEventListener('input', function () { ctx.setDirty(true); });
+    }
+    winback();
     function sendAt() {
       if (f.when.value !== 'later') return null;
       var v = f.send_at.value; return v ? new Date(v) : undefined;

@@ -6,7 +6,7 @@
 (async function(){
   'use strict';
   var cfg=window.SB_SUPABASE,db=window.supabase.createClient(cfg.url,cfg.key),root=document.querySelector('[data-public]');
-  var params=new URLSearchParams(location.search),token=params.get('token'),viewOnly=params.get('view')==='1',key='sb_loyalty_member_'+token;
+  var params=new URLSearchParams(location.search),refCode=/^[A-Za-z0-9]{6,12}$/.test(params.get('ref')||'')?params.get('ref'):null,token=params.get('token'),viewOnly=params.get('view')==='1',key='sb_loyalty_member_'+token;
   var locales=(navigator.languages||[navigator.language||'fr']).map(function(l){return String(l).slice(0,2).toLowerCase()});
   var english=(locales.find(function(l){return l==='fr'||l==='en'})||'en')==='en';
   var t=english?{
@@ -31,6 +31,10 @@
     iosTitle:'Offers on your iPhone',iosText:'To receive notifications on iPhone, add your card to the home screen first.',iosPrepare:'Add to home screen',
     iosSteps:'Tap <b>Share</b> at the bottom of Safari, then <b>“Add to Home Screen”</b>. Open the card from the new icon and tap “Turn on notifications”.',
     unlocked:'Well done, you have unlocked your reward!',available:'Reward available',availableText:'Show this screen at the till to enjoy it.',reviewTitle:'Enjoyed your visit?',reviewText:'Your feedback helps this business and other customers.',reviewButton:'Leave a Google review',
+    stampTitle:function(n){return n>1?'+'+n+' stamps!':'+1 stamp!'},stampKicker:function(n){return n>1?'Double stamp':'Stamp added'},stampText:function(h,r){return h+' / '+r+' on your card'},rewardKicker:'Reward unlocked',rewardTitle:'Congratulations!',tapClose:'Tap to close',
+    boost:function(d){return '<strong>Double stamp until '+d+'</strong> Every visit counts twice on your card.'},
+    rewardsReady:'Rewards to claim',referTitle:'Invite a friend',referText:'Give a friend 1 stamp. You get 1 too as soon as they make their first visit.',referShare:'Share my link',referCopy:'Copy the link',referCopied:'Link copied',referCount:function(n){return n+' friend'+(n>1?'s':'')+' already joined thanks to you'},referMsg:function(b){return 'Join me at '+b+': here is 1 free stamp on your loyalty card 🎁'},
+    referPending:'Your welcome stamp from your friend arrives after your first visit is counted.',referGift:function(n){return '<strong>'+n+' gives you 1 stamp.</strong> It is added after your first visit at the shop.'},referDone:function(n){return 'Thanks to '+n+', you both earned 1 stamp!'},
     recent:'Latest visits',today:'Today',yesterday:'Yesterday',plusOne:'+1 visit',pendingVisit:'Pending',of:'of',visits:function(n){return n===1?'visit':'visits'},left:function(n){return n<=0?'Your next visit unlocks your reward!':'<strong>'+n+'</strong> more '+(n===1?'visit':'visits')+' until your reward'},
     keep:'Saved on this phone. Next time, just scan the shop’s QR code.',newPhone:'New phone? Tap “Find it” on the sign-up screen and we will email you a code.',
     data:'My data & privacy',dataText:'Your card belongs to you. Download everything we keep about it, or delete it at any time.',download:'Download my data',downloading:'Preparing…',downloaded:'Your data has been downloaded.',
@@ -61,6 +65,10 @@
     iosTitle:'Les offres sur votre iPhone',iosText:'Pour recevoir les notifications sur iPhone, ajoutez d’abord votre carte à l’écran d’accueil.',iosPrepare:'Ajouter à l’écran d’accueil',
     iosSteps:'Touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l’écran d’accueil »</b>. Ouvrez la carte depuis la nouvelle icône et touchez « Activer les notifications ».',
     unlocked:'Bravo, votre récompense est débloquée !',available:'Récompense disponible',availableText:'Présentez cet écran en caisse pour en profiter.',reviewTitle:'Votre visite vous a plu ?',reviewText:'Votre avis aide ce commerce et les prochains clients.',reviewButton:'Donner mon avis sur Google',
+    stampTitle:function(n){return n>1?'+'+n+' tampons !':'+1 tampon !'},stampKicker:function(n){return n>1?'Double tampon':'Tampon ajouté'},stampText:function(h,r){return h+' / '+r+' sur votre carte'},rewardKicker:'Récompense débloquée',rewardTitle:'Félicitations !',tapClose:'Touchez pour fermer',
+    boost:function(d){return '<strong>Double tampon jusqu’au '+d+'</strong> Chaque visite compte deux fois sur votre carte.'},
+    rewardsReady:'Récompenses à récupérer',referTitle:'Parrainez un ami',referText:'Offrez 1 tampon à un ami. Vous en gagnez 1 aussi dès sa première visite.',referShare:'Partager mon lien',referCopy:'Copier le lien',referCopied:'Lien copié',referCount:function(n){return n+' ami'+(n>1?'s':'')+' déjà venu'+(n>1?'s':'')+' grâce à vous'},referMsg:function(b){return 'Rejoins-moi chez '+b+' : voici 1 tampon offert sur ta carte de fidélité 🎁'},
+    referPending:'Votre tampon de parrainage arrive dès que votre première visite est validée.',referGift:function(n){return '<strong>'+n+' vous offre 1 tampon.</strong> Il est ajouté après votre première visite en boutique.'},referDone:function(n){return 'Grâce à '+n+', vous gagnez tous les deux 1 tampon !'},
     recent:'Dernières visites',today:'Aujourd’hui',yesterday:'Hier',plusOne:'+1 visite',pendingVisit:'En attente',of:'sur',visits:function(n){return n>1?'visites':'visite'},left:function(n){return n<=0?'Votre prochaine visite débloque votre récompense !':'Encore <strong>'+n+'</strong> '+(n>1?'visites':'visite')+' avant votre récompense'},
     keep:'Enregistrée sur ce téléphone. La prochaine fois, scannez simplement le QR code du commerce.',newPhone:'Nouveau téléphone ? Touchez « La retrouver » sur l’écran d’inscription : nous vous enverrons un code par e-mail.',
     data:'Mes données et confidentialité',dataText:'Votre carte vous appartient. Téléchargez tout ce que nous conservons, ou supprimez-la à tout moment.',download:'Télécharger mes données',downloading:'Préparation…',downloaded:'Vos données ont été téléchargées.',
@@ -74,7 +82,7 @@
   var footer=document.querySelector('[data-footer]');
   if(footer)footer.innerHTML=t.powered+' <a href="https://www.sbmarketing.fr/'+(english?'en/':'')+'carte-fidelite-digitale/" target="_blank" rel="noopener">SB Marketing</a> · <a href="/'+(english?'en/':'')+'politique-de-confidentialite/#carte-fidelite" target="_blank" rel="noopener">'+t.policy+'</a>';
 
-  var ICON={
+  var ICON={share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alert:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/>',
     gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-5-.6-5-2.6C7 2 11 2.5 12 7Zm0 0c2 0 5-.6 5-2.6C17 2 13 2.5 12 7Z"/>',
     phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
@@ -108,7 +116,7 @@
     return '<aside class="cp-news" aria-label="'+t.newsTitle+'">'+icon('megaphone')+'<div><strong>'+t.newsTitle+(when?' <small>· '+when+'</small>':'')+'</strong><p>'+e(news.message)+'</p></div></aside>';
   }
   function shell(p,points,right,opts){
-    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url,design:p.card_design,lang:english?'en':'fr'},points,false,opts);
+    var card=window.LoyaltyCard.html({business_name:p.business_name||t.kicker,name:p.name||t.card,reward_description:p.reward_description||t.reward,terms:p.terms||t.terms,points_required:p.points_required,primary_color:p.primary_color,logo:p.card_logo_url,design:p.card_design,lang:english?'en':'fr',extra_rewards:p.extra_rewards},points,false,opts);
     return '<div class="cp-grid"><div class="cp-card">'+card+'</div><section class="cp-panel public-form">'+newsBox()+right+'</section></div>';
   }
   function status(kind,text){return '<div class="cp-status is-'+kind+'" role="status">'+icon(kind==='success'?'check':kind==='warn'?'alert':'clock')+'<p>'+text+'</p></div>'}
@@ -148,14 +156,6 @@
     return '+'+dial(c)+d;
   }
   function back(label){return '<button class="cp-back" type="button" data-back>'+icon('arrow')+'<span>'+label+'</span></button>'}
-  // A shower of small pieces when a reward is unlocked (skipped when the phone asks for less motion).
-  function confetti(){
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var box=document.createElement('div'),colors=['#fabb32','#fcd05a','#45d571','#5b8cff','#ff6b8b','#ffffff'];box.className='cp-confetti';box.setAttribute('aria-hidden','true');
-    for(var i=0;i<70;i++){var s=document.createElement('i');s.style.cssText='left:'+Math.random()*100+'%;background:'+colors[i%colors.length]+';animation-delay:'+(Math.random()*.6)+'s;animation-duration:'+(2.2+Math.random()*1.6)+'s;transform:rotate('+Math.random()*360+'deg)';box.appendChild(s)}
-    document.body.appendChild(box);setTimeout(function(){box.remove()},4500);
-  }
-
   // Some shops only count visits made on site.
   var NEAR=['location_required','too_far','location_imprecise'];
   function locate(){
@@ -188,26 +188,56 @@
     if(!Array.isArray(list)||!list.length)return'';
     var loc=english?'en-GB':'fr-FR',today=new Date();today.setHours(0,0,0,0);
     function label(iso){var d=new Date(iso+'T00:00:00'),days=Math.round((today-d)/864e5);if(days===0)return t.today;if(days===1)return t.yesterday;var w=new Intl.DateTimeFormat(loc,days<7?{weekday:'long'}:{day:'numeric',month:'long'}).format(d);return w.charAt(0).toUpperCase()+w.slice(1)}
-    return '<section class="cp-visits"><h3>'+t.recent+'</h3><ul>'+list.map(function(v){return '<li><span>'+e(label(v.date))+'</span><b class="'+(v.status==='pending'?'is-pending':'')+'">'+(v.status==='pending'?t.pendingVisit:t.plusOne)+'</b></li>'}).join('')+'</ul></section>';
+    return '<section class="cp-visits"><h3>'+t.recent+'</h3><ul>'+list.map(function(v){return '<li><span>'+e(label(v.date))+'</span><b class="'+(v.status==='pending'?'is-pending':'')+'">'+(v.status==='pending'?t.pendingVisit:(v.points>1?t.plusOne.replace('1',v.points).replace(english?'visit':'visite',english?'stamps':'tampons'):t.plusOne))+'</b></li>'}).join('')+'</ul></section>';
+  }
+
+  // Celebration in the SB Marketing style after each stamp (bigger when a reward is unlocked).
+  function party(o){
+    var old=document.querySelector('.cp-party');if(old)old.remove();
+    var won=!!o.reward,node=document.createElement('div');node.className='cp-party'+(won?' is-reward':'');node.setAttribute('role','status');
+    node.innerHTML='<div class="cp-party-card"><div class="cp-party-stamp">'+icon(won?'gift':'star')+(won?'':'<b>+'+o.points+'</b>')+'</div>'
+      +'<p class="cp-party-kicker">'+(won?t.rewardKicker:t.stampKicker(o.points))+'</p><h2>'+(won?t.rewardTitle:t.stampTitle(o.points))+'</h2>'
+      +(won?'<span class="cp-party-reward">'+e(o.reward)+'</span>':'<p>'+t.stampText(Math.min(o.have,o.required),o.required)+'</p>')+(o.note?'<p class="cp-party-note">'+e(o.note)+'</p>':'')+'<small>'+t.tapClose+'</small></div>';
+    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      var colors=['#F1CA4B','#FCD05A','#E6BC32','#ffffff','#111827'];
+      for(var i=0;i<(won?90:50);i++){var s=document.createElement('i');s.className='cp-party-bit'+(i%3?'':' is-round');s.style.cssText='left:'+Math.random()*100+'%;background:'+colors[i%colors.length]+';animation-delay:'+(Math.random()*.5)+'s;animation-duration:'+(2+Math.random()*1.6)+'s;--x:'+(Math.random()*140-70)+'px;--r:'+(Math.random()*720-360)+'deg';node.appendChild(s)}
+    }
+    document.body.appendChild(node);if(navigator.vibrate)try{navigator.vibrate(won?[60,40,120]:40)}catch(x){}
+    function close(){if(!node.isConnected)return;node.classList.add('is-leaving');setTimeout(function(){node.remove()},350)}
+    node.onclick=close;setTimeout(close,won?6500:3800);
+  }
+  function referLink(m){return location.origin+location.pathname+'?token='+encodeURIComponent(token)+'&ref='+encodeURIComponent(m.referral_code)}
+  function bindRefer(p,m){
+    var share=root.querySelector('[data-share]'),copy=root.querySelector('[data-copy]');if(!share)return;
+    var link=referLink(m),text=t.referMsg(p.business_name||m.business_name||'');
+    async function doCopy(){try{await navigator.clipboard.writeText(text+' '+link)}catch(x){var a=document.createElement('textarea');a.value=text+' '+link;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(y){}a.remove()}copy.lastChild.textContent=t.referCopied;setTimeout(function(){copy.lastChild.textContent=t.referCopy},2500)}
+    copy.onclick=doCopy;
+    if(!navigator.share)share.hidden=true;
+    share.onclick=async function(){try{await navigator.share({title:t.referTitle,text:text,url:link})}catch(x){if(x&&x.name!=='AbortError')doCopy()}};
   }
 
   function showMember(p,m,isNew){
     var points=Number(m.points_balance)||0,required=Number(m.points_required||p.points_required)||10,visit=m.visit||{},near=NEAR.indexOf(visit.result)>-1,bonus=isNew?Number(m.welcome_bonus)||0:0;
-    var fresh=visit.reward_unlocked?0:isNew?points:visit.result==='approved'?1:0;
+    var fresh=visit.reward_unlocked?0:isNew?points:visit.result==='approved'?Math.max(1,Number(visit.points)||1):0;
     var kind=visit.reward_unlocked||visit.result==='approved'?'success':near||['too_far','scan_limit','membership_inactive'].indexOf(visit.result)>-1?'warn':'info';
     var message=visit.reward_unlocked?t.unlocked:t[visit.result]||t.view,rewards=Number(m.available_rewards)||0;
     var html='<header class="cp-hello"><span class="cp-avatar" aria-hidden="true">'+e(String(m.first_name||'?').charAt(0).toUpperCase())+'</span><div><h2>'+(isNew?t.welcome:t.hello)+' '+e(m.first_name||'')+'</h2><small>'+e(p.business_name||'')+'</small></div></header>'
       +status(kind,message)
       +(near?'<button class="cp-button" type="button" data-confirm>'+icon('pin')+t.confirm+'</button><p class="cp-message" role="alert" data-confirm-message></p><p class="cp-note">'+t.privacy+'</p>':'')
       +(bonus>0?'<div class="cp-gift">'+icon('gift')+'<p>'+t.bonusGift(bonus)+'</p></div>':'')
-      +(rewards>0?'<div class="cp-reward">'+icon('gift')+'<div><strong>'+t.available+(rewards>1?' ×'+rewards:'')+'</strong><p>'+e(m.reward_description||p.reward_description||'')+'</p><small>'+t.availableText+'</small></div></div>':'')
+      +(m.boost_until?'<div class="cp-boost">'+icon('zap')+'<p>'+t.boost(new Intl.DateTimeFormat(english?'en-GB':'fr-FR',{day:'numeric',month:'long'}).format(new Date(m.boost_until)))+'</p></div>':'')
+      +(rewards>0?'<div class="cp-reward">'+icon('gift')+'<div><strong>'+(rewards>1?t.rewardsReady+' ×'+rewards:t.available)+'</strong>'+((m.available_list||[]).length?'<ul class="cp-reward-list">'+m.available_list.map(function(x){return'<li>'+e(x)+'</li>'}).join('')+'</ul>':'<p>'+e(m.reward_description||p.reward_description||'')+'</p>')+'<small>'+t.availableText+'</small></div></div>':'')
       +recent(m.recent_visits)
+      +(m.referral_pending?'<p class="cp-note cp-ref-note">'+icon('users')+t.referPending+'</p>':'')
+      +(m.referral_code?'<section class="cp-refer"><div class="cp-refer-head">'+icon('users')+'<div><h3>'+t.referTitle+'</h3><p>'+t.referText+'</p></div></div><div class="cp-refer-actions"><button class="cp-button" type="button" data-share>'+icon('share')+t.referShare+'</button><button class="cp-button is-light" type="button" data-copy>'+icon('copy')+t.referCopy+'</button></div>'+(m.referrals_rewarded>0?'<p class="cp-refer-count">'+t.referCount(m.referrals_rewarded)+'</p>':'')+'</section>':'')
       +'<div data-inbox></div><div data-push></div>'
       +(m.google_review_url?'<aside class="cp-review"><div aria-hidden="true">★★★★★</div><h3>'+t.reviewTitle+'</h3><p>'+t.reviewText+'</p><a class="cp-button is-light" href="'+e(m.google_review_url)+'" target="_blank" rel="noopener">'+icon('star')+t.reviewButton+'</a></aside>':'')
       +'<p class="cp-saved">'+icon('phone')+'<span>'+t.keep+'</span></p>'
       +'<details class="cp-data"><summary>'+icon('shield')+'<span>'+t.data+'</span></summary><p>'+t.dataText+'</p><div class="cp-data-actions"><button class="cp-button is-light" type="button" data-export>'+icon('download')+t.download+'</button><button class="cp-button is-danger-light" type="button" data-delete>'+icon('trash')+t.remove+'</button></div><p class="cp-message" role="status" data-data-message></p><p class="cp-note">'+t.newPhone+'</p></details>';
     root.innerHTML=shell(p,points,html,{fresh:fresh});
-    if(visit.reward_unlocked)confetti();
+    var won=(visit.rewards||[]).map(function(x){return x.description}).filter(Boolean);
+    if(visit.result==='approved'||visit.reward_unlocked)party(Object.assign(won.length?{reward:won.join(' + ')}:{points:Math.max(1,Number(visit.points)||1),have:points,required:required},{note:m.referral_rewarded&&m.referrer_name?t.referDone(m.referrer_name):''}));
+    bindRefer(p,m);
     bindConfirm(p,isNew);bindData(p,points);bindInbox(p);bindPush(p);
     if(!near)history.replaceState(null,'',location.pathname+'?token='+encodeURIComponent(token)+'&view=1');
   }
@@ -324,12 +354,14 @@
 
   function showForm(p,values){
     values=values||{};var bonus=Number(p.welcome_bonus_points)||0;
-    root.innerHTML=shell(p,0,'<h2>'+t.create+'</h2><p class="cp-lead">'+t.free+'</p>'+(bonus>0?'<p class="cp-pill">'+icon('gift')+'<span>'+t.bonusPill(bonus)+'</span></p>':'')
+    root.innerHTML=shell(p,0,'<h2>'+t.create+'</h2><p class="cp-lead">'+t.free+'</p>'+(bonus>0?'<p class="cp-pill">'+icon('gift')+'<span>'+t.bonusPill(bonus)+'</span></p>':'')+'<div data-ref-gift></div>'
       +'<form data-enroll novalidate>'+field(t.first,'<input name="full_name" autocomplete="name" autocapitalize="words" required minlength="2" maxlength="120" placeholder="'+e(t.namePh)+'" value="'+e(values.full_name||'')+'">')
       +field(t.email,'<input name="email" type="email" inputmode="email" autocomplete="email" required value="'+e(values.email||'')+'">')+phoneField(values.phone_raw)
       +'<label class="cp-check"><input type="checkbox" name="consent" required><span>'+t.consent+'</span></label><button class="cp-button" type="submit">'+t.submit+'</button><div class="cp-message" data-message role="alert"></div></form>'
       +'<p class="cp-switch">'+t.have+' <button class="cp-link" type="button" data-have>'+t.haveLink+'</button></p>');
     var f=root.querySelector('[data-enroll]'),msg=f.querySelector('[data-message]');
+    // Arrived from a friend's link: show who offers the stamp.
+    if(refCode&&p.referral_enabled)db.rpc('public_loyalty_referrer',{p_public_token:token,p_ref:refCode}).then(function(x){var d=one(x.data),slot=root.querySelector('[data-ref-gift]');if(d&&d.first_name&&slot)slot.innerHTML='<div class="cp-gift cp-ref-gift">'+icon('users')+'<p>'+t.referGift(e(d.first_name))+'</p></div>'},function(){});
     bindPhone(f);root.querySelector('[data-have]').onclick=function(){showFind(p,{email:f.elements.email.value})};
     f.onsubmit=async function(ev){
       ev.preventDefault();msg.textContent='';
@@ -345,7 +377,9 @@
         msg.textContent=err==='programme_unavailable'?t.unavailable:t[err]||t.failed;return;
       }
       // Enrolment already counts today's visit.
-      var m=one(r.data);setMember(m.member_token);showMember(p,m,m.is_new);
+      var m=one(r.data);setMember(m.member_token);
+      if(refCode&&p.referral_enabled){try{var ref=await db.rpc('public_loyalty_set_referrer',{p_public_token:token,p_member_token:m.member_token,p_ref:refCode});var d=one(ref.data);if(d&&!d.error){m=Object.assign({},m,d,{visit:m.visit,member_token:m.member_token,is_new:m.is_new,welcome_bonus:m.welcome_bonus})}}catch(x){}refCode=null}
+      showMember(p,m,m.is_new);
     };
   }
 

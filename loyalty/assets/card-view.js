@@ -59,6 +59,14 @@ window.LoyaltyCard=(function(){
     +S+' .stamp-row i.filled svg{stroke:var(--card-accent-ink);stroke-width:2}'
     +S+' .lc-terms{margin:16px 0 0;padding:0;font-size:11px;line-height:1.4;opacity:.65}'
     +S+' .card-tagline{margin:-10px 0 16px;font-size:13px;line-height:1.35;opacity:.8}'
+    +S+' .stamp-row i.lc-tier:not(.filled){border:1.5px solid var(--card-accent);color:var(--card-accent)}'
+    +S+' .lc-steps{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0}'
+    +S+' .lc-steps span{display:inline-flex;gap:5px;align-items:center;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--card-ink) 10%,transparent);font-size:11.5px;font-weight:600;line-height:1.2}'
+    +S+' .lc-steps span.is-done{background:var(--card-accent);color:var(--card-accent-ink)}'
+    +S+' .lc-steps svg{width:13px;height:13px}'+S+' .lc-steps b{font-weight:800}'
+    +S+' .stamp-row i.fresh{animation:lcStamp .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.3s + var(--i,0) * 50ms)}'
+    +'@keyframes lcStamp{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.18) rotate(6deg);opacity:1}100%{transform:none}}'
+    +'@media (prefers-reduced-motion:reduce){'+S+' .stamp-row i.fresh{animation:none}}'
     +'.lc-wrap{display:grid;gap:10px}'
     +'.lc-banner{display:flex;gap:12px;align-items:center;margin:0;padding:14px 16px;border-radius:18px;background:var(--card-accent);color:var(--card-accent-ink);font-size:15px;font-weight:700;line-height:1.3;box-shadow:0 10px 24px -16px rgba(11,18,32,.5)}'
     +'.lc-banner svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
@@ -83,7 +91,7 @@ window.LoyaltyCard=(function(){
     return custom?'background:'+color:'background:radial-gradient(circle at 100% 0,rgba(241,202,75,.16),transparent 48%),'+color;
   }
   var STORE='<path d="M4 10v10h16V10M3 6l2-3h14l2 3v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V6ZM10 20v-5h4v5"/>';
-  // card: business_name, name, reward_description, terms, points_required, primary_color, logo, placeholder, design, lang
+  // card: business_name, name, reward_description, terms, points_required, primary_color, logo, placeholder, design, lang, extra_rewards [{at, description}]
   // opts.fresh: how many of the last filled stamps were just earned (they get a small animation).
   function html(card,points,preview,opts){
     injectCss();
@@ -98,15 +106,18 @@ window.LoyaltyCard=(function(){
     if(d.logo_plate===false)cls.push('no-plate');if(d.show_business_name===false)cls.push('no-name');
     var vars='--card-ink:'+text+';--card-paper:'+color+';--card-accent:'+accent+';--card-accent-ink:'+ink(accent);
     var logo=/^(https:|blob:)/.test(card.logo||'')?'<img class="public-logo" src="'+e(card.logo)+'" alt="">':card.placeholder?'<span class="logo-placeholder">'+(en?'Your logo':'Votre logo')+'</span>':'<span class="lc-mark" aria-hidden="true">'+svg(STORE)+'</span>';
-    var left=required-have,reward=card.reward_description||'';
+    var tiers={};(Array.isArray(card.extra_rewards)?card.extra_rewards:[]).forEach(function(x){var a=Number(x&&x.at);if(a>=1&&a<required&&x.description)tiers[a]=String(x.description)});
+    var next=Object.keys(tiers).map(Number).sort(function(a,b){return a-b}).filter(function(a){return a>have})[0]||required;
+    var left=next-have,reward=next<required?tiers[next]:card.reward_description||'';
     var banner=left<=0?(en?'Reward unlocked: ':'Récompense débloquée : ')+reward:(en?left+' more visit'+(left>1?'s':'')+' until: ':'Encore '+left+' visite'+(left>1?'s':'')+' avant : ')+reward;
+    var steps=Object.keys(tiers).length?'<p class="lc-steps">'+Object.keys(tiers).map(Number).sort(function(a,b){return a-b}).concat([required]).map(function(a){return'<span class="'+(a<=have?'is-done':'')+'">'+svg(ICONS.gift)+'<b>'+a+'</b> '+e(a<required?tiers[a]:card.reward_description||'')+'</span>'}).join('')+'</p>':'';
     return '<div class="lc-wrap'+(preview?' is-preview':'')+'" style="'+vars+'"><section class="'+cls.join(' ')+'" style="'+vars+';color:'+text+';'+background(color,d,text,!!custom)+'">'
       +'<header>'+logo+'<small>'+e(card.business_name)+'</small></header>'
       +'<'+tag+' class="lc-label">'+e(card.name||(en?'Your loyalty card':'Votre carte de fidélité'))+'</'+tag+'>'
       +(d.tagline?'<p class="card-tagline">'+e(d.tagline)+'</p>':'')
       +'<p class="lc-count" aria-label="'+have+' / '+required+' '+(en?'visits':'visites')+'"><b>'+have+'/'+required+'</b><em>'+(en?'visits':'visites')+'</em></p>'
-      +'<div class="stamp-row" style="--stamps:'+(required<=6?required:required===8||required===16?4:required===12||required===18?6:5)+'" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<have?'filled'+(i>=have-fresh?' fresh':''):'')+'" style="--i:'+i+'">'+(i===required-1&&i>=have?rewardIcon:stampIcon)+'</i>'}).join('')+'</div>'
-      +(card.terms?'<p class="lc-terms card-terms">'+e(card.terms)+'</p>':'')+'</section>'
+      +'<div class="stamp-row" style="--stamps:'+(required<=6?required:required===8||required===16?4:required===12||required===18?6:5)+'" aria-hidden="true">'+Array.from({length:required},function(_,i){return '<i class="'+(i<have?'filled'+(i>=have-fresh?' fresh':''):'')+(tiers[i+1]?' lc-tier':'')+'" style="--i:'+i+'">'+((i===required-1||tiers[i+1])&&i>=have?rewardIcon:stampIcon)+'</i>'}).join('')+'</div>'
+      +steps+(card.terms?'<p class="lc-terms card-terms">'+e(card.terms)+'</p>':'')+'</section>'
       +'<p class="lc-banner'+(left<=0?' is-done':'')+'">'+rewardIcon+'<span>'+e(banner)+'</span></p></div>';
   }
   return{html:html,ink:ink,clean:clean,ICONS:ICONS,DESIGN:DESIGN,BRAND:BRAND};
