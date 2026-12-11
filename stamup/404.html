@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page introuvable | Stamup</title>
+  <link rel="icon" href="/images/stamup-favicon.png">
+  <script>
+    // Short card links /carte/<shop> open the shop's card. Any other unknown page is an SB Marketing page
+    // (privacy policy, blog, contact…): it lives on www.sbmarketing.fr.
+    (function () {
+      var p = location.pathname, m = p.match(/^\/carte\/([a-z0-9-]{1,60})\/?$/i);
+      if (m) location.replace('/loyalty/card/?shop=' + m[1].toLowerCase() + location.search.replace(/^\?/, '&'));
+      else if (/^\/carte\/?$/i.test(p)) location.replace('/');
+      else location.replace('https://www.sbmarketing.fr' + p + location.search + location.hash);
+    }());
+  </script>
+  <style>
+    body{display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;background:#0b1729;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+    a{color:#fabb32}
+  </style>
+</head>
+<body><main><img src="/images/stamup-logo-light.svg" alt="Stamup" width="158" height="40"><p>Redirection… <a href="/">Retour à l’accueil</a></p></main></body>
+</html>

@@ -37,22 +37,27 @@
   };
   var languageNames = { fr: "Français", en: "English", es: "Español", it: "Italiano", de: "Deutsch" };
   var currentPath = window.location.pathname.replace(/index\.html$/, "");
+  // Stamup (stamup.sbmarketing.fr) serves the same pages: its home page is the French loyalty landing page.
+  var stamupHost = /^stamup\./.test(window.location.hostname);
+  // Its short French paths stand for the long ones: "/", "/tarifs/" and "/inscription/".
+  var stamupPaths = { "/": "/carte-fidelite-digitale/", "/tarifs/": "/carte-fidelite-digitale/tarifs/", "/inscription/": "/carte-fidelite-digitale/inscription/" };
+  if (stamupHost && stamupPaths[currentPath]) currentPath = stamupPaths[currentPath];
   var loyalty = Object.keys(loyaltyPages).some(function (code) { return loyaltyPages[code].indexOf(currentPath) > -1; });
   var onSignup = loyalty && Object.keys(loyaltyPages).some(function (code) { return loyaltyPages[code][1] === currentPath; });
   var loyaltyBase = (loyaltyPages[lang] || loyaltyPages.en)[0];
   var signup = (loyaltyPages[lang] || loyaltyPages.en)[1];
   var loyaltyCopy = {
-    fr: { links: [["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["Tarifs", "/carte-fidelite-digitale/tarifs/"], ["FAQ", "#faq"]],
+    fr: { login: "Connexion", links: [["Avantages", "#avantages"], ["Comment ça marche", "#comment-ca-marche"], ["Commerces", "#commerces"], ["Tarifs", "/carte-fidelite-digitale/tarifs/"], ["FAQ", "#faq"]],
       studio: "Carte fidélité", contact: "Créer ma carte gratuite", contactShort: "Ma carte gratuite", announcement: "Carte gratuite, sans application", announcementCta: "Créer la mienne" },
-    en: { links: [["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["Pricing", "/en/digital-loyalty-card/pricing/"], ["FAQ", "#faq"]],
+    en: { login: "Log in", links: [["Benefits", "#benefits"], ["How it works", "#how-it-works"], ["Businesses", "#businesses"], ["Pricing", "/en/digital-loyalty-card/pricing/"], ["FAQ", "#faq"]],
       studio: "Loyalty card", contact: "Create my free card", contactShort: "My free card", announcement: "Free loyalty card, no app needed", announcementCta: "Get mine" },
-    es: { links: [["Ventajas", "#benefits"], ["Cómo funciona", "#how-it-works"], ["Negocios", "#businesses"], ["FAQ", "#faq"]],
+    es: { login: "Acceder", links: [["Ventajas", "#benefits"], ["Cómo funciona", "#how-it-works"], ["Negocios", "#businesses"], ["FAQ", "#faq"]],
       studio: "Fidelización", contact: "Crear mi tarjeta gratis", contactShort: "Mi tarjeta gratis", announcement: "Tarjeta gratis, sin app", announcementCta: "Crear la mía",
       ui: { home: "Inicio", menu: "Abrir menú", close: "Cerrar menú", email: "Correo", call: "Llamar", skip: "Ir al contenido", dismiss: "Cerrar el aviso", navigation: "Navegación principal", language: "Elegir idioma" } },
-    it: { links: [["Vantaggi", "#benefits"], ["Come funziona", "#how-it-works"], ["Attività", "#businesses"], ["FAQ", "#faq"]],
+    it: { login: "Accedi", links: [["Vantaggi", "#benefits"], ["Come funziona", "#how-it-works"], ["Attività", "#businesses"], ["FAQ", "#faq"]],
       studio: "Carta fedeltà", contact: "Crea la mia carta gratuita", contactShort: "La mia carta", announcement: "Carta gratuita, senza app", announcementCta: "Crea la mia",
       ui: { home: "Home", menu: "Apri il menu", close: "Chiudi il menu", email: "Email", call: "Chiama", skip: "Vai al contenuto", dismiss: "Chiudi l’avviso", navigation: "Navigazione principale", language: "Scegli la lingua" } },
-    de: { links: [["Vorteile", "#benefits"], ["So funktioniert’s", "#how-it-works"], ["Branchen", "#businesses"], ["FAQ", "#faq"]],
+    de: { login: "Anmelden", links: [["Vorteile", "#benefits"], ["So funktioniert’s", "#how-it-works"], ["Branchen", "#businesses"], ["FAQ", "#faq"]],
       studio: "Kundenkarte", contact: "Kostenlose Karte erstellen", contactShort: "Meine Karte", announcement: "Kostenlose Karte, ohne App", announcementCta: "Jetzt erstellen",
       ui: { home: "Startseite", menu: "Menü öffnen", close: "Menü schließen", email: "E-Mail", call: "Anrufen", skip: "Zum Inhalt springen", dismiss: "Hinweis schließen", navigation: "Hauptnavigation", language: "Sprache wählen" } }
   };
@@ -145,11 +150,12 @@
   header.className = "sb-site-header" + (loyalty ? " sb-site-header--loyalty" : "");
   header.innerHTML = '<div class="sb-site-header__announcement"><span>' + labels.announcement + '</span><a data-header-track="announcement" href="' + ctaHref("bandeau") + '">' + labels.announcementCta + ' <span aria-hidden="true">→</span></a><button type="button" aria-label="' + labels.dismiss + '">×</button></div>' +
     '<div class="sb-site-header__inner">' +
-    '<a class="sb-site-header__logo" data-header-track="logo" href="' + (english ? "/en/" : "/") + '" aria-label="Sb Marketing — ' + ui.home + '"><img src="/images/logo-climanova.svg" alt="Sb Marketing"><span>' + labels.studio + '</span></a>' +
+    (loyalty ? '<a class="sb-site-header__logo sb-site-header__logo--stamup" data-header-track="logo" href="' + (stamupHost && lang === "fr" ? "/" : loyaltyBase) + '" aria-label="Stamup — ' + ui.home + '"><img src="/images/stamup-logo-light.svg" alt="Stamup" width="158" height="40"></a>' :
+      '<a class="sb-site-header__logo" data-header-track="logo" href="' + (english ? "/en/" : "/") + '" aria-label="Sb Marketing — ' + ui.home + '"><img src="/images/logo-climanova.svg" alt="Sb Marketing"><span>' + labels.studio + '</span></a>') +
     '<nav class="sb-site-header__nav" id="sb-site-navigation" aria-label="' + ui.navigation + '">' +
       (loyalty ? loyaltyLinks.map(function (link) {
         return '<a class="sb-site-header__link" data-section-link data-header-track="section:' + link[1].split("#")[1] + '" href="' + link[1] + '">' + link[0] + '</a>';
-      }).join("") :
+      }).join("") + '<a class="sb-site-header__link sb-site-header__login" data-header-track="login" href="/loyalty/">' + (copy.login || "Log in") + '</a>' :
       '<a class="sb-site-header__link" data-header-track="home" href="' + (english ? "/en/" : "/") + '"' + (isActive(english ? "/en/" : "/") ? ' aria-current="page"' : '') + '>' + labels.home + '</a>' +
       '<a class="sb-site-header__link" data-header-track="work" href="' + prefix + '/projets/"' + (isActive(prefix + "/projets/") ? ' aria-current="page"' : '') + '>' + labels.work + '</a>' +
       '<a class="sb-site-header__link" data-header-track="blog" href="' + prefix + '/blog/"' + (isActive(prefix + "/blog/") ? ' aria-current="page"' : '') + '>' + labels.blog + '</a>' +
@@ -185,6 +191,11 @@
     document.body.insertBefore(skip, header);
   }
   existingHeaders.forEach(function (item) { item.remove(); });
+  // On Stamup, links to the long French paths use the short ones.
+  if (stamupHost) Array.prototype.forEach.call(header.querySelectorAll("a[href^='/carte-fidelite-digitale/']"), function (link) {
+    var url = link.getAttribute("href"), parts = url.match(/^([^?#]*)(.*)$/), short = Object.keys(stamupPaths).filter(function (k) { return stamupPaths[k] === parts[1]; })[0];
+    if (short) link.setAttribute("href", short + parts[2]);
+  });
   document.documentElement.classList.add("sb-header-ready");
 
   if (/\/projets\/[^/]+(?:\.html)?\/?$/.test(window.location.pathname) && !/\/projets\/index\.html\/?$/.test(window.location.pathname)) {

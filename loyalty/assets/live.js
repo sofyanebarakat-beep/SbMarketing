@@ -53,7 +53,7 @@ window.LoyaltyLive=(function(){
     });
   }
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  // SB Marketing brand celebration: navy card, yellow stamp, gold confetti.
+  // Stamup brand celebration: navy card, yellow stamp, gold confetti.
   var CSS='.scan-party{position:fixed;inset:0;z-index:1100;pointer-events:none;overflow:hidden}'
     +'.scan-party:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(241,202,75,.22),transparent 55%);animation:scanPartyGlow 1.2s ease both}'
     +'.scan-party__card{position:absolute;left:50%;top:84px;width:min(380px,calc(100vw - 32px));padding:28px 24px 22px;border-radius:24px;background:radial-gradient(circle at 100% 0,rgba(241,202,75,.18),transparent 50%),#111827;color:#fff;text-align:center;box-shadow:0 30px 80px rgba(11,18,32,.45),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:auto;z-index:2;transform:translateX(-50%);animation:scanPartyIn .6s cubic-bezier(.2,1.4,.4,1) both;font-family:Inter,system-ui,sans-serif}'

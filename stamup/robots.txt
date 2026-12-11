@@ -1,0 +1,10 @@
+# robots.txt — stamup.sbmarketing.fr
+User-agent: *
+Allow: /
+Disallow: /loyalty/
+Disallow: /connexion/
+Disallow: /dashboard/
+Disallow: /admin/
+Disallow: /*?*
+
+Sitemap: https://stamup.sbmarketing.fr/sitemap.xml

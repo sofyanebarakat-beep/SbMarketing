@@ -17,7 +17,7 @@ const COPY = {
     intro: (shop: string) => `Voici le code pour retrouver votre carte de fidélité ${shop} sur ce téléphone :`,
     expiry: "Ce code est valable 15 minutes et ne peut servir qu’une fois.",
     ignore: "Vous n’avez rien demandé ? Ignorez simplement cet e-mail : votre carte reste protégée.",
-    footer: "Carte de fidélité digitale propulsée par SB Marketing.",
+    footer: "Carte de fidélité digitale propulsée par Stamup.",
   },
   en: {
     subject: (code: string, shop: string) => `${code} is your code to restore your ${shop} card`,
@@ -26,7 +26,7 @@ const COPY = {
     intro: (shop: string) => `Here is the code to restore your ${shop} loyalty card on this phone:`,
     expiry: "This code is valid for 15 minutes and can only be used once.",
     ignore: "Didn’t ask for this? Just ignore this e-mail: your card stays protected.",
-    footer: "Digital loyalty card powered by SB Marketing.",
+    footer: "Digital loyalty card powered by Stamup.",
   },
 };
 
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     // No card, or too many codes this hour: same answer as a success.
     if (!data || !data.code) return json({ ok: true });
 
-    const shop = String(data.business_name || "SB Marketing").replace(/[\r\n<>"]+/g, " ").slice(0, 60);
+    const shop = String(data.business_name || "Stamup").replace(/[\r\n<>"]+/g, " ").slice(0, 60);
     const color = /^#[0-9a-f]{6}$/i.test(data.primary_color || "") ? data.primary_color : "#041021";
     const code = String(data.code);
     const html = `<!doctype html><html><body style="margin:0;padding:32px 14px;background:#f3f5f9;font-family:Arial,Helvetica,sans-serif;color:#041021">

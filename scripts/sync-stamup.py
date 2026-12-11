@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Build the Stamup site (stamup.sbmarketing.fr) from this repo and publish it.
+
+Stamup is the loyalty card product: the landing pages (5 languages), the shop dashboard, the customer card
+and the super admin. This repo stays the source of truth: the pages keep their paths here and on
+www.sbmarketing.fr (where js/stamup.js forwards visitors once Stamup is live). This script copies them,
+with the files they use, into the GitHub Pages repo sofyanebarakat-beep/stamup, adds the Stamup-only files
+from stamup/, gives the French pages short paths (/, /tarifs/, /inscription/), points canonical and
+language links at Stamup, and sends links to SB Marketing pages (blog, contact, privacy…) to www.
+
+Usage: python3 scripts/sync-stamup.py [--no-push] [checkout-dir]
+"""
+import os, re, shutil, subprocess, sys, tempfile
+from urllib.parse import urljoin
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = "https://github.com/sofyanebarakat-beep/stamup.git"
+WWW, HOME = "https://www.sbmarketing.fr", "https://stamup.sbmarketing.fr"
+
+# Directories copied as they are.
+DIRS = ["loyalty", "carte-fidelite-digitale", "en/digital-loyalty-card", "es/tarjeta-fidelizacion-digital",
+        "it/carta-fedelta-digitale", "de/digitale-kundenkarte", "css", "fonts"]
+# French pages that also get a short path on Stamup.
+SHORT = {"/carte-fidelite-digitale/": "/", "/carte-fidelite-digitale/tarifs/": "/tarifs/",
+         "/carte-fidelite-digitale/inscription/": "/inscription/"}
+# First path segments that exist on Stamup; any other site link goes to www.sbmarketing.fr.
+LOCAL = ("/loyalty/", "/carte-fidelite-digitale/", "/en/digital-loyalty-card/", "/es/tarjeta-fidelizacion-digital/",
+         "/it/carta-fedelta-digitale/", "/de/digitale-kundenkarte/", "/images/", "/css/", "/js/", "/fonts/",
+         "/tarifs/", "/inscription/", "/connexion/", "/dashboard/", "/admin/", "/carte/")
+PAGES = ["/", "/tarifs/", "/inscription/", "/en/digital-loyalty-card/", "/en/digital-loyalty-card/pricing/",
+         "/en/digital-loyalty-card/signup/", "/es/tarjeta-fidelizacion-digital/", "/es/tarjeta-fidelizacion-digital/registro/",
+         "/it/carta-fedelta-digitale/", "/it/carta-fedelta-digitale/iscrizione/", "/de/digitale-kundenkarte/",
+         "/de/digitale-kundenkarte/anmeldung/"]
+TEXT = (".html", ".js", ".css", ".json", ".txt", ".xml", ".svg")
+
+
+def run(*cmd, cwd=None):
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, cwd=cwd, check=True)
+
+
+def stamup_url(path):
+    """The Stamup URL of a page path that lives on Stamup."""
+    base, rest = re.match(r"([^?#]*)(.*)", path).groups()
+    return SHORT.get(base, base) + rest
+
+
+def rewrite_html(html, page):
+    """Links of one HTML page served at `page` on Stamup."""
+    # Relative references (css/…, ../signup.js) become absolute, so the short copies still find them.
+    def absolute(m):
+        attr, url = m.group(1), m.group(2)
+        if re.match(r"^(/|[a-z][a-z0-9+.-]*:|#|\{|')", url, re.I) or not url:
+            return m.group(0)
+        return f'{attr}="{urljoin(page, url)}"'
+    html = re.sub(r'\b(href|src)="([^"]*)"', absolute, html)
+    # Full URLs of pages now on Stamup (canonical, hreflang, og:url, schema).
+    def full(m):
+        path = m.group(1)
+        return HOME + stamup_url(path) if path.startswith(LOCAL) else m.group(0)
+    html = re.sub(r"https://www\.sbmarketing\.fr(/[^\"'\s<>)]*)", full, html)
+    # Site-relative links: short paths for the French pages, www for SB Marketing pages.
+    def link(m):
+        url = m.group(1)
+        if url.startswith(LOCAL) or url == "/" or url.startswith(("/?", "/#")):
+            return f'href="{stamup_url(url)}"'
+        return f'href="{WWW}{url}"'
+    html = re.sub(r'href="(/[^"/][^"]*|/)"', lambda m: link(m) if not m.group(1).startswith("//") else m.group(0), html)
+    return html
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    push = "--no-push" not in sys.argv
+    dest = args[0] if args else os.path.join(tempfile.mkdtemp(prefix="stamup-"), "stamup")
+    if not os.path.isdir(os.path.join(dest, ".git")):
+        run("git", "clone", "--depth", "1", REPO, dest)
+    elif push:
+        run("git", "pull", "--ff-only", cwd=dest)
+    for name in os.listdir(dest):
+        if name != ".git":
+            p = os.path.join(dest, name)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+
+    for d in DIRS:
+        shutil.copytree(os.path.join(ROOT, d), os.path.join(dest, d))
+    # Short French pages.
+    for long_path, short in SHORT.items():
+        src = os.path.join(ROOT, long_path.strip("/"), "index.html")
+        out = os.path.join(dest, short.strip("/"), "index.html")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        html = open(src, encoding="utf-8").read()
+        # Resolve the page's relative links against its long path, then serve it at the short one.
+        html = re.sub(r'\b(href|src)="(?!/|[a-z][a-z0-9+.-]*:|#|\{|\')([^"]+)"', lambda m: f'{m.group(1)}="{urljoin(long_path, m.group(2))}"', html)
+        open(out, "w", encoding="utf-8").write(html)
+
+    # Stamup-only files.
+    shutil.copytree(os.path.join(ROOT, "stamup"), dest, dirs_exist_ok=True)
+
+    # Scripts and images the copied files use.
+    texts = []
+    for base, _, files in os.walk(dest):
+        if "/.git" in base:
+            continue
+        texts += [os.path.join(base, f) for f in files if f.endswith(TEXT)]
+    blob = "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in texts)
+    for kind in ("js", "images"):
+        for ref in sorted(set(re.findall(r"/" + kind + r"/[\w./%-]+\.\w+", blob))):
+            src = os.path.join(ROOT, ref.lstrip("/"))
+            if os.path.isfile(src):
+                out = os.path.join(dest, ref.lstrip("/"))
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                shutil.copy2(src, out)
+    # Images and fonts the stylesheets use, by relative path.
+    for base, _, files in os.walk(os.path.join(dest, "css")):
+        for f in files:
+            for ref in re.findall(r"url\(['\"]?(\.\./[^'\")?#]+)", open(os.path.join(base, f), encoding="utf-8", errors="ignore").read()):
+                src = os.path.normpath(os.path.join(ROOT, "css", ref))
+                if os.path.isfile(src):
+                    out = os.path.join(dest, os.path.relpath(src, ROOT))
+                    os.makedirs(os.path.dirname(out), exist_ok=True)
+                    shutil.copy2(src, out)
+
+    # Links in every HTML page.
+    for base, _, files in os.walk(dest):
+        if "/.git" in base:
+            continue
+        for f in files:
+            if f.endswith(".html"):
+                p = os.path.join(base, f)
+                rel = os.path.relpath(base, dest)
+                page = "/" if rel == "." else "/" + rel + "/"
+                html = open(p, encoding="utf-8").read()
+                new = rewrite_html(html, page)
+                if new != html:
+                    open(p, "w", encoding="utf-8").write(new)
+
+    urls = "".join(f"  <url><loc>{HOME}{p}</loc></url>\n" for p in PAGES)
+    open(os.path.join(dest, "sitemap.xml"), "w").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+
+    run("git", "add", "-A", cwd=dest)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=dest).returncode == 0:
+        print("Stamup is already up to date.")
+        return
+    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    run("git", "commit", "-q", "-m", f"Sync from SbMarketing {sha}", cwd=dest)
+    if push:
+        run("git", "push", "origin", "HEAD:main", cwd=dest)
+    print("Stamup site in", dest)
+
+
+if __name__ == "__main__":
+    main()

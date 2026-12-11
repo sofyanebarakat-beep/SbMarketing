@@ -21,7 +21,7 @@ self.addEventListener('push', function (e) {
   var title = IOS ? (d.title || d.shop || 'Carte de fidélité') : (d.shop && d.title ? d.shop + ' · ' + d.title : (d.title || d.shop || 'Carte de fidélité'));
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
-    icon: d.icon || '/images/sb-favicon.png',
+    icon: d.icon || '/images/stamup-touch-icon.png',
     badge: d.badge || '/images/loyalty-badge.png',
     image: d.image || undefined,
     tag: d.tag || undefined,

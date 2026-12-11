@@ -1,4 +1,4 @@
-/* SB Marketing — shop dashboard design system (/loyalty/dashboard/).
+/* Stamup — shop dashboard design system (/loyalty/dashboard/).
    Self-contained: this page does not load app.css. Tokens first, then shell, components and views. */
 :root{
   --brand:#F1CA4B;--brand-hover:#E6BC32;--brand-soft:#FDF6DD;
@@ -629,7 +629,7 @@ a.health-row b:after{margin-left:6px;color:var(--text-3);content:"›"}
 .cx-own{border-style:dashed!important}
 .cx-own.selected,.cx-own:focus-visible{border-style:solid!important}
 @media (max-width:900px){.cx-ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Phone preview in the SB Marketing card style: cream screen like the customer page. */
+/* Phone preview in the Stamup card style: cream screen like the customer page. */
 .phone-screen{background:#FBF7EE}
 .phone-screen:after{background:rgba(17,24,39,.35)}
 .phone-bar{color:#111827}.phone-bar svg{stroke:#111827}.phone-bar svg rect[fill]{fill:#111827}

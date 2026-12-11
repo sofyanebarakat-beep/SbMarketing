@@ -222,7 +222,7 @@
 .cp-refer-count{margin-top:.7rem!important;font-weight:700}
 .cp-ref-note{display:flex;gap:.5rem;align-items:flex-start}.cp-ref-note .cp-icon{flex:none;width:1rem;height:1rem}
 .cp-ref-gift{background:#FDF6DD;border-color:#F1CA4B}
-/* Celebration after a stamp: SB Marketing navy and yellow */
+/* Celebration after a stamp: Stamup navy and yellow */
 .cp-party{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:1.5rem;background:rgba(11,18,32,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:hidden;cursor:pointer;animation:cpPartyFade .3s ease both}
 .cp-party.is-leaving{animation:cpPartyOut .35s ease forwards}
 .cp-party-card{position:relative;z-index:2;width:min(21rem,100%);padding:2rem 1.5rem 1.4rem;border-radius:1.6rem;background:radial-gradient(circle at 100% 0,rgba(241,202,75,.2),transparent 50%),#111827;color:#fff;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.45);animation:cpPartyIn .6s cubic-bezier(.2,1.4,.4,1) both}
@@ -339,3 +339,7 @@ html.cp-page-open{overflow:hidden}
 .cp-page-body .cp-inbox article+article{border-top:1px solid var(--cp-line)}
 .cp-page-body .cp-inbox article.is-new{border-left:4px solid var(--cp-gold)}
 .cp-page-body .cp-inbox strong{font-size:1rem}
+
+/* Stamup logo at the top of the card page */
+.public-card-page .public-brand--logo::before{display:none}
+.public-card-page .public-brand--logo img{display:block;height:1.85rem;width:auto}

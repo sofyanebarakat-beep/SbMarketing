@@ -1,5 +1,5 @@
 // The loyalty card as customers see it. Shared by the public card, the shop dashboard and the admin preview.
-// Default look: the SB Marketing template (navy card, yellow stamps). Shops change stamps, reward, logo and colours.
+// Default look: the Stamup template (navy card, yellow stamps). Shops change stamps, reward, logo and colours.
 window.LoyaltyCard=(function(){
   'use strict';
   function e(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -98,7 +98,7 @@ window.LoyaltyCard=(function(){
     if(typeof d.tagline==='string'&&d.tagline.trim())o.tagline=d.tagline.trim().slice(0,80);
     return o;
   }
-  // SB Marketing brand template: navy card, yellow stamps and a yellow progress banner.
+  // Stamup brand template: navy card, yellow stamps and a yellow progress banner.
   var BRAND={paper:'#111827',accent:'#F1CA4B'};
   function lum(h){return[1,3,5].map(function(i){var c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}).reduce(function(a,c,i){return a+c*[.2126,.7152,.0722][i]},0)}
   function contrast(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}

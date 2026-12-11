@@ -1,4 +1,4 @@
-// Ready-to-print loyalty posters (PDF) in the SB Marketing style: navy, yellow stamps, cream paper.
+// Ready-to-print loyalty posters (PDF) in the Stamup style: navy, yellow stamps, cream paper.
 // The preview and the PDF use the same drawing, at different sizes.
 window.LoyaltyPoster=(function(){
   'use strict';
@@ -171,7 +171,7 @@ window.LoyaltyPoster=(function(){
   var BLEED=3,MARKS=10;
   async function printPdf(d,model,ids,filename,qty){
     var L=await pdfLib(),doc=await L.PDFDocument.create(),font=await doc.embedFont(L.StandardFonts.Helvetica),MM=72/25.4,REG=L.cmyk(1,1,1,1);
-    doc.setTitle('Affiche fidélité · '+(d.business||''));doc.setCreator('SB Marketing');doc.setProducer('SB Marketing');
+    doc.setTitle('Affiche fidélité · '+(d.business||''));doc.setCreator('Stamup');doc.setProducer('Stamup');
     for(var n=0;n<ids.length;n++){
       var id=ids[n],s=size(id),c=document.createElement('canvas');
       draw(c,d,model,id,s[5]/25.4,{bleed:BLEED,print:true});
@@ -188,7 +188,7 @@ window.LoyaltyPoster=(function(){
         page.drawLine(Object.assign({start:{x:left?p[0]-gap:p[0]+gap,y:p[1]},end:{x:left?2:pw-2,y:p[1]}},line));
         page.drawLine(Object.assign({start:{x:p[0],y:bottom?p[1]-gap:p[1]+gap},end:{x:p[0],y:bottom?2:ph-2}},line));
       });
-      var slug=(d.business||'')+'  ·  '+s[1]+' ('+s[3]+' x '+s[4]+' mm)'+(qty&&qty[id]?'  ·  Quantité : '+qty[id]:'')+(s[6]==='tent'?'  ·  pli au milieu':'')+'  ·  CMYK  ·  fonds perdus '+BLEED+' mm  ·  SB Marketing',fs=Math.min(6,(pw-x0-4)*6/font.widthOfTextAtSize(slug,6));
+      var slug=(d.business||'')+'  ·  '+s[1]+' ('+s[3]+' x '+s[4]+' mm)'+(qty&&qty[id]?'  ·  Quantité : '+qty[id]:'')+(s[6]==='tent'?'  ·  pli au milieu':'')+'  ·  CMYK  ·  fonds perdus '+BLEED+' mm  ·  Stamup',fs=Math.min(6,(pw-x0-4)*6/font.widthOfTextAtSize(slug,6));
       page.drawText(slug,{x:x0,y:Math.max(3,m-b-12),size:fs,font:font,color:L.cmyk(0,0,0,1)});
       // Table tent: fold marks in the margin, at mid-height.
       if(s[6]==='tent'){var fy=y0+th/2,dash={thickness:.25,color:REG,dashArray:[2,2]};page.drawLine(Object.assign({start:{x:2,y:fy},end:{x:x0-gap,y:fy}},dash));page.drawLine(Object.assign({start:{x:x1+gap,y:fy},end:{x:pw-2,y:fy}},dash))}

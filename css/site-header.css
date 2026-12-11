@@ -442,3 +442,7 @@
   .sb-site-header,
   .sb-site-header * { transition: none !important; }
 }
+
+/* Stamup brand logo on the loyalty pages. */
+.sb-site-header__logo--stamup img { width: 7.4rem; max-height: 1.9rem; }
+.sb-site-header__login { opacity: .85; }
