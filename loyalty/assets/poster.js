@@ -52,7 +52,7 @@ window.LoyaltyPoster=(function(){
       return{w:w+2*pad,h:h+2*pad,draw:function(x,y,align){if(align!=='left')x+=(maxW-w-2*pad)/2;if(chip)box(x,y,w+2*pad,h+2*pad,maxH*.16,'#ffffff');g.drawImage(d.img,x+pad,y+pad,w,h)}};
     }
     function stamps(x,y,w,color,max){
-      var n=Number(d.required)||10,cols=n===8?4:n===12?6:5,rows=Math.ceil(n/cols),gap=w*.03,r=Math.min((w-gap*(cols-1))/cols,(max-gap*(rows-1))/rows),left=x+(w-(r*cols+gap*(cols-1)))/2;
+      var n=Number(d.required)||10,cols=n<=6?n:n===8||n===16?4:n===12||n===18?6:5,rows=Math.ceil(n/cols),gap=w*.03,r=Math.min((w-gap*(cols-1))/cols,(max-gap*(rows-1))/rows),left=x+(w-(r*cols+gap*(cols-1)))/2;
       for(var i=0;i<n;i++){var cx=left+(i%cols)*(r+gap)+r/2,cy=y+Math.floor(i/cols)*(r+gap)+r/2;g.beginPath();g.arc(cx,cy,r*.46,0,7);g.lineWidth=r*.06;g.strokeStyle=g.fillStyle=color;if(i<3)g.fill();else g.stroke()}
       return rows*r+(rows-1)*gap;
     }

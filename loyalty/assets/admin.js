@@ -183,7 +183,7 @@ function editor(id){
     field('Police du titre','<select name="d_font">'+options([['modern','Moderne'],['classic','Classique'],['elegant','Élégante'],['rounded','Arrondie']],dz.font||'modern')+'</select>')+
     field('Coins de la carte','<select name="d_corner">'+options([['round','Très arrondis'],['soft','Légèrement arrondis'],['sharp','Droits']],dz.corner||'round')+'</select>')+
     section('Offre fidélité')+
-    field('Visites avant récompense','<select name="points_required">'+options([5,8,10,12,15].map(function(x){return[x,x]}),v.points_required||10)+'</select>')+
+    field('Visites avant récompense','<select name="points_required">'+options(Array.from({length:18},function(_,i){return[i+3,i+3]}),v.points_required||10)+'</select>')+
     field('Type de récompense','<select name="reward_type">'+options([['fixed_discount','Réduction en euros'],['percentage_discount','Réduction en pourcentage'],['free_product','Produit offert'],['custom','Sur mesure']],v.reward_type||'fixed_discount')+'</select>')+
     field('Valeur (€ ou %)','<input name="reward_value" type="number" min="0" step="0.01" value="'+e(v.id?v.reward_value:5)+'">')+
     field('Récompense affichée','<input name="reward_description" required minlength="2" maxlength="300" value="'+e(v.reward_description||'10 visites = 5 € offerts')+'">',true)+
