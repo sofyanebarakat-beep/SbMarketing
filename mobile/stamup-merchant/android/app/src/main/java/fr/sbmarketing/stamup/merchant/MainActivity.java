@@ -9,17 +9,10 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 
 public class MainActivity extends BridgeActivity {
-    private boolean isMerchantUrl(Uri uri) {
+    private boolean isAllowedInApp(Uri uri) {
         if (uri == null) return false;
         String host = uri.getHost();
-        String path = uri.getPath() != null ? uri.getPath() : "/";
-        if ("stamup.sbmarketing.fr".equalsIgnoreCase(host)) {
-            return path.startsWith("/connexion")
-                || path.startsWith("/dashboard")
-                || path.startsWith("/loyalty/dashboard")
-                || path.equals("/loyalty")
-                || path.equals("/loyalty/");
-        }
+        if ("localhost".equalsIgnoreCase(host)) return true;
         return host != null && host.endsWith(".supabase.co");
     }
 
@@ -32,7 +25,7 @@ public class MainActivity extends BridgeActivity {
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     Uri uri = request.getUrl();
                     String scheme = uri.getScheme();
-                    if ("https".equalsIgnoreCase(scheme) && isMerchantUrl(uri)) {
+                    if ("https".equalsIgnoreCase(scheme) && isAllowedInApp(uri)) {
                         return super.shouldOverrideUrlLoading(view, request);
                     }
                     if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme)) {

@@ -29,10 +29,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies & sync Capacitor
+      - name: Install dependencies, bundle local web assets & sync Capacitor
         run: |
           npm ci || npm install
-          npx cap sync android
+          npm run sync:android
 
       - name: Decode release keystore (if configured)
         env:

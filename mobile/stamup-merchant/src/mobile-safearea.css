@@ -1,0 +1,45 @@
+/* Native iOS & Android safe-area and mobile ergonomics for Stamup Business (Capacitor). */
+:root{
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+  --sar:env(safe-area-inset-right,0px);
+}
+html,body{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  overscroll-behavior-y:none;
+}
+/* Dashboard topbar & sidebar safe areas */
+.sbx .sbx-topbar{
+  height:calc(var(--topbar-h,56px) + var(--sat));
+  padding-top:var(--sat);
+  padding-left:calc(var(--s4,16px) + var(--sal));
+  padding-right:calc(var(--s3,12px) + var(--sar));
+}
+.sbx .sbx-sidebar{
+  top:calc(var(--topbar-h,56px) + var(--sat));
+  padding-bottom:calc(16px + var(--sab));
+}
+.sbx .sbx-main{
+  padding-top:calc(var(--topbar-h,56px) + var(--sat));
+  padding-bottom:calc(24px + var(--sab));
+}
+.sbx .sbx-drawer{
+  padding-top:var(--sat);
+  padding-bottom:var(--sab);
+}
+/* Login screen safe areas */
+.lp-login{
+  min-height:100dvh;
+}
+.lp-login-art{
+  padding-top:calc(2rem + var(--sat));
+}
+.lp-login-card-wrap{
+  padding-bottom:calc(2rem + var(--sab));
+}
+/* Prevent iOS Safari zoom on input focus */
+@media (max-width:768px){
+  input,select,textarea{font-size:16px!important}
+}

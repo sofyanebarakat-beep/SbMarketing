@@ -119,3 +119,22 @@ Add these **4 GitHub Repository Secrets** in `SbMarketing` → **Settings → Se
 2. Click **Create new release** → upload `app-release.aab`.
 3. Add release notes (e.g. `Première version de Stamup Business pour les commerçants.`).
 4. Click **Next → Save → Send for review**.
+
+---
+
+## 6. Apple App Store (iOS) Build & Upload
+
+The iOS native project is in `mobile/stamup-merchant/ios/` (using Swift Package Manager — no CocoaPods required) with Bundle ID `fr.sbmarketing.stamup.merchant`, Display Name `Stamup`, opaque 1024×1024 Butterfly Bloom App Icon, and safe-area / keyboard support.
+
+1. Make sure you have **Xcode** installed on your Mac and an active **Apple Developer Program** membership (\$99/year).
+2. Sync the latest web assets into the iOS project:
+   ```bash
+   cd mobile/stamup-merchant
+   npm run sync:ios
+   npm run open:ios
+   ```
+3. In Xcode:
+   - Select the **App** target → **Signing & Capabilities** → select your Apple Developer **Team** (Automatically manage signing).
+   - Set **Any iOS Device (arm64)** as the build destination.
+   - Click **Product → Archive** → **Distribute App → App Store Connect → Upload**.
+4. In **App Store Connect**, complete the listing using the same Privacy Policy (`https://www.sbmarketing.fr/politique-de-confidentialite/#carte-fidelite`), descriptions, and demo merchant reviewer credentials from Sections 3–4 above.
