@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stamup Business</string>
+    <string name="title_activity_main">Stamup Business</string>
+    <string name="package_name">fr.sbmarketing.stamup.merchant</string>
+    <string name="custom_url_scheme">fr.sbmarketing.stamup.merchant</string>
+</resources>

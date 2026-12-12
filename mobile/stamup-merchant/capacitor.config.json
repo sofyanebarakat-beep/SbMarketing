@@ -1,0 +1,35 @@
+{
+  "appId": "fr.sbmarketing.stamup.merchant",
+  "appName": "Stamup Business",
+  "webDir": "www",
+  "server": {
+    "url": "https://stamup.sbmarketing.fr/connexion/",
+    "cleartext": false,
+    "allowNavigation": [
+      "stamup.sbmarketing.fr",
+      "*.supabase.co"
+    ],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#171717",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1400,
+      "launchAutoHide": true,
+      "backgroundColor": "#171717",
+      "showSpinner": false,
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_INSIDE"
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#171717",
+      "overlaysWebView": false
+    }
+  }
+}
