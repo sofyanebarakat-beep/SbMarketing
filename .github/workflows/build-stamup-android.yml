@@ -32,6 +32,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install dependencies, bundle local web assets & sync Capacitor
         run: |
           npm ci || npm install
