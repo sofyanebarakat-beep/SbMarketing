@@ -48,6 +48,9 @@ const config: CapacitorConfig = {
       autoUpdate: false,
       resetWhenUpdate: true,
     },
+    PushNotifications: {
+      presentationOptions: ['badge', 'sound', 'alert'],
+    },
   },
 };
 

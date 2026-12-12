@@ -14,7 +14,8 @@ import os, re, shutil, subprocess, sys, tempfile
 from urllib.parse import urljoin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = "https://github.com/sofyanebarakat-beep/stamup.git"
+_TOKEN = os.environ.get("STAMUP_DEPLOY_TOKEN", "").strip()
+REPO = f"https://x-access-token:{_TOKEN}@github.com/sofyanebarakat-beep/stamup.git" if _TOKEN else "https://github.com/sofyanebarakat-beep/stamup.git"
 WWW, HOME = "https://www.sbmarketing.fr", "https://stamup.sbmarketing.fr"
 
 # Directories copied as they are.

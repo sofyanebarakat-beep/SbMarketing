@@ -423,6 +423,10 @@ verify_jwt = false
 [functions.loyalty-card-recovery]
 verify_jwt = false
 
+# Merchant native push alerts (FCM/APNs): processes queued alerts or sends authenticated test alert.
+[functions.loyalty-merchant-push]
+verify_jwt = false
+
 [functions.localy-auth]
 verify_jwt = false
 
