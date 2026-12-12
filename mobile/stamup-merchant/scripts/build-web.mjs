@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Bundles the static Stamup merchant web application (loyalty login + dashboard)
 // directly into mobile/stamup-merchant/www/ for local Capacitor Android & iOS bundling.
+import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,9 +43,18 @@ for (const img of ['stamup-logo.svg', 'stamup-logo-light.svg', 'stamup-icon.svg'
   copyFile(`images/${img}`);
 }
 
-// 2. Copy native mobile bridge & safe-area stylesheet.
+// 2. Copy native mobile bridge & safe-area stylesheet (stamping current bundle version).
+let bundleVersion = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+try {
+  const sha = execSync('git rev-parse --short HEAD', { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  if (sha) bundleVersion += '-' + sha;
+} catch {}
 cpSync(join(SRC, 'mobile-safearea.css'), join(WWW, 'mobile-safearea.css'));
-cpSync(join(SRC, 'mobile-bridge.js'), join(WWW, 'mobile-bridge.js'));
+writeFileSync(
+  join(WWW, 'mobile-bridge.js'),
+  readFileSync(join(SRC, 'mobile-bridge.js'), 'utf8').replace('__STAMUP_BUNDLE_VERSION__', bundleVersion),
+  'utf8'
+);
 
 // 3. Patch bundled HTML files: remove www->stamup redirector, inject safe-area CSS + native bridge,
 //    and ensure viewport-fit=cover is enabled for iOS notched screens.

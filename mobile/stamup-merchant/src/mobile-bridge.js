@@ -6,7 +6,40 @@
   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
   var Plugins = cap.Plugins || {};
 
-  // 1. StatusBar & SplashScreen
+  // 1. StatusBar, SplashScreen & Self-hosted OTA Live Updates
+  var BUNDLE_VERSION = '__STAMUP_BUNDLE_VERSION__';
+  var OTA_MANIFEST = 'https://stamup.sbmarketing.fr/app-update/latest.json';
+  var otaChecking = false;
+
+  if (Plugins.CapacitorUpdater) {
+    // Always tell the native updater this bundle booted cleanly (prevents rollback).
+    try { Plugins.CapacitorUpdater.notifyAppReady().catch(function () {}); } catch (e) {}
+  }
+
+  function checkOtaUpdate() {
+    if (!Plugins.CapacitorUpdater || otaChecking) return;
+    otaChecking = true;
+    fetch(OTA_MANIFEST + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (meta) {
+        if (!meta || !meta.version || !meta.url) return;
+        var current = localStorage.getItem('stamup_ota_version') || BUNDLE_VERSION;
+        if (meta.version === current || meta.version === BUNDLE_VERSION) return;
+        return Plugins.CapacitorUpdater.download({ url: meta.url, version: meta.version })
+          .then(function (bundle) {
+            if (!bundle || !bundle.id) return;
+            localStorage.setItem('stamup_ota_version', meta.version);
+            // Apply seamlessly on next launch/resume so the merchant is never interrupted.
+            if (Plugins.CapacitorUpdater.next) {
+              return Plugins.CapacitorUpdater.next({ id: bundle.id });
+            }
+            return Plugins.CapacitorUpdater.set({ id: bundle.id });
+          });
+      })
+      .catch(function () {})
+      .finally(function () { otaChecking = false; });
+  }
+
   if (Plugins.StatusBar) {
     try {
       Plugins.StatusBar.setBackgroundColor({ color: '#171717' }).catch(function () {});
@@ -17,7 +50,13 @@
     if (Plugins.SplashScreen) {
       Plugins.SplashScreen.hide().catch(function () {});
     }
+    setTimeout(checkOtaUpdate, 2500);
   });
+  if (Plugins.App) {
+    Plugins.App.addListener('appStateChange', function (state) {
+      if (state && state.isActive) checkOtaUpdate();
+    });
+  }
 
   // 2. Android hardware back button
   if (Plugins.App) {

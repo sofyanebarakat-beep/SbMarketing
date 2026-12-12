@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'loyalty/**'
+      - 'images/stamup-brand/**'
+      - 'js/supabase-config.js'
       - 'mobile/stamup-merchant/**'
       - '.github/workflows/build-stamup-android.yml'
 

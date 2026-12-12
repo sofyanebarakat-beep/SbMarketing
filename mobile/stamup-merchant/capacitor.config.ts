@@ -44,6 +44,10 @@ const config: CapacitorConfig = {
       resizeOnFullScreen: true,
       style: 'DARK',
     },
+    CapacitorUpdater: {
+      autoUpdate: false,
+      resetWhenUpdate: true,
+    },
   },
 };
 

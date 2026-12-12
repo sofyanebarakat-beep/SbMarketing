@@ -94,7 +94,12 @@ def main():
         html = re.sub(r'\b(href|src)="(?!/|[a-z][a-z0-9+.-]*:|#|\{|\')([^"]+)"', lambda m: f'{m.group(1)}="{urljoin(long_path, m.group(2))}"', html)
         open(out, "w", encoding="utf-8").write(html)
 
-    # Stamup-only files.
+    # Rebuild mobile OTA bundle (Android & iOS live updates) if Node is available.
+    ota_script = os.path.join(ROOT, "mobile", "stamup-merchant", "scripts", "build-ota.mjs")
+    if os.path.isfile(ota_script) and shutil.which("node"):
+        run("node", ota_script, cwd=ROOT)
+
+    # Stamup-only files (including app-update/bundle.zip & latest.json).
     shutil.copytree(os.path.join(ROOT, "stamup"), dest, dirs_exist_ok=True)
 
     # Scripts and images the copied files use.
