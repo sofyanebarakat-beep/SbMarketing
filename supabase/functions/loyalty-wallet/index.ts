@@ -105,9 +105,9 @@ async function upsert(
     throw new Error(`google_wallet_${kind}_${response.status}`);
   }
 }
-async function rewardMessage(
+async function meaningfulMessage(
   objectId: string,
-  available: number,
+  message: { header: string; body: string; kind: string },
   token: string,
 ) {
   const response = await fetch(
@@ -120,13 +120,9 @@ async function rewardMessage(
       },
       body: JSON.stringify({
         message: {
-          header: available
-            ? "Récompense disponible 🎁"
-            : "Récompense mise à jour",
-          body: available
-            ? "Votre récompense vous attend chez votre commerçant."
-            : "Le statut de votre récompense a changé.",
-          id: `reward_${Date.now()}`,
+          header: message.header,
+          body: message.body,
+          id: `${message.kind}_${Date.now()}`,
           messageType: "TEXT_AND_NOTIFY",
         },
       }),
@@ -138,7 +134,9 @@ async function rewardMessage(
       response.status,
       (await response.text()).slice(0, 300),
     );
+    return false;
   }
+  return true;
 }
 
 async function passData(id: string) {
@@ -147,7 +145,7 @@ async function passData(id: string) {
   ).eq("id", id).maybeSingle();
   if (!m) throw new Error("membership_not_found");
   const { data: p } = await db.from("loyalty_programs").select(
-    "id,establishment_id,public_token,name,primary_color,status,butcher_profiles(business_name,logo_url,image_url)",
+    "id,establishment_id,public_token,name,primary_color,status,butcher_profiles(business_name,logo_url,image_url,latitude,longitude)",
   ).eq("establishment_id", m.establishment_id).maybeSingle();
   if (!p) throw new Error("program_not_found");
   const { data: v } = await db.from("loyalty_program_versions").select(
@@ -169,15 +167,18 @@ async function passData(id: string) {
     rewards: r || 0,
   };
 }
-function resources(
-  data: Awaited<ReturnType<typeof passData>>,
-  notify: boolean,
-) {
+function resources(data: Awaited<ReturnType<typeof passData>>) {
   const { membership: m, program: p, version: v, rewards } = data,
-    profile = (p.butcher_profiles || {}) as { business_name?: string },
+    profile = (p.butcher_profiles || {}) as {
+      business_name?: string;
+      latitude?: number | string | null;
+      longitude?: number | string | null;
+    },
     business = String(profile.business_name || p.name || "Stamup").slice(0, 60),
     points = Math.max(0, Number(m.points_balance) || 0),
     required = Math.max(1, Number(v?.points_required) || 10),
+    latitude = Number(profile.latitude),
+    longitude = Number(profile.longitude),
     issuer = Deno.env.get("GOOGLE_WALLET_ISSUER_ID") || "";
   if (!/^\d+$/.test(issuer)) throw new Error("wallet_issuer_missing");
   const classId = `${issuer}.merchant_${safeId(p.id)}`,
@@ -191,7 +192,7 @@ function resources(
         defaultValue: { language: "fr-FR", value: description },
       },
     }),
-    loyaltyClass = {
+    loyaltyClass: Record<string, unknown> = {
       id: classId,
       issuerName: business,
       reviewStatus: "UNDER_REVIEW",
@@ -241,8 +242,23 @@ function resources(
         }],
       },
     };
-  if (notify) loyaltyObject.notifyPreference = "notifyOnUpdate";
-  return { loyaltyClass, loyaltyObject, classId, objectId, points };
+  if (
+    profile.latitude != null && profile.longitude != null &&
+    Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+    Number.isFinite(longitude) && longitude >= -180 && longitude <= 180
+  ) {
+    loyaltyClass.merchantLocations = [{ latitude, longitude }];
+  }
+  return {
+    loyaltyClass,
+    loyaltyObject,
+    classId,
+    objectId,
+    points,
+    required,
+    rewards,
+    business,
+  };
 }
 async function syncOne(
   id: string,
@@ -256,32 +272,72 @@ async function syncOne(
       skipped: true,
       objectId: "",
       points: 0,
+      rewards: 0,
       notified: false,
       times: [] as string[],
     };
   }
   const { data: pass } = await db.from("loyalty_wallet_passes").select(
-      "notification_times,last_points",
+      "notification_times,last_points,last_rewards",
     ).eq("membership_id", id).eq("provider", "google").maybeSingle(),
     cutoff = Date.now() - 86400000,
     times = ((pass?.notification_times || []) as string[]).filter((x) =>
       new Date(x).getTime() > cutoff
     ),
-    pointsChanged = pass?.last_points != null &&
-      Number(pass.last_points) !== Number(data.membership.points_balance),
-    notifyPoints = wantsNotify && reason === "points_changed" &&
-      pointsChanged && data.settings.notify_points && times.length < 3,
-    notifyReward = wantsNotify && reason === "reward_changed" &&
-      data.settings.notify_rewards && times.length < 3,
-    built = resources(data, notifyPoints);
+    built = resources(data),
+    oldPoints = pass?.last_points == null ? null : Number(pass.last_points),
+    oldRewards = pass?.last_rewards == null ? null : Number(pass.last_rewards);
   await upsert("loyaltyClass", built.classId, built.loyaltyClass, token);
   await upsert("loyaltyObject", built.objectId, built.loyaltyObject, token);
-  if (notifyReward) await rewardMessage(built.objectId, data.rewards, token);
+  let message: { header: string; body: string; kind: string } | null = null;
+  if (
+    wantsNotify && reason === "reward_changed" && oldRewards != null &&
+    data.settings.notify_rewards && times.length < 3
+  ) {
+    if (built.rewards > oldRewards) {
+      message = {
+        header: "Votre récompense est prête 🎁",
+        body:
+          `Elle vous attend chez ${built.business}. Présentez votre carte pour en profiter.`,
+        kind: "reward_ready",
+      };
+    } else if (built.rewards < oldRewards) {
+      message = {
+        header: "Votre récompense a été utilisée ✓",
+        body:
+          `Votre carte ${built.business} est à jour. Continuez vos visites pour gagner la prochaine.`,
+        kind: "reward_redeemed",
+      };
+    }
+  } else if (
+    wantsNotify && reason === "points_changed" && oldPoints != null &&
+    built.points > oldPoints && data.settings.notify_points && times.length < 3
+  ) {
+    const remaining = Math.max(0, built.required - built.points);
+    message = remaining === 1
+      ? {
+        header: "Plus qu’une visite ⭐",
+        body: `Encore un tampon chez ${built.business} avant votre récompense.`,
+        kind: "one_visit_left",
+      }
+      : {
+        header: "Vous avez gagné un tampon ✓",
+        body:
+          `Votre solde chez ${built.business} est maintenant de ${built.points} tampon${
+            built.points > 1 ? "s" : ""
+          }.`,
+        kind: "stamp_earned",
+      };
+  }
+  const notified = message
+    ? await meaningfulMessage(built.objectId, message, token)
+    : false;
   return {
     skipped: false,
     objectId: built.objectId,
     points: built.points,
-    notified: notifyPoints || notifyReward,
+    rewards: built.rewards,
+    notified,
     times,
   };
 }
@@ -306,6 +362,7 @@ async function processQueue() {
           external_id: out.objectId,
           status: "active",
           last_points: out.points,
+          last_rewards: out.rewards,
           last_synced_at: now,
           last_error: null,
           notification_times: out.notified ? [...out.times, now] : out.times,
@@ -366,7 +423,10 @@ Deno.serve(async (req) => {
     const { data: previousIssue } = await db.from("loyalty_wallet_passes")
       .select("last_issued_at,issued_count").eq("membership_id", m.id)
       .eq("provider", "google").maybeSingle();
-    if (previousIssue?.last_issued_at && Date.now() - new Date(previousIssue.last_issued_at).getTime() < 10000) {
+    if (
+      previousIssue?.last_issued_at &&
+      Date.now() - new Date(previousIssue.last_issued_at).getTime() < 10000
+    ) {
       return json({ error: "too_many_requests" }, 429);
     }
     const creds = credentials(),
@@ -381,13 +441,14 @@ Deno.serve(async (req) => {
       external_id: out.objectId,
       status: "active",
       last_points: out.points,
+      last_rewards: out.rewards,
       last_synced_at: now,
       last_issued_at: now,
       issued_count: Number(previousIssue?.issued_count || 0) + 1,
       last_error: null,
       updated_at: now,
     }, { onConflict: "membership_id,provider" });
-    const built = resources(await passData(m.id), false),
+    const built = resources(await passData(m.id)),
       issued = Math.floor(Date.now() / 1000),
       jwt = await new SignJWT({
         typ: "savetowallet",

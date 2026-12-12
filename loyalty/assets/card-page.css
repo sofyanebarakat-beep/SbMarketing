@@ -109,11 +109,19 @@
 .cp-review h3{margin:.3rem 0 .25rem;font-size:1.05rem}
 .cp-review p{margin:0 0 .9rem;color:var(--cp-muted);font-size:.86rem}
 .cp-review .cp-button{background:#fff;border:1px solid #f1e3bb}
-.cp-wallet{margin:0 0 1rem;text-align:center}
+.cp-wallet{margin:0 0 1rem;padding:1rem;border:1px solid #dfe4ec;border-radius:1.1rem;background:#f8fafc;text-align:center}
+.cp-wallet.is-new{border-color:#c8d8ff;background:#f4f7ff;animation:cpRise .5s .2s both}
+.cp-wallet-copy{margin:0 auto .8rem;max-width:28rem}
+.cp-wallet-copy strong{display:block;color:var(--cp-text);font-size:1rem}
+.cp-wallet-copy p{margin:.3rem 0 0;color:var(--cp-muted);font-size:.84rem;line-height:1.45}
 .cp-wallet button{display:inline-flex;max-width:100%;padding:0;border:0;border-radius:.45rem;background:#000;cursor:pointer}
 .cp-wallet button:disabled{opacity:.6;cursor:wait}
 .cp-wallet button:focus-visible{outline:3px solid var(--cp-gold);outline-offset:3px}
 .cp-wallet img{display:block;width:auto;max-width:100%;height:48px}
+.cp-wallet-action{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cp-wallet.is-opened button{min-height:48px;padding:.75rem 1.15rem;color:#fff;font-size:.92rem;font-weight:700}
+.cp-wallet.is-opened button img{display:none}
+.cp-wallet.is-opened .cp-wallet-action{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
 .cp-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .cp-saved{display:flex;gap:.6rem;align-items:center;margin:0;padding:.8rem 0;color:var(--cp-muted);font-size:.84rem;line-height:1.45}
 .cp-saved .cp-icon{color:var(--cp-green)}
