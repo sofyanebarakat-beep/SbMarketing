@@ -85,3 +85,27 @@ test('client_credits migration enforces credits feature RLS and atomic credit de
   assert.match(sql, /function public\.client_reply_credit_request/);
   assert.doesNotMatch(sql, /sof\.barakat@gmail\.com/i);
 });
+
+test('reviews, ads, and team migration + UI + client-team Edge Function are wired with RLS', async () => {
+  const sql = await file('supabase/migrations/20261213010000_reviews_ads_team.sql');
+  for (const t of ['client_google_reviews_metrics', 'client_ads_entries', 'client_staff_members']) {
+    assert.match(sql, new RegExp(`create table if not exists public\\.${t}`), `missing ${t}`);
+    assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`), `missing RLS on ${t}`);
+  }
+  assert.match(sql, /function public\.effective_establishment_id/);
+  assert.match(sql, /function public\.is_active_staff_of/);
+  assert.doesNotMatch(sql, /sof\.barakat@gmail\.com/i);
+
+  const clientJs = await file('loyalty/assets/client.js');
+  for (const token of ['data-review-qr', 'data-copy-tpl', 'adsView', 'data-ads-tab', 'teamView', 'client-team', 'staffMembership']) {
+    assert.ok(clientJs.includes(token), `missing ${token} in client.js`);
+  }
+  const wsJs = await file('loyalty/assets/admin-workspace.js');
+  for (const token of ['google_reviews', 'client_google_reviews_metrics', 'client_ads_entries', 'data-seed-ads']) {
+    assert.ok(wsJs.includes(token), `missing ${token} in admin-workspace.js`);
+  }
+  const fn = await file('supabase/functions/client-team/index.ts');
+  for (const token of ['team_feature_not_enabled', 'client_staff_members', 'must_change_password']) {
+    assert.ok(fn.includes(token), `missing ${token} in client-team`);
+  }
+});

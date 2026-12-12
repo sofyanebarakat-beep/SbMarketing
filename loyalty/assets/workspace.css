@@ -54,3 +54,7 @@
 .badge.in_review{background:#FFF8DF;color:#8A6608}
 .badge.completed{background:#DCFCE7;color:#15803D}
 .badge.cancelled{background:#FEE2E2;color:#C53939}
+.badge.paused{background:#FEF3C7;color:#92400E}
+.ws-qr-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ws-qr-box{padding:10px;border-radius:14px;background:#FFFFFF;border:1px solid #EAE6DC;display:inline-flex}
+.ws-qr-actions{flex:1;min-width:200px}

@@ -65,9 +65,12 @@ window.StamupAdminWorkspace = (function () {
       ['social_media', 'Social Media'],
       ['content_calendar', 'Content Calendar'],
       ['credits', 'Credits'],
+      ['google_reviews', 'Avis Google'],
+      ['ads', 'Publicité'],
+      ['team', 'Équipe'],
     ];
     var rows = (state.profiles || []).map(function (p) {
-      var f = byClient[p.id] || { loyalty: true, analytics: false, seo_geo: false, social_media: false, content_calendar: false, credits: false };
+      var f = byClient[p.id] || { loyalty: true, analytics: false, seo_geo: false, social_media: false, content_calendar: false, credits: false, google_reviews: false, ads: false, team: false };
       return '<tr data-client-id="' + e(p.id) + '"><td><strong>' + e(p.business_name || 'Commerce') + '</strong><br><small>' + e(p.city || p.contact_name || p.id.slice(0, 8)) + '</small></td>' +
         cols.map(function (c) {
           var on = c[0] === 'loyalty' ? f.loyalty !== false : !!f[c[0]];
@@ -79,7 +82,7 @@ window.StamupAdminWorkspace = (function () {
     box.innerHTML = ctx.head('ACCÈS CLIENTS', 'Client features', 'Activez ou désactivez chaque module par client. Les permissions sont appliquées côté base de données (RLS).') +
       '<section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Client</th>' +
       cols.map(function (c) { return '<th style="text-align:center">' + e(c[1]) + '</th>'; }).join('') +
-      '<th>Statut</th></tr></thead><tbody>' + (rows || '<tr><td colspan="8"><div class="empty-state">Aucun client.</div></td></tr>') + '</tbody></table></div></section>';
+      '<th>Statut</th></tr></thead><tbody>' + (rows || '<tr><td colspan="11"><div class="empty-state">Aucun client.</div></td></tr>') + '</tbody></table></div></section>';
 
     box.querySelectorAll('tr[data-client-id]').forEach(function (tr) {
       tr.addEventListener('change', async function () {
@@ -388,6 +391,11 @@ window.StamupAdminWorkspace = (function () {
     var recentLines = (Array.isArray(soc.recent_content) ? soc.recent_content : []).map(function (c) {
       return [c.platform || 'Instagram', c.title || '', c.metric || ''].join(' | ');
     }).join('\n');
+    var rev = (state.googleReviews || []).find(function (x) { return x.client_id === repState.client && x.report_month === repState.month; }) || {};
+    var clientAds = (state.ads || []).filter(function (x) { return x.client_id === repState.client; }).slice(0, 12);
+    var adsRows = clientAds.map(function (x) {
+      return '<tr><td>' + e(x.entry_date) + '</td><td>' + (x.platform === 'meta_ads' ? 'Meta Ads' : 'Google Ads') + '</td><td><strong>' + e(x.campaign_name) + '</strong></td><td>' + e(x.spend_eur) + ' €</td><td>' + (x.clicks || 0) + '</td><td>' + (x.leads || 0) + '</td><td><button type="button" class="small-btn danger" data-del-ads="' + e(x.id) + '">×</button></td></tr>';
+    }).join('');
 
     box.innerHTML = ctx.head('RAPPORTS CLIENTS', 'SEO / GEO & Social Media', 'Saisissez les métriques, mots-clés, tâches IA/GEO et performances réseaux sociaux par client et par mois.') +
       '<section class="panel"><div class="ws-cal-controls" style="margin:0">' +
@@ -434,6 +442,31 @@ window.StamupAdminWorkspace = (function () {
           '<label class="lp-field wide"><span>Contenus récents (1 par ligne : plateforme | titre | résultat)</span><textarea name="recent_content" rows="4" placeholder="Instagram | Reel préparation | 4 200 vues">' + e(recentLines) + '</textarea></label>' +
           '<label class="lp-field wide"><span>Résumé mensuel</span><textarea name="summary" rows="3">' + e(soc.summary || '') + '</textarea></label>' +
         '</div><div class="form-actions"><button class="lp-primary" type="submit">Enregistrer Social Media</button></div><p class="lp-message" data-social-msg></p></form></section>' +
+      '</div>' +
+      '<div class="ws-two" style="margin-top:16px">' +
+        '<section class="panel"><div class="panel-head"><div><h2>Avis Google · Réputation</h2><p>Note moyenne, total avis et croissance mensuelle.</p></div></div>' +
+        '<form data-reviews-form><div class="form-grid">' +
+          '<label class="lp-field"><span>Note Google (sur 5)</span><input type="number" step="0.1" min="0" max="5" name="rating" value="' + e(rev.rating || 4.8) + '"></label>' +
+          '<label class="lp-field"><span>Total avis Google</span><input type="number" min="0" name="total_reviews" value="' + e(rev.total_reviews || 0) + '"></label>' +
+          '<label class="lp-field"><span>Nouveaux avis ce mois</span><input type="number" min="0" name="new_reviews_month" value="' + e(rev.new_reviews_month || 0) + '"></label>' +
+          '<label class="lp-field"><span>Taux de réponse (%)</span><input type="number" min="0" max="100" name="response_rate" value="' + e(rev.response_rate || 95) + '"></label>' +
+          '<label class="lp-field wide"><span>Note / synthèse</span><input name="notes" placeholder="Ex. +14 avis 5★ grâce au QR code comptoir" value="' + e(rev.notes || '') + '"></label>' +
+        '</div><div class="form-actions"><button class="lp-primary" type="submit">Enregistrer Avis Google</button></div><p class="lp-message" data-rev-msg></p></form></section>' +
+
+        '<section class="panel"><div class="panel-head"><div><h2>Publicité · Google Ads &amp; Meta Ads</h2><p>Budget, clics, leads et campagnes actives.</p></div><button class="small-btn" type="button" data-seed-ads>Générer un exemple Ads</button></div>' +
+        '<form data-ads-form><div class="form-grid">' +
+          '<label class="lp-field"><span>Date *</span><input type="date" name="entry_date" required value="' + e(repState.entryDate) + '"></label>' +
+          '<label class="lp-field"><span>Plateforme *</span><select name="platform"><option value="google_ads">Google Ads</option><option value="meta_ads">Meta Ads</option></select></label>' +
+          '<label class="lp-field wide"><span>Nom de la campagne *</span><input name="campaign_name" required placeholder="Ex. Google Search · Local" value="Google Search · Local"></label>' +
+          '<label class="lp-field"><span>Statut</span><select name="campaign_status"><option value="active">Active</option><option value="paused">En pause</option><option value="completed">Terminée</option></select></label>' +
+          '<label class="lp-field"><span>Budget dépensé (€)</span><input type="number" step="0.01" min="0" name="spend_eur" value="0"></label>' +
+          '<label class="lp-field"><span>Clics</span><input type="number" min="0" name="clicks" value="0"></label>' +
+          '<label class="lp-field"><span>Impressions</span><input type="number" min="0" name="impressions" value="0"></label>' +
+          '<label class="lp-field"><span>Leads</span><input type="number" min="0" name="leads" value="0"></label>' +
+          '<label class="lp-field wide"><span>Note campagne</span><input name="notes" placeholder="Ex. Mots-clés locaux haute intention"></label>' +
+        '</div><div class="form-actions"><button class="lp-primary green" type="submit">Enregistrer Publicité</button></div><p class="lp-message" data-ads-msg></p></form>' +
+        (adsRows ? '<div class="table-wrap" style="margin-top:14px"><table class="data-table"><thead><tr><th>Date</th><th>Régie</th><th>Campagne</th><th>Budget</th><th>Clics</th><th>Leads</th><th></th></tr></thead><tbody>' + adsRows + '</tbody></table></div>' : '') +
+        '</section>' +
       '</div>';
 
     box.querySelector('[data-rep-client]').onchange = function () { repState.client = this.value; renderReports(ctx); };
@@ -587,6 +620,82 @@ window.StamupAdminWorkspace = (function () {
       msg.textContent = r.error ? 'Erreur : ' + r.error.message : 'Rapport Social Media enregistré ✓';
       if (!r.error) await ctx.reload();
     };
+
+    box.querySelector('[data-reviews-form]').onsubmit = async function (ev) {
+      ev.preventDefault();
+      var f = ev.currentTarget, fd = new FormData(f), msg = f.querySelector('[data-rev-msg]');
+      var sess = (await db.auth.getSession()).data.session;
+      var r = await db.from('client_google_reviews_metrics').upsert({
+        client_id: repState.client,
+        report_month: repState.month,
+        rating: Number(fd.get('rating')) || 0,
+        total_reviews: Number(fd.get('total_reviews')) || 0,
+        new_reviews_month: Number(fd.get('new_reviews_month')) || 0,
+        response_rate: Number(fd.get('response_rate')) || 0,
+        notes: String(fd.get('notes') || '').trim() || null,
+        updated_by: sess && sess.user ? sess.user.id : null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'client_id,report_month' });
+      msg.style.color = r.error ? '#c53939' : '#15803D';
+      msg.textContent = r.error ? 'Erreur : ' + r.error.message : 'Avis Google enregistrés ✓';
+      if (!r.error) await ctx.reload();
+    };
+
+    box.querySelector('[data-ads-form]').onsubmit = async function (ev) {
+      ev.preventDefault();
+      var f = ev.currentTarget, fd = new FormData(f), msg = f.querySelector('[data-ads-msg]');
+      var sess = (await db.auth.getSession()).data.session;
+      var r = await db.from('client_ads_entries').upsert({
+        client_id: repState.client,
+        entry_date: String(fd.get('entry_date') || repState.entryDate),
+        platform: String(fd.get('platform') || 'google_ads'),
+        campaign_name: String(fd.get('campaign_name') || 'Campagne').trim(),
+        campaign_status: String(fd.get('campaign_status') || 'active'),
+        spend_eur: Number(fd.get('spend_eur')) || 0,
+        clicks: Number(fd.get('clicks')) || 0,
+        impressions: Number(fd.get('impressions')) || 0,
+        leads: Number(fd.get('leads')) || 0,
+        notes: String(fd.get('notes') || '').trim() || null,
+        updated_by: sess && sess.user ? sess.user.id : null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'client_id,entry_date,platform,campaign_name' });
+      msg.style.color = r.error ? '#c53939' : '#15803D';
+      msg.textContent = r.error ? 'Erreur : ' + r.error.message : 'Données Publicité enregistrées ✓';
+      if (!r.error) await ctx.reload();
+    };
+
+    box.querySelectorAll('[data-del-ads]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Supprimer cette entrée publicité ?')) return;
+        await db.from('client_ads_entries').delete().eq('id', b.dataset.delAds);
+        await ctx.reload();
+      };
+    });
+
+    var seedAdsBtn = box.querySelector('[data-seed-ads]');
+    if (seedAdsBtn) {
+      seedAdsBtn.onclick = async function () {
+        if (!confirm('Générer un exemple Google Ads & Meta Ads (année en cours + cette semaine) pour ce client ?')) return;
+        seedAdsBtn.disabled = true; seedAdsBtn.textContent = 'Création…';
+        var sess = (await db.auth.getSession()).data.session;
+        var uid = sess && sess.user ? sess.user.id : null;
+        var now = new Date(), yr = now.getFullYear(), rows = [];
+        var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        for (var mo = 0; mo <= now.getMonth(); mo++) {
+          var dt = yr + '-' + String(mo + 1).padStart(2, '0') + '-15';
+          rows.push({ client_id: repState.client, entry_date: dt, platform: 'google_ads', campaign_name: 'Google Search · Local', campaign_status: 'active', spend_eur: 220 + mo * 15, clicks: 185 + mo * 18, impressions: 4200 + mo * 350, leads: 14 + mo * 2, notes: 'Mots-clés locaux', updated_by: uid, updated_at: new Date().toISOString() });
+          rows.push({ client_id: repState.client, entry_date: dt, platform: 'meta_ads', campaign_name: 'Meta · Offre Découverte', campaign_status: 'active', spend_eur: 150 + mo * 10, clicks: 260 + mo * 22, impressions: 9800 + mo * 700, leads: 11 + mo, notes: 'Instagram & Facebook', updated_by: uid, updated_at: new Date().toISOString() });
+        }
+        for (var d = 6; d >= 0; d--) {
+          var ddt = new Date(yr, now.getMonth(), now.getDate() - d);
+          rows.push({ client_id: repState.client, entry_date: iso(ddt), platform: 'google_ads', campaign_name: 'Google Search · Local', campaign_status: 'active', spend_eur: 14 + (d % 3) * 3, clicks: 16 + (6 - d) * 2, impressions: 340 + (6 - d) * 25, leads: 2 + (d % 2), notes: 'Recherche locale', updated_by: uid, updated_at: new Date().toISOString() });
+          rows.push({ client_id: repState.client, entry_date: iso(ddt), platform: 'meta_ads', campaign_name: 'Meta · Offre Découverte', campaign_status: 'active', spend_eur: 11 + (d % 2) * 3, clicks: 24 + (6 - d) * 3, impressions: 820 + (6 - d) * 60, leads: 1 + ((6 - d) % 3), notes: 'Stories & Reels', updated_by: uid, updated_at: new Date().toISOString() });
+        }
+        var r = await db.from('client_ads_entries').upsert(rows, { onConflict: 'client_id,entry_date,platform,campaign_name' });
+        seedAdsBtn.disabled = false; seedAdsBtn.textContent = r.error ? 'Erreur' : 'Exemple Ads ajouté ✓';
+        if (!r.error) await ctx.reload();
+      };
+    }
   }
 
   // ---------- 4. Super Admin Credits & Client Requests ----------
