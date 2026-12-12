@@ -89,6 +89,73 @@ Deno.serve(async (req) => {
   const db = createClient(url, service, { auth: { persistSession: false } });
   const body = await req.json().catch(() => ({}));
 
+  // 0. Super Admin broadcast to merchants (all / inactive_14d / missing_setup / single)
+  if (body && body.action === "broadcast") {
+    const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: req.headers.get("Authorization") || "" } },
+    });
+    const { data: { user } } = await caller.auth.getUser();
+    if (!user) return json({ error: "unauthorized" }, 401);
+    const { data: isAdmin } = await caller.rpc("is_platform_admin");
+    if (isAdmin !== true) return json({ error: "forbidden" }, 403);
+
+    const audience = String(body.audience || "all");
+    const title = String(body.title || "").trim().slice(0, 120);
+    const message = String(body.body || "").trim().slice(0, 300);
+    const route = /^#[a-z-]+$/i.test(String(body.route || "")) ? String(body.route) : "#overview";
+    const targetShop = body.target_establishment_id ? String(body.target_establishment_id) : null;
+    if (!["all", "inactive_14d", "missing_setup", "single"].includes(audience)) return json({ error: "invalid_audience" }, 400);
+    if (title.length < 2 || message.length < 2) return json({ error: "title_and_body_required" }, 400);
+    if (audience === "single" && !targetShop) return json({ error: "shop_required" }, 400);
+
+    const { data: allDevices } = await db
+      .from("loyalty_merchant_devices")
+      .select("id,establishment_id,device_token")
+      .eq("enabled", true);
+    let devices = allDevices || [];
+    if (audience === "single") {
+      devices = devices.filter((d) => d.establishment_id === targetShop);
+    } else if (audience === "missing_setup") {
+      const { data: shops } = await db.from("butcher_profiles").select("id,latitude,logo_url");
+      const missing = new Set((shops || []).filter((s) => s.latitude == null || !s.logo_url).map((s) => s.id));
+      devices = devices.filter((d) => missing.has(d.establishment_id));
+    } else if (audience === "inactive_14d") {
+      const since = new Date(Date.now() - 14 * 86400 * 1000).toISOString();
+      const { data: recent } = await db.from("loyalty_visits").select("establishment_id").eq("is_test", false).gte("requested_at", since);
+      const active = new Set((recent || []).map((v) => v.establishment_id));
+      devices = devices.filter((d) => !active.has(d.establishment_id));
+    }
+
+    const shopIds = new Set(devices.map((d) => d.establishment_id));
+    let sent = 0, failed = 0;
+    if (devices.length) {
+      const accessToken = await getFcmAccessToken(sa);
+      for (const d of devices) {
+        const res = await sendFcm(sa.project_id, accessToken, d.device_token, title, message, route);
+        if (res.ok) sent++;
+        else {
+          failed++;
+          if (res.remove) await db.from("loyalty_merchant_devices").delete().eq("id", d.id);
+        }
+      }
+    }
+
+    await db.from("loyalty_merchant_broadcasts").insert({
+      sent_by: user.id,
+      audience,
+      target_establishment_id: audience === "single" ? targetShop : null,
+      title,
+      body: message,
+      route,
+      targeted_shops: shopIds.size,
+      targeted_devices: devices.length,
+      sent_count: sent,
+      failed_count: failed,
+    });
+
+    return json({ ok: true, targeted_shops: shopIds.size, targeted_devices: devices.length, sent, failed });
+  }
+
   // 1. Authenticated merchant test alert
   if (body && body.action === "test") {
     const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
