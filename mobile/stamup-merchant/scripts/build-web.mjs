@@ -34,7 +34,7 @@ function copyDir(relSrc, relDest = relSrc) {
 // 1. Copy merchant HTML, JS, CSS, Supabase config, and official Stamup brand assets.
 copyFile('loyalty/index.html');
 copyFile('loyalty/dashboard/index.html');
-for (const asset of ['app.css', 'auth.js', 'card-view.js', 'client.js', 'dashboard.css', 'live.js', 'poster.js', 'push.js']) {
+for (const asset of ['app.css', 'auth.js', 'card-view.js', 'client.js', 'dashboard.css', 'workspace.css', 'live.js', 'poster.js', 'push.js']) {
   copyFile(`loyalty/assets/${asset}`);
 }
 copyFile('js/supabase-config.js');

@@ -427,6 +427,10 @@ verify_jwt = false
 [functions.loyalty-merchant-push]
 verify_jwt = false
 
+# Content Calendar workflow notifications (client review emails, admin decision alerts, deadline reminders).
+[functions.workspace-notifications]
+verify_jwt = false
+
 [functions.localy-auth]
 verify_jwt = false
 
