@@ -37,7 +37,7 @@ test('client dashboard exposes all 5 modules in order with feature gating and fi
   const idxSocial = html.indexOf('data-feature="social_media"');
   const idxCal = html.indexOf('data-feature="content_calendar"');
   assert.ok(idxLoyalty > 0 && idxLoyalty < idxAnalytics && idxAnalytics < idxSeo && idxSeo < idxSocial && idxSocial < idxCal, 'sidebar order');
-  for (const token of ['featureEnabled', 'ws-line-chart', 'kwList', 'respond_to_content_calendar', 'workspace-notifications', 'checkFirstLoginPassword', 'createSignedUrl']) {
+  for (const token of ['featureEnabled', 'data-an-tab', 'data-an-period', 'data-an-bar', 'ws-detail-panel', 'client_analytics_entries', 'kwList', 'respond_to_content_calendar', 'workspace-notifications', 'checkFirstLoginPassword', 'createSignedUrl']) {
     assert.ok(js.includes(token), `missing ${token} in client.js`);
   }
   assert.doesNotMatch(js, /sof\.barakat@gmail\.com/i, 'email must not be hardcoded in client.js');
@@ -51,7 +51,7 @@ test('super admin exposes Client features, Content Calendar, and SEO/Social repo
     assert.ok(html.includes(route), `missing ${route} in admin/index.html`);
   }
   assert.ok(adminJs.includes('StamupAdminWorkspace'));
-  for (const token of ['client_feature_access', 'content_calendar_admin_notes', 'content_calendar_versions', 'content_calendar_audit_log', 'workspace-notifications', 'seo_geo_metrics', 'social_media_metrics']) {
+  for (const token of ['client_feature_access', 'client_analytics_entries', 'content_calendar_admin_notes', 'content_calendar_versions', 'content_calendar_audit_log', 'workspace-notifications', 'seo_geo_metrics', 'social_media_metrics']) {
     assert.ok(wsJs.includes(token), `missing ${token} in admin-workspace.js`);
   }
   assert.doesNotMatch(wsJs, /sof\.barakat@gmail\.com/i, 'email must not be hardcoded in admin-workspace.js');
@@ -62,4 +62,13 @@ test('workspace-notifications Edge Function handles review submission, client de
   for (const action of ['submitted_for_review', 'decision_made', 'remind_due', 'reminder_key', 'is_platform_admin']) {
     assert.ok(fn.includes(action), `missing ${action} in workspace-notifications`);
   }
+});
+
+test('client_analytics_entries migration enforces analytics feature RLS and tracks visitor details', async () => {
+  const sql = await file('supabase/migrations/20261212235000_client_analytics_entries.sql');
+  assert.match(sql, /create table if not exists public\.client_analytics_entries/);
+  assert.match(sql, /alter table public\.client_analytics_entries enable row level security/);
+  assert.match(sql, /client_has_feature\(auth\.uid\(\), 'analytics'\)/);
+  assert.match(sql, /visitors\s+integer/);
+  assert.doesNotMatch(sql, /sof\.barakat@gmail\.com/i);
 });

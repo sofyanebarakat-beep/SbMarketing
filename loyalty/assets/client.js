@@ -32,10 +32,10 @@
     quiet=quiet===true;
     var session=(await db.auth.getSession()).data.session;if(!session){location.replace('/loyalty/');return}state.session=session;
     var id=session.user.id,all=await Promise.all([
-      db.from('butcher_profiles').select('*').eq('id',id).maybeSingle(),db.from('loyalty_programs').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_memberships').select('*').eq('establishment_id',id).eq('is_test',false).order('enrolled_at',{ascending:false}),db.from('loyalty_visits').select('*').eq('establishment_id',id).eq('is_test',false).order('requested_at',{ascending:false}).limit(500),db.from('loyalty_audit_logs').select('id,entity_reference,created_at').eq('establishment_id',id).eq('event_type','duplicate_scan_blocked').order('created_at',{ascending:false}).limit(100),db.from('loyalty_automation_settings').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_audit_logs').select('id,event_type,entity_reference,metadata,created_at').eq('establishment_id',id).in('event_type',['duplicate_scan_blocked','rapid_scan_blocked','scan_limit_reached','scan_too_far','card_limit_reached']).order('created_at',{ascending:false}).limit(250),db.from('client_feature_access').select('*').eq('client_id',id).maybeSingle(),db.from('content_calendar_items').select('*,content_calendar_media(*),content_calendar_feedback(*)').eq('client_id',id).order('scheduled_at',{ascending:true}),db.from('client_notifications').select('*').eq('client_id',id).order('created_at',{ascending:false}).limit(50),db.from('seo_geo_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('social_media_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('loyalty_wallet_passes').select('id,membership_id,status,created_at').order('created_at',{ascending:false})
+      db.from('butcher_profiles').select('*').eq('id',id).maybeSingle(),db.from('loyalty_programs').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_memberships').select('*').eq('establishment_id',id).eq('is_test',false).order('enrolled_at',{ascending:false}),db.from('loyalty_visits').select('*').eq('establishment_id',id).eq('is_test',false).order('requested_at',{ascending:false}).limit(500),db.from('loyalty_audit_logs').select('id,entity_reference,created_at').eq('establishment_id',id).eq('event_type','duplicate_scan_blocked').order('created_at',{ascending:false}).limit(100),db.from('loyalty_automation_settings').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_audit_logs').select('id,event_type,entity_reference,metadata,created_at').eq('establishment_id',id).in('event_type',['duplicate_scan_blocked','rapid_scan_blocked','scan_limit_reached','scan_too_far','card_limit_reached']).order('created_at',{ascending:false}).limit(250),db.from('client_feature_access').select('*').eq('client_id',id).maybeSingle(),db.from('content_calendar_items').select('*,content_calendar_media(*),content_calendar_feedback(*)').eq('client_id',id).order('scheduled_at',{ascending:true}),db.from('client_notifications').select('*').eq('client_id',id).order('created_at',{ascending:false}).limit(50),db.from('seo_geo_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('social_media_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('loyalty_wallet_passes').select('id,membership_id,status,created_at').order('created_at',{ascending:false}),db.from('client_analytics_entries').select('*').eq('client_id',id).order('entry_date',{ascending:false}).limit(500)
     ]);
     for(var ai=0;ai<7;ai++)if(all[ai].error)throw all[ai].error;
-    state.profile=all[0].data||{business_name:session.user.user_metadata.business_name||'Votre commerce'};state.program=all[1].data||null;state.members=all[2].data||[];state.visits=all[3].data||[];state.repeats=all[4].data||[];state.automation=all[5].data||{};state.riskEvents=all[6].data||[];state.features=(all[7]&&!all[7].error&&all[7].data)||{loyalty:true};state.calendar=(all[8]&&!all[8].error&&all[8].data)||[];state.notifications=(all[9]&&!all[9].error&&all[9].data)||[];state.seo=(all[10]&&!all[10].error&&all[10].data)||[];state.social=(all[11]&&!all[11].error&&all[11].data)||[];state.walletPasses=(all[12]&&!all[12].error&&all[12].data)||[];
+    state.profile=all[0].data||{business_name:session.user.user_metadata.business_name||'Votre commerce'};state.program=all[1].data||null;state.members=all[2].data||[];state.visits=all[3].data||[];state.repeats=all[4].data||[];state.automation=all[5].data||{};state.riskEvents=all[6].data||[];state.features=(all[7]&&!all[7].error&&all[7].data)||{loyalty:true};state.calendar=(all[8]&&!all[8].error&&all[8].data)||[];state.notifications=(all[9]&&!all[9].error&&all[9].data)||[];state.seo=(all[10]&&!all[10].error&&all[10].data)||[];state.social=(all[11]&&!all[11].error&&all[11].data)||[];state.walletPasses=(all[12]&&!all[12].error&&all[12].data)||[];state.analytics=(all[13]&&!all[13].error&&all[13].data)||[];
     var anyFeature=false,loyaltyOn=state.features.loyalty!==false;document.querySelectorAll('[data-feature]').forEach(function(a){var enabled=state.features[a.dataset.feature]===true;a.hidden=!enabled;if(enabled)anyFeature=true});var serviceNav=document.querySelector('[data-client-services]');if(serviceNav)serviceNav.hidden=!anyFeature;document.querySelectorAll('[data-route="overview"],[data-route="card"],[data-route="customers"],[data-route="visits"],[data-route="rewards"],[data-route="push"],[data-route="qr"],[data-route="protection"]').forEach(function(a){a.hidden=!loyaltyOn});var waiting=state.calendar.filter(function(x){return x.status==='ready_for_review'}).length,unreadNotifs=state.notifications.filter(function(x){return!x.read_at}).length;document.querySelectorAll('[data-content-count]').forEach(function(x){var c=Math.max(waiting,unreadNotifs);x.textContent=c;x.hidden=!c});checkFirstLoginPassword();
     if(state.program){var v=await db.from('loyalty_program_versions').select('*').eq('program_id',state.program.id).order('version_number',{ascending:false}).limit(1).maybeSingle();state.version=v.data||null}var design=await db.from('loyalty_card_design_requests').select('*').eq('establishment_id',id).maybeSingle();state.designRequest=design.error?null:design.data;
     if(state.members.length){var ids=state.members.map(function(x){return x.id});var rw=await db.from('loyalty_rewards').select('*').in('membership_id',ids).eq('is_test',false).order('unlocked_at',{ascending:false}).limit(500);state.rewards=rw.data||[]}
@@ -341,20 +341,135 @@
     if(state.features.content_calendar)return 'content-calendar';
     return 'settings';
   }
+  var anTab='visitors',anPeriod='year',anCursor=new Date(),anSelected=-1;
   function analytics(){
-    var days=Number(sessionStorage.getItem('sb-analytics-days')||30),now=Date.now(),start=now-days*864e5,previous=start-days*864e5;
-    function inRange(value,a,b){var x=new Date(value).getTime();return x>=a&&x<b}
-    var visits=state.visits.filter(function(x){return x.status==='approved'&&inRange(x.approved_at||x.requested_at,start,now)}),prev=state.visits.filter(function(x){return x.status==='approved'&&inRange(x.approved_at||x.requested_at,previous,start)}),members=state.members.filter(function(x){return inRange(x.enrolled_at,start,now)}),returning=new Set(visits.map(function(x){return x.membership_id}).filter(function(id){return state.visits.filter(function(v){return v.membership_id===id&&v.status==='approved'}).length>1})).size,unlocked=state.rewards.filter(function(x){return inRange(x.unlocked_at,start,now)}),redeemed=state.rewards.filter(function(x){return x.status==='redeemed'&&inRange(x.redeemed_at,start,now)}),growth=prev.length?Math.round((visits.length-prev.length)/prev.length*100):visits.length?100:0;
-    var buckets=[];for(var i=days-1;i>=0;i--){var day=new Date(now-i*864e5),key=day.toISOString().slice(0,10),count=visits.filter(function(x){return new Date(x.approved_at||x.requested_at).toISOString().slice(0,10)===key}).length;buckets.push({label:new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit'}).format(day),count:count})}
-    var max=Math.max.apply(null,buckets.map(function(x){return x.count}).concat([1]));
-    var W=720,H=190,padX=24,padY=20,step=(W-padX*2)/Math.max(1,buckets.length-1);
-    var pts=buckets.map(function(b,idx){return{x:Math.round((padX+idx*step)*10)/10,y:Math.round((H-padY-(b.count/max)*(H-padY*2))*10)/10,label:b.label,count:b.count}});
-    var linePath=pts.map(function(p,idx){return(idx?'L':'M')+p.x+','+p.y}).join(' ');
-    var areaPath=linePath+' L'+pts[pts.length-1].x+','+(H-padY)+' L'+pts[0].x+','+(H-padY)+' Z';
-    var chartSvg=visits.length?'<svg class="ws-line-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Courbe d’activité"><defs><linearGradient id="wsArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F1CA4B" stop-opacity="0.45"/><stop offset="100%" stop-color="#F1CA4B" stop-opacity="0.02"/></linearGradient></defs><path d="'+areaPath+'" fill="url(#wsArea)"/><path d="'+linePath+'" fill="none" stroke="#171717" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+pts.map(function(p,idx){var showLabel=idx===0||idx===pts.length-1||idx%Math.max(1,Math.floor(pts.length/6))===0;return'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(p.count?3.5:2)+'" fill="'+(p.count?'#171717':'#C79D18')+'"><title>'+p.label+' : '+p.count+' visite(s)</title></circle>'+(showLabel?'<text x="'+p.x+'" y="'+(H-3)+'" text-anchor="middle" font-size="10" fill="#5C5B55">'+p.label+'</text>':'')}).join('')+'</svg>':'<div class="empty-state">Aucune visite validée sur cette période.</div>';
-    var stampsIssued=visits.reduce(function(s,x){return s+Number(x.points_awarded||1)},0),walletSaves=state.walletPasses.filter(function(x){return x.status==='active'}).length;
-    content.innerHTML=head('','Analytics','Mesurez la fidélité et comparez la période précédente.','<select class="ws-range" data-range><option value="7"'+(days===7?' selected':'')+'>7 jours</option><option value="30"'+(days===30?' selected':'')+'>30 jours</option><option value="90"'+(days===90?' selected':'')+'>90 jours</option></select><button class="lp-secondary" data-export>Exporter CSV</button>')+'<section class="stats-grid">'+stat('Membres fidélité',state.members.length,members.length+' nouveau(x)')+stat('Clients récurrents',returning,'Sur la période')+stat('Visites',visits.length,(growth>=0?'+':'')+growth+' % vs période précédente')+stat('Tampons émis',stampsIssued,'Visites approuvées')+stat('Récompenses gagnées',unlocked.length,redeemed.length+' utilisée(s)')+stat('Google Wallet',walletSaves,'Cartes enregistrées')+'</section><section class="panel ws-chart"><div class="panel-head"><div><h2>Activité dans le temps</h2><p>Évolution quotidienne des visites validées.</p></div></div>'+chartSvg+'</section>';
-    content.querySelector('[data-range]').onchange=function(){sessionStorage.setItem('sb-analytics-days',this.value);analytics()};content.querySelector('[data-export]').onclick=function(){var rows=['date,visites'].concat(buckets.map(function(x){return x.label+','+x.count})),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='analytics-stamup-'+days+'j.csv';a.click();URL.revokeObjectURL(a.href)};
+    var now=new Date(),entries=state.analytics||[];
+    var TABS=[['visitors','Visiteurs','visiteur'],['page_views','Vues','vue'],['contacts','Contacts','contact'],['loyalty','Fidélité','visite fidélité']];
+    var tab=TABS.find(function(x){return x[0]===anTab})||TABS[0];
+    function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+    function startOfWeek(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+
+    // Build buckets for Week (7 days), Month (28-31 days), or Year (12 months) + matching previous period for growth %.
+    var buckets=[],periodLabel='',rangeStart,rangeEnd,prevStart,prevEnd;
+    var monthsShort=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+    var monthsFull=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    var daysShort=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+    if(anPeriod==='week'){
+      rangeStart=startOfWeek(anCursor);rangeEnd=new Date(rangeStart);rangeEnd.setDate(rangeStart.getDate()+7);
+      prevStart=new Date(rangeStart);prevStart.setDate(rangeStart.getDate()-7);prevEnd=new Date(rangeStart);
+      periodLabel='Semaine du '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'}).format(rangeStart);
+      for(var w=0;w<7;w++){
+        var wd=new Date(rangeStart);wd.setDate(rangeStart.getDate()+w);
+        var wdEnd=new Date(wd);wdEnd.setDate(wd.getDate()+1);
+        buckets.push({short:daysShort[w]+' '+wd.getDate(),full:new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(wd),start:wd,end:wdEnd,isNow:isoDay(wd)===isoDay(now),isFuture:wd>now});
+      }
+    }else if(anPeriod==='month'){
+      var y=anCursor.getFullYear(),m=anCursor.getMonth(),dim=new Date(y,m+1,0).getDate();
+      rangeStart=new Date(y,m,1);rangeEnd=new Date(y,m+1,1);
+      prevStart=new Date(y,m-1,1);prevEnd=new Date(y,m,1);
+      periodLabel=monthsFull[m]+' '+y;
+      for(var d=1;d<=dim;d++){
+        var md=new Date(y,m,d),mdEnd=new Date(y,m,d+1);
+        buckets.push({short:(d===1||d===dim||d%5===0)?String(d):'',full:new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}).format(md),start:md,end:mdEnd,isNow:isoDay(md)===isoDay(now),isFuture:md>now});
+      }
+    }else{
+      var yr=anCursor.getFullYear();
+      rangeStart=new Date(yr,0,1);rangeEnd=new Date(yr+1,0,1);
+      prevStart=new Date(yr-1,0,1);prevEnd=new Date(yr,0,1);
+      periodLabel=String(yr);
+      for(var mo=0;mo<12;mo++){
+        var ms=new Date(yr,mo,1),me=new Date(yr,mo+1,1);
+        buckets.push({short:monthsShort[mo],full:monthsFull[mo]+' '+yr,start:ms,end:me,isNow:yr===now.getFullYear()&&mo===now.getMonth(),isFuture:yr>now.getFullYear()||(yr===now.getFullYear()&&mo>now.getMonth())});
+      }
+    }
+
+    function summarize(a,b){
+      var sA=isoDay(a),sB=isoDay(b),tA=a.getTime(),tB=b.getTime();
+      var es=entries.filter(function(x){return x.entry_date>=sA&&x.entry_date<sB});
+      var sum=function(k){return es.reduce(function(acc,x){return acc+(Number(x[k])||0)},0)};
+      var visitors=sum('visitors'),page_views=sum('page_views'),calls=sum('calls'),directions=sum('directions'),leads=sum('leads');
+      var source_google=sum('source_google'),source_social=sum('source_social'),source_direct=sum('source_direct');
+      var notes=es.filter(function(x){return x.notes}).map(function(x){return{date:x.entry_date,text:x.notes}});
+      var lVisits=state.visits.filter(function(x){var t=new Date(x.approved_at||x.requested_at).getTime();return x.status==='approved'&&t>=tA&&t<tB});
+      var lMembers=state.members.filter(function(x){var t=new Date(x.enrolled_at).getTime();return t>=tA&&t<tB});
+      var lUnlocked=state.rewards.filter(function(x){var t=new Date(x.unlocked_at).getTime();return t>=tA&&t<tB});
+      var lRedeemed=state.rewards.filter(function(x){var t=new Date(x.redeemed_at||0).getTime();return x.status==='redeemed'&&t>=tA&&t<tB});
+      var stamps=lVisits.reduce(function(acc,x){return acc+Number(x.points_awarded||1)},0);
+      return{visitors:visitors,page_views:page_views,calls:calls,directions:directions,leads:leads,contacts:calls+directions+leads,source_google:source_google,source_social:source_social,source_direct:source_direct,notes:notes,loyalty:lVisits.length,new_members:lMembers.length,stamps:stamps,unlocked:lUnlocked.length,redeemed:lRedeemed.length};
+    }
+
+    buckets.forEach(function(b){b.stats=summarize(b.start,b.end);b.value=b.stats[anTab]||0});
+    var curTot=summarize(rangeStart,rangeEnd),prevTot=summarize(prevStart,prevEnd);
+    var totalVal=curTot[anTab]||0,prevVal=prevTot[anTab]||0;
+    var growth=prevVal?Math.round((totalVal-prevVal)/prevVal*100):(totalVal?100:0);
+    var max=Math.max.apply(null,buckets.map(function(x){return x.value}).concat([0]));
+    var step=max<=4?1:max<=10?2:max<=20?5:max<=50?10:max<=200?50:Math.ceil(max/400)*100;
+    var top=Math.max(step*4,Math.ceil(max/step)*step);
+    var grid=[4,3,2,1,0].map(function(i){return'<span><em>'+fmt(Math.round(top/4*i))+'</em></span>'}).join('');
+    if(anSelected>=buckets.length)anSelected=-1;
+
+    var bars=buckets.map(function(b,idx){
+      var v=b.value,unit=tab[2]+(v>1?'s':''),label=fmt(v)+' '+unit;
+      return'<button type="button" data-an-bar="'+idx+'" class="ov-bar'+(v?'':' is-zero')+(b.isFuture?' is-future':'')+(b.isNow?' is-now':'')+(anSelected===idx?' is-selected':'')+(anPeriod==='month'?' is-dense':'')+'" aria-label="'+esc(b.full)+' : '+label+'"><i style="height:'+(v?Math.max(3,v/top*100):0)+'%"></i><span class="ov-tip"><small>'+esc(b.full)+'</small><b>'+label+'</b></span><em>'+esc(b.short)+'</em></button>';
+    }).join('');
+
+    var returning=new Set(state.visits.filter(function(x){var t=new Date(x.approved_at||x.requested_at).getTime();return x.status==='approved'&&t>=rangeStart.getTime()&&t<rangeEnd.getTime()}).map(function(x){return x.membership_id}).filter(function(id){return state.visits.filter(function(v){return v.membership_id===id&&v.status==='approved'}).length>1})).size;
+    var walletSaves=state.walletPasses.filter(function(x){return x.status==='active'}).length;
+
+    var detailBucket=anSelected>=0?buckets[anSelected]:null;
+    var detailStats=detailBucket?detailBucket.stats:curTot;
+    var detailTitle=detailBucket?'Détails · '+detailBucket.full:'Détails de la période · '+periodLabel;
+    var detailHtml='<section class="panel ws-detail-panel"><div class="panel-head"><div><h2>'+esc(detailTitle)+'</h2><p>'+(detailBucket?'Cliquez sur une autre barre du graphique pour comparer.':'Cliquez sur n’importe quelle barre du graphique ci-dessus pour afficher ses détails.')+'</p></div>'+(detailBucket?'<button type="button" class="small-btn" data-an-clear>Voir toute la période</button>':'')+'</div>'+
+      '<div class="ws-detail-grid">'+
+        '<div class="ws-detail-box"><small>Visiteurs</small><strong>'+fmt(detailStats.visitors)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Vues de pages</small><strong>'+fmt(detailStats.page_views)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Appels</small><strong>'+fmt(detailStats.calls)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Itinéraires</small><strong>'+fmt(detailStats.directions)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Demandes / Leads</small><strong>'+fmt(detailStats.leads)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Visites fidélité</small><strong>'+fmt(detailStats.loyalty)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Tampons émis</small><strong>'+fmt(detailStats.stamps)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Récompenses</small><strong>'+fmt(detailStats.unlocked)+'</strong></div>'+
+      '</div>'+
+      '<div class="ws-meta-row"><span>Google : <strong>'+fmt(detailStats.source_google)+'</strong></span><span>Réseaux sociaux : <strong>'+fmt(detailStats.source_social)+'</strong></span><span>Direct : <strong>'+fmt(detailStats.source_direct)+'</strong></span><span>Nouveaux membres : <strong>'+fmt(detailStats.new_members)+'</strong></span></div>'+
+      (detailStats.notes.length?'<ul class="ws-list">'+detailStats.notes.map(function(x){return'<li><span>'+esc(x.text)+'</span><small class="ws-muted">'+esc(x.date)+'</small></li>'}).join('')+'</ul>':'')+
+      '</section>';
+
+    content.innerHTML=head('','Analytics','Suivez vos visiteurs, contacts et performances fidélité par semaine, mois ou année.','<button class="lp-secondary" type="button" data-export>Exporter CSV</button>')+
+      '<section class="panel ov-chart-panel">'+
+        '<div class="panel-head ov-chart-head">'+
+          '<div class="ov-tabs" role="tablist" aria-label="Métrique suivie">'+TABS.map(function(x){return'<button type="button" role="tab" aria-selected="'+(x[0]===anTab)+'" data-an-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
+          '<div class="ws-an-controls">'+
+            '<div class="ov-tabs" role="tablist" aria-label="Période">'+[['week','Semaine'],['month','Mois'],['year','Année']].map(function(p){return'<button type="button" role="tab" aria-selected="'+(p[0]===anPeriod)+'" data-an-period="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>'+
+            '<div class="ov-year"><button type="button" data-an-step="-1" aria-label="Période précédente">‹</button><b>'+esc(periodLabel)+'</b><button type="button" data-an-step="1" aria-label="Période suivante">›</button></div>'+
+          '</div>'+
+        '</div>'+
+        '<p class="ov-total"><strong>'+fmt(totalVal)+'</strong> '+tab[2]+(totalVal>1?'s':'')+' · '+esc(periodLabel)+' <span class="ws-growth '+(growth>=0?'up':'down')+'">'+(growth>=0?'+':'')+growth+' %</span></p>'+
+        '<div class="ov-chart" role="region" aria-label="Graphique Analytics"><div class="ov-grid" aria-hidden="true">'+grid+'</div><div class="ov-bars">'+bars+'</div></div>'+
+      '</section>'+
+      detailHtml+
+      '<section class="stats-grid" style="margin-top:16px">'+
+        stat('Membres fidélité',state.members.length,curTot.new_members+' nouveau(x) sur la période')+
+        stat('Clients récurrents',returning,'Sur la période')+
+        stat('Visites fidélité',curTot.loyalty,curTot.stamps+' tampon(s) émis')+
+        stat('Récompenses',curTot.unlocked,curTot.redeemed+' utilisée(s)')+
+        stat('Google Wallet',walletSaves,'Cartes enregistrées')+
+      '</section>';
+
+    content.querySelectorAll('[data-an-tab]').forEach(function(b){b.onclick=function(){anTab=b.dataset.anTab;analytics()}});
+    content.querySelectorAll('[data-an-period]').forEach(function(b){b.onclick=function(){anPeriod=b.dataset.anPeriod;anSelected=-1;analytics()}});
+    content.querySelectorAll('[data-an-step]').forEach(function(b){b.onclick=function(){
+      var dir=Number(b.dataset.anStep);anSelected=-1;
+      if(anPeriod==='week')anCursor=new Date(anCursor.getFullYear(),anCursor.getMonth(),anCursor.getDate()+dir*7);
+      else if(anPeriod==='month')anCursor=new Date(anCursor.getFullYear(),anCursor.getMonth()+dir,1);
+      else anCursor=new Date(anCursor.getFullYear()+dir,anCursor.getMonth(),1);
+      analytics();
+    }});
+    content.querySelectorAll('[data-an-bar]').forEach(function(b){b.onclick=function(){var idx=Number(b.dataset.anBar);anSelected=(anSelected===idx?-1:idx);analytics()}});
+    var clearBtn=content.querySelector('[data-an-clear]');if(clearBtn)clearBtn.onclick=function(){anSelected=-1;analytics()};
+    content.querySelector('[data-export]').onclick=function(){
+      var rows=['periode,visiteurs,vues,appels,itineraires,leads,visites_fidelite,tampons,recompenses'].concat(buckets.map(function(b){var s=b.stats;return'"'+b.full+'",'+s.visitors+','+s.page_views+','+s.calls+','+s.directions+','+s.leads+','+s.loyalty+','+s.stamps+','+s.unlocked}));
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='analytics-stamup-'+anPeriod+'.csv';a.click();URL.revokeObjectURL(a.href);
+    };
   }
   function kwList(value){
     var list=Array.isArray(value)?value:[];

@@ -361,8 +361,8 @@ window.StamupAdminWorkspace = (function () {
     };
   }
 
-  // ---------- 3. Super Admin SEO / GEO & Social Media Reports ----------
-  var repState = { client: '', month: monthStart(new Date()) };
+  // ---------- 3. Super Admin Analytics (Visiteurs), SEO / GEO & Social Media Reports ----------
+  var repState = { client: '', month: monthStart(new Date()), entryDate: new Date().toISOString().slice(0, 10) };
 
   function renderReports(ctx) {
     var box = ctx.box, db = ctx.db, state = ctx.state;
@@ -371,6 +371,12 @@ window.StamupAdminWorkspace = (function () {
       (state.seo || []).find(function (x) { return x.client_id === repState.client; }) || {};
     var soc = (state.social || []).find(function (x) { return x.client_id === repState.client && x.report_month === repState.month; }) ||
       (state.social || []).find(function (x) { return x.client_id === repState.client; }) || {};
+    var clientAnalytics = (state.analytics || []).filter(function (x) { return x.client_id === repState.client; });
+    var curEntry = clientAnalytics.find(function (x) { return x.entry_date === repState.entryDate; }) || {};
+
+    var analyticsRows = clientAnalytics.slice(0, 20).map(function (a) {
+      return '<tr><td><strong>' + e(a.entry_date) + '</strong></td><td>' + (a.visitors || 0) + '</td><td>' + (a.page_views || 0) + '</td><td>' + ((a.calls || 0) + (a.directions || 0) + (a.leads || 0)) + '</td><td><small>' + e(a.notes || '—') + '</small></td><td><button type="button" class="small-btn" data-edit-an="' + e(a.entry_date) + '">Modifier</button> <button type="button" class="small-btn danger" data-del-an="' + e(a.id) + '">×</button></td></tr>';
+    }).join('');
 
     var kwLines = (Array.isArray(seo.keywords) ? seo.keywords : []).map(function (k) {
       return [k.keyword || '', k.current_rank != null ? k.current_rank : (k.position || ''), k.previous_rank != null ? k.previous_rank : ''].join(' | ');
@@ -387,6 +393,21 @@ window.StamupAdminWorkspace = (function () {
         '<select data-rep-client aria-label="Client">' + (state.profiles || []).map(function (p) { return '<option value="' + e(p.id) + '"' + (repState.client === p.id ? ' selected' : '') + '>' + e(p.business_name || 'Client') + '</option>'; }).join('') + '</select>' +
         '<input class="ws-range" type="month" data-rep-month value="' + e(repState.month.slice(0, 7)) + '" aria-label="Mois du rapport">' +
       '</div></section>' +
+      '<section class="panel"><div class="panel-head"><div><h2>Analytics · Visiteurs &amp; trafic</h2><p>Ajoutez les chiffres par jour ou par mois : le client les voit dans son graphique Semaine / Mois / Année et peut cliquer pour voir tous les détails.</p></div></div>' +
+      '<form data-analytics-form><div class="form-grid">' +
+        '<label class="lp-field"><span>Date *</span><input type="date" name="entry_date" required value="' + e(repState.entryDate) + '"></label>' +
+        '<label class="lp-field"><span>Visiteurs *</span><input type="number" min="0" name="visitors" value="' + e(curEntry.visitors || 0) + '"></label>' +
+        '<label class="lp-field"><span>Vues de pages</span><input type="number" min="0" name="page_views" value="' + e(curEntry.page_views || 0) + '"></label>' +
+        '<label class="lp-field"><span>Appels</span><input type="number" min="0" name="calls" value="' + e(curEntry.calls || 0) + '"></label>' +
+        '<label class="lp-field"><span>Itinéraires (Maps)</span><input type="number" min="0" name="directions" value="' + e(curEntry.directions || 0) + '"></label>' +
+        '<label class="lp-field"><span>Demandes / Leads</span><input type="number" min="0" name="leads" value="' + e(curEntry.leads || 0) + '"></label>' +
+        '<label class="lp-field"><span>Source Google</span><input type="number" min="0" name="source_google" value="' + e(curEntry.source_google || 0) + '"></label>' +
+        '<label class="lp-field"><span>Source Réseaux sociaux</span><input type="number" min="0" name="source_social" value="' + e(curEntry.source_social || 0) + '"></label>' +
+        '<label class="lp-field"><span>Source Direct</span><input type="number" min="0" name="source_direct" value="' + e(curEntry.source_direct || 0) + '"></label>' +
+        '<label class="lp-field wide"><span>Note visible au clic dans Analytics</span><input name="notes" maxlength="2000" placeholder="Ex. Pic de visites suite au post Instagram de vendredi" value="' + e(curEntry.notes || '') + '"></label>' +
+      '</div><div class="form-actions"><button class="lp-primary green" type="submit">Enregistrer les visiteurs</button></div><p class="lp-message" data-an-msg></p></form>' +
+      (analyticsRows ? '<div class="table-wrap" style="margin-top:16px"><table class="data-table"><thead><tr><th>Date</th><th>Visiteurs</th><th>Vues</th><th>Contacts</th><th>Note</th><th></th></tr></thead><tbody>' + analyticsRows + '</tbody></table></div>' : '<p class="ws-muted" style="margin-top:12px">Aucune entrée visiteurs enregistrée pour ce client.</p>') +
+      '</section>' +
       '<div class="ws-two">' +
         '<section class="panel"><div class="panel-head"><div><h2>SEO / GEO</h2><p>Visibilité locale, Google Business Profile et tâches GEO.</p></div></div>' +
         '<form data-seo-form><div class="form-grid">' +
@@ -416,6 +437,42 @@ window.StamupAdminWorkspace = (function () {
 
     box.querySelector('[data-rep-client]').onchange = function () { repState.client = this.value; renderReports(ctx); };
     box.querySelector('[data-rep-month]').onchange = function () { if (this.value) { repState.month = this.value + '-01'; renderReports(ctx); } };
+    var anForm = box.querySelector('[data-analytics-form]');
+    anForm.elements.entry_date.onchange = function () { if (this.value) { repState.entryDate = this.value; renderReports(ctx); } };
+    anForm.onsubmit = async function (ev) {
+      ev.preventDefault();
+      var fd = new FormData(anForm), msg = anForm.querySelector('[data-an-msg]');
+      var sess = (await db.auth.getSession()).data.session;
+      var payload = {
+        client_id: repState.client,
+        entry_date: String(fd.get('entry_date') || repState.entryDate),
+        visitors: Number(fd.get('visitors')) || 0,
+        page_views: Number(fd.get('page_views')) || 0,
+        calls: Number(fd.get('calls')) || 0,
+        directions: Number(fd.get('directions')) || 0,
+        leads: Number(fd.get('leads')) || 0,
+        source_google: Number(fd.get('source_google')) || 0,
+        source_social: Number(fd.get('source_social')) || 0,
+        source_direct: Number(fd.get('source_direct')) || 0,
+        notes: String(fd.get('notes') || '').trim() || null,
+        updated_by: sess && sess.user ? sess.user.id : null,
+        updated_at: new Date().toISOString(),
+      };
+      var r = await db.from('client_analytics_entries').upsert(payload, { onConflict: 'client_id,entry_date' });
+      msg.style.color = r.error ? '#c53939' : '#15803D';
+      msg.textContent = r.error ? 'Erreur : ' + r.error.message : 'Données visiteurs enregistrées ✓';
+      if (!r.error) { repState.entryDate = payload.entry_date; await ctx.reload(); }
+    };
+    box.querySelectorAll('[data-edit-an]').forEach(function (b) {
+      b.onclick = function () { repState.entryDate = b.dataset.editAn; renderReports(ctx); };
+    });
+    box.querySelectorAll('[data-del-an]').forEach(function (b) {
+      b.onclick = async function () {
+        if (!confirm('Supprimer cette entrée ?')) return;
+        await db.from('client_analytics_entries').delete().eq('id', b.dataset.delAn);
+        await ctx.reload();
+      };
+    });
 
     box.querySelector('[data-seo-form]').onsubmit = async function (ev) {
       ev.preventDefault();

@@ -25,3 +25,17 @@
 .ws-rank-down{color:#c53939;font-weight:700;font-size:12px;margin-left:6px}
 .ws-meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px;font-size:12.5px;color:#5C5B55}
 .ws-meta-row span{padding:4px 10px;border-radius:999px;background:#F8F7F2;border:1px solid #E7E4DA}
+
+/* Analytics chart period switcher & click-to-inspect drilldown */
+.ws-an-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ov-bar.is-selected i{background:#171717!important;box-shadow:0 0 0 3px rgba(241,202,75,.55)}
+.ov-bar.is-selected em{color:#171717;font-weight:800}
+.ov-bar.is-dense em{font-size:9.5px}
+.ws-detail-panel{margin-top:14px;border:1px solid #E7E4DA;background:#FFFFFF}
+.ws-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.ws-detail-box{padding:12px;border-radius:10px;background:#F8F7F2;border:1px solid #ECEAE2}
+.ws-detail-box small{display:block;color:#5C5B55;font-size:11.5px;margin-bottom:4px}
+.ws-detail-box strong{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:20px;font-weight:800;color:#171717}
+.ws-growth{display:inline-flex;align-items:center;margin-left:10px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.ws-growth.up{background:#DCFCE7;color:#15803D}
+.ws-growth.down{background:#FEE2E2;color:#C53939}
