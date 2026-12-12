@@ -36,8 +36,9 @@ test('client dashboard exposes all 5 modules in order with feature gating and fi
   const idxSeo = html.indexOf('data-feature="seo_geo"');
   const idxSocial = html.indexOf('data-feature="social_media"');
   const idxCal = html.indexOf('data-feature="content_calendar"');
-  assert.ok(idxLoyalty > 0 && idxLoyalty < idxAnalytics && idxAnalytics < idxSeo && idxSeo < idxSocial && idxSocial < idxCal, 'sidebar order');
-  for (const token of ['featureEnabled', 'data-an-tab', 'data-an-period', 'data-an-bar', 'ws-detail-panel', 'client_analytics_entries', 'kwList', 'respond_to_content_calendar', 'workspace-notifications', 'checkFirstLoginPassword', 'createSignedUrl']) {
+  const idxCredits = html.indexOf('data-feature="credits"');
+  assert.ok(idxLoyalty > 0 && idxLoyalty < idxAnalytics && idxAnalytics < idxSeo && idxSeo < idxSocial && idxSocial < idxCal && idxCal < idxCredits, 'sidebar order');
+  for (const token of ['featureEnabled', 'data-an-tab', 'data-an-period', 'data-an-bar', 'ws-detail-panel', 'client_analytics_entries', 'client_credit_requests', 'client_reply_credit_request', 'kwList', 'respond_to_content_calendar', 'workspace-notifications', 'checkFirstLoginPassword', 'createSignedUrl']) {
     assert.ok(js.includes(token), `missing ${token} in client.js`);
   }
   assert.doesNotMatch(js, /sof\.barakat@gmail\.com/i, 'email must not be hardcoded in client.js');
@@ -47,11 +48,12 @@ test('super admin exposes Client features, Content Calendar, and SEO/Social repo
   const html = await file('loyalty/admin/index.html');
   const adminJs = await file('loyalty/assets/admin.js');
   const wsJs = await file('loyalty/assets/admin-workspace.js');
-  for (const route of ['data-route="features"', 'data-route="content"', 'data-route="reports"']) {
+  for (const route of ['data-route="features"', 'data-route="content"', 'data-route="reports"', 'data-route="credits"']) {
     assert.ok(html.includes(route), `missing ${route} in admin/index.html`);
   }
   assert.ok(adminJs.includes('StamupAdminWorkspace'));
-  for (const token of ['client_feature_access', 'client_analytics_entries', 'content_calendar_admin_notes', 'content_calendar_versions', 'content_calendar_audit_log', 'workspace-notifications', 'seo_geo_metrics', 'social_media_metrics']) {
+  assert.ok(adminJs.includes('client_credit_requests'));
+  for (const token of ['client_feature_access', 'client_analytics_entries', 'client_credit_balances', 'creditRequests', 'admin_update_credit_request', 'data-seed-analytics', 'content_calendar_admin_notes', 'content_calendar_versions', 'content_calendar_audit_log', 'workspace-notifications', 'seo_geo_metrics', 'social_media_metrics']) {
     assert.ok(wsJs.includes(token), `missing ${token} in admin-workspace.js`);
   }
   assert.doesNotMatch(wsJs, /sof\.barakat@gmail\.com/i, 'email must not be hardcoded in admin-workspace.js');
@@ -70,5 +72,16 @@ test('client_analytics_entries migration enforces analytics feature RLS and trac
   assert.match(sql, /alter table public\.client_analytics_entries enable row level security/);
   assert.match(sql, /client_has_feature\(auth\.uid\(\), 'analytics'\)/);
   assert.match(sql, /visitors\s+integer/);
+  assert.doesNotMatch(sql, /sof\.barakat@gmail\.com/i);
+});
+
+test('client_credits migration enforces credits feature RLS and atomic credit deduction RPC', async () => {
+  const sql = await file('supabase/migrations/20261213001000_client_credits_and_website_analytics.sql');
+  assert.match(sql, /add column if not exists credits boolean/);
+  assert.match(sql, /create table if not exists public\.client_credit_balances/);
+  assert.match(sql, /create table if not exists public\.client_credit_requests/);
+  assert.match(sql, /client_has_feature\(auth\.uid\(\), 'credits'\)/);
+  assert.match(sql, /function public\.admin_update_credit_request/);
+  assert.match(sql, /function public\.client_reply_credit_request/);
   assert.doesNotMatch(sql, /sof\.barakat@gmail\.com/i);
 });

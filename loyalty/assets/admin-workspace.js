@@ -64,9 +64,10 @@ window.StamupAdminWorkspace = (function () {
       ['seo_geo', 'SEO / GEO'],
       ['social_media', 'Social Media'],
       ['content_calendar', 'Content Calendar'],
+      ['credits', 'Credits'],
     ];
     var rows = (state.profiles || []).map(function (p) {
-      var f = byClient[p.id] || { loyalty: true, analytics: false, seo_geo: false, social_media: false, content_calendar: false };
+      var f = byClient[p.id] || { loyalty: true, analytics: false, seo_geo: false, social_media: false, content_calendar: false, credits: false };
       return '<tr data-client-id="' + e(p.id) + '"><td><strong>' + e(p.business_name || 'Commerce') + '</strong><br><small>' + e(p.city || p.contact_name || p.id.slice(0, 8)) + '</small></td>' +
         cols.map(function (c) {
           var on = c[0] === 'loyalty' ? f.loyalty !== false : !!f[c[0]];
@@ -78,7 +79,7 @@ window.StamupAdminWorkspace = (function () {
     box.innerHTML = ctx.head('ACCÈS CLIENTS', 'Client features', 'Activez ou désactivez chaque module par client. Les permissions sont appliquées côté base de données (RLS).') +
       '<section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Client</th>' +
       cols.map(function (c) { return '<th style="text-align:center">' + e(c[1]) + '</th>'; }).join('') +
-      '<th>Statut</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7"><div class="empty-state">Aucun client.</div></td></tr>') + '</tbody></table></div></section>';
+      '<th>Statut</th></tr></thead><tbody>' + (rows || '<tr><td colspan="8"><div class="empty-state">Aucun client.</div></td></tr>') + '</tbody></table></div></section>';
 
     box.querySelectorAll('tr[data-client-id]').forEach(function (tr) {
       tr.addEventListener('change', async function () {
@@ -393,7 +394,7 @@ window.StamupAdminWorkspace = (function () {
         '<select data-rep-client aria-label="Client">' + (state.profiles || []).map(function (p) { return '<option value="' + e(p.id) + '"' + (repState.client === p.id ? ' selected' : '') + '>' + e(p.business_name || 'Client') + '</option>'; }).join('') + '</select>' +
         '<input class="ws-range" type="month" data-rep-month value="' + e(repState.month.slice(0, 7)) + '" aria-label="Mois du rapport">' +
       '</div></section>' +
-      '<section class="panel"><div class="panel-head"><div><h2>Analytics · Visiteurs &amp; trafic</h2><p>Ajoutez les chiffres par jour ou par mois : le client les voit dans son graphique Semaine / Mois / Année et peut cliquer pour voir tous les détails.</p></div></div>' +
+      '<section class="panel"><div class="panel-head"><div><h2>Analytics · Site web (Visiteurs &amp; trafic)</h2><p>Ajoutez les statistiques du site web par jour ou par mois : le client les suit par Semaine / Mois / Année et clique sur chaque barre pour voir le détail.</p></div><button class="small-btn" type="button" data-seed-analytics>Générer un exemple site web</button></div>' +
       '<form data-analytics-form><div class="form-grid">' +
         '<label class="lp-field"><span>Date *</span><input type="date" name="entry_date" required value="' + e(repState.entryDate) + '"></label>' +
         '<label class="lp-field"><span>Visiteurs *</span><input type="number" min="0" name="visitors" value="' + e(curEntry.visitors || 0) + '"></label>' +
@@ -473,6 +474,57 @@ window.StamupAdminWorkspace = (function () {
         await ctx.reload();
       };
     });
+    var seedBtn = box.querySelector('[data-seed-analytics]');
+    if (seedBtn) {
+      seedBtn.onclick = async function () {
+        if (!confirm('Ajouter des données d’exemple site web (année en cours + cette semaine) pour ce client ?')) return;
+        seedBtn.disabled = true; seedBtn.textContent = 'Création…';
+        var sess = (await db.auth.getSession()).data.session;
+        var uid = sess && sess.user ? sess.user.id : null;
+        var now = new Date(), yr = now.getFullYear(), rows = [];
+        var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        var monthlySeed = [
+          [180, 490, 8, 12, 6, 110, 45, 25, 'Lancement du suivi site web'],
+          [215, 580, 10, 15, 8, 130, 55, 30, 'Optimisation page d’accueil'],
+          [260, 710, 12, 18, 11, 160, 68, 32, 'Nouvelle section services en ligne'],
+          [295, 820, 14, 21, 13, 185, 72, 38, 'Campagne Google locale'],
+          [340, 950, 17, 25, 16, 215, 82, 43, 'Pic de visites suite aux avis Google'],
+          [385, 1090, 19, 29, 18, 245, 92, 48, 'Offre d’été mise en avant'],
+          [410, 1160, 21, 32, 20, 260, 98, 52, 'Trafic organique en hausse'],
+          [365, 1020, 18, 28, 15, 230, 88, 47, 'Période estivale stable'],
+          [445, 1280, 24, 35, 22, 290, 102, 53, 'Rentrée : forte demande formulaire'],
+          [490, 1410, 27, 39, 26, 320, 112, 58, 'Articles SEO indexés sur Google'],
+          [535, 1560, 31, 44, 29, 350, 120, 65, 'Promo automne · meilleur taux de conversion'],
+          [580, 1710, 34, 48, 33, 380, 130, 70, 'Fêtes de fin d’année : record de visiteurs']
+        ];
+        for (var mo = 0; mo <= now.getMonth(); mo++) {
+          var s = monthlySeed[mo];
+          rows.push({
+            client_id: repState.client,
+            entry_date: yr + '-' + String(mo + 1).padStart(2, '0') + '-15',
+            visitors: s[0], page_views: s[1], calls: s[2], directions: s[3], leads: s[4],
+            source_google: s[5], source_social: s[6], source_direct: s[7], notes: s[8],
+            updated_by: uid, updated_at: new Date().toISOString()
+          });
+        }
+        // Also seed the last 7 days so "Semaine" and "Mois" views show rich daily bars immediately.
+        var dailyNotes = ['Trafic Google Maps', 'Visites mobiles', 'Pic formulaire contact', 'Partage Instagram', 'Recherche locale', 'Visites week-end', 'Activité du jour'];
+        for (var d = 6; d >= 0; d--) {
+          var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d);
+          var v = 24 + ((6 - d) * 5) + (d % 2 === 0 ? 7 : 0);
+          rows.push({
+            client_id: repState.client,
+            entry_date: iso(dt),
+            visitors: v, page_views: Math.round(v * 2.8), calls: Math.max(1, Math.round(v / 14)), directions: Math.max(2, Math.round(v / 10)), leads: Math.max(1, Math.round(v / 12)),
+            source_google: Math.round(v * 0.62), source_social: Math.round(v * 0.24), source_direct: Math.max(1, v - Math.round(v * 0.62) - Math.round(v * 0.24)),
+            notes: dailyNotes[6 - d], updated_by: uid, updated_at: new Date().toISOString()
+          });
+        }
+        var r = await db.from('client_analytics_entries').upsert(rows, { onConflict: 'client_id,entry_date' });
+        seedBtn.disabled = false; seedBtn.textContent = r.error ? 'Erreur' : 'Exemple ajouté ✓';
+        if (!r.error) await ctx.reload();
+      };
+    }
 
     box.querySelector('[data-seo-form]').onsubmit = async function (ev) {
       ev.preventDefault();
@@ -537,5 +589,112 @@ window.StamupAdminWorkspace = (function () {
     };
   }
 
-  return { features: renderFeatures, content: renderContent, reports: renderReports };
+  // ---------- 4. Super Admin Credits & Client Requests ----------
+  var crState = { client: '', status: '' };
+  var CREDIT_CATS = { website_update: 'Modification site web', content_change: 'Texte / Photo / Tarif', new_section: 'Nouvelle section / Promo', seo_update: 'SEO / Google Business', bug_fix: 'Correction / Technique', other: 'Autre demande' };
+  var CREDIT_STATUSES = [
+    ['pending', 'En attente'],
+    ['in_progress', 'En cours'],
+    ['in_review', 'Prêt à vérifier'],
+    ['completed', 'Terminée'],
+    ['cancelled', 'Annulée'],
+  ];
+
+  function renderCredits(ctx) {
+    var box = ctx.box, db = ctx.db, state = ctx.state;
+    var firstClient = (state.profiles && state.profiles[0] && state.profiles[0].id) || '';
+    var walletClient = crState.client || firstClient;
+    var bal = (state.creditBalances || []).find(function (b) { return b.client_id === walletClient; }) || { credits_total: 0, credits_used: 0, plan_label: 'Pack Crédits' };
+    var remaining = Math.max(0, (Number(bal.credits_total) || 0) - (Number(bal.credits_used) || 0));
+    var shopName = function (id) {
+      var s = (state.profiles || []).find(function (p) { return p.id === id; });
+      return (s && s.business_name) || 'Client';
+    };
+    var items = (state.creditRequests || []).filter(function (x) {
+      return (!crState.client || x.client_id === crState.client) &&
+        (!crState.status || x.status === crState.status);
+    });
+
+    var cardsHtml = items.length ? items.map(function (r) {
+      return '<article class="ws-task-card" data-admin-req="' + e(r.id) + '">' +
+        '<div class="ws-task-top"><div><strong>' + e(r.title) + '</strong><small>' + e(shopName(r.client_id)) + ' · ' + e(CREDIT_CATS[r.category] || r.category) + (r.priority === 'urgent' ? ' · <b style="color:#b91c1c">Urgent</b>' : '') + ' · ' + fmtDate(r.created_at) + '</small></div>' +
+        '<span class="badge ' + e(r.status) + '">' + e(labelOf(CREDIT_STATUSES, r.status)) + '</span></div>' +
+        (r.page_url ? '<p class="ws-muted" style="margin:6px 0 0;font-size:12px">Page : <a href="' + e(r.page_url) + '" target="_blank" rel="noopener">' + e(r.page_url) + '</a></p>' : '') +
+        '<p class="ws-task-desc">' + e(r.description).replace(/\n/g, '<br>') + '</p>' +
+        (r.client_feedback ? '<div class="ws-reply-box"><strong>Retour client :</strong><p>' + e(r.client_feedback) + '</p></div>' : '') +
+        '<form data-req-update="' + e(r.id) + '" style="margin-top:12px"><div class="form-grid">' +
+          '<label class="lp-field"><span>Statut</span><select name="status">' + CREDIT_STATUSES.map(function (s) { return '<option value="' + s[0] + '"' + (r.status === s[0] ? ' selected' : '') + '>' + e(s[1]) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="lp-field"><span>Coût (crédits)</span><input type="number" min="0" name="credits_cost" value="' + e(r.credits_cost != null ? r.credits_cost : 1) + '"></label>' +
+          '<label class="lp-field wide"><span>Réponse visible par le client</span><textarea name="admin_reply" rows="2" placeholder="Ex. Modification effectuée sur la page tarifs, merci de vérifier !">' + e(r.admin_reply || '') + '</textarea></label>' +
+        '</div><div class="form-actions"><button class="lp-primary" type="submit">Mettre à jour &amp; notifier</button></div><p class="lp-message" data-req-msg></p></form>' +
+      '</article>';
+    }).join('') : '<div class="empty-state">Aucune demande client pour ces filtres.</div>';
+
+    box.innerHTML = ctx.head('CREDITS & DEMANDES', 'Credits & tâches clients', 'Gérez le solde de crédits de chaque client et traitez ses demandes de modification de site web.') +
+      '<section class="panel"><div class="ws-cal-controls" style="margin:0">' +
+        '<select data-cr-client aria-label="Client"><option value="">Tous les clients</option>' +
+        (state.profiles || []).map(function (p) { return '<option value="' + e(p.id) + '"' + (crState.client === p.id ? ' selected' : '') + '>' + e(p.business_name || 'Client') + '</option>'; }).join('') + '</select>' +
+        '<select data-cr-status aria-label="Statut"><option value="">Tous les statuts</option>' +
+        CREDIT_STATUSES.map(function (s) { return '<option value="' + s[0] + '"' + (crState.status === s[0] ? ' selected' : '') + '>' + e(s[1]) + '</option>'; }).join('') + '</select>' +
+      '</div></section>' +
+      (walletClient ? '<section class="panel"><div class="panel-head"><div><h2>Solde crédits · ' + e(shopName(walletClient)) + '</h2><p>Restants : <strong>' + remaining + '</strong> · Utilisés : ' + (bal.credits_used || 0) + ' / ' + (bal.credits_total || 0) + '</p></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small-btn" type="button" data-add-credits="5">+5 crédits</button><button class="small-btn" type="button" data-add-credits="10">+10 crédits</button></div></div>' +
+        '<form data-balance-form><div class="form-grid">' +
+          '<label class="lp-field"><span>Total crédits alloués</span><input type="number" min="0" name="credits_total" value="' + e(bal.credits_total || 0) + '"></label>' +
+          '<label class="lp-field"><span>Crédits utilisés</span><input type="number" min="0" name="credits_used" value="' + e(bal.credits_used || 0) + '"></label>' +
+          '<label class="lp-field"><span>Nom du pack</span><input name="plan_label" value="' + e(bal.plan_label || 'Pack Crédits') + '"></label>' +
+        '</div><div class="form-actions"><button class="lp-primary green" type="submit">Enregistrer le solde</button></div><p class="lp-message" data-bal-msg></p></form></section>' : '') +
+      '<section class="panel"><div class="panel-head"><div><h2>Demandes des clients (' + items.length + ')</h2><p>Passer une demande en « En cours », « Prêt à vérifier » ou « Terminée » déduit automatiquement son coût en crédits et notifie le client.</p></div></div>' + cardsHtml + '</section>';
+
+    box.querySelector('[data-cr-client]').onchange = function () { crState.client = this.value; renderCredits(ctx); };
+    box.querySelector('[data-cr-status]').onchange = function () { crState.status = this.value; renderCredits(ctx); };
+    var balForm = box.querySelector('[data-balance-form]');
+    if (balForm) {
+      var saveBalance = async function (total, used, label) {
+        var msg = balForm.querySelector('[data-bal-msg]');
+        var sess = (await db.auth.getSession()).data.session;
+        var r = await db.from('client_credit_balances').upsert({
+          client_id: walletClient,
+          credits_total: Math.max(0, Number(total) || 0),
+          credits_used: Math.max(0, Number(used) || 0),
+          plan_label: String(label || 'Pack Crédits').trim() || 'Pack Crédits',
+          updated_by: sess && sess.user ? sess.user.id : null,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'client_id' });
+        msg.style.color = r.error ? '#c53939' : '#15803D';
+        msg.textContent = r.error ? 'Erreur : ' + r.error.message : 'Solde enregistré ✓';
+        if (!r.error) await ctx.reload();
+      };
+      balForm.onsubmit = function (ev) {
+        ev.preventDefault();
+        var fd = new FormData(balForm);
+        saveBalance(fd.get('credits_total'), fd.get('credits_used'), fd.get('plan_label'));
+      };
+      box.querySelectorAll('[data-add-credits]').forEach(function (b) {
+        b.onclick = function () {
+          var add = Number(b.dataset.addCredits) || 0;
+          saveBalance((Number(bal.credits_total) || 0) + add, bal.credits_used || 0, bal.plan_label);
+        };
+      });
+    }
+    box.querySelectorAll('[data-req-update]').forEach(function (rf) {
+      rf.onsubmit = async function (ev) {
+        ev.preventDefault();
+        var fd = new FormData(rf), msg = rf.querySelector('[data-req-msg]'), btn = rf.querySelector('[type=submit]');
+        btn.disabled = true; btn.textContent = 'Enregistrement…';
+        var r = await db.rpc('admin_update_credit_request', {
+          p_request_id: rf.dataset.reqUpdate,
+          p_status: String(fd.get('status') || 'pending'),
+          p_credits_cost: Number(fd.get('credits_cost')) || 0,
+          p_admin_reply: String(fd.get('admin_reply') || '').trim()
+        });
+        btn.disabled = false; btn.textContent = 'Mettre à jour & notifier';
+        msg.style.color = r.error ? '#c53939' : '#15803D';
+        msg.textContent = r.error ? 'Erreur : ' + r.error.message : 'Demande mise à jour & client notifié ✓';
+        if (!r.error) await ctx.reload();
+      };
+    });
+  }
+
+  return { features: renderFeatures, content: renderContent, reports: renderReports, credits: renderCredits };
 })();

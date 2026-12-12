@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var config=window.SB_SUPABASE,content=document.querySelector('[data-content]'),state={session:null,profile:null,program:null,version:null,designRequest:null,automation:null,members:[],visits:[],repeats:[],riskEvents:[],rewards:[],features:{loyalty:true},calendar:[],notifications:[],seo:[],social:[],walletPasses:[]},dirty=false,lastData='';
+  var config=window.SB_SUPABASE,content=document.querySelector('[data-content]'),state={session:null,profile:null,program:null,version:null,designRequest:null,automation:null,members:[],visits:[],repeats:[],riskEvents:[],rewards:[],features:{loyalty:true},calendar:[],notifications:[],seo:[],social:[],walletPasses:[],analytics:[],creditBalance:null,creditRequests:[]},dirty=false,lastData='';
   if(!config||!window.supabase)return;
   // One-time access link (#access=…). Opened from the admin (&admin=1), the shop's session stays in this tab
   // so the admin is not signed out in the others.
@@ -16,7 +16,7 @@
     await load();
     if(state.session)window.LoyaltyLive.watch(db,function(){return load(true)});
   }
-  var labels={overview:'Vue d’ensemble',card:'Carte de fidélité',customers:'Clients',visits:'Visites',rewards:'Récompenses',qr:'QR code & affiches',reviews:'Avis Google',protection:'Protection anti-fraude',settings:'Paramètres',push:'Notifications push',analytics:'Analytics','seo-geo':'SEO / GEO','social-media':'Social Media','content-calendar':'Content Calendar'};
+  var labels={overview:'Vue d’ensemble',card:'Carte de fidélité',customers:'Clients',visits:'Visites',rewards:'Récompenses',qr:'QR code & affiches',reviews:'Avis Google',protection:'Protection anti-fraude',settings:'Paramètres',push:'Notifications push',analytics:'Analytics','seo-geo':'SEO / GEO','social-media':'Social Media','content-calendar':'Content Calendar',credits:'Credits'};
   // Lucide icons used inside the pages.
   var ICONS={image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',check:'<path d="M20 6 9 17l-5-5"/>',refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M12 7v3a2 2 0 0 1-2 2H7M16 12h1M12 21v-1"/>',calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',star:'<path d="M11.5 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/>'};
   function icon(name){return'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg>'}
@@ -32,11 +32,11 @@
     quiet=quiet===true;
     var session=(await db.auth.getSession()).data.session;if(!session){location.replace('/loyalty/');return}state.session=session;
     var id=session.user.id,all=await Promise.all([
-      db.from('butcher_profiles').select('*').eq('id',id).maybeSingle(),db.from('loyalty_programs').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_memberships').select('*').eq('establishment_id',id).eq('is_test',false).order('enrolled_at',{ascending:false}),db.from('loyalty_visits').select('*').eq('establishment_id',id).eq('is_test',false).order('requested_at',{ascending:false}).limit(500),db.from('loyalty_audit_logs').select('id,entity_reference,created_at').eq('establishment_id',id).eq('event_type','duplicate_scan_blocked').order('created_at',{ascending:false}).limit(100),db.from('loyalty_automation_settings').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_audit_logs').select('id,event_type,entity_reference,metadata,created_at').eq('establishment_id',id).in('event_type',['duplicate_scan_blocked','rapid_scan_blocked','scan_limit_reached','scan_too_far','card_limit_reached']).order('created_at',{ascending:false}).limit(250),db.from('client_feature_access').select('*').eq('client_id',id).maybeSingle(),db.from('content_calendar_items').select('*,content_calendar_media(*),content_calendar_feedback(*)').eq('client_id',id).order('scheduled_at',{ascending:true}),db.from('client_notifications').select('*').eq('client_id',id).order('created_at',{ascending:false}).limit(50),db.from('seo_geo_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('social_media_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('loyalty_wallet_passes').select('id,membership_id,status,created_at').order('created_at',{ascending:false}),db.from('client_analytics_entries').select('*').eq('client_id',id).order('entry_date',{ascending:false}).limit(500)
+      db.from('butcher_profiles').select('*').eq('id',id).maybeSingle(),db.from('loyalty_programs').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_memberships').select('*').eq('establishment_id',id).eq('is_test',false).order('enrolled_at',{ascending:false}),db.from('loyalty_visits').select('*').eq('establishment_id',id).eq('is_test',false).order('requested_at',{ascending:false}).limit(500),db.from('loyalty_audit_logs').select('id,entity_reference,created_at').eq('establishment_id',id).eq('event_type','duplicate_scan_blocked').order('created_at',{ascending:false}).limit(100),db.from('loyalty_automation_settings').select('*').eq('establishment_id',id).maybeSingle(),db.from('loyalty_audit_logs').select('id,event_type,entity_reference,metadata,created_at').eq('establishment_id',id).in('event_type',['duplicate_scan_blocked','rapid_scan_blocked','scan_limit_reached','scan_too_far','card_limit_reached']).order('created_at',{ascending:false}).limit(250),db.from('client_feature_access').select('*').eq('client_id',id).maybeSingle(),db.from('content_calendar_items').select('*,content_calendar_media(*),content_calendar_feedback(*)').eq('client_id',id).order('scheduled_at',{ascending:true}),db.from('client_notifications').select('*').eq('client_id',id).order('created_at',{ascending:false}).limit(50),db.from('seo_geo_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('social_media_metrics').select('*').eq('client_id',id).order('report_month',{ascending:false}),db.from('loyalty_wallet_passes').select('id,membership_id,status,created_at').order('created_at',{ascending:false}),db.from('client_analytics_entries').select('*').eq('client_id',id).order('entry_date',{ascending:false}).limit(500),db.from('client_credit_balances').select('*').eq('client_id',id).maybeSingle(),db.from('client_credit_requests').select('*').eq('client_id',id).order('created_at',{ascending:false}).limit(200)
     ]);
     for(var ai=0;ai<7;ai++)if(all[ai].error)throw all[ai].error;
-    state.profile=all[0].data||{business_name:session.user.user_metadata.business_name||'Votre commerce'};state.program=all[1].data||null;state.members=all[2].data||[];state.visits=all[3].data||[];state.repeats=all[4].data||[];state.automation=all[5].data||{};state.riskEvents=all[6].data||[];state.features=(all[7]&&!all[7].error&&all[7].data)||{loyalty:true};state.calendar=(all[8]&&!all[8].error&&all[8].data)||[];state.notifications=(all[9]&&!all[9].error&&all[9].data)||[];state.seo=(all[10]&&!all[10].error&&all[10].data)||[];state.social=(all[11]&&!all[11].error&&all[11].data)||[];state.walletPasses=(all[12]&&!all[12].error&&all[12].data)||[];state.analytics=(all[13]&&!all[13].error&&all[13].data)||[];
-    var anyFeature=false,loyaltyOn=state.features.loyalty!==false;document.querySelectorAll('[data-feature]').forEach(function(a){var enabled=state.features[a.dataset.feature]===true;a.hidden=!enabled;if(enabled)anyFeature=true});var serviceNav=document.querySelector('[data-client-services]');if(serviceNav)serviceNav.hidden=!anyFeature;document.querySelectorAll('[data-route="overview"],[data-route="card"],[data-route="customers"],[data-route="visits"],[data-route="rewards"],[data-route="push"],[data-route="qr"],[data-route="protection"]').forEach(function(a){a.hidden=!loyaltyOn});var waiting=state.calendar.filter(function(x){return x.status==='ready_for_review'}).length,unreadNotifs=state.notifications.filter(function(x){return!x.read_at}).length;document.querySelectorAll('[data-content-count]').forEach(function(x){var c=Math.max(waiting,unreadNotifs);x.textContent=c;x.hidden=!c});checkFirstLoginPassword();
+    state.profile=all[0].data||{business_name:session.user.user_metadata.business_name||'Votre commerce'};state.program=all[1].data||null;state.members=all[2].data||[];state.visits=all[3].data||[];state.repeats=all[4].data||[];state.automation=all[5].data||{};state.riskEvents=all[6].data||[];state.features=(all[7]&&!all[7].error&&all[7].data)||{loyalty:true};state.calendar=(all[8]&&!all[8].error&&all[8].data)||[];state.notifications=(all[9]&&!all[9].error&&all[9].data)||[];state.seo=(all[10]&&!all[10].error&&all[10].data)||[];state.social=(all[11]&&!all[11].error&&all[11].data)||[];state.walletPasses=(all[12]&&!all[12].error&&all[12].data)||[];state.analytics=(all[13]&&!all[13].error&&all[13].data)||[];state.creditBalance=(all[14]&&!all[14].error&&all[14].data)||null;state.creditRequests=(all[15]&&!all[15].error&&all[15].data)||[];
+    var anyFeature=false,loyaltyOn=state.features.loyalty!==false;document.querySelectorAll('[data-feature]').forEach(function(a){var enabled=state.features[a.dataset.feature]===true;a.hidden=!enabled;if(enabled)anyFeature=true});var serviceNav=document.querySelector('[data-client-services]');if(serviceNav)serviceNav.hidden=!anyFeature;document.querySelectorAll('[data-route="overview"],[data-route="card"],[data-route="customers"],[data-route="visits"],[data-route="rewards"],[data-route="push"],[data-route="qr"],[data-route="protection"]').forEach(function(a){a.hidden=!loyaltyOn});var waiting=state.calendar.filter(function(x){return x.status==='ready_for_review'}).length,unreadNotifs=state.notifications.filter(function(x){return!x.read_at}).length;document.querySelectorAll('[data-content-count]').forEach(function(x){var c=Math.max(waiting,unreadNotifs);x.textContent=c;x.hidden=!c});var reviewCredits=state.creditRequests.filter(function(x){return x.status==='in_review'}).length;document.querySelectorAll('[data-credits-count]').forEach(function(x){x.textContent=reviewCredits;x.hidden=!reviewCredits});checkFirstLoginPassword();
     if(state.program){var v=await db.from('loyalty_program_versions').select('*').eq('program_id',state.program.id).order('version_number',{ascending:false}).limit(1).maybeSingle();state.version=v.data||null}var design=await db.from('loyalty_card_design_requests').select('*').eq('establishment_id',id).maybeSingle();state.designRequest=design.error?null:design.data;
     if(state.members.length){var ids=state.members.map(function(x){return x.id});var rw=await db.from('loyalty_rewards').select('*').in('membership_id',ids).eq('is_test',false).order('unlocked_at',{ascending:false}).limit(500);state.rewards=rw.data||[]}
     document.querySelectorAll('[data-business]').forEach(function(e){e.textContent=state.profile.business_name});var email=session.user.email||'';document.querySelectorAll('[data-user-email]').forEach(function(e){e.textContent=email||'—'});document.querySelectorAll('[data-user-initials]').forEach(function(e){e.textContent=initials(email.split('@')[0].replace(/[._-]+/g,' '))});document.querySelectorAll('[data-initials]').forEach(function(e){e.textContent=initials(state.profile.business_name)});var locationLabel=document.querySelector('[data-location]'),statusLabel=document.querySelector('[data-program-status]'),bell=document.querySelector('[data-notifications]'),pending=state.visits.filter(function(x){return x.status==='pending'}).length+unreadNotifs;if(locationLabel)locationLabel.textContent=[state.profile.city,state.profile.postal_code].filter(Boolean).join(' · ')||'Fidélité digitale';if(statusLabel)statusLabel.textContent=state.program?({active:'Programme actif',configuring:'Configuration en cours',suspended:'Programme suspendu'}[state.program.status]||'À configurer'):'À configurer';if(bell){var count=bell.querySelector('i');count.textContent=pending>9?'9+':pending;count.hidden=!pending;bell.classList.toggle('has-alert',!!pending);document.querySelectorAll('[data-position-alert]').forEach(function(e){e.hidden=state.profile.latitude!=null&&state.profile.longitude!=null});document.querySelectorAll('[data-pending-count]').forEach(function(e){e.textContent=pending>99?'99+':pending;e.hidden=!pending});bell.title=pending?pending+' action'+(pending>1?'s':'')+' en attente':'Aucune action en attente'}
@@ -330,7 +330,7 @@
   function featureEnabled(routeName){
     var loyaltyRoutes=['overview','card','customers','visits','rewards','qr','reviews','protection','push'];
     if(loyaltyRoutes.indexOf(routeName)>=0)return state.features.loyalty!==false;
-    var key={analytics:'analytics','seo-geo':'seo_geo','social-media':'social_media','content-calendar':'content_calendar'}[routeName];
+    var key={analytics:'analytics','seo-geo':'seo_geo','social-media':'social_media','content-calendar':'content_calendar',credits:'credits'}[routeName];
     return !key||state.features[key]===true;
   }
   function defaultRoute(){
@@ -339,12 +339,13 @@
     if(state.features.seo_geo)return 'seo-geo';
     if(state.features.social_media)return 'social-media';
     if(state.features.content_calendar)return 'content-calendar';
+    if(state.features.credits)return 'credits';
     return 'settings';
   }
   var anTab='visitors',anPeriod='year',anCursor=new Date(),anSelected=-1;
   function analytics(){
     var now=new Date(),entries=state.analytics||[];
-    var TABS=[['visitors','Visiteurs','visiteur'],['page_views','Vues','vue'],['contacts','Contacts','contact'],['loyalty','Fidélité','visite fidélité']];
+    var TABS=[['visitors','Visiteurs site','visiteur'],['page_views','Pages vues','page vue'],['contacts','Contacts & Appels','contact'],['source_google','Trafic Google','visite Google']];
     var tab=TABS.find(function(x){return x[0]===anTab})||TABS[0];
     function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     function startOfWeek(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
@@ -384,18 +385,16 @@
     }
 
     function summarize(a,b){
-      var sA=isoDay(a),sB=isoDay(b),tA=a.getTime(),tB=b.getTime();
+      var sA=isoDay(a),sB=isoDay(b);
       var es=entries.filter(function(x){return x.entry_date>=sA&&x.entry_date<sB});
       var sum=function(k){return es.reduce(function(acc,x){return acc+(Number(x[k])||0)},0)};
       var visitors=sum('visitors'),page_views=sum('page_views'),calls=sum('calls'),directions=sum('directions'),leads=sum('leads');
       var source_google=sum('source_google'),source_social=sum('source_social'),source_direct=sum('source_direct');
+      var contacts=calls+directions+leads;
+      var pagesPerVisit=visitors?(page_views/visitors).toFixed(1).replace('.',','):'0';
+      var convRate=visitors?((contacts/visitors)*100).toFixed(1).replace('.',',')+' %':'0 %';
       var notes=es.filter(function(x){return x.notes}).map(function(x){return{date:x.entry_date,text:x.notes}});
-      var lVisits=state.visits.filter(function(x){var t=new Date(x.approved_at||x.requested_at).getTime();return x.status==='approved'&&t>=tA&&t<tB});
-      var lMembers=state.members.filter(function(x){var t=new Date(x.enrolled_at).getTime();return t>=tA&&t<tB});
-      var lUnlocked=state.rewards.filter(function(x){var t=new Date(x.unlocked_at).getTime();return t>=tA&&t<tB});
-      var lRedeemed=state.rewards.filter(function(x){var t=new Date(x.redeemed_at||0).getTime();return x.status==='redeemed'&&t>=tA&&t<tB});
-      var stamps=lVisits.reduce(function(acc,x){return acc+Number(x.points_awarded||1)},0);
-      return{visitors:visitors,page_views:page_views,calls:calls,directions:directions,leads:leads,contacts:calls+directions+leads,source_google:source_google,source_social:source_social,source_direct:source_direct,notes:notes,loyalty:lVisits.length,new_members:lMembers.length,stamps:stamps,unlocked:lUnlocked.length,redeemed:lRedeemed.length};
+      return{visitors:visitors,page_views:page_views,calls:calls,directions:directions,leads:leads,contacts:contacts,source_google:source_google,source_social:source_social,source_direct:source_direct,pagesPerVisit:pagesPerVisit,convRate:convRate,notes:notes};
     }
 
     buckets.forEach(function(b){b.stats=summarize(b.start,b.end);b.value=b.stats[anTab]||0});
@@ -413,46 +412,46 @@
       return'<button type="button" data-an-bar="'+idx+'" class="ov-bar'+(v?'':' is-zero')+(b.isFuture?' is-future':'')+(b.isNow?' is-now':'')+(anSelected===idx?' is-selected':'')+(anPeriod==='month'?' is-dense':'')+'" aria-label="'+esc(b.full)+' : '+label+'"><i style="height:'+(v?Math.max(3,v/top*100):0)+'%"></i><span class="ov-tip"><small>'+esc(b.full)+'</small><b>'+label+'</b></span><em>'+esc(b.short)+'</em></button>';
     }).join('');
 
-    var returning=new Set(state.visits.filter(function(x){var t=new Date(x.approved_at||x.requested_at).getTime();return x.status==='approved'&&t>=rangeStart.getTime()&&t<rangeEnd.getTime()}).map(function(x){return x.membership_id}).filter(function(id){return state.visits.filter(function(v){return v.membership_id===id&&v.status==='approved'}).length>1})).size;
-    var walletSaves=state.walletPasses.filter(function(x){return x.status==='active'}).length;
+    var totalSources=curTot.source_google+curTot.source_social+curTot.source_direct;
+    var googleShare=totalSources?Math.round(curTot.source_google/totalSources*100):0;
 
     var detailBucket=anSelected>=0?buckets[anSelected]:null;
     var detailStats=detailBucket?detailBucket.stats:curTot;
-    var detailTitle=detailBucket?'Détails · '+detailBucket.full:'Détails de la période · '+periodLabel;
-    var detailHtml='<section class="panel ws-detail-panel"><div class="panel-head"><div><h2>'+esc(detailTitle)+'</h2><p>'+(detailBucket?'Cliquez sur une autre barre du graphique pour comparer.':'Cliquez sur n’importe quelle barre du graphique ci-dessus pour afficher ses détails.')+'</p></div>'+(detailBucket?'<button type="button" class="small-btn" data-an-clear>Voir toute la période</button>':'')+'</div>'+
+    var detailTitle=detailBucket?'Détails site web · '+detailBucket.full:'Détails site web · '+periodLabel;
+    var detailHtml='<section class="panel ws-detail-panel"><div class="panel-head"><div><h2>'+esc(detailTitle)+'</h2><p>'+(detailBucket?'Cliquez sur une autre barre du graphique pour comparer.':'Cliquez sur n’importe quelle barre du graphique ci-dessus pour afficher le détail du site web.')+'</p></div>'+(detailBucket?'<button type="button" class="small-btn" data-an-clear>Voir toute la période</button>':'')+'</div>'+
       '<div class="ws-detail-grid">'+
-        '<div class="ws-detail-box"><small>Visiteurs</small><strong>'+fmt(detailStats.visitors)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Vues de pages</small><strong>'+fmt(detailStats.page_views)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Appels</small><strong>'+fmt(detailStats.calls)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Itinéraires</small><strong>'+fmt(detailStats.directions)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Demandes / Leads</small><strong>'+fmt(detailStats.leads)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Visites fidélité</small><strong>'+fmt(detailStats.loyalty)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Tampons émis</small><strong>'+fmt(detailStats.stamps)+'</strong></div>'+
-        '<div class="ws-detail-box"><small>Récompenses</small><strong>'+fmt(detailStats.unlocked)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Visiteurs du site</small><strong>'+fmt(detailStats.visitors)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Pages vues</small><strong>'+fmt(detailStats.page_views)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Pages / visiteur</small><strong>'+esc(detailStats.pagesPerVisit)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Taux de conversion</small><strong>'+esc(detailStats.convRate)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Formulaires / Leads</small><strong>'+fmt(detailStats.leads)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Appels depuis le site</small><strong>'+fmt(detailStats.calls)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Clics itinéraire</small><strong>'+fmt(detailStats.directions)+'</strong></div>'+
+        '<div class="ws-detail-box"><small>Total contacts</small><strong>'+fmt(detailStats.contacts)+'</strong></div>'+
       '</div>'+
-      '<div class="ws-meta-row"><span>Google : <strong>'+fmt(detailStats.source_google)+'</strong></span><span>Réseaux sociaux : <strong>'+fmt(detailStats.source_social)+'</strong></span><span>Direct : <strong>'+fmt(detailStats.source_direct)+'</strong></span><span>Nouveaux membres : <strong>'+fmt(detailStats.new_members)+'</strong></span></div>'+
+      '<div class="ws-meta-row"><span>Origine Google : <strong>'+fmt(detailStats.source_google)+'</strong></span><span>Réseaux sociaux : <strong>'+fmt(detailStats.source_social)+'</strong></span><span>Accès direct : <strong>'+fmt(detailStats.source_direct)+'</strong></span></div>'+
       (detailStats.notes.length?'<ul class="ws-list">'+detailStats.notes.map(function(x){return'<li><span>'+esc(x.text)+'</span><small class="ws-muted">'+esc(x.date)+'</small></li>'}).join('')+'</ul>':'')+
       '</section>';
 
-    content.innerHTML=head('','Analytics','Suivez vos visiteurs, contacts et performances fidélité par semaine, mois ou année.','<button class="lp-secondary" type="button" data-export>Exporter CSV</button>')+
+    content.innerHTML=head('','Analytics · Site web','Suivez les visiteurs, pages vues, origines du trafic et demandes générées par votre site web.','<button class="lp-secondary" type="button" data-export>Exporter CSV</button>')+
       '<section class="panel ov-chart-panel">'+
         '<div class="panel-head ov-chart-head">'+
-          '<div class="ov-tabs" role="tablist" aria-label="Métrique suivie">'+TABS.map(function(x){return'<button type="button" role="tab" aria-selected="'+(x[0]===anTab)+'" data-an-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
+          '<div class="ov-tabs" role="tablist" aria-label="Métrique site web">'+TABS.map(function(x){return'<button type="button" role="tab" aria-selected="'+(x[0]===anTab)+'" data-an-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
           '<div class="ws-an-controls">'+
             '<div class="ov-tabs" role="tablist" aria-label="Période">'+[['week','Semaine'],['month','Mois'],['year','Année']].map(function(p){return'<button type="button" role="tab" aria-selected="'+(p[0]===anPeriod)+'" data-an-period="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>'+
             '<div class="ov-year"><button type="button" data-an-step="-1" aria-label="Période précédente">‹</button><b>'+esc(periodLabel)+'</b><button type="button" data-an-step="1" aria-label="Période suivante">›</button></div>'+
           '</div>'+
         '</div>'+
         '<p class="ov-total"><strong>'+fmt(totalVal)+'</strong> '+tab[2]+(totalVal>1?'s':'')+' · '+esc(periodLabel)+' <span class="ws-growth '+(growth>=0?'up':'down')+'">'+(growth>=0?'+':'')+growth+' %</span></p>'+
-        '<div class="ov-chart" role="region" aria-label="Graphique Analytics"><div class="ov-grid" aria-hidden="true">'+grid+'</div><div class="ov-bars">'+bars+'</div></div>'+
+        '<div class="ov-chart" role="region" aria-label="Graphique Analytics site web"><div class="ov-grid" aria-hidden="true">'+grid+'</div><div class="ov-bars">'+bars+'</div></div>'+
       '</section>'+
       detailHtml+
       '<section class="stats-grid" style="margin-top:16px">'+
-        stat('Membres fidélité',state.members.length,curTot.new_members+' nouveau(x) sur la période')+
-        stat('Clients récurrents',returning,'Sur la période')+
-        stat('Visites fidélité',curTot.loyalty,curTot.stamps+' tampon(s) émis')+
-        stat('Récompenses',curTot.unlocked,curTot.redeemed+' utilisée(s)')+
-        stat('Google Wallet',walletSaves,'Cartes enregistrées')+
+        stat('Visiteurs site',curTot.visitors,periodLabel)+
+        stat('Pages vues',curTot.page_views,curTot.pagesPerVisit+' pages / visiteur')+
+        stat('Contacts générés',curTot.contacts,curTot.leads+' leads · '+curTot.calls+' appels')+
+        '<article class="stat-card"><small>Taux de conversion</small><strong>'+esc(curTot.convRate)+'</strong><span>Contacts / visiteurs</span></article>'+
+        '<article class="stat-card"><small>Part Google</small><strong>'+googleShare+' %</strong><span>'+fmt(curTot.source_google)+' visites Google</span></article>'+
       '</section>';
 
     content.querySelectorAll('[data-an-tab]').forEach(function(b){b.onclick=function(){anTab=b.dataset.anTab;analytics()}});
@@ -467,9 +466,105 @@
     content.querySelectorAll('[data-an-bar]').forEach(function(b){b.onclick=function(){var idx=Number(b.dataset.anBar);anSelected=(anSelected===idx?-1:idx);analytics()}});
     var clearBtn=content.querySelector('[data-an-clear]');if(clearBtn)clearBtn.onclick=function(){anSelected=-1;analytics()};
     content.querySelector('[data-export]').onclick=function(){
-      var rows=['periode,visiteurs,vues,appels,itineraires,leads,visites_fidelite,tampons,recompenses'].concat(buckets.map(function(b){var s=b.stats;return'"'+b.full+'",'+s.visitors+','+s.page_views+','+s.calls+','+s.directions+','+s.leads+','+s.loyalty+','+s.stamps+','+s.unlocked}));
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='analytics-stamup-'+anPeriod+'.csv';a.click();URL.revokeObjectURL(a.href);
+      var rows=['periode,visiteurs_site,pages_vues,formulaires_leads,appels,itineraires,source_google,source_social,source_direct'].concat(buckets.map(function(b){var s=b.stats;return'"'+b.full+'",'+s.visitors+','+s.page_views+','+s.leads+','+s.calls+','+s.directions+','+s.source_google+','+s.source_social+','+s.source_direct}));
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='analytics-site-web-'+anPeriod+'.csv';a.click();URL.revokeObjectURL(a.href);
     };
+  }
+  var CREDIT_CATS=[['website_update','Modification site web'],['content_change','Texte / Photo / Tarif'],['new_section','Nouvelle section / Promo'],['seo_update','SEO / Google Business'],['bug_fix','Correction / Technique'],['other','Autre demande / Détail']];
+  var CREDIT_STATUSES={pending:'En attente',in_progress:'En cours',in_review:'Prêt à vérifier',completed:'Terminée',cancelled:'Annulée'};
+  var CREDIT_IDEAS=[
+    ['Modifier un texte / tarif','content_change','Mettre à jour nos tarifs et textes sur la page d’accueil','Merci de mettre à jour les informations suivantes : '],
+    ['Changer une photo / bannière','content_change','Remplacer la photo principale du site','Je souhaite changer l’image de la section suivante : '],
+    ['Ajouter une promotion','new_section','Ajouter une offre promotionnelle sur le site','Merci d’afficher cette promotion sur le site : '],
+    ['Horaires / coordonnées','website_update','Mettre à jour nos horaires d’ouverture','Voici nos nouveaux horaires / coordonnées : '],
+    ['Question / détail','other','Demande d’information sur le site','Bonjour, j’aurais besoin d’un détail concernant : ']
+  ];
+  function creditsView(){
+    var bal=state.creditBalance||{credits_total:0,credits_used:0,plan_label:'Pack Crédits'};
+    var total=Number(bal.credits_total)||0,used=Number(bal.credits_used)||0,remaining=Math.max(0,total-used);
+    var reqs=state.creditRequests||[];
+    var activeCount=reqs.filter(function(r){return['pending','in_progress','in_review'].indexOf(r.status)>=0}).length;
+    var doneCount=reqs.filter(function(r){return r.status==='completed'}).length;
+    var catName=function(c){var f=CREDIT_CATS.find(function(x){return x[0]===c});return f?f[1]:c};
+
+    var listHtml=reqs.length?reqs.map(function(r){
+      return'<article class="ws-task-card" data-req-id="'+esc(r.id)+'">'+
+        '<div class="ws-task-top"><div><strong>'+esc(r.title)+'</strong><small>'+esc(catName(r.category))+(r.priority==='urgent'?' · <b style="color:#b91c1c">Urgent</b>':'')+' · '+date(r.created_at)+'</small></div>'+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="ws-credit-pill">'+fmt(r.credits_cost||1)+' crédit'+((r.credits_cost||1)>1?'s':'')+'</span><span class="badge '+esc(r.status)+'">'+esc(CREDIT_STATUSES[r.status]||r.status)+'</span></div></div>'+
+        (r.page_url?'<p class="ws-muted" style="margin:6px 0 0;font-size:12px">Page : <a href="'+esc(r.page_url)+'" target="_blank" rel="noopener">'+esc(r.page_url)+'</a></p>':'')+
+        '<p class="ws-task-desc">'+esc(r.description).replace(/\n/g,'<br>')+'</p>'+
+        (r.admin_reply?'<div class="ws-reply-box"><strong>Réponse de votre équipe :</strong><p>'+esc(r.admin_reply).replace(/\n/g,'<br>')+'</p></div>':'')+
+        (r.client_feedback?'<p class="ws-muted" style="margin:8px 0 0;font-size:13px"><strong>Votre retour :</strong> '+esc(r.client_feedback)+'</p>':'')+
+        (r.status!=='cancelled'?'<form class="ws-inline-reply" data-client-reply="'+esc(r.id)+'"><input name="feedback" maxlength="1000" placeholder="Ajouter une précision ou confirmer la modification…" value="'+esc(r.client_feedback||'')+'"><button class="small-btn" type="submit">Envoyer</button></form>':'')+
+      '</article>';
+    }).join(''):'<div class="empty-state">Aucune demande pour le moment. Utilisez le formulaire à gauche pour demander une modification sur votre site web.</div>';
+
+    content.innerHTML=head('','Credits & Demandes','Demandez une modification sur votre site web, un ajout de contenu ou un détail technique et suivez l’avancement en direct.')+
+      '<section class="stats-grid">'+
+        stat('Crédits disponibles',remaining,esc(bal.plan_label||'Pack Crédits'))+
+        stat('Crédits utilisés',used,'Sur '+fmt(total)+' crédit'+(total>1?'s':''))+
+        stat('Demandes en cours',activeCount,'En attente ou en traitement')+
+        stat('Demandes terminées',doneCount,'Mises en ligne')+
+      '</section>'+
+      '<div class="ws-two" style="margin-top:16px">'+
+        '<section class="panel"><div class="panel-head"><div><h2>Nouvelle demande</h2><p>Décrivez ce que vous souhaitez modifier sur votre site web.</p></div></div>'+
+          '<div class="ws-chips" style="margin-bottom:12px">'+CREDIT_IDEAS.map(function(x,i){return'<button type="button" class="small-btn" data-credit-idea="'+i+'">'+esc(x[0])+'</button>'}).join('')+'</div>'+
+          '<form data-credit-form><div class="form-grid">'+
+            '<label class="lp-field wide"><span>Titre de la demande *</span><input name="title" required minlength="2" maxlength="180" placeholder="Ex. Mettre à jour les horaires d’été sur la page contact"></label>'+
+            '<label class="lp-field"><span>Catégorie</span><select name="category">'+CREDIT_CATS.map(function(c){return'<option value="'+c[0]+'">'+esc(c[1])+'</option>'}).join('')+'</select></label>'+
+            '<label class="lp-field"><span>Priorité</span><select name="priority"><option value="normal">Normale</option><option value="urgent">Urgente</option></select></label>'+
+            '<label class="lp-field wide"><span>Lien de la page concernée (optionnel)</span><input type="url" name="page_url" placeholder="https://votresite.fr/tarifs"></label>'+
+            '<label class="lp-field wide"><span>Détails de votre demande *</span><textarea name="description" rows="4" required minlength="3" maxlength="4000" placeholder="Expliquez clairement les textes, photos ou changements souhaités…"></textarea></label>'+
+          '</div><div class="form-actions"><button class="lp-primary" type="submit">Envoyer ma demande</button></div><p class="lp-message" data-credit-msg role="status"></p></form>'+
+        '</section>'+
+        '<section class="panel"><div class="panel-head"><div><h2>Suivi de vos demandes</h2><p>Échangez directement avec votre équipe Stamup.</p></div></div>'+listHtml+'</section>'+
+      '</div>';
+
+    var form=content.querySelector('[data-credit-form]'),msg=content.querySelector('[data-credit-msg]');
+    content.querySelectorAll('[data-credit-idea]').forEach(function(b){
+      b.onclick=function(){
+        var idea=CREDIT_IDEAS[Number(b.dataset.creditIdea)];
+        form.elements.category.value=idea[1];
+        form.elements.title.value=idea[2];
+        form.elements.description.value=idea[3];
+        form.elements.description.focus();
+      };
+    });
+    form.onsubmit=async function(ev){
+      ev.preventDefault();
+      var btn=form.querySelector('[type=submit]'),fd=new FormData(form);
+      btn.disabled=true;btn.textContent='Envoi…';msg.textContent='';
+      var r=await db.from('client_credit_requests').insert({
+        client_id:state.session.user.id,
+        created_by:state.session.user.id,
+        title:String(fd.get('title')||'').trim(),
+        category:String(fd.get('category')||'website_update'),
+        priority:String(fd.get('priority')||'normal'),
+        page_url:String(fd.get('page_url')||'').trim()||null,
+        description:String(fd.get('description')||'').trim(),
+        status:'pending',
+        credits_cost:1,
+        credits_charged:false
+      });
+      btn.disabled=false;btn.textContent='Envoyer ma demande';
+      if(r.error){msg.style.color='#c53939';msg.textContent='Erreur : '+r.error.message;return}
+      form.reset();msg.style.color='#15803D';msg.textContent='Demande envoyée ✓ Notre équipe va la traiter rapidement.';
+      toast('Demande envoyée');
+      await load();
+    };
+    content.querySelectorAll('[data-client-reply]').forEach(function(rf){
+      rf.onsubmit=async function(ev){
+        ev.preventDefault();
+        var btn=rf.querySelector('button'),val=rf.elements.feedback.value.trim();
+        if(!val)return;
+        btn.disabled=true;btn.textContent='…';
+        var r=await db.rpc('client_reply_credit_request',{p_request_id:rf.dataset.clientReply,p_feedback:val});
+        btn.disabled=false;btn.textContent='Envoyer';
+        if(r.error){toast('Erreur : '+r.error.message);return}
+        toast('Précision envoyée ✓');
+        await load();
+      };
+    });
   }
   function kwList(value){
     var list=Array.isArray(value)?value:[];
@@ -598,7 +693,7 @@
     content.querySelectorAll('.empty-state').forEach(function(empty){if(empty.querySelector('.empty-icon'))return;var art=document.createElement('span');art.className='empty-icon';art.innerHTML=icon('inbox');empty.prepend(art)});
     if(routeName!=='overview')return;var grid=content.querySelector('.admin-kpi-grid');if(!grid)return;var cards=[].slice.call(grid.children),key='sb-loyalty-card-order',saved=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch(x){}if(saved.length)cards.sort(function(a,b){return saved.indexOf(a.querySelector('small').textContent)-saved.indexOf(b.querySelector('small').textContent)}).forEach(function(card){grid.appendChild(card)});var moving=null;grid.querySelectorAll('.stat-card').forEach(function(card){card.draggable=true;card.title='Glissez pour réorganiser';card.addEventListener('dragstart',function(){moving=card;card.classList.add('is-dragging')});card.addEventListener('dragover',function(ev){ev.preventDefault();if(!moving||moving===card)return;var box=card.getBoundingClientRect(),after=ev.clientX>box.left+box.width/2;grid.insertBefore(moving,after?card.nextSibling:card)});card.addEventListener('dragend',function(){card.classList.remove('is-dragging');moving=null;try{localStorage.setItem(key,JSON.stringify([].slice.call(grid.children).map(function(x){return x.querySelector('small').textContent})))}catch(x){}toast('Ordre du dashboard enregistré')})})
   }
-  function render(quiet){var r=route();dirty=false;content.classList.remove('is-ready');if(!quiet)content.classList.add('is-switching');document.querySelector('[data-page-title]').textContent=labels[r];document.title=labels[r]+' · Stamup';document.querySelectorAll('[data-route]').forEach(function(a){a.classList.toggle('active',a.dataset.route===r)});({overview:adminOverview,card:card,customers:customers,visits:visits,rewards:rewards,qr:qr,reviews:reviews,protection:protection,settings:settings,push:pushView,analytics:analytics,'seo-geo':seoGeo,'social-media':socialMedia,'content-calendar':contentCalendar}[r])();dashboardExtras(r);var search=document.querySelector('[data-dashboard-search]');if(search){if(quiet)search.dispatchEvent(new Event('input'));else search.value=''}if(!quiet){document.body.classList.remove('menu-open');document.querySelectorAll('.sbx-menu[open]').forEach(function(d){d.open=false})}enhanceMotion(quiet)}
+  function render(quiet){var r=route();dirty=false;content.classList.remove('is-ready');if(!quiet)content.classList.add('is-switching');document.querySelector('[data-page-title]').textContent=labels[r];document.title=labels[r]+' · Stamup';document.querySelectorAll('[data-route]').forEach(function(a){a.classList.toggle('active',a.dataset.route===r)});({overview:adminOverview,card:card,customers:customers,visits:visits,rewards:rewards,qr:qr,reviews:reviews,protection:protection,settings:settings,push:pushView,analytics:analytics,'seo-geo':seoGeo,'social-media':socialMedia,'content-calendar':contentCalendar,credits:creditsView}[r])();dashboardExtras(r);var search=document.querySelector('[data-dashboard-search]');if(search){if(quiet)search.dispatchEvent(new Event('input'));else search.value=''}if(!quiet){document.body.classList.remove('menu-open');document.querySelectorAll('.sbx-menu[open]').forEach(function(d){d.open=false})}enhanceMotion(quiet)}
   content.addEventListener('input',function(ev){if(!ev.target.closest('[data-poster]'))dirty=true});window.LoyaltyLive.soundButton(document.querySelector('[data-sound]'));document.querySelectorAll('[data-nav-toggle]').forEach(function(button){button.onclick=function(){var group=button.closest('.nav-group'),open=!group.classList.contains('is-open');group.classList.toggle('is-open',open);button.setAttribute('aria-expanded',String(open))}});
   window.addEventListener('hashchange',function(){if(/^#access=/.test(location.hash))location.reload();else render()});document.querySelectorAll('[data-menu]').forEach(function(button){button.onclick=function(){document.body.classList.toggle('menu-open')}});var collapse=document.querySelector('[data-sidebar-collapse]');function setCollapsed(value){document.body.classList.toggle('sidebar-collapsed',value);collapse.setAttribute('aria-expanded',String(!value));collapse.setAttribute('aria-label',value?'Déployer le menu':'Réduire le menu');collapse.textContent=value?'›':'‹';try{localStorage.setItem('sb-loyalty-sidebar',value?'collapsed':'open')}catch(x){}}if(collapse){try{setCollapsed(localStorage.getItem('sb-loyalty-sidebar')==='collapsed')}catch(x){}collapse.onclick=function(){setCollapsed(!document.body.classList.contains('sidebar-collapsed'))}}var quickPanel=document.querySelector('[data-quick-panel]');function quick(open){document.body.classList.toggle('quick-panel-open',open);quickPanel.setAttribute('aria-hidden',String(!open))}document.querySelectorAll('[data-quick-open]').forEach(function(b){b.onclick=function(){quick(true)}});document.querySelectorAll('[data-quick-close]').forEach(function(b){b.onclick=function(){quick(false)}});quickPanel.querySelectorAll('a[href^="#"]').forEach(function(a){a.onclick=function(){quick(false)}});document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){quick(false);document.querySelectorAll('.sbx-menu[open]').forEach(function(d){d.open=false})}if(ev.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable){var sb=document.querySelector('[data-dashboard-search]');if(sb&&sb.offsetParent){ev.preventDefault();sb.focus()}}});document.addEventListener('click',function(ev){document.querySelectorAll('.sbx-menu[open]').forEach(function(d){if(!d.contains(ev.target)||ev.target.closest('a'))d.open=false})});var dashboardSearch=document.querySelector('[data-dashboard-search]');if(dashboardSearch)dashboardSearch.addEventListener('input',function(){var term=this.value.trim().toLowerCase();content.querySelectorAll('tbody tr').forEach(function(row){row.hidden=!!term&&!row.textContent.toLowerCase().includes(term)})});var notifications=document.querySelector('[data-notifications]');if(notifications)notifications.onclick=function(){var unread=state.notifications.find(function(n){return!n.read_at&&n.route});location.hash=unread?unread.route.replace(/^#/,''):'visits'};async function logout(){await db.auth.signOut(adminView?{scope:'local'}:undefined);try{sessionStorage.removeItem(viewKey)}catch(x){}location.replace(adminView?'/loyalty/admin/':'/loyalty/')}document.querySelector('[data-logout]').onclick=logout;var accountLogout=document.querySelector('[data-account-logout]');if(accountLogout)accountLogout.onclick=logout;start().catch(function(e){content.innerHTML='<div class="notice error">Impossible de charger votre espace : '+esc(e.message)+'</div>'});
 }());
