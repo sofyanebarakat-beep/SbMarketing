@@ -12,7 +12,7 @@ alter table public.loyalty_programs
 
 alter table public.loyalty_point_transactions drop constraint if exists loyalty_point_transactions_transaction_type_check;
 alter table public.loyalty_point_transactions add constraint loyalty_point_transactions_transaction_type_check
-  check (transaction_type in ('visit','reward_unlock','manual_adjustment','reconciliation','welcome_bonus'));
+  check (transaction_type in ('visit','reward_unlock','manual_adjustment','reconciliation','welcome_bonus','referral','push_bonus'));
 
 create or replace function public.save_my_welcome_bonus(p_points integer)
 returns integer language plpgsql security definer set search_path = public as $$

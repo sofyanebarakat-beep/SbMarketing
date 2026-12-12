@@ -37,7 +37,7 @@ alter table public.loyalty_visits add column if not exists points_awarded intege
 
 alter table public.loyalty_point_transactions drop constraint if exists loyalty_point_transactions_transaction_type_check;
 alter table public.loyalty_point_transactions add constraint loyalty_point_transactions_transaction_type_check
-  check (transaction_type in ('visit','reward_unlock','manual_adjustment','reconciliation','welcome_bonus','referral'));
+  check (transaction_type in ('visit','reward_unlock','manual_adjustment','reconciliation','welcome_bonus','referral','push_bonus'));
 
 alter table public.loyalty_push_campaigns drop constraint if exists loyalty_push_campaigns_audience_check;
 alter table public.loyalty_push_campaigns add constraint loyalty_push_campaigns_audience_check
