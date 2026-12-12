@@ -1,4 +1,52 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><script src="/js/stamup.js?v=1"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F1CA4B"><title>Super admin fidélité | Stamup</title><link rel="icon" type="image/svg+xml" href="/images/stamup-brand/icons/favicon.svg"><link rel="icon" href="/images/stamup-favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/loyalty/assets/app.css?v=22"></head><body>
-<div class="app-shell"><aside class="app-sidebar"><a class="lp-brand" href="/admin/"><img src="/images/stamup-brand/logos/stamup-black.svg" alt="stamup." width="128" height="35" style="display:block;height:30px;width:auto"></a><div class="business-chip"><span>SA</span><div><strong>Super admin</strong><small>Plateforme fidélité</small></div></div><nav class="app-nav"><a href="#overview" data-route="overview"><i>⌂</i>Vue d’ensemble</a><a href="#leads" data-route="leads"><i>◎</i>Demandes d’accès</a><a href="#designs" data-route="designs"><i>✦</i>Cartes à préparer<b class="nav-count" data-card-count hidden></b></a><a href="#businesses" data-route="businesses"><i>▦</i>Commerces</a><a href="#create" data-route="create"><i>＋</i>Créer un accès</a><a href="#activity" data-route="activity"><i>↗</i>Suivi des scans</a><a href="#push" data-route="push"><i>🔔</i>Notifications push</a></nav><div class="app-sidebar-foot"><a class="small-btn" href="/admin/" style="display:block;margin-bottom:.6rem;text-align:center">Administration SB</a><button data-logout>Se déconnecter</button></div></aside>
-<main class="app-main"><header class="app-topbar"><div class="app-topbar-left"><button class="menu-button" data-menu>☰</button><div><small>Plateforme digitale</small><strong data-page-title>Vue d’ensemble</strong></div></div><div class="app-topbar-actions"><span data-sound></span><span class="top-pill">Accès super admin</span><span class="avatar">SA</span></div></header><div class="app-content" data-content><div class="empty-state">Chargement de la plateforme…</div></div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/supabase-config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="/loyalty/assets/card-view.js?v=10"></script><script src="/loyalty/assets/poster.js?v=8"></script><script src="/loyalty/assets/live.js?v=4"></script><script src="/loyalty/assets/admin.js?v=18"></script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><script src="/js/stamup.js?v=1"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#171717"><title>Super admin fidélité | Stamup</title><link rel="icon" type="image/svg+xml" href="/images/stamup-brand/icons/favicon.svg"><link rel="icon" href="/images/stamup-favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/loyalty/assets/app.css?v=22"><link rel="stylesheet" href="/loyalty/assets/dashboard.css?v=13"><link rel="stylesheet" href="/loyalty/assets/admin-shell.css?v=1"></head><body class="sbx sbx-admin">
+  <a class="sbx-skip" href="#sbx-main">Aller au contenu</a>
+  <!-- Stamup super admin: same layout as the shop dashboard. -->
+  <header class="sbx-topbar">
+    <div class="sbx-topbar-start">
+      <button class="sbx-icon-btn sbx-menu-btn" type="button" data-menu aria-label="Ouvrir le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <a class="sbx-logo" href="#overview" aria-label="Stamup — Vue d’ensemble"><img src="/images/stamup-brand/logos/stamup-yellow.svg" alt="stamup." width="102" height="28"></a>
+      <span class="sbx-admin-tag">Super admin</span>
+    </div>
+    <div class="sbx-topbar-end">
+      <a class="sbx-top-btn" href="#create"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>Créer un accès</span></a>
+      <span class="sbx-sound" data-sound></span>
+      <a class="sbx-icon-btn sbx-bell" href="#designs" aria-label="Cartes à préparer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i data-card-count-top hidden>0</i></a>
+      <details class="sbx-menu sbx-profile">
+        <summary aria-label="Mon compte"><span class="sbx-avatar">SA</span></summary>
+        <div class="sbx-menu-list">
+          <div class="sbx-menu-head"><span class="sbx-avatar">SA</span><div><strong>Super admin</strong><small>Plateforme Stamup</small></div></div>
+          <a href="/" target="_blank" rel="noopener">Voir le site Stamup</a><button type="button" data-logout-menu>Se déconnecter</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <aside class="sbx-sidebar" aria-label="Navigation principale">
+    <nav class="sbx-nav app-nav">
+      <div class="sbx-nav-section"><p class="sbx-nav-label">Accueil</p>
+        <a href="#overview" data-route="overview"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Vue d’ensemble</span></a>
+      </div>
+      <div class="sbx-nav-section"><p class="sbx-nav-label">Commerces</p>
+        <a href="#leads" data-route="leads"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Demandes d’accès</span></a>
+        <a href="#designs" data-route="designs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg><span>Cartes à préparer</span><b class="sbx-nav-count" data-card-count hidden></b></a>
+        <a href="#businesses" data-route="businesses"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-2-1 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-4 0 2.7 2.7 0 0 1-2 1 2 2 0 0 1-2-2z"/></svg><span>Commerces</span></a>
+        <a href="#create" data-route="create"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg><span>Créer un accès</span></a>
+      </div>
+      <div class="sbx-nav-section"><p class="sbx-nav-label">Activité</p>
+        <a href="#activity" data-route="activity"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Suivi des scans</span></a>
+        <a href="#push" data-route="push"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Notifications push</span></a>
+      </div>
+      <div class="sbx-nav-section sbx-nav-bottom">
+        <a href="/" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Site Stamup</span></a>
+        <button type="button" data-logout><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Déconnexion</span></button>
+      </div>
+    </nav>
+  </aside>
+  <div class="sbx-backdrop" data-menu-close></div>
+
+  <main class="sbx-main" id="sbx-main" tabindex="-1">
+    <h1 class="sbx-sr" data-page-title>Vue d’ensemble</h1>
+    <div class="sbx-page app-content" data-content><div class="empty-state">Chargement de la plateforme…</div></div>
+  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/supabase-config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="/loyalty/assets/card-view.js?v=10"></script><script src="/loyalty/assets/poster.js?v=8"></script><script src="/loyalty/assets/live.js?v=4"></script><script src="/loyalty/assets/admin.js?v=19"></script>
+</body></html>

@@ -1,0 +1,10 @@
+/* Stamup super admin: the shop dashboard layout (dashboard.css) around the admin pages (app.css). */
+.sbx-admin-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:rgba(250,187,50,.16);color:#fabb32;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sbx-admin a.sbx-top-btn,.sbx-admin a.sbx-icon-btn{text-decoration:none}
+.sbx-admin a.sbx-icon-btn{position:relative;display:inline-grid;place-items:center}
+.sbx-admin .sbx-page.app-content{padding:0;background:transparent}
+.sbx-admin .app-content>.empty-state{margin:2rem 0}
+@media(max-width:640px){.sbx-admin-tag{display:none}}
+/* Same KPI tiles as the shop dashboard: no decorative circle from app.css. */
+.sbx-admin .stat-card:before{display:none}
+.sbx-admin .stat-card{border:0;border-radius:0;box-shadow:none}
