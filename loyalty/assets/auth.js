@@ -11,6 +11,11 @@
     fr: {
       tabLogin: 'Connexion',
       tabRegister: 'Inscrire mon commerce',
+      googleBtn: 'Continuer avec Google',
+      orDivider: 'ou',
+      switchLoginBtn: 'Se connecter avec cet e-mail →',
+      helpPrefix: 'Besoin d’aide ?',
+      helpLink: 'Contacter Stamup',
       loginTitle: 'Bienvenue',
       loginSub: 'Connectez-vous à votre espace Stamup.',
       emailLabel: 'Adresse e-mail',
@@ -47,6 +52,11 @@
     en: {
       tabLogin: 'Sign in',
       tabRegister: 'Register business',
+      googleBtn: 'Continue with Google',
+      orDivider: 'or',
+      switchLoginBtn: 'Sign in with this email →',
+      helpPrefix: 'Need help?',
+      helpLink: 'Contact Stamup',
       loginTitle: 'Welcome back',
       loginSub: 'Sign in to access your Stamup workspace.',
       emailLabel: 'Email address',
@@ -237,7 +247,30 @@
         if (cSearch) cSearch.focus();
       }
     });
-    if (cSearch) cSearch.addEventListener('input', function () { renderCountries(cSearch.value); });
+    if (cSearch) {
+      cSearch.addEventListener('input', function () { renderCountries(cSearch.value); });
+      cSearch.addEventListener('keydown', function (ev) {
+        var items = Array.prototype.slice.call(cList.querySelectorAll('[data-pick-cc]'));
+        if (!items.length) return;
+        var idx = items.findIndex(function (x) { return x.classList.contains('is-active'); });
+        if (ev.key === 'ArrowDown') {
+          ev.preventDefault();
+          if (idx >= 0) items[idx].classList.remove('is-active');
+          var next = items[(idx + 1) % items.length];
+          next.classList.add('is-active'); next.scrollIntoView({ block: 'nearest' });
+        } else if (ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          if (idx >= 0) items[idx].classList.remove('is-active');
+          var prev = items[(idx - 1 + items.length) % items.length];
+          prev.classList.add('is-active'); prev.scrollIntoView({ block: 'nearest' });
+        } else if (ev.key === 'Enter') {
+          ev.preventDefault();
+          (items[idx >= 0 ? idx : 0]).click();
+        } else if (ev.key === 'Escape') {
+          cPop.hidden = true; cBtn.setAttribute('aria-expanded', 'false'); cBtn.focus();
+        }
+      });
+    }
     document.addEventListener('click', function (ev) {
       if (!cPop.hidden && !ev.target.closest('[data-phone-wrap]')) {
         cPop.hidden = true;
@@ -291,15 +324,35 @@
     }
   }
 
-  // Live city autocomplete while typing (3+ chars, Open-Meteo Geocoding API)
+  // Live city autocomplete while typing (3+ chars, Open-Meteo Geocoding API) + arrow-key nav + clear (×)
   var detectedCoords = { lat: null, lng: null };
   var cityPop = document.querySelector('[data-city-pop]');
+  var clearLocBtn = document.querySelector('[data-clear-loc]');
   var cityTimer = null;
+  var cityActiveIdx = -1;
+  function syncClearLoc() {
+    if (clearLocBtn && regForm && regForm.elements.location) {
+      clearLocBtn.hidden = !regForm.elements.location.value.trim();
+    }
+  }
+  if (clearLocBtn && regForm && regForm.elements.location) {
+    clearLocBtn.onclick = function () {
+      regForm.elements.location.value = '';
+      detectedCoords.lat = null;
+      detectedCoords.lng = null;
+      if (cityPop) cityPop.hidden = true;
+      syncClearLoc();
+      updateFieldValid('location');
+      regForm.elements.location.focus();
+    };
+  }
   if (regForm && regForm.elements.location && cityPop) {
     var locInput = regForm.elements.location;
     locInput.addEventListener('input', function () {
       detectedCoords.lat = null;
       detectedCoords.lng = null;
+      cityActiveIdx = -1;
+      syncClearLoc();
       clearTimeout(cityTimer);
       var q = locInput.value.trim();
       if (q.length < 3) { cityPop.hidden = true; cityPop.innerHTML = ''; return; }
@@ -314,6 +367,7 @@
             var sub = [c.admin1, c.country].filter(Boolean).join(', ');
             return '<button type="button" class="lp-city-item" data-city-idx="' + idx + '"><span>' + c.name + '</span><small>' + sub + '</small></button>';
           }).join('');
+          cityActiveIdx = -1;
           cityPop.hidden = false;
           cityPop.querySelectorAll('[data-city-idx]').forEach(function (b) {
             b.onclick = function () {
@@ -323,6 +377,7 @@
               detectedCoords.lat = c.latitude;
               detectedCoords.lng = c.longitude;
               if (c.country_code) applyCountry(c.country_code);
+              syncClearLoc();
               updateFieldValid('location');
               cityPop.hidden = true;
             };
@@ -331,6 +386,29 @@
           cityPop.hidden = true;
         }
       }, 280);
+    });
+    locInput.addEventListener('keydown', function (ev) {
+      if (cityPop.hidden) return;
+      var items = Array.prototype.slice.call(cityPop.querySelectorAll('[data-city-idx]'));
+      if (!items.length) return;
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (cityActiveIdx >= 0 && items[cityActiveIdx]) items[cityActiveIdx].classList.remove('is-active');
+        cityActiveIdx = (cityActiveIdx + 1) % items.length;
+        items[cityActiveIdx].classList.add('is-active');
+        items[cityActiveIdx].scrollIntoView({ block: 'nearest' });
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (cityActiveIdx >= 0 && items[cityActiveIdx]) items[cityActiveIdx].classList.remove('is-active');
+        cityActiveIdx = (cityActiveIdx - 1 + items.length) % items.length;
+        items[cityActiveIdx].classList.add('is-active');
+        items[cityActiveIdx].scrollIntoView({ block: 'nearest' });
+      } else if (ev.key === 'Enter' && cityActiveIdx >= 0 && items[cityActiveIdx]) {
+        ev.preventDefault();
+        items[cityActiveIdx].click();
+      } else if (ev.key === 'Escape') {
+        cityPop.hidden = true;
+      }
     });
     document.addEventListener('click', function (ev) {
       if (!cityPop.hidden && !ev.target.closest('[data-loc-wrap]')) cityPop.hidden = true;
@@ -367,10 +445,12 @@
             var label = [city, country].filter(Boolean).join(', ');
             if (label) {
               regForm.elements.location.value = label;
+              syncClearLoc();
               updateFieldValid('location');
               show(regMessage, I18N[curLang].locOk, true);
             } else {
               regForm.elements.location.value = detectedCoords.lat.toFixed(4) + ', ' + detectedCoords.lng.toFixed(4);
+              syncClearLoc();
               updateFieldValid('location');
             }
           } catch (e) {
@@ -409,6 +489,35 @@
   async function enter() {
     var role = await client.rpc('is_platform_admin');
     location.replace(role.data === true ? '/loyalty/admin/' : '/loyalty/dashboard/');
+  }
+
+  // One-tap Google OAuth login/registration
+  var googleBtn = document.querySelector('[data-google-auth]');
+  if (googleBtn) {
+    googleBtn.addEventListener('click', async function () {
+      googleBtn.disabled = true;
+      var r = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: location.origin + '/loyalty/dashboard/' },
+      });
+      if (r.error) {
+        googleBtn.disabled = false;
+        var activeMsg = document.querySelector('[data-auth-pane="login"]').hidden ? regMessage : message;
+        show(activeMsg, r.error.message || 'Google sign-in unavailable.');
+      }
+    });
+  }
+
+  // Smart "Already Have an Account" switch button
+  var switchLoginBtn = document.querySelector('[data-switch-login]');
+  if (switchLoginBtn && form && regForm) {
+    switchLoginBtn.addEventListener('click', function () {
+      var em = String(regForm.elements.email.value || '').trim();
+      setTab('login');
+      if (em && form.elements.email) form.elements.email.value = em;
+      if (form.elements.password) form.elements.password.focus();
+      switchLoginBtn.hidden = true;
+    });
   }
 
   // Already signed in? Go straight to dashboard automatically!
@@ -496,6 +605,7 @@
       button.disabled = true;
       button.textContent = I18N[curLang].regBusy;
       show(regMessage, '');
+      if (switchLoginBtn) switchLoginBtn.hidden = true;
 
       var res = await client.functions.invoke('loyalty-self-register', {
         body: {
@@ -516,6 +626,9 @@
       if (res.error || payload.ok === false || payload.error || !payload.hashed_token) {
         var errMsg = payload.error || (res.error && res.error.message) || I18N[curLang].regErr;
         show(regMessage, errMsg);
+        if (switchLoginBtn && /existe déjà|already|registered/i.test(errMsg)) {
+          switchLoginBtn.hidden = false;
+        }
         button.disabled = false;
         button.textContent = I18N[curLang].regBtn;
         return;
