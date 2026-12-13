@@ -22,7 +22,7 @@
 
   var camera = document.getElementById("camera");
   var logo = document.getElementById("logo");
-  var letters = $$(".logo__mark > *");
+  var letters = $$(".logo__mark");
   var blooms = $$(".bloom");
   var titleLines = $$(".hero__title .line > span");
 
@@ -36,13 +36,12 @@
 
   intro
     // Logo fades in at the centre, then settles at the top
-    .set(logo, { y: logoCentreOffset, scale: 1.8 })
+    .set(logo, { y: logoCentreOffset, scale: 1.16 })
     .addLabel("logo", 0.5)
     .fromTo(letters,
       { opacity: 0, filter: "blur(14px)", y: 6 },
       { opacity: 1, filter: "blur(0px)", y: 0, duration: 1.5, stagger: 0.11, ease: "power3.out" }, "logo")
-    .to(".logo__sub", { opacity: 1, duration: 1.1 }, "logo+=1.1")
-    .to(logo, { y: 0, scale: 1, duration: 1.4, ease: "power3.inOut" }, "logo+=2.5")
+    .to(logo, { opacity: 0, scale: 1, duration: 1.1, ease: "power3.inOut" }, "logo+=2.5")
 
     // Headlights: masked reveal with a short ignition flicker
     .addLabel("headlights", "logo+=3.2")
@@ -65,7 +64,10 @@
     // Headline
     .addLabel("copy", "studio+=2.8")
     .to(titleLines, { y: "0%", duration: 1.4, stagger: 0.15, ease: "power4.out" }, "copy")
+    .to(".hero__eyebrow", { opacity: 1, duration: 1 }, "copy+=0.2")
     .to("#location", { opacity: 1, duration: 1.1 }, "copy+=0.7")
+    .to("#heroActions", { opacity: 1, duration: 1 }, "copy+=0.85")
+    .to("#siteHeader", { autoAlpha: 1, duration: 1 }, "copy+=0.75")
     .to("#scrollCue", { opacity: 1, duration: 1 }, "copy+=1.1");
 
   /* ---------------- 2. Camera ---------------- */
