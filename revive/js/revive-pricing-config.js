@@ -1,0 +1,48 @@
+/* Temporary development estimates. REVIVE must approve every value before publication. */
+window.REVIVE_PRICING = {
+  currency: "EUR",
+  approvalRequired: true,
+  customers: {
+    private: { label: "Privato", sizes: ["S", "M", "L", "XL"] },
+    dealer: { label: "Autorivenditore", sizes: ["S", "M", "L", "XL"] },
+    heavy: { label: "Mezzi pesanti", sizes: ["Corta", "Lunga", "Tetto alto"] }
+  },
+  sizeDescriptions: {
+    S: "City car e compatte", M: "Berline e crossover compatti", L: "SUV e berline grandi", XL: "Supercar, luxury SUV e veicoli speciali",
+    Corta: "Cabina senza cuccetta", Lunga: "Cabina con cuccetta e tetto standard", "Tetto alto": "Cabina lunga con tetto rialzato"
+  },
+  carPackages: [
+    { id: "interior-base", title: "Interno Base", tag: "Abitacolo", description: "Aspirazione completa, bagagliaio, sedili, tappetini e pulizia delle superfici principali.", includes: ["Aspirazione tecnica", "Superfici principali", "Vetri interni"], image: "images/revive-interior.webp", private: [70,80,90,100], dealer: [50,55,65,75] },
+    { id: "interior-premium", title: "Interno Premium", tag: "Consigliato", recommended: true, description: "Pulizia profonda fino ai punti nascosti, con prodotti e strumenti dedicati a ogni materiale.", includes: ["Fessure, cuciture e guide", "Protezione anti-UV", "Report fotografico"], image: "images/revive-interior.webp", private: [120,150,180,210], dealer: [95,110,130,150] },
+    { id: "polish-one-step", title: "Lucidatura One Step", tag: "Carrozzeria", description: "Decontaminazione e lucidatura per correggere opacità e micrograffi, restituendo profondità al colore.", includes: ["Decontaminazione clay bar", "Correzione one step", "Report fotografico"], image: "images/revive-polishing.webp", private: [270,330,380,430], dealer: [205,255,295,320] }
+  ],
+  heavyPackages: [
+    { id: "cabin-base", title: "Cabina Base", tag: "Cabina", description: "Pulizia ordinaria di cabina, sedili, vani, cruscotto, comandi e vetri interni.", includes: ["Aspirazione completa", "Comandi e pannelli", "Tappetini e vetri"], image: "images/revive-interior.webp", heavy: [190,230,280] },
+    { id: "cabin-premium", title: "Cabina Premium", tag: "Consigliato", recommended: true, description: "Tutto il Base, più pulizia profonda e igienizzazione delle superfici più utilizzate.", includes: ["Dettagli e fessure", "Protezione anti-UV", "Trattamento ozono"], image: "images/revive-interior.webp", heavy: [350,430,510] },
+    { id: "cabin-complete", title: "Cabina Completa", tag: "Top di gamma", description: "Trattamento completo dell'ambiente di guida e riposo, configurato sulla cabina.", includes: ["Tutto il Premium", "Sedili e cuccetta", "Vani e frigorifero"], image: "images/revive-ceramic.webp", heavy: [600,720,830] }
+  ],
+  extras: {
+    interior: { label: "Abitacolo", subtitle: "Pelle, tessuti, odori e protezione", image: "images/revive-interior.webp", items: [
+      { id: "leather", title: "Pulizia pelle", description: "Detersione a pH neutro e trattamento nutriente.", private: [20,30,40,50], dealer: [15,20,25,35] },
+      { id: "fabric", title: "Pulizia tessuti", description: "Iniezione-estrazione dal fondo delle fibre.", private: [40,50,60,70], dealer: [30,35,45,50] },
+      { id: "headliner", title: "Cielo abitacolo", description: "Pulizia controllata a bassa umidità.", private: [20,30,40,50], dealer: [15,20,25,35] },
+      { id: "pet-hair", title: "Rimozione peli animali", description: "Rimozione profonda da tessuti e moquette.", private: [20,30,40,50], dealer: [15,20,30,35] },
+      { id: "ozone", title: "Trattamento ozono", description: "Trattamento di abitacolo e condotti.", private: [50,50,50,50], dealer: [35,35,35,35] },
+      { id: "mats", title: "Protezione tappetini", description: "Protettivo idrorepellente per acqua e fango.", private: [50,50,50,50], dealer: [35,35,35,35] }
+    ]},
+    exterior: { label: "Carrozzeria", subtitle: "Motore, fari, capote e cerchi", image: "images/revive-ceramic.webp", items: [
+      { id: "engine", title: "Vano motore", description: "Pulizia protetta a motore freddo.", private: [50,55,60,65], dealer: [35,40,45,50] },
+      { id: "headlights", title: "Ripristino fari", description: "Lucidatura e protezione anti-UV.", private: [150,150,170,170], dealer: [110,110,130,130] },
+      { id: "roof", title: "Cura capote", description: "Pulizia e protezione idrorepellente.", private: [170,170,170,170], dealer: [130,130,130,130] },
+      { id: "wheels", title: "Protezione ceramica cerchi", description: "Decontaminazione e coating dedicato.", private: [80,80,100,100], dealer: [60,60,75,75] }
+    ]},
+    cabin: { label: "Extra cabina", subtitle: "Sedili, cuccetta, vani e igienizzazione", image: "images/revive-interior.webp", items: [
+      { id: "cabin-fabric", title: "Sedili in tessuto", description: "Iniezione-estrazione e igienizzazione.", heavy: [100,100,100] },
+      { id: "mattress", title: "Materasso cuccetta", description: "Pulizia profonda della zona riposo.", heavy: [0,130,150] },
+      { id: "cabin-leather", title: "Sedili in pelle", description: "Detersione e trattamento nutriente.", heavy: [65,65,65] },
+      { id: "storage", title: "Frigorifero e vani", description: "Svuotamento, pulizia e igienizzazione.", heavy: [55,55,55] },
+      { id: "cabin-ozone", title: "Trattamento ozono", description: "Trattamento cabina e condotti.", heavy: [100,100,100] }
+    ]}
+  },
+  experience: { title: "Esperienza REVIVE", private: [450,560,670,780], dealer: [360,440,515,600] }
+};

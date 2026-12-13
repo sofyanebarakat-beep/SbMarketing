@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/revive.css">
+  <link rel="stylesheet" href="css/revive-sections.css">
 </head>
 <body>
 
@@ -77,10 +78,10 @@
           <span></span><span></span><span></span>
         </button>
         <nav class="site-header__nav" id="primaryNavigation" aria-label="Navigazione principale">
-          <a href="#after-hero">Servizi</a>
-          <a href="#after-hero">Il processo</a>
-          <a href="#after-hero">Gallery</a>
-          <a href="#after-hero">Contatti</a>
+          <a href="#prezzi">Servizi</a>
+          <a href="#metodo">Il processo</a>
+          <a href="#esperienza-revive">Gallery</a>
+          <a href="#contatti">Contatti</a>
           <button class="site-header__cta" type="button" data-booking-open>Prenota ora</button>
         </nav>
       </header>
@@ -211,12 +212,96 @@
     </section>
   </div>
 
-  <div id="after-hero" class="after-hero">
-    <p>© REVIVE Car Detailing Studio · Modena</p>
-  </div>
+  <main class="revive-main" id="after-hero">
+    <section class="pricing-section reveal-section" id="prezzi">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <div><p class="section-kicker">TRATTAMENTI SU MISURA</p><h2>Il prezzo giusto<br>per la tua auto.</h2></div>
+          <p>Seleziona il profilo e la dimensione del veicolo. Servizi, extra e stima si aggiornano in tempo reale.</p>
+        </div>
+        <div class="pricing-controls" aria-label="Configurazione preventivo">
+          <div class="pricing-choice" id="customerChoices" role="radiogroup" aria-label="Tipo di cliente"></div>
+          <div class="pricing-choice" id="sizeChoices" role="radiogroup" aria-label="Dimensione del veicolo"></div>
+        </div>
+        <p class="pricing-context" id="pricingContext" aria-live="polite"></p>
+        <div class="service-grid" id="serviceGrid"></div>
+        <aside class="pricing-notice"><strong>Listino di sviluppo</strong><span>Gli importi visualizzati sono stime temporanee e richiedono approvazione REVIVE prima della pubblicazione e conferma prima di ogni intervento.</span></aside>
+      </div>
+    </section>
+
+    <section class="extras-section reveal-section" id="extra">
+      <div class="section-wrap extras-layout">
+        <div class="extras-intro">
+          <p class="section-kicker">PERSONALIZZA IL TRATTAMENTO</p>
+          <h2>Ogni dettaglio<br>conta davvero.</h2>
+          <p>Apri una categoria e aggiungi solo ciò che serve. Il totale stimato segue la tua configurazione.</p>
+          <div class="quote-total"><span>Stima configurazione</span><strong id="quoteTotal">0 €</strong><small>Prezzo da confermare dopo l'ispezione del veicolo.</small></div>
+          <button class="revive-request" type="button" id="requestSelection">Richiedi questa configurazione <span>↗</span></button>
+        </div>
+        <div class="extra-accordions" id="extraAccordions"></div>
+      </div>
+    </section>
+
+    <section class="experience-section reveal-section" id="esperienza-revive">
+      <div class="experience-package">
+        <img src="images/revive-ceramic.webp" alt="Ferrari nera durante un trattamento REVIVE" loading="lazy">
+        <div class="experience-package__shade"></div>
+        <div class="experience-package__copy">
+          <p class="section-kicker">IL TOP DI GAMMA</p>
+          <h2>Esperienza REVIVE.</h2>
+          <p>Un percorso completo per riportare ogni superficie alla sua espressione migliore, documentato dall'inizio alla consegna.</p>
+        </div>
+        <div class="experience-package__details">
+          <strong>+4 <small>extra personalizzabili</small></strong>
+          <ul><li>Detailing completo degli interni</li><li>Correzione e finitura esterna</li><li>Quattro extra scelti sul veicolo</li><li>Report fotografico prima e dopo</li></ul>
+          <p class="approval-note">Contenuti e inclusioni soggetti a conferma REVIVE.</p>
+          <button class="revive-request" type="button" data-package-request="experience">Richiedi Esperienza REVIVE <span>↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="business-section reveal-section" id="business">
+      <div class="section-wrap">
+        <div class="section-heading"><div><p class="section-kicker">BUSINESS & FLOTTE</p><h2>Standard elevati.<br>Su ogni veicolo.</h2></div><p>Programmi configurabili per concessionarie, autorivenditori e flotte con pianificazione e condizioni dedicate.</p></div>
+        <div class="business-grid">
+          <article><span>01</span><h3>Mantenimento flotta</h3><p>Interventi periodici pianificati per conservare un livello uniforme di pulizia e presentazione.</p><button data-business-request="Mantenimento flotta">Parliamone ↗</button></article>
+          <article><span>02</span><h3>Pacchetti dealership</h3><p>Preparazione estetica per consegna, esposizione, usato selezionato e stock in rotazione.</p><button data-business-request="Pacchetti dealership">Parliamone ↗</button></article>
+          <article><span>03</span><h3>Volumi configurabili</h3><p>Sconti progressivi e calendario operativo definiti dopo la valutazione di quantità e frequenza.</p><button data-business-request="Volumi configurabili">Parliamone ↗</button></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-section reveal-section" id="metodo">
+      <div class="section-wrap">
+        <div class="section-heading"><div><p class="section-kicker">COME LAVORIAMO</p><h2>Precisione,<br>prima di tutto.</h2></div></div>
+        <div class="method-grid">
+          <article class="is-active"><img src="images/revive-hero.webp" alt="Ferrari nera nello studio REVIVE" loading="lazy"><div><span>01</span><h3>Studio e mobilità</h3><p>Base operativa a Modena. Eventuali interventi mobili e trasferte fuori area sono valutati e confermati dal team.</p></div></article>
+          <article><img src="images/revive-decontamination.webp" alt="Decontaminazione della carrozzeria" loading="lazy"><div><span>02</span><h3>Solo su appuntamento</h3><p>Ogni trattamento è pianificato in base a veicolo, condizioni iniziali, obiettivo e tempo tecnico necessario.</p></div></article>
+          <article><img src="images/revive-polishing.webp" alt="Lucidatura professionale Ferrari" loading="lazy"><div><span>03</span><h3>Mantenimento</h3><p>Dopo un trattamento completo definiamo richiami periodici coerenti con utilizzo e rimessaggio.</p></div></article>
+          <article><img src="images/revive-interior.webp" alt="Detailing degli interni" loading="lazy"><div><span>04</span><h3>Servizi business</h3><p>Flotte e rivenditori ricevono un piano operativo dedicato, con frequenze e volumi da concordare.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section reveal-section" id="contatti">
+      <div class="section-wrap contact-inner">
+        <p class="section-kicker">PRENOTA UNA VALUTAZIONE</p>
+        <h2>La tua auto.<br><span>Il nostro standard.</span></h2>
+        <p>Descrivici il veicolo e il risultato che desideri. Ti ricontatteremo per verificare la configurazione e confermare il preventivo.</p>
+        <button class="revive-request revive-request--light" type="button" data-booking-open>Inizia la richiesta <span>↗</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="revive-footer">
+    <img src="https://revivestudio--0hef7af9.preview.emergentagent.com/__emergent_static/20261112T165054Z-76ecf7/static/media/revive-logo.68a3ad23ff9a25c99755.jpg" alt="REVIVE Car Detailing Studio" width="1776" height="888">
+    <p>Car Detailing Studio · Modena · Motor Valley</p><small>© REVIVE. Tutti i diritti riservati.</small>
+  </footer>
 
   <script src="js/vendor/gsap.min.js"></script>
   <script src="/js/supabase-config.js"></script>
+  <script src="js/revive-pricing-config.js"></script>
   <script src="js/revive-hero.js"></script>
+  <script src="js/revive-sections.js"></script>
 </body>
 </html>
