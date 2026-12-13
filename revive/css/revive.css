@@ -765,3 +765,25 @@ body.booking-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Bolder typography ---------- */
+.hero__title { font-weight: 600; letter-spacing: -.045em; }
+.hero__treatment-description { font-weight: 400; }
+.experience-panel__intro h2 { font-weight: 500; }
+.experience-item__copy strong { font-weight: 600; }
+.booking__header h2, .booking__step h3, .booking__success h3 { font-weight: 500; }
+
+/* ---------- Mobile hero: larger car, no empty band, panel never covers the copy ---------- */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .camera { transform-origin: 50% 44%; }
+  .frame {
+    width: 205vw;
+    top: 43%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 86%, transparent 100%);
+  }
+  .hero__title { font-size: clamp(32px, 9.4vw, 46px); line-height: 1; }
+  .hero__treatment-description, .hero__actions, .hero__interaction-hint { transition: opacity .3s ease, visibility .3s; }
+  .hero__stage:has(.experience-panel.is-expanded) .hero__treatment-description,
+  .hero__stage:has(.experience-panel.is-expanded) .hero__actions { opacity: 0 !important; visibility: hidden; }
+}

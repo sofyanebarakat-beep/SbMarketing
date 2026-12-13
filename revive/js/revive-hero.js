@@ -9,7 +9,7 @@
   var data = {
     process: [
       { title: "Prima e dopo", description: "La trasformazione", hero: "La differenza è nei dettagli.", hint: "Trascina per scoprire la trasformazione.", comparison: true, thumbnail: "images/revive-before-after.webp", background: "images/revive-before-after.webp", headline: ["Prima e dopo", ""], desktop: "52% center", mobile: "57% center" },
-      { title: "Snow Foam", description: "Prelavaggio professionale", hero: "Una schiuma densa solleva lo sporco senza aggredire la vernice.", thumbnail: "images/revive-snow-foam.webp", background: "images/revive-snow-foam.webp", headline: ["Snow Foam.", "Prelavaggio professionale."], desktop: "54% center", mobile: "59% center" },
+      { title: "Snow Foam", description: "Prelavaggio professionale", motion: "foam", hero: "Una schiuma densa solleva lo sporco senza aggredire la vernice.", thumbnail: "images/revive-snow-foam.webp", background: "images/revive-snow-foam.webp", headline: ["Snow Foam.", "Prelavaggio professionale."], desktop: "54% center", mobile: "59% center" },
       { title: "Decontaminazione", description: "Rimozione delle impurità", hero: "Eliminiamo residui e contaminazioni per restituire alla superficie una purezza impeccabile.", thumbnail: "images/revive-decontamination.webp", background: "images/revive-decontamination.webp", headline: ["Decontaminazione.", "Purezza assoluta."], desktop: "56% center", mobile: "55% center" },
       { title: "Lucidatura", description: "Correzione della vernice", hero: "Correggiamo imperfezioni e micrograffi per rivelare profondità e brillantezza.", thumbnail: "images/revive-polishing.webp", background: "images/revive-polishing.webp", headline: ["Lucidatura.", "Perfezione della vernice."], desktop: "56% center", mobile: "58% center" },
       { title: "Protezione ceramica", description: "Protezione e brillantezza", hero: "Una barriera idrofobica evoluta protegge la vernice e mantiene la brillantezza più a lungo.", thumbnail: "images/revive-ceramic.webp", background: "images/revive-ceramic.webp", headline: ["Protezione ceramica.", "Brillantezza duratura."], desktop: "56% center", mobile: "58% center" }
@@ -130,10 +130,21 @@
       if (reduced) {
         gsap.set(current, { opacity: 0, scale: 1 }); gsap.set(next, { opacity: 1, scale: 1 }); state.layer = nextIndex; return;
       }
-      gsap.set(next, { opacity: 0, scale: 1.04 });
-      gsap.timeline({ onComplete: function () { gsap.set(current, { opacity: 0, scale: 1 }); state.layer = nextIndex; } })
+      gsap.set(next, { opacity: 0, scale: 1.04, xPercent: 0, yPercent: 0 });
+      gsap.timeline({ onComplete: function () { gsap.set(current, { opacity: 0, scale: 1, xPercent: 0, yPercent: 0 }); state.layer = nextIndex; drift(next, item); } })
         .to(current, { opacity: 0, duration: 0.9, ease: "power1.inOut" }, 0)
         .to(next, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 0);
+    });
+  }
+
+  /* Slow, barely noticeable camera movement on the "Il processo" photographs;
+     Snow Foam gets a slightly deeper push-in towards the car. */
+  function drift(image, item) {
+    if (reduced || state.tab !== "process") return;
+    var foam = item.motion === "foam";
+    gsap.to(image, {
+      scale: foam ? 1.08 : 1.035, xPercent: foam ? -1.8 : -0.7, yPercent: foam ? -0.8 : -0.3,
+      duration: foam ? 9 : 14, ease: "sine.inOut", yoyo: true, repeat: -1
     });
   }
 
@@ -235,7 +246,7 @@
       // 6. Copy and the interactive panel
       .to("#copy", { autoAlpha: 1, duration: 0.01 }, 5.2)
       .to(".hero__title .line > span", { yPercent: 0, duration: 1, stagger: 0.12, ease: "power4.out" }, 5.25)
-      .fromTo([".hero__eyebrow", "#treatmentDescription", "#location", "#heroActions"], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09 }, 5.45)
+      .fromTo([".hero__eyebrow", "#treatmentDescription", "#heroActions"], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09 }, 5.45)
       .fromTo("#experiencePanel", { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.85, ease: "power3.out" }, 5.6);
     // Visitors who start scrolling or clicking don't have to wait for the full introduction.
     var hurry = function () { if (intro.progress() < 1) intro.timeScale(4); };

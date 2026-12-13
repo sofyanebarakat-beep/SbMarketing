@@ -86,3 +86,8 @@ body.booking-open .quote-bar{opacity:0;visibility:hidden}
 .method-grid article:not(.is-active) h3{font-size:18px}
 .pricing-title-swap{display:inline-block}
 .revive-request[hidden]{display:none!important}
+/* Bolder headings */
+.section-heading h2,.extras-intro h2,.experience-package h2,.contact-inner h2{font-weight:600;letter-spacing:-.05em}
+.service-card h3,.business-grid h3,.method-grid h3,.volume-calculator h3,.extra-group__head strong{font-weight:600}
+.quote-total strong,.service-card__price strong,.experience-package__price strong,.experience-package__details>strong,.volume-calculator__result strong,.volume-calculator__control output{font-weight:500}
+.section-kicker{font-weight:600}
