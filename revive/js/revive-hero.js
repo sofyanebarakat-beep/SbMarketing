@@ -96,7 +96,7 @@
     renderSplit();
   }
   comparisonHandle.addEventListener("pointerdown", function (event) {
-    dragging = true; cancelDemo(true); comparisonHandle.setPointerCapture(event.pointerId); pointerValue(event); event.preventDefault();
+    dragging = true; cancelDemo(true); userInteracted(); comparisonHandle.setPointerCapture(event.pointerId); pointerValue(event); event.preventDefault();
   });
   comparisonHandle.addEventListener("pointermove", function (event) { if (dragging) { pointerValue(event); event.preventDefault(); } });
   comparisonHandle.addEventListener("pointerup", function (event) { dragging = false; if (comparisonHandle.hasPointerCapture(event.pointerId)) comparisonHandle.releasePointerCapture(event.pointerId); });
@@ -158,10 +158,60 @@
     var copy = document.createElement("span"); copy.className = "experience-item__copy";
     var strong = document.createElement("strong"); strong.textContent = item.title;
     var small = document.createElement("span"); small.textContent = item.description;
-    copy.append(strong, small); button.append(thumb, copy);
-    button.addEventListener("click", function () { state.index = index; renderItems(false); showBackground(item); });
+    var progress = document.createElement("span"); progress.className = "experience-item__progress"; progress.setAttribute("aria-hidden", "true");
+    copy.append(strong, small); button.append(thumb, copy, progress);
+    button.addEventListener("click", function () { userInteracted(); setActive(index); showBackground(item); });
     return button;
   }
+  function setActive(index) {
+    state.index = index;
+    Array.prototype.forEach.call(items.children, function (button, position) {
+      button.classList.toggle("is-active", position === index);
+      button.setAttribute("aria-pressed", position === index ? "true" : "false");
+      var bar = button.querySelector(".experience-item__progress"); if (bar) bar.style.transform = "scaleX(0)";
+    });
+    var active = items.children[index];
+    if (active && items.scrollWidth > items.clientWidth + 4) {
+      items.scrollTo({ left: Math.max(0, active.offsetLeft - 12), behavior: reduced ? "auto" : "smooth" });
+    }
+  }
+
+  /* Cinematic autoplay: the steps advance on their own, with a progress line on the active one.
+     It pauses after any interaction and while the hero is off-screen or the booking is open. */
+  var auto = { tween: null, started: false, paused: false, visible: true, timer: 0 };
+  var STEP_SECONDS = 5.5;
+  function stopProgress() { if (auto.tween) { auto.tween.kill(); auto.tween = null; } }
+  function scheduleNext() {
+    stopProgress();
+    if (reduced || !auto.started || auto.paused || !auto.visible || document.hidden || document.body.classList.contains("booking-open")) return;
+    var active = items.children[state.index];
+    var bar = active && active.querySelector(".experience-item__progress");
+    var progress = { value: 0 };
+    auto.tween = gsap.to(progress, {
+      value: 1, duration: STEP_SECONDS, ease: "none",
+      onUpdate: function () { if (bar) bar.style.transform = "scaleX(" + progress.value + ")"; },
+      onComplete: function () {
+        var list = data[state.tab];
+        setActive((state.index + 1) % list.length);
+        showBackground(list[state.index]);
+        scheduleNext();
+      }
+    });
+  }
+  function startAutoplay() { auto.started = true; scheduleNext(); }
+  function userInteracted() {
+    auto.paused = true; stopProgress();
+    window.clearTimeout(auto.timer);
+    auto.timer = window.setTimeout(function () { auto.paused = false; scheduleNext(); }, 12000);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      auto.visible = entries[0].intersectionRatio > 0.4;
+      if (auto.visible) scheduleNext(); else stopProgress();
+    }, { threshold: [0, 0.4, 1] }).observe(document.getElementById("hero"));
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stopProgress(); else scheduleNext(); });
+
   function renderItems(switchingTab) {
     items.replaceChildren();
     data[state.tab].forEach(function (item, index) { items.appendChild(buildItem(item, index)); });
@@ -173,7 +223,7 @@
     document.querySelector(".experience-panel__tabs").classList.toggle("is-services", tabName === "services");
     renderItems(true); showBackground(data[tabName][0]);
   }
-  $$("[data-revive-tab]").forEach(function (tab) { tab.addEventListener("click", function () { setTab(tab.dataset.reviveTab); }); });
+  $$("[data-revive-tab]").forEach(function (tab) { tab.addEventListener("click", function () { userInteracted(); setTab(tab.dataset.reviveTab); }); });
   panelToggle.addEventListener("click", function () {
     var open = panel.classList.toggle("is-expanded"); panelToggle.setAttribute("aria-expanded", String(open));
   });
@@ -203,9 +253,13 @@
     return from.width && to.width ? to.width / from.width : 0.3;
   }
   gsap.set(logo, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+  var compactQuery = window.matchMedia("(max-width: 767px), (max-aspect-ratio: 1/1)");
+  function placePanel() { gsap.set(panel, { y: 0, yPercent: compactQuery.matches ? 0 : -50 }); }
+  placePanel();
+  if (compactQuery.addEventListener) compactQuery.addEventListener("change", placePanel);
   gsap.set("#frame", { xPercent: -50, yPercent: -50, x: 0, y: 0 });
   if (reduced) {
-    gsap.set(["#siteHeader", "#copy", "#experiencePanel"], { autoAlpha: 1, x: 0, y: 0 });
+    gsap.set(["#siteHeader", "#copy", "#experiencePanel"], { autoAlpha: 1, x: 0 });
     gsap.set(".hero__eyebrow", { opacity: 1 });
     gsap.set(".hero__title .line > span", { y: 0, yPercent: 0 });
     gsap.set(logo, { autoAlpha: 0 });
@@ -219,35 +273,30 @@
     gsap.fromTo("#camera", { scale: 1.07 }, { scale: 1.015, duration: 9, ease: "power2.out" });
     gsap.to("#frame", { x: "+=6", y: "-=4", rotation: 0.12, duration: 7, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 3 });
     intro
-      // 1. Official logo emerges from the dark at the centre
-      .fromTo(logo, { autoAlpha: 0, scale: 1.08, filter: "blur(16px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 1.6, ease: "power3.out" }, 0.3)
-      .add(function () { logoMark.classList.add("is-sweeping"); }, 1.25)
-      .fromTo(sweep, { value: 120 }, { value: -20, duration: 1.15, ease: "power2.inOut", onUpdate: function () { logoMark.style.setProperty("--sweep", sweep.value + "%"); } }, 1.25)
-      .add(function () { logoMark.classList.remove("is-sweeping"); }, 2.45)
-      // 2. It settles into the header position
-      .to(logo, { x: function () { return brandDelta("x"); }, y: function () { return brandDelta("y"); }, scale: brandScale, duration: 1.25, ease: "power3.inOut" }, 2.6)
-      // 3. Headlights ignite with a short flicker
-      .to(blooms, { opacity: 0.9, duration: 0.05 }, 3.0)
-      .to(blooms, { opacity: 0.15, duration: 0.07 }, 3.1)
-      .to(blooms, { opacity: 1, duration: 0.05 }, 3.24)
-      .to(blooms, { opacity: 0.3, duration: 0.06 }, 3.32)
-      .to(blooms, { opacity: 0.85, duration: 0.4 }, 3.44)
-      .to("#litHeadlights", { "--hw": "9%", "--hh": "6.5%", duration: 1.4, ease: "power2.inOut" }, 3.3)
-      // 4. The header takes over from the intro logo
-      .fromTo("#siteHeader", { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55 }, 3.75)
-      .to(logo, { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, 3.95)
-      // 5. Studio ceiling lights flick on and the whole scene is illuminated
-      .to("#litCeiling", { opacity: 1, duration: 0.06 }, 4.2)
-      .to("#litCeiling", { opacity: 0.2, duration: 0.06 }, 4.3)
-      .to("#litCeiling", { opacity: 1, duration: 0.3 }, 4.42)
-      .to("#dark", { opacity: 0, duration: 2.4, ease: "power1.inOut" }, 4.5)
-      .to("#litHeadlights", { "--hw": "16%", "--hh": "12%", duration: 2.4, ease: "power1.inOut" }, 4.5)
-      .to(blooms, { opacity: 0.45, duration: 2 }, 5)
-      // 6. Copy and the interactive panel
-      .to("#copy", { autoAlpha: 1, duration: 0.01 }, 5.2)
-      .to(".hero__title .line > span", { yPercent: 0, duration: 1, stagger: 0.12, ease: "power4.out" }, 5.25)
-      .fromTo([".hero__eyebrow", "#treatmentDescription", "#heroActions"], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09 }, 5.45)
-      .fromTo("#experiencePanel", { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.85, ease: "power3.out" }, 5.6);
+      // 1. Official logo emerges from the dark at the centre (the black opening is kept)
+      .fromTo(logo, { autoAlpha: 0, scale: 1.06, filter: "blur(14px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, 0.15)
+      .add(function () { logoMark.classList.add("is-sweeping"); }, 0.7)
+      .fromTo(sweep, { value: 120 }, { value: -20, duration: 0.8, ease: "power2.inOut", onUpdate: function () { logoMark.style.setProperty("--sweep", sweep.value + "%"); } }, 0.7)
+      .add(function () { logoMark.classList.remove("is-sweeping"); }, 1.5)
+      // 2. Straight into the scene: the logo glides to the header while the lights come on
+      .to(logo, { x: function () { return brandDelta("x"); }, y: function () { return brandDelta("y"); }, scale: brandScale, duration: 0.9, ease: "power3.inOut" }, 1.5)
+      .to(blooms, { opacity: 0.9, duration: 0.05 }, 1.55)
+      .to(blooms, { opacity: 0.2, duration: 0.06 }, 1.63)
+      .to(blooms, { opacity: 0.85, duration: 0.3 }, 1.72)
+      .to("#litHeadlights", { "--hw": "16%", "--hh": "12%", duration: 1.4, ease: "power2.inOut" }, 1.6)
+      .to("#litCeiling", { opacity: 1, duration: 0.06 }, 1.75)
+      .to("#litCeiling", { opacity: 0.25, duration: 0.06 }, 1.83)
+      .to("#litCeiling", { opacity: 1, duration: 0.25 }, 1.92)
+      .to("#dark", { opacity: 0, duration: 1.2, ease: "power1.inOut" }, 1.8)
+      .to(blooms, { opacity: 0.45, duration: 1.2 }, 2.1)
+      .fromTo("#siteHeader", { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 2.3)
+      .to(logo, { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, 2.45)
+      // 3. Title and the interactive panel
+      .to("#copy", { autoAlpha: 1, duration: 0.01 }, 2.2)
+      .to(".hero__title .line > span", { yPercent: 0, duration: 0.9, stagger: 0.1, ease: "power4.out" }, 2.25)
+      .fromTo([".hero__eyebrow", "#heroActions"], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08 }, 2.45)
+      .fromTo("#experiencePanel", { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.75, ease: "power3.out" }, 2.55)
+      .add(function () { startAutoplay(); });
     // Visitors who start scrolling or clicking don't have to wait for the full introduction.
     var hurry = function () { if (intro.progress() < 1) intro.timeScale(4); };
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (type) { window.addEventListener(type, hurry, { once: true, passive: true }); });
@@ -291,7 +340,7 @@
   }
   function openBooking(preset) {
     if (preset && preset.target) preset = null;
-    lastFocused = document.activeElement; modal.hidden = false; document.body.classList.add("booking-open");
+    lastFocused = document.activeElement; modal.hidden = false; document.body.classList.add("booking-open"); stopProgress();
     applyPreset(preset || null);
     document.getElementById("bookingSuccess").hidden = true;
     document.querySelector(".booking__actions").hidden = false;
@@ -307,6 +356,7 @@
   }
   function closeBooking() {
     modal.classList.remove("is-open"); document.body.classList.remove("booking-open");
+    window.setTimeout(scheduleNext, 400);
     window.setTimeout(function () { modal.hidden = true; if (lastFocused) lastFocused.focus(); }, reduced ? 0 : 250);
   }
   $$('[data-booking-open]').forEach(function (button) { button.addEventListener("click", function () { closeMenu(); openBooking(); }); });

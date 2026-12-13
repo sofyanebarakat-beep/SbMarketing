@@ -462,7 +462,7 @@
   gsap.from(".method-grid article", { opacity: 0, y: 30, duration: 0.8, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: ".method-grid", start: "top 85%", once: true } });
   gsap.fromTo(".experience-package > img", { scale: 1.12 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".experience-package", start: "top bottom", end: "bottom top", scrub: true } });
   ScrollTrigger.create({
-    trigger: "#prezzi", start: "top 55%", endTrigger: "#esperienza-revive", end: "top 70%",
+    trigger: "#serviceGrid", start: "top 75%", endTrigger: "#esperienza-revive", end: "top 70%",
     onToggle: function (self) { quoteBar.classList.toggle("is-visible", self.isActive); }
   });
 }());

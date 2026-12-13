@@ -787,3 +787,63 @@ body.booking-open { overflow: hidden; }
   .hero__stage:has(.experience-panel.is-expanded) .hero__treatment-description,
   .hero__stage:has(.experience-panel.is-expanded) .hero__actions { opacity: 0 !important; visibility: hidden; }
 }
+
+
+/* ---------- Title-only copy, autoplay progress, hero → prezzi transition ---------- */
+.hero__treatment-description { display: none; }
+.experience-item { position: relative; overflow: hidden; }
+.experience-item__progress {
+  position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px;
+  border-radius: 2px; background: currentColor; opacity: .55;
+  transform: scaleX(0); transform-origin: left center; pointer-events: none;
+}
+.experience-item:not(.is-active) .experience-item__progress { opacity: 0; }
+.experience-panel__body { max-height: calc(100dvh - 190px); }
+.hero__fade {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 22%;
+  background: linear-gradient(to bottom, rgba(5,5,6,0), #050506 96%);
+  pointer-events: none;
+}
+.hero__scroll {
+  position: absolute; z-index: 6; left: 50%; bottom: 22px;
+  display: grid; justify-items: center; gap: 10px;
+  color: rgba(255,255,255,.6); text-decoration: none;
+  font-size: 9px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase;
+  transform: translateX(-50%); transition: color .25s ease;
+}
+.hero__scroll:hover { color: #fff; }
+.hero__scroll i { position: relative; display: block; width: 1px; height: 38px; overflow: hidden; background: rgba(255,255,255,.18); }
+.hero__scroll i::after {
+  content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%;
+  background: #fff; animation: heroScroll 2.2s cubic-bezier(.65,0,.35,1) infinite;
+}
+@keyframes heroScroll { to { top: 100%; } }
+@media (max-height: 760px) and (min-width: 768px) {
+  .experience-item { min-height: 56px; padding: 6px 8px; }
+  .experience-item__thumb { width: 64px; }
+  .experience-panel__tabs { margin: 14px 0 10px; }
+  .experience-panel__body { padding: 18px 16px 16px; }
+}
+
+/* Mobile: every step always visible in a compact strip that plays by itself */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .hero__scroll { display: none; }
+  .hero__fade { height: 34%; background: linear-gradient(to bottom, rgba(5,5,6,0), rgba(5,5,6,.92) 70%, #050506); }
+  .experience-panel { border-radius: 16px; background: rgba(10,10,11,.66); }
+  .experience-panel__toggle { display: none; }
+  .experience-panel__body,
+  .experience-panel.is-expanded .experience-panel__body { max-height: none; padding: 10px; opacity: 1; overflow: visible; }
+  .experience-panel__tabs { margin: 0 0 8px; padding: 3px; }
+  .experience-panel__tabs button { min-height: 30px; font-size: 8.5px; }
+  .experience-panel__items { grid-auto-columns: minmax(150px, 44vw); gap: 6px; scroll-padding-left: 12px; }
+  .experience-item { grid-template-columns: 46px 1fr; gap: 9px; min-height: 54px; padding: 6px 8px 8px 6px; background: rgba(255,255,255,.05); }
+  .experience-item::after { display: none; }
+  .experience-item__thumb { width: 46px; border-radius: 6px; }
+  .experience-item__copy strong { font-size: 11px; }
+  .experience-item__copy span { display: none; }
+  .hero__copy { bottom: max(150px, calc(env(safe-area-inset-bottom) + 140px)); }
+  .hero__stage:has(.experience-panel.is-expanded) .hero__actions { opacity: 1 !important; visibility: visible; }
+}
+.hero__title { max-width: 900px; }
+.experience-item__copy { min-width: 0; }
+.experience-item__copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
