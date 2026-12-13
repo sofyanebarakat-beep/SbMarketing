@@ -29,7 +29,7 @@
   /* ---------------- Experience panel ---------------- */
   var experienceData = {
     process: [
-      { title: "Prima e dopo", description: "La trasformazione", heroDescription: "Dallo sporco alla brillantezza: una trasformazione completa, visibile in ogni dettaglio.", thumbnail: "images/revive-before-after.webp", background: "images/revive-before-after.webp", headline: ["Prima e dopo.", "La trasformazione."], positionDesktop: "52% center", positionMobile: "57% center" },
+      { title: "Prima e dopo", description: "La trasformazione", heroDescription: "La differenza è nei dettagli.", interactionHint: "Trascina per scoprire la trasformazione.", comparison: true, thumbnail: "images/revive-before-after.webp", background: "images/revive-before-after.webp", headline: ["Prima e dopo", ""], positionDesktop: "52% center", positionMobile: "57% center" },
       { title: "Snow Foam", description: "Prelavaggio professionale", heroDescription: "Una schiuma densa avvolge la carrozzeria e solleva lo sporco senza aggredire la vernice.", thumbnail: "images/revive-snow-foam.webp", background: "images/revive-snow-foam.webp", headline: ["Snow Foam.", "Prelavaggio professionale."], positionDesktop: "54% center", positionMobile: "59% center" },
       { title: "Decontaminazione", description: "Rimozione delle impurità", heroDescription: "Eliminiamo residui e contaminazioni per restituire alla superficie una purezza impeccabile.", thumbnail: "images/revive-decontamination.webp", background: "images/revive-decontamination.webp", headline: ["Decontaminazione.", "Purezza assoluta."], positionDesktop: "56% center", positionMobile: "55% center" },
       { title: "Lucidatura", description: "Correzione della vernice", heroDescription: "Correggiamo imperfezioni e micrograffi per rivelare profondità, riflessi e brillantezza.", thumbnail: "images/revive-polishing.webp", background: "images/revive-polishing.webp", headline: ["Lucidatura.", "Perfezione della vernice."], positionDesktop: "56% center", positionMobile: "58% center" },
@@ -47,29 +47,137 @@
   var experienceToggle = document.getElementById("experiencePanelToggle");
   var experienceLayers = $$(".experience-background");
   var treatmentDescription = document.getElementById("treatmentDescription");
+  var interactionHint = document.getElementById("interactionHint");
+  var heroEyebrow = document.querySelector(".hero__eyebrow");
+  var comparison = document.getElementById("beforeAfterComparison");
+  var comparisonHandle = document.getElementById("comparisonHandle");
+  var comparisonImages = $$(".comparison__image");
   var activeExperienceTab = "process";
   var activeExperienceIndex = 0;
   var activeExperienceLayer = 0;
   var experienceSwitchToken = 0;
+  var comparisonState = { value: 50 };
+  var comparisonDragging = false;
+  var comparisonDemoPlayed = false;
+  var comparisonUserInteracted = false;
+  var comparisonSelected = false;
+
+  function experienceEyebrow() {
+    var section = activeExperienceTab === "process" ? "IL PROCESSO" : "SERVIZI";
+    var total = experienceData[activeExperienceTab].length;
+    return section + " · " + String(activeExperienceIndex + 1).padStart(2, "0") + "/" + String(total).padStart(2, "0");
+  }
+
+  function renderComparison() {
+    var value = Math.max(2, Math.min(98, comparisonState.value));
+    comparisonState.value = value;
+    comparison.style.setProperty("--split", value.toFixed(2) + "%");
+    comparisonHandle.setAttribute("aria-valuenow", Math.round(value));
+    comparisonHandle.setAttribute("aria-valuetext", Math.round(value) + "% dopo");
+  }
+
+  function stopComparisonDemo(userInteracted) {
+    if (userInteracted) comparisonUserInteracted = true;
+    gsap.killTweensOf(comparisonState);
+  }
+
+  function runComparisonDemo() {
+    if (comparisonDemoPlayed || comparisonUserInteracted || reduced) return;
+    comparisonDemoPlayed = true;
+    gsap.timeline({ defaults: { ease: "power1.inOut", onUpdate: renderComparison } })
+      .to(comparisonState, { value: 62, duration: 0.65, delay: 0.25 })
+      .to(comparisonState, { value: 38, duration: 1.05 })
+      .to(comparisonState, { value: 50, duration: 0.7 });
+  }
+
+  function activateComparison() {
+    comparisonSelected = true;
+    comparison.classList.remove("is-scroll-hidden");
+    var ready = Promise.all(comparisonImages.map(function (image) {
+      return image.decode ? image.decode().catch(function () {}) : Promise.resolve();
+    }));
+    ready.then(function () {
+      comparisonState.value = 50;
+      renderComparison();
+      comparison.classList.add("is-active");
+      gsap.to(comparison, { autoAlpha: 1, duration: reduced ? 0 : 0.8, ease: "power1.inOut", onComplete: runComparisonDemo });
+      gsap.to(["#location", "#heroActions"], { opacity: 0, duration: 0.35, pointerEvents: "none" });
+    });
+  }
+
+  function deactivateComparison() {
+    comparisonSelected = false;
+    stopComparisonDemo(false);
+    comparison.classList.remove("is-active");
+    gsap.to(comparison, { autoAlpha: 0, duration: reduced ? 0 : 0.55, ease: "power1.inOut" });
+    gsap.to(["#location", "#heroActions"], { opacity: 1, duration: 0.45, pointerEvents: "auto" });
+  }
+
+  function comparisonValueFromPointer(event) {
+    var bounds = comparison.getBoundingClientRect();
+    comparisonState.value = (event.clientX - bounds.left) / bounds.width * 100;
+    renderComparison();
+  }
+
+  comparisonHandle.addEventListener("pointerdown", function (event) {
+    comparisonDragging = true;
+    stopComparisonDemo(true);
+    comparisonHandle.setPointerCapture(event.pointerId);
+    comparisonValueFromPointer(event);
+    event.preventDefault();
+  });
+  comparisonHandle.addEventListener("pointermove", function (event) {
+    if (!comparisonDragging) return;
+    comparisonValueFromPointer(event);
+  });
+  comparisonHandle.addEventListener("pointerup", function (event) {
+    comparisonDragging = false;
+    if (comparisonHandle.hasPointerCapture(event.pointerId)) comparisonHandle.releasePointerCapture(event.pointerId);
+  });
+  comparisonHandle.addEventListener("pointercancel", function () { comparisonDragging = false; });
+  comparisonHandle.addEventListener("keydown", function (event) {
+    var handled = true;
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") comparisonState.value -= 2;
+    else if (event.key === "ArrowRight" || event.key === "ArrowUp") comparisonState.value += 2;
+    else if (event.key === "Home") comparisonState.value = 2;
+    else if (event.key === "End") comparisonState.value = 98;
+    else handled = false;
+    if (!handled) return;
+    stopComparisonDemo(true);
+    renderComparison();
+    event.preventDefault();
+  });
 
   function updateExperienceCopy(item) {
     var lines = $$(".hero__title .line > span");
     if (reduced) {
       lines.forEach(function (line, index) { line.textContent = item.headline[index] || ""; });
       treatmentDescription.textContent = item.heroDescription;
+      interactionHint.textContent = item.interactionHint || "";
+      interactionHint.style.opacity = item.interactionHint ? "1" : "0";
+      heroEyebrow.textContent = experienceEyebrow();
       return;
     }
     gsap.timeline()
-      .to(lines.concat(treatmentDescription), { opacity: 0, y: -8, duration: 0.18, ease: "power1.in" })
+      .to(lines.concat([treatmentDescription, interactionHint, heroEyebrow]), { opacity: 0, y: -8, duration: 0.18, ease: "power1.in" })
       .add(function () {
         lines.forEach(function (line, index) { line.textContent = item.headline[index] || ""; });
         treatmentDescription.textContent = item.heroDescription;
+        interactionHint.textContent = item.interactionHint || "";
+        heroEyebrow.textContent = experienceEyebrow();
       })
       .fromTo(lines, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: "power3.out" })
-      .fromTo(treatmentDescription, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, "-=0.38");
+      .fromTo([treatmentDescription, heroEyebrow], { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, "-=0.38")
+      .fromTo(interactionHint, { y: 8, opacity: 0 }, { y: 0, opacity: item.interactionHint ? 1 : 0, duration: 0.4, ease: "power2.out" }, "-=0.32");
   }
 
   function updateExperienceHero(item) {
+    if (item.comparison) {
+      updateExperienceCopy(item);
+      activateComparison();
+      return;
+    }
+    deactivateComparison();
     var token = ++experienceSwitchToken;
     var nextLayerIndex = activeExperienceLayer === 0 ? 1 : 0;
     var currentLayer = experienceLayers[activeExperienceLayer];
@@ -217,6 +325,7 @@
       var px = gsap.quickTo(".frame", "xPercent", { duration: 1.8, ease: "power3.out" });
       var py = gsap.quickTo(".frame", "yPercent", { duration: 1.8, ease: "power3.out" });
       window.addEventListener("pointermove", function (e) {
+        if (comparisonDragging) return;
         px(-50 - (e.clientX / window.innerWidth - 0.5) * 1.2);
         py(-50 - (e.clientY / window.innerHeight - 0.5) * 0.8);
       }, { passive: true });
@@ -239,6 +348,7 @@
       invalidateOnRefresh: true,
       onUpdate: function (self) {
         if (self.progress > 0.005 && intro.progress() < 1) intro.progress(1);
+        comparison.classList.toggle("is-scroll-hidden", comparisonSelected && self.progress > 0.005);
         // run the water-flow loop only while the bodywork is wet
         if (typeof waterStart === "number") {
           var t = scrollTl.time();

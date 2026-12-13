@@ -118,6 +118,18 @@
             <img class="experience-background is-active" src="images/revive-hero.webp" width="1672" height="941" alt="">
             <img class="experience-background" width="1672" height="941" alt="">
           </div>
+          <div class="comparison" id="beforeAfterComparison" aria-label="Confronto prima e dopo">
+            <img class="comparison__image comparison__image--before" src="images/revive-comparison-before.webp" width="1670" height="941" alt="Ferrari nera prima del trattamento REVIVE" loading="lazy">
+            <div class="comparison__after" aria-hidden="true">
+              <img class="comparison__image comparison__image--after" src="images/revive-comparison-after.webp" width="1670" height="942" alt="">
+            </div>
+            <span class="comparison__label comparison__label--before">Prima</span>
+            <span class="comparison__label comparison__label--after">Dopo</span>
+            <span class="comparison__line" aria-hidden="true"></span>
+            <button class="comparison__handle" id="comparisonHandle" type="button" role="slider" aria-label="Confronta prima e dopo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% dopo">
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -156,6 +168,7 @@
           <span class="line"><span>senza compromessi.</span></span>
         </h1>
         <p class="hero__treatment-description" id="treatmentDescription">Cura artigianale, precisione tecnica e protezione senza compromessi.</p>
+        <p class="hero__interaction-hint" id="interactionHint"></p>
         <p class="hero__location" id="location">
           <span>Modena <b>·</b> Motor Valley <b>·</b> Italia</span>
         </p>

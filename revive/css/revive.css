@@ -65,6 +65,59 @@ body {
   user-select: none; pointer-events: none;
 }
 .experience-background.is-active { opacity: 1; }
+.comparison {
+  --split: 50%;
+  position: absolute; z-index: 2; inset: 0;
+  overflow: hidden; background: #000;
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+.comparison.is-active { pointer-events: auto; }
+.comparison.is-scroll-hidden { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
+.comparison__image {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% center;
+  user-select: none; pointer-events: none;
+}
+.comparison__after {
+  position: absolute; inset: 0;
+  clip-path: inset(0 0 0 var(--split));
+  will-change: clip-path;
+}
+.comparison__line {
+  position: absolute; top: 0; bottom: 0; left: var(--split);
+  width: 1px; background: rgba(255,255,255,.92);
+  transform: translateX(-50%); pointer-events: none;
+  box-shadow: 0 0 18px rgba(0,0,0,.25);
+}
+.comparison__handle {
+  position: absolute; z-index: 1; top: 50%; left: var(--split);
+  width: 54px; height: 54px; padding: 0;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255,255,255,.8); border-radius: 50%;
+  background: #fff; color: #0c0d0e;
+  box-shadow: 0 10px 32px rgba(0,0,0,.32);
+  cursor: ew-resize; touch-action: none;
+}
+.comparison__handle span::before,
+.comparison__handle span::after {
+  content: ""; position: absolute; top: 50%;
+  width: 8px; height: 8px;
+  border-top: 2px solid currentColor; border-right: 2px solid currentColor;
+}
+.comparison__handle span::before { left: 13px; transform: translateY(-50%) rotate(-135deg); }
+.comparison__handle span::after { right: 13px; transform: translateY(-50%) rotate(45deg); }
+.comparison__handle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.comparison__label {
+  position: absolute; top: 16%;
+  padding: 9px 16px; border: 1px solid rgba(255,255,255,.26); border-radius: 999px;
+  background: rgba(5,5,6,.58); color: #fff;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font-size: 10px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+  pointer-events: none;
+}
+.comparison__label--before { left: 7%; }
+.comparison__label--after { right: 27%; }
 
 .dark { position: absolute; inset: 0; background: #000; }
 
@@ -224,6 +277,13 @@ body {
   color: rgba(255,255,255,.72);
   font-size: clamp(13px, 1vw, 16px); font-weight: 300;
   line-height: 1.55; letter-spacing: .01em;
+  opacity: 0;
+}
+.hero__interaction-hint {
+  margin: 10px 0 0;
+  color: rgba(255,255,255,.56);
+  font-size: 11px; font-weight: 400;
+  letter-spacing: .12em; text-transform: uppercase;
   opacity: 0;
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; opacity: 0; }
@@ -476,6 +536,13 @@ body {
   }
   .shot { object-position: 58% center; }
   .experience-background { object-position: var(--position-mobile, 58% center); }
+  .comparison__image { object-position: 50% center; }
+  .comparison__label { top: 14%; padding: 8px 12px; font-size: 9px; }
+  .comparison__label--before { left: 22%; }
+  .comparison__label--after { right: 22%; }
+  .comparison__handle { width: 48px; height: 48px; }
+  .comparison__handle span::before { left: 11px; }
+  .comparison__handle span::after { right: 11px; }
   .hero__copy {
     left: 20px; right: 20px;
     top: auto;
@@ -487,6 +554,7 @@ body {
   .hero__eyebrow { margin-bottom: 12px; letter-spacing: .22em; }
   .hero__title { font-size: clamp(29px, 8.6vw, 44px); }
   .hero__treatment-description { max-width: 29rem; margin-top: 12px; font-size: 12px; line-height: 1.4; }
+  .hero__interaction-hint { margin-top: 8px; font-size: 9px; line-height: 1.4; }
   .hero__detail { top: 17%; bottom: auto; padding: 0 7vw; }
   .detail__title { font-size: clamp(30px, 9vw, 46px); }
   .detail__sub { font-size: 14px; max-width: 22em; margin-left: auto; margin-right: auto; }
