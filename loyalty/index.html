@@ -1,1 +1,89 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><script src="/js/stamup.js?v=1"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F1CA4B"><title>Connexion — Fidélité digitale | Stamup</title><link rel="icon" type="image/svg+xml" href="/images/stamup-brand/icons/favicon.svg"><link rel="icon" href="/images/stamup-favicon.png"><link rel="apple-touch-icon" href="/images/stamup-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"><link rel="stylesheet" href="/loyalty/assets/app.css?v=22"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/supabase-config.js"></script><script defer src="/loyalty/assets/auth.js?v=1"></script><style>/* Stamup Butterfly Bloom visual identity */body{background:#F8F7F2;color:#171717;font-family:Inter,system-ui,-apple-system,sans-serif}h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif}.lp-login-art{background:radial-gradient(circle at 25% 15%,rgba(241,202,75,.2),transparent 30rem),#171717}.lp-login-art:after{background:#F1CA4B;opacity:.14}.lp-brand img{display:block;height:2.4rem;width:auto}.lp-login-copy small{color:#F1CA4B;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.lp-login-card-wrap{background:#F8F7F2}.lp-login-card{background:#FFFFFF;border:1px solid #ECEAE2}.lp-link-button{color:#C79D18}.lp-primary{background:#171717;color:#FFFFFF}.lp-primary:hover{background:#2b2b2b}.lp-field input:focus{border-color:#F1CA4B;box-shadow:0 0 0 4px rgba(241,202,75,.25)}</style></head><body><main class="lp-login"><section class="lp-login-art"><a class="lp-brand" href="/carte-fidelite-digitale/"><img src="/images/stamup-brand/logos/stamup-yellow.svg" alt="stamup." width="160" height="44"></a><div class="lp-login-copy"><small>Stamp. Bloom. Grow.</small><h1>Chaque tampon fait grandir votre commerce.</h1><p>Votre carte digitale, vos clients, leurs visites et vos récompenses réunis dans un espace simple.</p></div></section><section class="lp-login-card-wrap"><div class="lp-login-card"><small>Espace sécurisé · stamup.</small><h2>Bienvenue</h2><p>Connectez-vous pour gérer votre programme de fidélité.</p><form data-login-form><label class="lp-field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" required></label><label class="lp-field"><span>Mot de passe</span><input name="password" type="password" autocomplete="current-password" required minlength="6"></label><button class="lp-primary" type="submit">Accéder à mon espace</button><button class="lp-link-button" type="button" data-reset>Mot de passe oublié ?</button><p class="lp-message" data-message aria-live="polite"></p></form><p class="lp-login-foot">Votre accès est créé par l’équipe Stamup (SB Marketing).</p></div></section></main></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script src="/js/stamup.js?v=1"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#F1CA4B">
+  <title>Connexion — Fidélité digitale | Stamup</title>
+  <link rel="icon" type="image/svg+xml" href="/images/stamup-brand/icons/favicon.svg">
+  <link rel="icon" href="/images/stamup-favicon.png">
+  <link rel="apple-touch-icon" href="/images/stamup-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/loyalty/assets/app.css?v=22">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-config.js"></script>
+  <script defer src="/loyalty/assets/auth.js?v=2"></script>
+  <style>
+    /* Stamup Butterfly Bloom visual identity */
+    body{background:#F8F7F2;color:#171717;font-family:Inter,system-ui,-apple-system,sans-serif}
+    h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif}
+    .lp-login-art{background:radial-gradient(circle at 25% 15%,rgba(241,202,75,.2),transparent 30rem),#171717}
+    .lp-login-art:after{background:#F1CA4B;opacity:.14}
+    .lp-brand img{display:block;height:2.4rem;width:auto}
+    .lp-login-copy small{color:#F1CA4B;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+    .lp-login-card-wrap{background:#F8F7F2}
+    .lp-login-card{background:#FFFFFF;border:1px solid #ECEAE2}
+    .lp-link-button{color:#C79D18}
+    .lp-primary{background:#171717;color:#FFFFFF}
+    .lp-primary:hover{background:#2b2b2b}
+    .lp-field input:focus{border-color:#F1CA4B;box-shadow:0 0 0 4px rgba(241,202,75,.25)}
+    .lp-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#F3F1EA;margin:0 0 18px}
+    .lp-auth-tabs button{border:0;border-radius:9px;padding:10px 12px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#5E5A50;background:transparent;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+    .lp-auth-tabs button[aria-selected="true"]{background:#171717;color:#F1CA4B;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    .lp-auth-pane[hidden]{display:none}
+  </style>
+</head>
+<body>
+  <main class="lp-login">
+    <section class="lp-login-art">
+      <a class="lp-brand" href="/carte-fidelite-digitale/"><img src="/images/stamup-brand/logos/stamup-yellow.svg" alt="stamup." width="160" height="44"></a>
+      <div class="lp-login-copy">
+        <small>Stamp. Bloom. Grow.</small>
+        <h1>Chaque tampon fait grandir votre commerce.</h1>
+        <p>Votre carte digitale, vos clients, leurs visites et vos récompenses réunis dans un espace simple.</p>
+      </div>
+    </section>
+    <section class="lp-login-card-wrap">
+      <div class="lp-login-card">
+        <small>Espace sécurisé · stamup.</small>
+        <div class="lp-auth-tabs" role="tablist" aria-label="Connexion ou inscription commerce">
+          <button type="button" role="tab" aria-selected="true" data-auth-tab="login">Connexion</button>
+          <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Inscrire mon commerce</button>
+        </div>
+
+        <div class="lp-auth-pane" data-auth-pane="login">
+          <h2>Bienvenue</h2>
+          <p>Connectez-vous pour gérer votre espace Stamup.</p>
+          <form data-login-form>
+            <label class="lp-field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" required></label>
+            <label class="lp-field"><span>Mot de passe</span><input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+            <button class="lp-primary" type="submit">Accéder à mon espace</button>
+            <button class="lp-link-button" type="button" data-reset>Mot de passe oublié ?</button>
+            <p class="lp-message" data-message aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="lp-auth-pane" data-auth-pane="register" hidden>
+          <h2>Inscrire mon commerce</h2>
+          <p>Demandez votre espace Stamup Business : notre équipe configure votre compte et votre carte digitale.</p>
+          <form data-register-form>
+            <label class="lp-field"><span>Nom du commerce *</span><input name="business_name" required maxlength="120" placeholder="Ex. Boulangerie du Port"></label>
+            <label class="lp-field"><span>Votre nom complet *</span><input name="full_name" required maxlength="120" placeholder="Ex. Karim Benali"></label>
+            <label class="lp-field"><span>Adresse e-mail *</span><input name="email" type="email" required placeholder="contact@moncommerce.fr"></label>
+            <label class="lp-field"><span>Téléphone *</span><input name="phone" type="tel" required maxlength="40" placeholder="06 12 34 56 78"></label>
+            <label class="lp-field"><span>Ville *</span><input name="location" required maxlength="120" placeholder="Ex. Nice"></label>
+            <button class="lp-primary" type="submit">Demander mon accès</button>
+            <p class="lp-message" data-register-message aria-live="polite"></p>
+          </form>
+        </div>
+
+        <p class="lp-login-foot">Votre accès est activé par l’équipe Stamup (SB Marketing).</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

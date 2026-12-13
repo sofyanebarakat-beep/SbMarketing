@@ -73,23 +73,30 @@ for (const page of ['loyalty/index.html', 'loyalty/dashboard/index.html']) {
   writeFileSync(p, html, 'utf8');
 }
 
-// 4. Patch bundled auth.js: strictly merchant-only (never route to /loyalty/admin/)
-//    and use https://stamup.sbmarketing.fr/connexion/ for password-reset e-mail links.
+// 4. Patch bundled auth.js & client.js: strictly merchant-only with explicit .html paths
+//    so Android WebViewAssetLoader / Capacitor never stalls on bare directory URLs.
 {
   const authPath = join(WWW, 'loyalty/assets/auth.js');
   let js = readFileSync(authPath, 'utf8');
   js = js.replace(
-    "location.replace(role.data===true?'/loyalty/admin/':'/loyalty/dashboard/')",
-    "location.replace('/loyalty/dashboard/')"
+    "location.replace(role.data === true ? '/loyalty/admin/' : '/loyalty/dashboard/')",
+    "location.replace('/loyalty/dashboard/index.html')"
   );
   js = js.replace(
-    "redirectTo:location.origin+'/loyalty/'",
-    "redirectTo:'https://stamup.sbmarketing.fr/connexion/'"
+    "redirectTo: location.origin + '/loyalty/'",
+    "redirectTo: 'https://stamup.sbmarketing.fr/connexion/'"
   );
   writeFileSync(authPath, js, 'utf8');
 }
+{
+  const clientPath = join(WWW, 'loyalty/assets/client.js');
+  let js = readFileSync(clientPath, 'utf8');
+  js = js.replace(/location\.replace\('\/loyalty\/'\)/g, "location.replace('/loyalty/index.html')");
+  writeFileSync(clientPath, js, 'utf8');
+}
 
-// 5. Create root entry www/index.html -> immediately opens /loyalty/ (login or auto-dashboard).
+// 5. Create root entry www/index.html -> smooth Stamup Butterfly Bloom intro animation,
+//    then opens /loyalty/index.html (Login / Register Business, or auto-dashboard if signed in).
 writeFileSync(
   join(WWW, 'index.html'),
   `<!doctype html>
@@ -100,13 +107,40 @@ writeFileSync(
   <meta name="theme-color" content="#171717">
   <title>Stamup</title>
   <style>
-    body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#171717;color:#F1CA4B}
-    svg{width:84px;height:64px;fill:#F1CA4B}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(241,202,75,.22),transparent 58%),#171717;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;overflow:hidden;transition:opacity .35s ease}
+    body.is-leaving{opacity:0}
+    .intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:24px}
+    .bloom-wrap{position:relative;width:116px;height:116px;display:grid;place-items:center}
+    .bloom-ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(241,202,75,.34),transparent 68%);animation:pulse 1.5s ease-out forwards}
+    .bloom-svg{width:88px;height:66px;fill:#F1CA4B;filter:drop-shadow(0 10px 24px rgba(241,202,75,.32));transform-origin:center;animation:bloom .95s cubic-bezier(.22,1,.36,1) both}
+    .wordmark{margin:0;font-size:32px;font-weight:800;letter-spacing:-.03em;color:#FFFFFF;opacity:0;transform:translateY(10px);animation:rise .55s .35s ease forwards}
+    .wordmark span{color:#F1CA4B}
+    .tagline{margin:0;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#F1CA4B;opacity:0;transform:translateY(8px);animation:rise .55s .55s ease forwards}
+    .bar{width:128px;height:3px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:8px;opacity:0;animation:rise .4s .55s ease forwards}
+    .bar i{display:block;height:100%;width:100%;background:#F1CA4B;transform-origin:left;transform:scaleX(0);animation:load 1.15s .35s cubic-bezier(.4,0,.2,1) forwards}
+    @keyframes bloom{0%{opacity:0;transform:scale(.45) rotate(-8deg)}60%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+    @keyframes pulse{0%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.25)}100%{opacity:.5;transform:scale(1.4)}}
+    @keyframes rise{to{opacity:1;transform:translateY(0)}}
+    @keyframes load{to{transform:scaleX(1)}}
   </style>
 </head>
 <body>
-  <svg viewBox="0 0 160 120" aria-label="stamup."><path d="M76 57C25 57 8 25 25 10C46 -8 76 20 76 57ZM84 57C135 57 152 25 135 10C114 -8 84 20 84 57ZM76 64C25 58 16 92 37 105C59 118 76 86 76 64ZM84 64C135 58 144 92 123 105C101 118 84 86 84 64Z"/></svg>
-  <script>location.replace('/loyalty/');</script>
+  <div class="intro">
+    <div class="bloom-wrap">
+      <div class="bloom-ring" aria-hidden="true"></div>
+      <svg class="bloom-svg" viewBox="0 0 160 120" aria-label="stamup."><path d="M76 57C25 57 8 25 25 10C46 -8 76 20 76 57ZM84 57C135 57 152 25 135 10C114 -8 84 20 84 57ZM76 64C25 58 16 92 37 105C59 118 76 86 76 64ZM84 64C135 58 144 92 123 105C101 118 84 86 84 64Z"/></svg>
+    </div>
+    <h1 class="wordmark">stamup<span>.</span></h1>
+    <p class="tagline">Stamp. Bloom. Grow.</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+  </div>
+  <script>
+    setTimeout(function () {
+      document.body.classList.add('is-leaving');
+      setTimeout(function () { location.replace('/loyalty/index.html'); }, 320);
+    }, 1350);
+  </script>
 </body>
 </html>
 `,
