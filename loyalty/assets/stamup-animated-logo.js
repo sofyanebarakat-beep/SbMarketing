@@ -39,7 +39,9 @@
     style.id = 'stamup-animated-logo-css';
     style.textContent =
       '.sal-root{display:flex;flex-direction:column;align-items:center;text-align:center;user-select:none;width:100%}' +
-      '.sal-icon-stage{position:relative;width:104px;height:82px;display:grid;place-items:center;margin-bottom:4px}' +
+      '.sal-icon-stage{position:relative;width:104px;height:82px;display:grid;place-items:center;margin-bottom:4px;cursor:pointer;border:0;background:transparent;padding:0;transition:transform .18s ease}' +
+      '.sal-icon-stage:hover{transform:scale(1.04)}' +
+      '.sal-icon-stage:active{transform:scale(.97)}' +
       '.sal-svg{width:88px;height:66px;overflow:visible;display:block}' +
       '.sal-ripple{fill:none;stroke:#F1CA4B;stroke-width:2.2;opacity:0;transform-box:fill-box;transform-origin:center}' +
       '.sal-petal{fill:#F1CA4B;stroke:#171717;stroke-width:0;transform-box:fill-box}' +
@@ -64,7 +66,7 @@
     // Official Stamup butterfly geometry split into its 4 petals + 2 discreet NFC ripple rings.
     el.innerHTML =
       '<div class="sal-root" role="img" aria-label="' + copy.aria + '">' +
-        '<div class="sal-icon-stage">' +
+        '<button type="button" class="sal-icon-stage" data-sal-replay title="' + (lang === 'en' ? 'Replay animation' : 'Rejouer l’animation') + '" aria-label="' + (lang === 'en' ? 'Replay Stamup animation' : 'Rejouer l’animation Stamup') + '">' +
           '<svg class="sal-svg" viewBox="0 0 160 120" aria-hidden="true">' +
             '<circle class="sal-ripple sal-r1" cx="80" cy="60" r="20"/>' +
             '<circle class="sal-ripple sal-r2" cx="80" cy="60" r="20"/>' +
@@ -73,7 +75,7 @@
             '<path class="sal-petal sal-p3" d="M76 64C25 58 16 92 37 105C59 118 76 86 76 64Z"/>' +
             '<path class="sal-petal sal-p4" d="M84 64C135 58 144 92 123 105C101 118 84 86 84 64Z"/>' +
           '</svg>' +
-        '</div>' +
+        '</button>' +
         '<div class="sal-text-stage">' +
           '<p class="sal-step-word" data-sal-step></p>' +
           '<div class="sal-final">' +
@@ -145,6 +147,7 @@
       );
     }
 
+    var currentStepIdx = -1;
     // 0-2s: Petal 1 + Connecter. / Connect.
     // 2-4s: Petal 2 + Tamponner. / Stamp.
     // 4-6s: Petal 3 + Fleurir. / Bloom.
@@ -166,6 +169,7 @@
         addRipple(t + 0.05);
         tl.call(
           function () {
+            currentStepIdx = idx;
             if (stepWord) stepWord.textContent = (COPY[lang] || COPY.fr).steps[idx];
           },
           null,
@@ -202,18 +206,44 @@
       9.5
     );
 
+    var replayBtn = el.querySelector('[data-sal-replay]');
+    function replay() {
+      if (reduced || !tl) return;
+      currentStepIdx = 0;
+      tl.restart();
+    }
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () { replay(); });
+    }
+
     function updateLang(nextLang) {
       lang = resolveLang(nextLang);
       var c = COPY[lang] || COPY.fr;
       if (tagline) tagline.textContent = c.tagline;
+      if (stepWord && currentStepIdx >= 0 && currentStepIdx < 4) {
+        stepWord.textContent = c.steps[currentStepIdx];
+      }
       var root = el.querySelector('.sal-root');
       if (root) root.setAttribute('aria-label', c.aria);
+      if (replayBtn) {
+        replayBtn.title = lang === 'en' ? 'Replay animation' : 'Rejouer l’animation';
+        replayBtn.setAttribute('aria-label', lang === 'en' ? 'Replay Stamup animation' : 'Rejouer l’animation Stamup');
+      }
     }
 
-    return { timeline: tl, setLang: updateLang };
+    var inst = { timeline: tl, setLang: updateLang, replay: replay };
+    instances.push(inst);
+    return inst;
   }
 
-  global.StamupAnimatedLogo = { mount: mount, COPY: COPY };
+  var instances = [];
+  global.StamupAnimatedLogo = {
+    mount: mount,
+    COPY: COPY,
+    setLang: function (nextLang) {
+      instances.forEach(function (x) { if (x && x.setLang) x.setLang(nextLang); });
+    },
+  };
 
   // Auto-mount any declarative [data-stamup-animated-logo] container once on DOMContentLoaded.
   function autoMount() {

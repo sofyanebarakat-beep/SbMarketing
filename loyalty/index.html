@@ -16,8 +16,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="/js/supabase-config.js"></script>
-  <script defer src="/loyalty/assets/stamup-animated-logo.js?v=1"></script>
-  <script defer src="/loyalty/assets/auth.js?v=4"></script>
+  <script defer src="/loyalty/assets/stamup-animated-logo.js?v=2"></script>
+  <script defer src="/loyalty/assets/auth.js?v=5"></script>
   <style>
     :root{
       --yellow:#F1CA4B;
@@ -239,6 +239,37 @@
       line-height:1.45;
     }
 
+    /* Discreet top-right FR / EN language pill */
+    .lang-pill{
+      position:fixed;
+      top:max(14px,env(safe-area-inset-top));
+      right:16px;
+      z-index:40;
+      display:inline-flex;
+      gap:2px;
+      padding:3px;
+      border-radius:999px;
+      background:rgba(255,255,255,.88);
+      border:1px solid var(--border);
+      box-shadow:0 4px 14px rgba(23,23,23,.06);
+      backdrop-filter:blur(8px);
+    }
+    .lang-pill button{
+      border:0;
+      border-radius:999px;
+      padding:5px 10px;
+      font:700 11.5px/1 Inter,system-ui,sans-serif;
+      letter-spacing:.04em;
+      color:var(--muted);
+      background:transparent;
+      cursor:pointer;
+      transition:background .15s,color .15s;
+    }
+    .lang-pill button[aria-pressed="true"]{
+      background:var(--black);
+      color:var(--yellow);
+    }
+
     @media (max-width:480px){
       .auth-card{padding:24px 18px 20px;border-radius:20px}
       .lp-auth-pane h2{font-size:21px}
@@ -249,6 +280,12 @@
   </style>
 </head>
 <body>
+  <!-- Discreet FR / EN Language Switcher -->
+  <div class="lang-pill" role="group" aria-label="Language / Langue">
+    <button type="button" data-lang-btn="fr" aria-pressed="true">FR</button>
+    <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+  </div>
+
   <!-- Single-Column Centered SaaS Authentication -->
   <main class="auth-shell">
     <div class="auth-container">
@@ -256,42 +293,42 @@
 
       <section class="auth-card" aria-label="Authentification Stamup">
         <div class="lp-auth-tabs" role="tablist" aria-label="Connexion ou inscription commerce">
-          <button type="button" role="tab" aria-selected="true" data-auth-tab="login">Connexion</button>
-          <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Inscrire mon commerce</button>
+          <button type="button" role="tab" aria-selected="true" data-auth-tab="login" data-i18n="tabLogin">Connexion</button>
+          <button type="button" role="tab" aria-selected="false" data-auth-tab="register" data-i18n="tabRegister">Inscrire mon commerce</button>
         </div>
 
         <div class="lp-auth-pane" data-auth-pane="login">
-          <h2>Bienvenue</h2>
-          <p>Connectez-vous à votre espace Stamup.</p>
+          <h2 data-i18n="loginTitle">Bienvenue</h2>
+          <p data-i18n="loginSub">Connectez-vous à votre espace Stamup.</p>
           <form data-login-form>
             <label class="lp-field">
-              <span>Adresse e-mail</span>
+              <span data-i18n="emailLabel">Adresse e-mail</span>
               <input name="email" type="email" autocomplete="username" placeholder="vous@commerce.fr" required>
             </label>
             <label class="lp-field">
-              <span>Mot de passe</span>
+              <span data-i18n="passwordLabel">Mot de passe</span>
               <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="6">
             </label>
-            <button class="lp-primary" type="submit">Accéder à mon espace</button>
-            <button class="lp-link-button" type="button" data-reset>Mot de passe oublié ?</button>
+            <button class="lp-primary" type="submit" data-i18n="loginBtn">Accéder à mon espace</button>
+            <button class="lp-link-button" type="button" data-reset data-i18n="forgotBtn">Mot de passe oublié ?</button>
             <p class="lp-message" data-message aria-live="polite"></p>
           </form>
         </div>
 
         <div class="lp-auth-pane" data-auth-pane="register" hidden>
-          <h2>Inscrire mon commerce</h2>
-          <p>Créez votre compte en quelques secondes — vous choisirez votre mot de passe sur le tableau de bord.</p>
+          <h2 data-i18n="regTitle">Inscrire mon commerce</h2>
+          <p data-i18n="regSub">Créez votre compte en quelques secondes — vous choisirez votre mot de passe sur le tableau de bord.</p>
           <form data-register-form>
             <label class="lp-field">
-              <span>Nom du commerce *</span>
-              <input name="business_name" required minlength="2" maxlength="120" placeholder="Ex. Boulangerie du Port">
+              <span data-i18n="bizLabel">Nom du commerce *</span>
+              <input name="business_name" required minlength="2" maxlength="120" data-i18n-ph="bizPh" placeholder="Ex. Boulangerie du Port">
             </label>
             <label class="lp-field">
-              <span>Adresse e-mail *</span>
+              <span data-i18n="emailReqLabel">Adresse e-mail *</span>
               <input name="email" type="email" required autocomplete="email" placeholder="contact@moncommerce.fr">
             </label>
             <div class="lp-field">
-              <span>Téléphone *</span>
+              <span data-i18n="phoneLabel">Téléphone *</span>
               <div class="lp-phone-wrap" data-phone-wrap>
                 <button type="button" class="lp-country-btn" data-country-btn aria-haspopup="listbox" aria-expanded="false">
                   <span class="flag" data-country-flag>🇫🇷</span>
@@ -300,25 +337,25 @@
                 </button>
                 <input name="phone_local" type="tel" inputmode="tel" required maxlength="25" placeholder="6 12 34 56 78" autocomplete="tel-national">
                 <div class="lp-country-pop" data-country-pop hidden>
-                  <input type="search" class="lp-country-search" data-country-search placeholder="Rechercher pays ou indicatif… (+33, Maroc…)" autocomplete="off">
+                  <input type="search" class="lp-country-search" data-country-search data-i18n-ph="countrySearchPh" placeholder="Rechercher pays ou indicatif… (+33, Maroc…)" autocomplete="off">
                   <div class="lp-country-list" data-country-list role="listbox"></div>
                 </div>
               </div>
             </div>
             <div class="lp-field">
-              <span>Localisation / Ville *</span>
+              <span data-i18n="locLabel">Localisation / Ville *</span>
               <div class="lp-loc-wrap">
-                <input name="location" required minlength="2" maxlength="160" placeholder="Ex. Nice, France">
-                <button type="button" class="lp-loc-btn" data-detect-loc title="Détecter ma position automatiquement">📍 Détecter</button>
+                <input name="location" required minlength="2" maxlength="160" data-i18n-ph="locPh" placeholder="Ex. Nice, France">
+                <button type="button" class="lp-loc-btn" data-detect-loc data-i18n="detectBtn" title="Détecter ma position automatiquement">📍 Détecter</button>
               </div>
             </div>
-            <button class="lp-primary" type="submit">Créer mon espace</button>
+            <button class="lp-primary" type="submit" data-i18n="regBtn">Créer mon espace</button>
             <p class="lp-message" data-register-message aria-live="polite"></p>
           </form>
         </div>
       </section>
 
-      <p class="auth-foot">Session sécurisée · enregistrée automatiquement sur cet appareil.</p>
+      <p class="auth-foot" data-i18n="foot">Session sécurisée · enregistrée automatiquement sur cet appareil.</p>
     </div>
   </main>
 </body>

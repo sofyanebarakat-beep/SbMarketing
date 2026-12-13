@@ -5,18 +5,109 @@
   var message = document.querySelector('[data-message]');
   var regForm = document.querySelector('[data-register-form]');
   var regMessage = document.querySelector('[data-register-message]');
-  var intro = document.querySelector('[data-bloom-intro]');
 
-  // Dismiss wing-by-wing Butterfly Bloom intro after animation (or tap to skip)
-  function hideIntro() {
-    if (!intro || intro.classList.contains('is-done')) return;
-    intro.classList.add('is-done');
-    setTimeout(function () { if (intro && intro.parentNode) intro.remove(); }, 500);
+  // FR / EN language switcher synced with StamupAnimatedLogo
+  var I18N = {
+    fr: {
+      tabLogin: 'Connexion',
+      tabRegister: 'Inscrire mon commerce',
+      loginTitle: 'Bienvenue',
+      loginSub: 'Connectez-vous à votre espace Stamup.',
+      emailLabel: 'Adresse e-mail',
+      passwordLabel: 'Mot de passe',
+      loginBtn: 'Accéder à mon espace',
+      loginBusy: 'Connexion…',
+      forgotBtn: 'Mot de passe oublié ?',
+      regTitle: 'Inscrire mon commerce',
+      regSub: 'Créez votre compte en quelques secondes — vous choisirez votre mot de passe sur le tableau de bord.',
+      bizLabel: 'Nom du commerce *',
+      bizPh: 'Ex. Boulangerie du Port',
+      emailReqLabel: 'Adresse e-mail *',
+      phoneLabel: 'Téléphone *',
+      countrySearchPh: 'Rechercher pays ou indicatif… (+33, Maroc…)',
+      locLabel: 'Localisation / Ville *',
+      locPh: 'Ex. Nice, France',
+      detectBtn: '📍 Détecter',
+      detecting: 'Recherche…',
+      locOk: 'Position détectée ✓',
+      locDenied: 'Position refusée : saisissez simplement votre ville.',
+      regBtn: 'Créer mon espace',
+      regBusy: 'Création de votre espace…',
+      regOpen: 'Ouverture du tableau de bord…',
+      foot: 'Session sécurisée · enregistrée automatiquement sur cet appareil.',
+      badCreds: 'E-mail ou mot de passe incorrect.',
+      enterEmailFirst: 'Saisissez d’abord votre adresse e-mail.',
+      resetSent: 'Lien de réinitialisation envoyé par e-mail.',
+      resetErr: 'Impossible d’envoyer le lien pour le moment.',
+      regErr: 'Inscription impossible pour le moment.',
+    },
+    en: {
+      tabLogin: 'Sign in',
+      tabRegister: 'Register business',
+      loginTitle: 'Welcome back',
+      loginSub: 'Sign in to access your Stamup workspace.',
+      emailLabel: 'Email address',
+      passwordLabel: 'Password',
+      loginBtn: 'Sign in',
+      loginBusy: 'Signing in…',
+      forgotBtn: 'Forgot password?',
+      regTitle: 'Register your business',
+      regSub: 'Create your account in seconds — you will set your password right on the dashboard.',
+      bizLabel: 'Business name *',
+      bizPh: 'e.g. Harbor Bakery',
+      emailReqLabel: 'Email address *',
+      phoneLabel: 'Phone number *',
+      countrySearchPh: 'Search country or code… (+33, France…)',
+      locLabel: 'Location / City *',
+      locPh: 'e.g. Nice, France',
+      detectBtn: '📍 Detect',
+      detecting: 'Detecting…',
+      locOk: 'Location detected ✓',
+      locDenied: 'Location denied — please type your city manually.',
+      regBtn: 'Create my workspace',
+      regBusy: 'Creating your workspace…',
+      regOpen: 'Opening your dashboard…',
+      foot: 'Secure session · stays signed in automatically on this device.',
+      badCreds: 'Incorrect email or password.',
+      enterEmailFirst: 'Please enter your email address first.',
+      resetSent: 'Password reset link sent by email.',
+      resetErr: 'Could not send reset link right now.',
+      regErr: 'Could not complete registration right now.',
+    },
+  };
+
+  var curLang = 'fr';
+  try {
+    var qpLang = new URLSearchParams(location.search).get('lang');
+    var savedLang = localStorage.getItem('sb-lang');
+    if (qpLang && /^en/i.test(qpLang)) curLang = 'en';
+    else if (savedLang && /^en/i.test(savedLang)) curLang = 'en';
+  } catch (e) {}
+
+  function applyLang(next) {
+    curLang = next === 'en' ? 'en' : 'fr';
+    try { localStorage.setItem('sb-lang', curLang); } catch (e) {}
+    document.documentElement.lang = curLang;
+    var dict = I18N[curLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+      var k = el.dataset.i18nPh;
+      if (dict[k]) el.placeholder = dict[k];
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.langBtn === curLang));
+    });
+    if (window.StamupAnimatedLogo && window.StamupAnimatedLogo.setLang) {
+      window.StamupAnimatedLogo.setLang(curLang);
+    }
   }
-  if (intro) {
-    intro.addEventListener('click', hideIntro);
-    setTimeout(hideIntro, 2050);
-  }
+  document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+    b.addEventListener('click', function () { applyLang(b.dataset.langBtn); });
+  });
+  applyLang(curLang);
 
   // Tab switcher: Connexion / Inscrire mon commerce
   var tabs = document.querySelectorAll('[data-auth-tab]');
@@ -282,7 +373,7 @@
       var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
       button.disabled = true;
-      button.textContent = 'Création de votre espace…';
+      button.textContent = I18N[curLang].regBusy;
       show(regMessage, '');
 
       var res = await client.functions.invoke('loyalty-self-register', {
@@ -298,21 +389,24 @@
       });
 
       var payload = res.data || {};
-      if (res.error || payload.error || !payload.hashed_token) {
-        var errMsg = payload.error || (res.error && res.error.message) || 'Inscription impossible pour le moment.';
+      if (res.error && !payload.error && res.error.context && typeof res.error.context.json === 'function') {
+        try { payload = await res.error.context.json(); } catch (e) {}
+      }
+      if (res.error || payload.ok === false || payload.error || !payload.hashed_token) {
+        var errMsg = payload.error || (res.error && res.error.message) || I18N[curLang].regErr;
         show(regMessage, errMsg);
         button.disabled = false;
-        button.textContent = 'Créer mon espace';
+        button.textContent = I18N[curLang].regBtn;
         return;
       }
 
       // Exchange one-time token for a persistent session, then redirect straight to dashboard to set password once.
-      button.textContent = 'Ouverture du tableau de bord…';
+      button.textContent = I18N[curLang].regOpen;
       var otp = await client.auth.verifyOtp({ token_hash: payload.hashed_token, type: 'magiclink' });
       if (otp.error) {
-        show(regMessage, 'Compte créé, connectez-vous maintenant.');
+        show(regMessage, I18N[curLang].regErr);
         button.disabled = false;
-        button.textContent = 'Créer mon espace';
+        button.textContent = I18N[curLang].regBtn;
         return;
       }
       enter();
