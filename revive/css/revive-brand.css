@@ -225,3 +225,39 @@ html, body, .hero, .hero__stage, .revive-main { background: var(--brand-black); 
 /* ---------- Header CTA in gold ---------- */
 .site-header__nav .site-header__cta { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); font-weight: 600; }
 .site-header__nav .site-header__cta:hover { background: var(--brand-gold-hover); border-color: var(--brand-gold-hover); color: var(--brand-black); }
+
+/* ---------- Sharper, automotive corners ---------- */
+.hero__button, .site-header__nav .site-header__cta, .revive-request, .revive-request span, .pricing-choice, .pricing-choice button,
+.service-card button, .business-grid button, .service-card__tag, .contact-pill, .booking__whatsapp, .booking__close,
+.quote-bar, .comparison__label, .experience-panel__tabs, .experience-panel__tabs button, .experience-panel__indicator,
+.volume-tiers li, .booking__field input, .booking__phone, .booking__preset, .booking__choices label > span, .booking__actions button,
+.extra-group__plus, .experience-panel__toggle-icon { border-radius: 2px !important; }
+.experience-panel, .service-card, .experience-item, .experience-item__thumb, .experience-package, .experience-package__details,
+.method-grid article, .booking__dialog, .extra-group__head img, .process-visual__frame, .pricing-notice, .quote-total, .volume-calculator,
+.extra-group { border-radius: 3px !important; }
+.booking__phone input { border-radius: 0 2px 2px 0 !important; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) { .booking__dialog { border-radius: 3px 3px 0 0 !important; } }
+
+/* ---------- Thin gold rules instead of boxes ---------- */
+.pricing-choice { padding: 0; border: 0; border-bottom: 1px solid var(--brand-line); background: transparent; }
+.pricing-choice button { min-height: 46px; border-bottom: 2px solid transparent; background: transparent; }
+.pricing-choice button[aria-checked=true] { background: transparent; color: var(--brand-gold); border-bottom-color: var(--brand-gold); }
+.pricing-choice button:not([aria-checked=true]):hover { background: transparent; color: var(--brand-ivory); }
+.pricing-notice { padding: 18px 0; border: 0; border-top: 1px solid var(--brand-gold-line); background: transparent; }
+.quote-total { padding: 22px 0; border: 0; border-top: 1px solid var(--brand-gold); border-bottom: 1px solid var(--brand-line); background: transparent; }
+.extra-accordions { gap: 0; border-top: 1px solid var(--brand-gold-line); }
+.extra-group { border: 0; border-bottom: 1px solid var(--brand-gold-line); background: transparent; }
+.extra-group:hover { border-color: var(--brand-gold); }
+.extra-group__head { padding-inline: 0; }
+.extra-group__body { padding-inline: 0; }
+.volume-calculator { padding-inline: 0; border: 0; border-top: 1px solid var(--brand-gold-line); border-bottom: 1px solid var(--brand-gold-line); background: transparent; }
+.volume-tiers li { border: 0; border-top: 2px solid var(--brand-line); background: transparent; padding: 10px 0 0; }
+.volume-tiers li.is-active { border-top-color: var(--brand-gold); background: transparent; color: var(--brand-gold); }
+.volume-tiers li.is-active b { color: var(--brand-gold); }
+.business-grid, .business-grid article { border-color: var(--brand-gold-line); }
+.experience-panel__tabs { background: transparent; border-bottom: 1px solid var(--brand-line); padding: 0; gap: 0; }
+.experience-panel__indicator { top: auto; bottom: -1px; left: 0; height: 2px; width: 50%; background: var(--brand-gold); }
+.experience-panel__tabs.is-services .experience-panel__indicator { transform: translateX(100%); }
+.experience-panel__tabs button[aria-selected="true"] { color: var(--brand-gold); }
+.contact-pill { background: transparent; border-color: var(--brand-gold-line); }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) { .site-header__nav { background: radial-gradient(80% 50% at 50% 0%, rgba(198,164,106,.14), transparent 70%), #0A0A0A; border: 0; } }

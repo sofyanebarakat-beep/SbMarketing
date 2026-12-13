@@ -231,7 +231,7 @@
 
   var menuButton = document.getElementById("mobileMenuToggle");
   var navigation = document.getElementById("primaryNavigation");
-  function closeMenu() { document.body.classList.remove("is-menu-open"); menuButton.setAttribute("aria-expanded", "false"); }
+  function closeMenu() { document.body.classList.remove("is-menu-open"); menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Apri il menu"); }
   menuButton.addEventListener("click", function () {
     var open = document.body.classList.toggle("is-menu-open");
     menuButton.setAttribute("aria-expanded", String(open));
@@ -239,6 +239,7 @@
     if (open && !reduced) gsap.fromTo($$("a, .site-header__cta, .site-header__menu-meta", navigation), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: "power3.out", delay: 0.1 });
   });
   $$("a", navigation).forEach(function (link) { link.addEventListener("click", closeMenu); });
+  $$("[data-menu-toggle]").forEach(function (button) { button.addEventListener("click", function () { menuButton.click(); }); });
 
   /* The original introduction remains the opening act: the official logo is revealed at the
      centre, glides into the header, the headlights ignite and the studio lights come on. */

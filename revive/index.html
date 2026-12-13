@@ -18,9 +18,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..900&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
   <script>document.documentElement.classList.add("js")</script>
-  <link rel="stylesheet" href="css/revive.css?v=6">
-  <link rel="stylesheet" href="css/revive-sections.css?v=7">
-  <link rel="stylesheet" href="css/revive-brand.css?v=2">
+  <link rel="stylesheet" href="css/revive.css?v=7">
+  <link rel="stylesheet" href="css/revive-sections.css?v=8">
+  <link rel="stylesheet" href="css/revive-brand.css?v=3">
 </head>
 <body>
 
@@ -139,6 +139,19 @@
     </div>
   </section>
 
+  <div class="sticky-bar" id="stickyBar" aria-hidden="true">
+    <a class="sticky-bar__brand official-logo" href="#hero" aria-label="REVIVE — torna all'inizio" tabindex="-1"><img src="images/revive-logo.webp" alt="REVIVE Car Detailing Studio" width="1200" height="600"></a>
+    <nav class="sticky-bar__nav" aria-label="Navigazione rapida">
+      <a href="#prezzi" tabindex="-1">Prezzi</a>
+      <a href="#extra" tabindex="-1">Extra</a>
+      <a href="#esperienza-revive" tabindex="-1">Esperienza</a>
+      <a href="#processo" tabindex="-1">Il metodo</a>
+      <a href="#contatti" tabindex="-1">Contatti</a>
+    </nav>
+    <button class="sticky-bar__cta" type="button" data-booking-open tabindex="-1">Prenota ora</button>
+    <button class="sticky-bar__menu" type="button" data-menu-toggle aria-label="Apri il menu" tabindex="-1"><span></span><span></span><span></span></button>
+  </div>
+
   <div class="booking" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle" hidden>
     <div class="booking__backdrop" data-booking-close></div>
     <section class="booking__dialog booking__dialog--quick">
@@ -229,6 +242,12 @@
       </div>
     </section>
 
+    <section class="photo-break" aria-label="REVIVE">
+      <img class="photo-break__image" src="images/revive-polishing.webp" alt="Lucidatura a mano di una Ferrari nera nell'atelier REVIVE" loading="lazy">
+      <div class="photo-break__shade" aria-hidden="true"></div>
+      <p class="photo-break__line">Il tempo che serve.<br><span>Niente di meno.</span></p>
+    </section>
+
     <section class="extras-section reveal-section" id="extra">
       <div class="section-wrap extras-layout">
         <div class="extras-intro">
@@ -261,6 +280,33 @@
       </div>
     </section>
 
+    <section class="process-section" id="processo">
+      <div class="section-wrap process-layout">
+        <div class="process-visual">
+          <p class="section-kicker">IL METODO REVIVE</p>
+          <h2>Sei passaggi.<br>Nessuna scorciatoia.</h2>
+          <div class="process-visual__frame" aria-hidden="true">
+            <img class="process-visual__image is-active" src="images/revive-hero.webp" alt="" loading="lazy" data-step-index="0">
+            <img class="process-visual__image" src="images/revive-snow-foam.webp" alt="" loading="lazy" data-step-index="1">
+            <img class="process-visual__image" src="images/revive-decontamination.webp" alt="" loading="lazy" data-step-index="2">
+            <img class="process-visual__image" src="images/revive-polishing.webp" alt="" loading="lazy" data-step-index="3">
+            <img class="process-visual__image" src="images/revive-ceramic.webp" alt="" loading="lazy" data-step-index="4">
+            <img class="process-visual__image" src="images/revive-wheel-finish.webp" alt="" loading="lazy" data-step-index="5">
+            <span class="process-visual__count" id="processCount">01 / 06</span>
+          </div>
+        </div>
+        <ol class="process-steps" id="processSteps">
+          <li class="process-steps__track" aria-hidden="true"><i class="process-steps__fill" id="processFill"></i></li>
+          <li class="process-step is-active" data-step-image="images/revive-hero.webp"><span class="process-step__number">01</span><div><h3>Ispezione</h3><p>Controlliamo vernice, interni e punti critici sotto luce dedicata e definiamo con te il trattamento giusto.</p></div></li>
+          <li class="process-step" data-step-image="images/revive-snow-foam.webp"><span class="process-step__number">02</span><div><h3>Lavaggio</h3><p>Prelavaggio con schiuma attiva e lavaggio a mano: lo sporco si solleva senza segnare la vernice.</p></div></li>
+          <li class="process-step" data-step-image="images/revive-decontamination.webp"><span class="process-step__number">03</span><div><h3>Decontaminazione</h3><p>Rimuoviamo ferro, catrame e residui incrostati per una superficie perfettamente liscia.</p></div></li>
+          <li class="process-step" data-step-image="images/revive-polishing.webp"><span class="process-step__number">04</span><div><h3>Lucidatura</h3><p>Correggiamo opacità e micrograffi per restituire profondità e brillantezza al colore.</p></div></li>
+          <li class="process-step" data-step-image="images/revive-ceramic.webp"><span class="process-step__number">05</span><div><h3>Protezione</h3><p>Sigilliamo vernice, cerchi e vetri con una protezione che mantiene la brillantezza nel tempo.</p></div></li>
+          <li class="process-step" data-step-image="images/revive-wheel-finish.webp"><span class="process-step__number">06</span><div><h3>Consegna</h3><p>Controllo finale alla luce e riconsegna con consigli di mantenimento su misura.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
     <section class="method-section reveal-section" id="metodo">
       <div class="section-wrap">
         <div class="section-heading"><div><p class="section-kicker">COME LAVORIAMO</p><h2>Precisione,<br>prima di tutto.</h2></div></div>
@@ -279,7 +325,6 @@
     </div>
 
     <section class="contact-section" id="contatti">
-      <canvas class="contact-stars" id="contactStars" aria-hidden="true"></canvas>
       <div class="section-wrap contact-grid">
         <h2 class="contact-title"><span class="contact-title__line">Scrivici.</span><span class="contact-title__line is-gold">Ti rispondiamo noi.</span></h2>
         <p class="contact-copy">Inviaci 3-4 foto della tua auto su WhatsApp: ti rispondiamo con un preventivo preciso per il tuo modello. Gratuito e senza impegno.</p>
@@ -316,7 +361,7 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
   <script src="/js/supabase-config.js"></script>
   <script src="js/revive-pricing-config.js?v=3"></script>
-  <script src="js/revive-hero.js?v=6"></script>
-  <script src="js/revive-sections.js?v=6"></script>
+  <script src="js/revive-hero.js?v=7"></script>
+  <script src="js/revive-sections.js?v=7"></script>
 </body>
 </html>

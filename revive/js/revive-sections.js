@@ -422,49 +422,46 @@
     card.addEventListener("click", activate);
   });
 
-  /* ---------- Contact: slow drifting particles ---------- */
-  (function stars() {
-    var canvas = byId("contactStars");
-    if (!canvas || !canvas.getContext) return;
-    var context = canvas.getContext("2d");
-    var dots = [];
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    var width = 0, height = 0, running = false, frame = 0;
-    function resize() {
-      var box = canvas.getBoundingClientRect();
-      width = box.width; height = box.height;
-      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      var count = Math.round(Math.min(70, width * height / 18000));
-      dots = [];
-      for (var i = 0; i < count; i += 1) {
-        dots.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.55 + 0.15, vx: (Math.random() - 0.5) * 0.08, vy: -(Math.random() * 0.12 + 0.02), gold: true, t: Math.random() * Math.PI * 2 });
-      }
-      draw(0);
-    }
-    function draw(step) {
-      context.clearRect(0, 0, width, height);
-      dots.forEach(function (dot) {
-        dot.x += dot.vx * step; dot.y += dot.vy * step; dot.t += 0.02 * step;
-        if (dot.y < -4) { dot.y = height + 4; dot.x = Math.random() * width; }
-        if (dot.x < -4) dot.x = width + 4; else if (dot.x > width + 4) dot.x = -4;
-        var alpha = dot.a * (0.7 + Math.sin(dot.t) * 0.3);
-        context.beginPath();
-        context.fillStyle = dot.gold ? "rgba(198,164,106," + alpha + ")" : "rgba(245,243,239," + alpha + ")";
-        context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
-        context.fill();
-      });
-    }
-    function loop() { if (!running) return; draw(1); frame = window.requestAnimationFrame(loop); }
-    resize();
-    window.addEventListener("resize", function () { window.clearTimeout(frame); resize(); });
-    if (reduced || !("IntersectionObserver" in window)) return;
+  /* ---------- Service cards: photo zooms and follows the cursor ---------- */
+  if (window.matchMedia("(pointer: fine)").matches && !reduced) {
+    serviceGrid.addEventListener("pointermove", function (event) {
+      var card = event.target.closest(".service-card");
+      if (!card) return;
+      var box = card.getBoundingClientRect();
+      var x = (event.clientX - box.left) / box.width - 0.5;
+      var y = (event.clientY - box.top) / box.height - 0.5;
+      card.style.setProperty("--tx", (-x * 18).toFixed(1) + "px");
+      card.style.setProperty("--ty", (-y * 14).toFixed(1) + "px");
+      card.classList.add("is-hovered");
+    });
+    serviceGrid.addEventListener("pointerout", function (event) {
+      var card = event.target.closest(".service-card");
+      if (!card || card.contains(event.relatedTarget)) return;
+      card.classList.remove("is-hovered");
+      card.style.setProperty("--tx", "0px"); card.style.setProperty("--ty", "0px");
+    });
+  }
+
+  /* ---------- Sticky bar once the hero has scrolled away ---------- */
+  var stickyBar = byId("stickyBar");
+  if (stickyBar && "IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
-      var visible = entries[0].isIntersecting;
-      if (visible && !running) { running = true; loop(); }
-      else if (!visible) { running = false; window.cancelAnimationFrame(frame); }
-    }).observe(canvas);
-  }());
+      var show = !entries[0].isIntersecting;
+      stickyBar.classList.toggle("is-visible", show);
+      stickyBar.setAttribute("aria-hidden", show ? "false" : "true");
+      $$("a, button", stickyBar).forEach(function (control) { control.tabIndex = show ? 0 : -1; });
+    }, { rootMargin: "-80px 0px 0px 0px" }).observe(byId("hero"));
+  }
+
+  /* ---------- Process timeline: active step and its photo ---------- */
+  var processSteps = $$(".process-step");
+  var processImages = $$(".process-visual__image");
+  function setProcessStep(index) {
+    processSteps.forEach(function (step, position) { step.classList.toggle("is-active", position <= index); step.classList.toggle("is-current", position === index); });
+    processImages.forEach(function (image, position) { image.classList.toggle("is-active", position === index); });
+    var count = byId("processCount");
+    if (count) count.textContent = String(index + 1).padStart(2, "0") + " / " + String(processSteps.length).padStart(2, "0");
+  }
 
   /* ---------- Initial render ---------- */
   state.open[groupIds()[0]] = true;
@@ -481,16 +478,26 @@
   var ScrollTrigger = window.ScrollTrigger;
   if (!animate || !ScrollTrigger) {
     sections.forEach(function (section) { section.style.opacity = 1; section.style.transform = "none"; });
+    setProcessStep(processSteps.length - 1);
+    var fill = byId("processFill"); if (fill) fill.style.transform = "scaleY(1)";
     if (quoteBar) quoteBar.classList.add("is-static");
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
-  /* Hero → Prezzi: the cinematic stage recedes into a rounded frame and dims while the
-     price section, lit by a soft echo of the hero photo, rises over it. */
-  gsap.timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 } })
-    .to(".hero__stage", { scale: 0.9, borderRadius: 28, ease: "none" }, 0)
-    .to(".hero__stage", { opacity: 0.35, ease: "power1.in" }, 0)
-    .to("#copy, #experiencePanel", { y: -60, ease: "none" }, 0);
+  /* Hero → Prezzi: the hero simply dims as the price section arrives */
+  gsap.to(".hero__stage", { opacity: 0.45, ease: "power1.in", scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 } });
+
+  /* Photo break: slow parallax and the line rising into place */
+  gsap.fromTo(".photo-break__image", { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".photo-break", start: "top bottom", end: "bottom top", scrub: true } });
+  gsap.from(".photo-break__line", { y: 40, opacity: 0, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: ".photo-break", start: "top 65%", once: true } });
+
+  /* Process timeline fills as you scroll */
+  gsap.fromTo("#processFill", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: "#processSteps", start: "top 60%", end: "bottom 60%", scrub: 0.4 } });
+  processSteps.forEach(function (step, index) {
+    ScrollTrigger.create({ trigger: step, start: "top 60%", onEnter: function () { setProcessStep(index); }, onLeaveBack: function () { setProcessStep(Math.max(0, index - 1)); } });
+  });
+  gsap.from(".process-visual h2", { yPercent: 18, opacity: 0, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: ".process-section", start: "top 78%", once: true } });
+
   /* Footer logo: wipes in from the left, sharpens, then a gold light keeps passing across it */
   var footerBrand = byId("footerBrand");
   if (footerBrand) {
