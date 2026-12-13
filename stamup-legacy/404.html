@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stamup a déménagé sur stamup.app</title>
+<link rel="canonical" href="https://stamup.app/">
+<meta name="robots" content="noindex">
+<script>
+// stamup.sbmarketing.fr moved to https://stamup.app (December 2026). Every old address (QR codes, e-mails,
+// installed home-screen cards) goes to the same path on the new domain. A customer's card saved on this
+// old address goes along (&m=) so it opens signed in.
+(function () {
+  var HOME = "https://stamup.app";
+  var SB = "https://juoyoqcmpqkcwsdtanhv.supabase.co", PK = "sb_publishable_Wn1V8FZCZ1C05UdtYopqvA_K5PpKPEN";
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function member(token) {
+    var key = "sb_loyalty_member_" + token, m = get(key);
+    if (!m) { var c = document.cookie.split("; ").find(function (x) { return x.indexOf(key + "=") === 0; }); m = c ? c.slice(key.length + 1) : null; }
+    return m && /^[\w-]+$/.test(m) ? m : null;
+  }
+  var path = location.pathname.replace(/index\.html$/, ""), params = new URLSearchParams(location.search);
+  function go() { var q = params.toString(); location.replace(HOME + path + (q ? "?" + q : "") + location.hash); }
+  if (path.indexOf("/loyalty/card/") === 0 && params.get("token") && !params.get("m")) {
+    var m = member(params.get("token")); if (m) params.set("m", m);
+    return go();
+  }
+  var shop = (path.match(/^\/carte\/([\w-]+)\/?$/) || [])[1];
+  if (shop) {
+    var done = false, finish = function () { if (!done) { done = true; go(); } };
+    setTimeout(finish, 2500);
+    fetch(SB + "/rest/v1/rpc/public_loyalty_resolve", { method: "POST", headers: { "Content-Type": "application/json", apikey: PK, Authorization: "Bearer " + PK }, body: JSON.stringify({ p_slug: shop.toLowerCase() }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var row = Array.isArray(d) ? d[0] : d, t = row && row.public_token, m2 = t && member(t);
+        if (m2) { path = "/loyalty/card/"; params.set("token", t); params.set("m", m2); }
+      })
+      .catch(function () {}).then(finish);
+    return;
+  }
+  go();
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://stamup.app/"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#171717;color:#fff}a{color:#fff}</style>
+</head>
+<body><p>Stamup a déménagé : <a href="https://stamup.app/">stamup.app</a></p></body>
+</html>
