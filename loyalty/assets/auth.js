@@ -17,9 +17,12 @@
       passwordLabel: 'Mot de passe',
       loginBtn: 'Accéder à mon espace',
       loginBusy: 'Connexion…',
+      magicBtn: 'Recevoir un lien de connexion par e-mail',
+      magicSent: 'Lien de connexion envoyé par e-mail ✓ Ouvrez-le pour accéder directement à votre espace.',
+      magicErr: 'Aucun compte trouvé avec cet e-mail ou envoi impossible.',
       forgotBtn: 'Mot de passe oublié ?',
       regTitle: 'Inscrire mon commerce',
-      regSub: 'Créez votre compte en quelques secondes — vous choisirez votre mot de passe sur le tableau de bord.',
+      regSub: 'Créez votre compte en quelques secondes — vous choisirez votre activité et votre mot de passe sur le tableau de bord.',
       bizLabel: 'Nom du commerce *',
       bizPh: 'Ex. Boulangerie du Port',
       emailReqLabel: 'Adresse e-mail *',
@@ -50,9 +53,12 @@
       passwordLabel: 'Password',
       loginBtn: 'Sign in',
       loginBusy: 'Signing in…',
+      magicBtn: 'Email me a sign-in link',
+      magicSent: 'Sign-in link sent ✓ Open it from your inbox to enter your dashboard.',
+      magicErr: 'No account found for this email or unable to send link.',
       forgotBtn: 'Forgot password?',
       regTitle: 'Register your business',
-      regSub: 'Create your account in seconds — you will set your password right on the dashboard.',
+      regSub: 'Create your account in seconds — you will pick your business type and password on the dashboard.',
       bizLabel: 'Business name *',
       bizPh: 'e.g. Harbor Bakery',
       emailReqLabel: 'Email address *',
@@ -240,8 +246,98 @@
     });
   }
 
-  // Location auto-detect (GPS + reverse geocoding) with manual typing always available
+  // Smart phone auto-formatting & inline field validation (✓)
+  var STRIP_ZERO_CC = ['FR', 'MA', 'BE', 'CH', 'GB', 'DE', 'IT', 'DZ', 'TN', 'NL', 'LU'];
+  function formatLocalPhone(raw, cc) {
+    var digits = String(raw || '').replace(/[^\d]/g, '');
+    if (STRIP_ZERO_CC.indexOf(cc) >= 0 && digits.length > 1 && digits.charAt(0) === '0') {
+      digits = digits.slice(1);
+    }
+    digits = digits.slice(0, 12);
+    if (cc === 'FR' || cc === 'MA' || cc === 'BE' || cc === 'CH') {
+      return digits.replace(/^(\d)(\d{2})(\d{2})?(\d{2})?(\d{2})?.*/, function (_, a, b, c, d, e) {
+        return [a, b, c, d, e].filter(Boolean).join(' ');
+      });
+    }
+    return digits.replace(/(\d{3})(?=\d)/g, '$1 ').trim();
+  }
+
+  function updateFieldValid(name) {
+    if (!regForm || !regForm.elements[name]) return;
+    var wrap = regForm.querySelector('[data-val-field="' + name + '"]');
+    if (!wrap) return;
+    var val = String(regForm.elements[name].value || '').trim();
+    var ok = false;
+    if (name === 'business_name' || name === 'location') ok = val.length >= 2;
+    else if (name === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    else if (name === 'phone_local') ok = val.replace(/[^\d]/g, '').length >= 7;
+    wrap.classList.toggle('is-valid', ok);
+  }
+
+  if (regForm) {
+    ['business_name', 'email', 'location'].forEach(function (n) {
+      if (regForm.elements[n]) {
+        regForm.elements[n].addEventListener('input', function () { updateFieldValid(n); });
+      }
+    });
+    if (regForm.elements.phone_local) {
+      regForm.elements.phone_local.addEventListener('input', function () {
+        var el = regForm.elements.phone_local;
+        if (el.value.trim().charAt(0) !== '+') {
+          el.value = formatLocalPhone(el.value, selectedCountry[0]);
+        }
+        updateFieldValid('phone_local');
+      });
+    }
+  }
+
+  // Live city autocomplete while typing (3+ chars, Open-Meteo Geocoding API)
   var detectedCoords = { lat: null, lng: null };
+  var cityPop = document.querySelector('[data-city-pop]');
+  var cityTimer = null;
+  if (regForm && regForm.elements.location && cityPop) {
+    var locInput = regForm.elements.location;
+    locInput.addEventListener('input', function () {
+      detectedCoords.lat = null;
+      detectedCoords.lng = null;
+      clearTimeout(cityTimer);
+      var q = locInput.value.trim();
+      if (q.length < 3) { cityPop.hidden = true; cityPop.innerHTML = ''; return; }
+      cityTimer = setTimeout(async function () {
+        try {
+          var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=6&language=' + curLang + '&format=json';
+          var res = await fetch(url);
+          var data = await res.json();
+          var list = (data && data.results) || [];
+          if (!list.length || document.activeElement !== locInput) { cityPop.hidden = true; return; }
+          cityPop.innerHTML = list.map(function (c, idx) {
+            var sub = [c.admin1, c.country].filter(Boolean).join(', ');
+            return '<button type="button" class="lp-city-item" data-city-idx="' + idx + '"><span>' + c.name + '</span><small>' + sub + '</small></button>';
+          }).join('');
+          cityPop.hidden = false;
+          cityPop.querySelectorAll('[data-city-idx]').forEach(function (b) {
+            b.onclick = function () {
+              var c = list[Number(b.dataset.cityIdx)];
+              if (!c) return;
+              locInput.value = [c.name, c.country].filter(Boolean).join(', ');
+              detectedCoords.lat = c.latitude;
+              detectedCoords.lng = c.longitude;
+              if (c.country_code) applyCountry(c.country_code);
+              updateFieldValid('location');
+              cityPop.hidden = true;
+            };
+          });
+        } catch (e) {
+          cityPop.hidden = true;
+        }
+      }, 280);
+    });
+    document.addEventListener('click', function (ev) {
+      if (!cityPop.hidden && !ev.target.closest('[data-loc-wrap]')) cityPop.hidden = true;
+    });
+  }
+
+  // Location auto-detect (GPS + reverse geocoding) with manual typing always available
   var locBtn = document.querySelector('[data-detect-loc]');
   if (locBtn && regForm) {
     locBtn.addEventListener('click', function () {
@@ -271,20 +367,23 @@
             var label = [city, country].filter(Boolean).join(', ');
             if (label) {
               regForm.elements.location.value = label;
-              show(regMessage, 'Position détectée ✓', true);
+              updateFieldValid('location');
+              show(regMessage, I18N[curLang].locOk, true);
             } else {
               regForm.elements.location.value = detectedCoords.lat.toFixed(4) + ', ' + detectedCoords.lng.toFixed(4);
+              updateFieldValid('location');
             }
           } catch (e) {
             regForm.elements.location.value = detectedCoords.lat.toFixed(4) + ', ' + detectedCoords.lng.toFixed(4);
+            updateFieldValid('location');
           }
           locBtn.disabled = false;
-          locBtn.textContent = '📍 Détecter';
+          locBtn.textContent = I18N[curLang].detectBtn;
         },
         function () {
           locBtn.disabled = false;
-          locBtn.textContent = '📍 Détecter';
-          show(regMessage, 'Position refusée : saisissez simplement votre ville.');
+          locBtn.textContent = I18N[curLang].detectBtn;
+          show(regMessage, I18N[curLang].locDenied);
           regForm.elements.location.focus();
         },
         { enableHighAccuracy: false, timeout: 10000 }
@@ -336,6 +435,28 @@
         return;
       }
       enter();
+    });
+  }
+
+  var magicBtn = document.querySelector('[data-magic-link]');
+  if (magicBtn && form) {
+    magicBtn.addEventListener('click', async function () {
+      var email = form.elements.email.value.trim();
+      if (!email) {
+        show(message, I18N[curLang].enterEmailFirst);
+        form.elements.email.focus();
+        return;
+      }
+      magicBtn.disabled = true;
+      var result = await client.auth.signInWithOtp({
+        email: email,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: location.origin + '/loyalty/dashboard/',
+        },
+      });
+      magicBtn.disabled = false;
+      show(message, result.error ? I18N[curLang].magicErr : I18N[curLang].magicSent, !result.error);
     });
   }
 

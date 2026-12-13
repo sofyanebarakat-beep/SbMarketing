@@ -76,3 +76,7 @@
 .ws-msg-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;margin-bottom:4px;opacity:.72}
 .ws-chat-form{display:flex;gap:8px;align-items:flex-end}
 .ws-chat-form textarea{flex:1;min-height:44px;max-height:140px;padding:10px 12px;border:1px solid #DDD8CB;border-radius:12px;font:inherit;font-size:14px;resize:vertical;background:#FFFFFF}
+.ws-biz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:140px;overflow-y:auto}
+.ws-biz-chip{border:1px solid #DDD8CB;border-radius:999px;padding:6px 11px;background:#FAF9F5;color:#171717;font:500 12.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.ws-biz-chip:hover{background:#FFF8DF;border-color:#C79D18}
+.ws-biz-chip.is-active{background:#171717;border-color:#171717;color:#F1CA4B}

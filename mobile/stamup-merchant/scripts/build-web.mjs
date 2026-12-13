@@ -86,6 +86,10 @@ for (const page of ['loyalty/index.html', 'loyalty/dashboard/index.html']) {
     "redirectTo: location.origin + '/loyalty/'",
     "redirectTo: 'https://stamup.sbmarketing.fr/connexion/'"
   );
+  js = js.replace(
+    "emailRedirectTo: location.origin + '/loyalty/dashboard/'",
+    "emailRedirectTo: 'https://stamup.sbmarketing.fr/loyalty/dashboard/'"
+  );
   writeFileSync(authPath, js, 'utf8');
 }
 {

@@ -17,7 +17,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="/js/supabase-config.js"></script>
   <script defer src="/loyalty/assets/stamup-animated-logo.js?v=2"></script>
-  <script defer src="/loyalty/assets/auth.js?v=5"></script>
+  <script defer src="/loyalty/assets/auth.js?v=6"></script>
   <style>
     :root{
       --yellow:#F1CA4B;
@@ -216,8 +216,8 @@
     .lp-country-item span{display:inline-flex;align-items:center;gap:8px}
     .lp-country-item b{color:var(--muted);font-weight:600;font-size:12px}
 
-    /* Location Auto-Detect */
-    .lp-loc-wrap{display:flex;gap:8px;align-items:stretch}
+    /* Location Auto-Detect & City Autocomplete */
+    .lp-loc-wrap{position:relative;display:flex;gap:8px;align-items:stretch}
     .lp-loc-wrap input{flex:1;min-width:0}
     .lp-loc-btn{
       display:inline-flex;align-items:center;gap:5px;
@@ -230,6 +230,32 @@
     }
     .lp-loc-btn:hover{border-color:var(--gold);background:var(--yellow)}
     .lp-loc-btn:disabled{opacity:.6;cursor:wait}
+    .lp-city-pop{
+      position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:50;
+      background:var(--white);border:1px solid #DFDCD3;border-radius:14px;
+      box-shadow:0 16px 36px rgba(23,23,23,.14);padding:6px;
+      display:flex;flex-direction:column;gap:2px;max-height:220px;overflow-y:auto;
+    }
+    .lp-city-pop[hidden]{display:none}
+    .lp-city-item{
+      display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+      width:100%;padding:8px 10px;border:0;border-radius:9px;
+      background:transparent;color:var(--black);text-align:left;cursor:pointer;
+      font:600 13px/1.2 Inter,system-ui,sans-serif;
+    }
+    .lp-city-item small{font-weight:400;font-size:11.5px;color:var(--muted)}
+    .lp-city-item:hover{background:var(--soft)}
+
+    /* Inline valid checkmark */
+    .lp-field-in{position:relative;display:flex;align-items:center}
+    .lp-field-in input{padding-right:34px}
+    .lp-valid-mark{
+      position:absolute;right:12px;font-size:14px;font-weight:800;color:#15803D;
+      opacity:0;transform:scale(.7);transition:opacity .15s,transform .15s;pointer-events:none;
+    }
+    .lp-field.is-valid .lp-valid-mark{opacity:1;transform:scale(1)}
+    .lp-field.is-valid input{border-color:#86EFAC}
+    .lp-login-links{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px}
 
     .auth-foot{
       margin:18px 0 0;
@@ -310,24 +336,27 @@
               <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="6">
             </label>
             <button class="lp-primary" type="submit" data-i18n="loginBtn">Accéder à mon espace</button>
-            <button class="lp-link-button" type="button" data-reset data-i18n="forgotBtn">Mot de passe oublié ?</button>
+            <div class="lp-login-links">
+              <button class="lp-link-button" type="button" data-magic-link data-i18n="magicBtn">Recevoir un lien de connexion par e-mail</button>
+              <button class="lp-link-button" type="button" data-reset data-i18n="forgotBtn" style="color:#6B675C;font-weight:500">Mot de passe oublié ?</button>
+            </div>
             <p class="lp-message" data-message aria-live="polite"></p>
           </form>
         </div>
 
         <div class="lp-auth-pane" data-auth-pane="register" hidden>
           <h2 data-i18n="regTitle">Inscrire mon commerce</h2>
-          <p data-i18n="regSub">Créez votre compte en quelques secondes — vous choisirez votre mot de passe sur le tableau de bord.</p>
+          <p data-i18n="regSub">Créez votre compte en quelques secondes — vous choisirez votre activité et votre mot de passe sur le tableau de bord.</p>
           <form data-register-form>
-            <label class="lp-field">
+            <label class="lp-field" data-val-field="business_name">
               <span data-i18n="bizLabel">Nom du commerce *</span>
-              <input name="business_name" required minlength="2" maxlength="120" data-i18n-ph="bizPh" placeholder="Ex. Boulangerie du Port">
+              <span class="lp-field-in"><input name="business_name" required minlength="2" maxlength="120" data-i18n-ph="bizPh" placeholder="Ex. Boulangerie du Port"><i class="lp-valid-mark" aria-hidden="true">✓</i></span>
             </label>
-            <label class="lp-field">
+            <label class="lp-field" data-val-field="email">
               <span data-i18n="emailReqLabel">Adresse e-mail *</span>
-              <input name="email" type="email" required autocomplete="email" placeholder="contact@moncommerce.fr">
+              <span class="lp-field-in"><input name="email" type="email" required autocomplete="email" placeholder="contact@moncommerce.fr"><i class="lp-valid-mark" aria-hidden="true">✓</i></span>
             </label>
-            <div class="lp-field">
+            <div class="lp-field" data-val-field="phone_local">
               <span data-i18n="phoneLabel">Téléphone *</span>
               <div class="lp-phone-wrap" data-phone-wrap>
                 <button type="button" class="lp-country-btn" data-country-btn aria-haspopup="listbox" aria-expanded="false">
@@ -335,18 +364,19 @@
                   <span data-country-dial>+33</span>
                   <span aria-hidden="true">▾</span>
                 </button>
-                <input name="phone_local" type="tel" inputmode="tel" required maxlength="25" placeholder="6 12 34 56 78" autocomplete="tel-national">
+                <span class="lp-field-in" style="flex:1;min-width:0"><input name="phone_local" type="tel" inputmode="tel" required maxlength="25" placeholder="6 12 34 56 78" autocomplete="tel-national"><i class="lp-valid-mark" aria-hidden="true">✓</i></span>
                 <div class="lp-country-pop" data-country-pop hidden>
                   <input type="search" class="lp-country-search" data-country-search data-i18n-ph="countrySearchPh" placeholder="Rechercher pays ou indicatif… (+33, Maroc…)" autocomplete="off">
                   <div class="lp-country-list" data-country-list role="listbox"></div>
                 </div>
               </div>
             </div>
-            <div class="lp-field">
+            <div class="lp-field" data-val-field="location">
               <span data-i18n="locLabel">Localisation / Ville *</span>
-              <div class="lp-loc-wrap">
-                <input name="location" required minlength="2" maxlength="160" data-i18n-ph="locPh" placeholder="Ex. Nice, France">
+              <div class="lp-loc-wrap" data-loc-wrap>
+                <span class="lp-field-in" style="flex:1;min-width:0"><input name="location" required minlength="2" maxlength="100" autocomplete="off" data-i18n-ph="locPh" placeholder="Ex. Nice, France"><i class="lp-valid-mark" aria-hidden="true">✓</i></span>
                 <button type="button" class="lp-loc-btn" data-detect-loc data-i18n="detectBtn" title="Détecter ma position automatiquement">📍 Détecter</button>
+                <div class="lp-city-pop" data-city-pop hidden role="listbox"></div>
               </div>
             </div>
             <button class="lp-primary" type="submit" data-i18n="regBtn">Créer mon espace</button>

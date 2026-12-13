@@ -950,21 +950,102 @@
       slot.innerHTML='';await load();toast('Votre décision a été envoyée ✓');
     };
   }
+  var BIZ_PRESETS=[
+    ['Café / Coffee shop','cafe coffee shop salon de the espresso','coffee',8,'free_product',0,'1 café offert'],
+    ['Restaurant / Brasserie','restaurant brasserie bistro diner','utensils',10,'fixed_discount',10,'10 € offerts'],
+    ['Boulangerie / Bakery','boulangerie bakery pain baguette','bread',10,'free_product',0,'1 baguette ou viennoiserie offerte'],
+    ['Pâtisserie / Pastry shop','patisserie pastry cake gateau dessert','cake',8,'free_product',0,'1 pâtisserie offerte'],
+    ['Pizzeria','pizzeria pizza italien italian','pizza',10,'free_product',0,'1 pizza offerte'],
+    ['Burger / Fast-food','burger fast food street food','burger',8,'free_product',0,'1 menu ou burger offert'],
+    ['Snack / Sandwich / Tacos / Kebab','snack sandwich tacos kebab traiteur','sandwich',10,'free_product',0,'1 formule offerte'],
+    ['Boucherie / Butcher shop','boucherie butcher viande meat halal charcuterie','meat',10,'fixed_discount',5,'5 € offerts'],
+    ['Traiteur / Catering','traiteur catering chef plats cuisines','chef',10,'fixed_discount',10,'10 € offerts'],
+    ['Glacier / Ice cream shop','glacier ice cream glace sorbet','icecream',8,'free_product',0,'1 glace offerte'],
+    ['Salon de thé / Tea room','salon de the tea room bubble tea','tea',8,'free_product',0,'1 boisson offerte'],
+    ['Bar / Lounge / Pub','bar lounge pub cocktail biere','cocktail',8,'free_product',0,'1 boisson offerte'],
+    ['Caviste / Wine shop','caviste wine shop vin spiritueux','wine',10,'percentage_discount',15,'−15 % sur votre achat'],
+    ['Coiffeur / Hair salon','coiffeur coiffure hair salon','scissors',6,'percentage_discount',20,'−20 % sur votre coupe'],
+    ['Barbier / Barber shop','barbier barber shop rasage','razor',6,'percentage_discount',20,'−20 % sur votre prestation'],
+    ['Institut de beauté / Beauty salon','institut beaute beauty salon esthetique','sparkles',6,'percentage_discount',15,'−15 % sur un soin'],
+    ['Onglerie / Nail salon','onglerie nail salon manucure','nail',6,'percentage_discount',20,'−20 % sur votre pose'],
+    ['Spa / Massage / Bien-être','spa massage bien etre wellness hammam','lotus',6,'percentage_discount',15,'−15 % sur votre soin'],
+    ['Fleuriste / Florist','fleuriste florist fleurs bouquet','flower',8,'fixed_discount',5,'5 € offerts'],
+    ['Boutique mode / Clothing store','boutique mode vetements clothing fashion','shirt',8,'percentage_discount',15,'−15 % sur votre achat'],
+    ['Épicerie / Grocery store','epicerie grocery store superette bio','basket',10,'fixed_discount',5,'5 € offerts'],
+    ['Primeur / Greengrocer','primeur greengrocer fruits legumes','apple',10,'fixed_discount',5,'5 € offerts'],
+    ['Fromagerie / Cheese shop','fromagerie cheese shop cremerie','cheese',10,'fixed_discount',5,'5 € offerts'],
+    ['Poissonnerie / Fishmonger','poissonnerie fishmonger poisson sushi','fish',10,'fixed_discount',5,'5 € offerts'],
+    ['Pharmacie / Parapharmacie','pharmacie parapharmacie pharmacy sante','pill',10,'fixed_discount',5,'5 € offerts'],
+    ['Opticien / Optician','opticien optician lunettes','glasses',5,'percentage_discount',15,'−15 % sur votre achat'],
+    ['Salle de sport / Gym & Fitness','salle de sport gym fitness coach yoga','dumbbell',10,'custom',0,'1 séance offerte'],
+    ['Pressing / Laverie / Dry cleaning','pressing laverie dry cleaning blanchisserie','washer',10,'free_product',0,'1 prestation offerte'],
+    ['Garage / Lavage auto / Car wash','garage lavage auto car wash mecanique','car',6,'free_product',0,'1 lavage offert'],
+    ['Animalerie / Toilettage / Pet grooming','animalerie toilettage pet grooming chien chat','paw',8,'percentage_discount',15,'−15 % sur votre visite'],
+    ['Librairie / Bookstore','librairie bookstore papeterie livre','book',10,'fixed_discount',5,'5 € offerts'],
+    ['Bijouterie / Jewelry','bijouterie jewelry montre','gem',6,'percentage_discount',15,'−15 % sur votre achat'],
+    ['Photographe / Photo studio','photographe photo studio','camera',5,'percentage_discount',15,'−15 % sur une séance'],
+    ['Réparation téléphone / Phone repair','reparation telephone phone repair informatique','phone',5,'percentage_discount',15,'−15 % sur une réparation']
+  ];
+  function matchBizPreset(text){
+    var q=norm(text||'').trim();
+    if(!q)return null;
+    return BIZ_PRESETS.find(function(p){return norm(p[0]).indexOf(q)>=0||q.indexOf(norm(p[0].split('/')[0].trim()))>=0||norm(p[1]).split(' ').some(function(w){return w.length>2&&q.indexOf(w)>=0})})||null;
+  }
   function checkFirstLoginPassword(){
     if(adminView||document.getElementById('ws-pw-modal'))return;
     var u=state.session&&state.session.user;if(!u||!u.user_metadata||!u.user_metadata.must_change_password)return;
+    var needsBiz=!u.user_metadata.business_type&&!state.program;
     var wrap=document.createElement('div');wrap.id='ws-pw-modal';
-    wrap.innerHTML='<div class="ws-modal-backdrop"></div><article class="ws-modal" role="dialog" aria-modal="true"><h2>Créez votre mot de passe</h2><p class="ws-muted">Définissez votre mot de passe une seule fois : votre session restera enregistrée automatiquement sur cet appareil.</p><form data-pw-form><label class="lp-field"><span>Mot de passe (8 caractères minimum)</span><input type="password" name="pw1" required minlength="8" autocomplete="new-password"></label><label class="lp-field"><span>Confirmer le mot de passe</span><input type="password" name="pw2" required minlength="8" autocomplete="new-password"></label><button class="lp-primary" type="submit">Enregistrer et continuer</button><p class="lp-message" role="alert"></p></form></article>';
+    var bizBlock=needsBiz?'<div class="lp-field" style="margin-bottom:14px"><span>Votre activité (recherchez ou écrivez librement) *</span><input name="business_type" required maxlength="100" autocomplete="off" placeholder="Ex. Café, Boulangerie, Coiffeur, Bakery, Barber…"><div class="ws-biz-chips" data-biz-chips></div><small class="ws-muted" data-biz-preview style="margin-top:4px;display:block">Votre carte fidélité sera pré-configurée automatiquement selon votre activité.</small></div>':'';
+    wrap.innerHTML='<div class="ws-modal-backdrop"></div><article class="ws-modal" role="dialog" aria-modal="true" style="max-width:500px"><h2>Bienvenue sur Stamup</h2><p class="ws-muted">'+(needsBiz?'Sélectionnez votre activité puis créez votre mot de passe une seule fois : votre session restera enregistrée automatiquement.':'Définissez votre mot de passe une seule fois : votre session restera enregistrée automatiquement sur cet appareil.')+'</p><form data-pw-form>'+bizBlock+'<label class="lp-field"><span>Mot de passe (8 caractères minimum)</span><input type="password" name="pw1" required minlength="8" autocomplete="new-password"></label><label class="lp-field"><span>Confirmer le mot de passe</span><input type="password" name="pw2" required minlength="8" autocomplete="new-password"></label><button class="lp-primary" type="submit">Enregistrer et continuer</button><p class="lp-message" role="alert"></p></form></article>';
     document.body.appendChild(wrap);
     var f=wrap.querySelector('[data-pw-form]'),m=f.querySelector('.lp-message');
+    if(needsBiz){
+      var bizIn=f.elements.business_type,chipsBox=wrap.querySelector('[data-biz-chips]'),prevBox=wrap.querySelector('[data-biz-preview]');
+      function renderBizChips(){
+        var q=norm(bizIn.value).trim();
+        var list=BIZ_PRESETS.filter(function(p){return!q||norm(p[0]).indexOf(q)>=0||norm(p[1]).indexOf(q)>=0}).slice(0,12);
+        chipsBox.innerHTML=list.length?list.map(function(p){
+          var active=norm(bizIn.value).trim()===norm(p[0]);
+          return'<button type="button" class="ws-biz-chip'+(active?' is-active':'')+'" data-pick-biz="'+esc(p[0])+'">'+esc(p[0])+'</button>';
+        }).join(''):'<small class="ws-muted">Activité personnalisée : « '+esc(bizIn.value.trim())+' » sera enregistrée.</small>';
+        chipsBox.querySelectorAll('[data-pick-biz]').forEach(function(b){
+          b.onclick=function(){bizIn.value=b.dataset.pickBiz;renderBizChips()};
+        });
+        var matched=matchBizPreset(bizIn.value);
+        prevBox.textContent=matched?'Carte pré-configurée : '+matched[3]+' visites · '+matched[6]:(bizIn.value.trim()?'Carte pré-configurée : 10 visites · 5 € offerts (modifiable à tout moment)':'Votre carte fidélité sera pré-configurée automatiquement selon votre activité.');
+      }
+      bizIn.addEventListener('input',renderBizChips);
+      renderBizChips();
+    }
     f.onsubmit=async function(ev){
       ev.preventDefault();m.textContent='';var pw1=f.elements.pw1.value,pw2=f.elements.pw2.value;
+      var bizType=needsBiz?String(f.elements.business_type.value||'').trim():(u.user_metadata.business_type||'');
+      if(needsBiz&&bizType.length<2){m.textContent='Indiquez votre activité.';f.elements.business_type.focus();return}
       if(pw1.length<8){m.textContent='Utilisez au moins 8 caractères.';return}
       if(pw1!==pw2){m.textContent='Les deux mots de passe ne correspondent pas.';return}
-      f.querySelector('button').disabled=true;
-      var r=await db.auth.updateUser({password:pw1,data:{must_change_password:false}});
-      if(r.error){m.textContent='Erreur : '+r.error.message;f.querySelector('button').disabled=false;return}
-      wrap.remove();toast('Mot de passe mis à jour ✓');
+      var btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Configuration…';
+      var r=await db.auth.updateUser({password:pw1,data:{must_change_password:false,business_type:bizType||undefined}});
+      if(r.error){m.textContent='Erreur : '+r.error.message;btn.disabled=false;btn.textContent='Enregistrer et continuer';return}
+      if(needsBiz&&!state.program){
+        var preset=matchBizPreset(bizType);
+        var shopTitle=(state.profile&&state.profile.business_name)?'Carte '+state.profile.business_name:'Ma carte fidélité';
+        await db.rpc('merchant_save_loyalty_card',{
+          p_name:shopTitle.slice(0,80),
+          p_points_required:preset?preset[3]:10,
+          p_reward_type:preset?preset[4]:'fixed_discount',
+          p_reward_value:preset?preset[5]:5,
+          p_reward_description:preset?preset[6]:'5 € offerts',
+          p_terms:'',
+          p_primary_color:'#F1CA4B',
+          p_logo_url:null,
+          p_design:{template:'stamup',stamp_icon:preset?preset[2]:'star'},
+          p_extra_rewards:[],
+          p_referral_enabled:false
+        }).catch(function(){});
+      }
+      wrap.remove();toast(needsBiz?'Espace et carte fidélité prêts ✓':'Mot de passe enregistré ✓');
+      await load();
     };
   }
   function route(){var raw=(location.hash||'#overview').slice(1).split('?')[0];return labels[raw]&&featureEnabled(raw)?raw:defaultRoute()}
