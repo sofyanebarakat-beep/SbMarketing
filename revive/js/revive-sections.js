@@ -435,10 +435,10 @@
       width = box.width; height = box.height;
       canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      var count = Math.round(Math.min(140, width * height / 9000));
+      var count = Math.round(Math.min(70, width * height / 18000));
       dots = [];
       for (var i = 0; i < count; i += 1) {
-        dots.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.55 + 0.15, vx: (Math.random() - 0.5) * 0.08, vy: -(Math.random() * 0.12 + 0.02), gold: Math.random() < 0.28, t: Math.random() * Math.PI * 2 });
+        dots.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.55 + 0.15, vx: (Math.random() - 0.5) * 0.08, vy: -(Math.random() * 0.12 + 0.02), gold: true, t: Math.random() * Math.PI * 2 });
       }
       draw(0);
     }

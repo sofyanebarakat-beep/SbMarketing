@@ -216,3 +216,8 @@ body.booking-open .quote-bar{opacity:0;visibility:hidden}
 .service-card__price strong.is-text, .experience-package__price strong.is-text, .volume-calculator__result b.is-text, .quote-bar__summary strong.is-text { font-size: 17px !important; font-weight: 600 !important; letter-spacing: 0 !important; white-space: nowrap; }
 .quote-total strong.is-text { font-size: 30px !important; letter-spacing: -.02em !important; }
 .extra-item b.is-text { font-size: 11px; font-weight: 500; letter-spacing: .04em; color: var(--brand-grey, #A0A0A0); }
+/* Footer: plain background, full white REVIVE logo filling the space */
+.revive-footer { padding: clamp(70px, 9vw, 130px) 0 34px; background: var(--brand-black, #0A0A0A); }
+.revive-footer__mark { display: block; width: 100%; height: auto; margin: 0 auto clamp(48px, 6vw, 90px); opacity: 1; }
+.revive-footer__inner { justify-content: space-between; }
+.revive-footer img.revive-footer__mark { width: 100%; max-width: none; height: auto; object-fit: initial; mix-blend-mode: normal; }
