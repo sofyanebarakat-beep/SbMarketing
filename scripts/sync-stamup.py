@@ -63,6 +63,10 @@ def rewrite_html(html, page):
     # Site-relative links: short paths for the French pages, www for SB Marketing pages.
     def link(m):
         url = m.group(1)
+        if url.startswith("/en/digital-loyalty-card/signup/"):
+            rest = url[len("/en/digital-loyalty-card/signup/"):]
+            qs = rest[1:] if rest.startswith("?") else ""
+            return 'href="/loyalty/?lang=en' + (("&" + qs) if qs else "") + '#register"'
         if url.startswith(LOCAL) or url == "/" or url.startswith(("/?", "/#")):
             return f'href="{stamup_url(url)}"'
         return f'href="{WWW}{url}"'
@@ -140,6 +144,17 @@ def main():
                 new = rewrite_html(html, page)
                 if new != html:
                     open(p, "w", encoding="utf-8").write(new)
+
+    # Forward legacy English signup URL directly to the new animated /loyalty/?lang=en#register screen.
+    en_signup = os.path.join(dest, "en", "digital-loyalty-card", "signup", "index.html")
+    if os.path.isfile(en_signup):
+        open(en_signup, "w", encoding="utf-8").write(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
+            '<title>Register your business — Stamup</title>'
+            '<script>(function(){var q=location.search?location.search.slice(1):"";'
+            'location.replace("/loyalty/?lang=en"+(q?"&"+q:"")+"#register");})();</script>'
+            '<meta http-equiv="refresh" content="0;url=/loyalty/?lang=en#register"></head><body></body></html>\n'
+        )
 
     urls = "".join(f"  <url><loc>{HOME}{p}</loc></url>\n" for p in PAGES)
     open(os.path.join(dest, "sitemap.xml"), "w").write(

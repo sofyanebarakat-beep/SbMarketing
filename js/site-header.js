@@ -79,7 +79,7 @@
     }).join("");
   }
   // On the sign-up page the CTA scrolls to the form: reloading would clear what the visitor typed.
-  function ctaHref(source) { return onSignup ? "#signup-form" : loyalty ? signup + "?source=" + source : prefix + "/contact/"; }
+  function ctaHref(source) { return onSignup ? "#signup-form" : loyalty ? (english ? "/loyalty/?lang=en&source=" + source + "#register" : signup + "?source=" + source) : prefix + "/contact/"; }
   var services = english ? [
     ["Lead generation", "/en/outreach/", "target", "growth"],
     ["Meta & Google Ads", "/en/blog/quest-ce-que-la-publicite-meta/", "chart", "growth"],
