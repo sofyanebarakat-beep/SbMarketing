@@ -174,26 +174,72 @@
   menuButton.addEventListener("click", function () { var open = document.body.classList.toggle("is-menu-open"); menuButton.setAttribute("aria-expanded", String(open)); });
   $$("a", navigation).forEach(function (link) { link.addEventListener("click", closeMenu); });
 
-  /* The original introduction remains the opening act; the approved interface joins its final beat. */
+  /* The original introduction remains the opening act: the official logo is revealed at the
+     centre, glides into the header, the headlights ignite and the studio lights come on. */
   var intro = gsap.timeline({ defaults: { ease: "power2.out" } });
+  var logo = document.getElementById("logo");
+  var logoMark = logo.querySelector(".logo__mark");
+  var headerBrand = document.querySelector(".site-header__brand");
+  var blooms = $$(".bloom");
+  var sweep = { value: 120 };
+  function brandDelta(axis) {
+    var from = logo.getBoundingClientRect(); var to = headerBrand.getBoundingClientRect();
+    if (!from.width || !to.width) return 0;
+    return axis === "x" ? (to.left + to.width / 2) - (from.left + from.width / 2) : (to.top + to.height / 2) - (from.top + from.height / 2);
+  }
+  function brandScale() {
+    var from = logo.getBoundingClientRect(); var to = headerBrand.getBoundingClientRect();
+    return from.width && to.width ? to.width / from.width : 0.3;
+  }
+  gsap.set(logo, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+  gsap.set("#frame", { xPercent: -50, yPercent: -50, x: 0, y: 0 });
   if (reduced) {
     gsap.set(["#siteHeader", "#copy", "#experiencePanel"], { autoAlpha: 1, x: 0, y: 0 });
-    gsap.set("#logo", { autoAlpha: 0 });
+    gsap.set(".hero__eyebrow", { opacity: 1 });
+    gsap.set(".hero__title .line > span", { y: 0, yPercent: 0 });
+    gsap.set(logo, { autoAlpha: 0 });
+    gsap.set("#litHeadlights", { "--hw": "16%", "--hh": "12%" });
+    gsap.set("#litCeiling", { opacity: 1 });
+    gsap.set("#dark", { opacity: 0 });
+    gsap.set(blooms, { opacity: 0.45 });
   } else {
     gsap.set(["#siteHeader", "#copy", "#experiencePanel"], { autoAlpha: 0 });
-    gsap.set(".hero__title .line > span", { yPercent: 110 });
+    gsap.set(".hero__title .line > span", { y: 0, yPercent: 110 });
+    gsap.fromTo("#camera", { scale: 1.07 }, { scale: 1.015, duration: 9, ease: "power2.out" });
+    gsap.to("#frame", { x: "+=6", y: "-=4", rotation: 0.12, duration: 7, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 3 });
     intro
-      .fromTo("#logo", { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.9 }, 0.2)
-      .to("#logo", { autoAlpha: 0, duration: 0.65 }, 1.55)
-      .to("#litHeadlights", { opacity: 1, duration: 0.12, repeat: 2, yoyo: true }, 1.8)
-      .to("#litHeadlights", { opacity: 1, duration: 0.35 }, 2.15)
-      .to("#litCeiling", { opacity: 1, duration: 0.8 }, 2.05)
-      .to("#dark", { opacity: 0, duration: 1.15 }, 2.05)
-      .fromTo("#siteHeader", { y: -16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65 }, 2.75)
-      .to("#copy", { autoAlpha: 1, duration: 0.01 }, 2.82)
-      .to(".hero__title .line > span", { yPercent: 0, duration: 0.78, stagger: 0.09, ease: "power3.out" }, 2.9)
-      .fromTo([".hero__eyebrow", "#treatmentDescription", "#location", "#heroActions"], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08 }, 2.95)
-      .fromTo("#experiencePanel", { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 3.05);
+      // 1. Official logo emerges from the dark at the centre
+      .fromTo(logo, { autoAlpha: 0, scale: 1.08, filter: "blur(16px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 1.6, ease: "power3.out" }, 0.3)
+      .add(function () { logoMark.classList.add("is-sweeping"); }, 1.25)
+      .fromTo(sweep, { value: 120 }, { value: -20, duration: 1.15, ease: "power2.inOut", onUpdate: function () { logoMark.style.setProperty("--sweep", sweep.value + "%"); } }, 1.25)
+      .add(function () { logoMark.classList.remove("is-sweeping"); }, 2.45)
+      // 2. It settles into the header position
+      .to(logo, { x: function () { return brandDelta("x"); }, y: function () { return brandDelta("y"); }, scale: brandScale, duration: 1.25, ease: "power3.inOut" }, 2.6)
+      // 3. Headlights ignite with a short flicker
+      .to(blooms, { opacity: 0.9, duration: 0.05 }, 3.0)
+      .to(blooms, { opacity: 0.15, duration: 0.07 }, 3.1)
+      .to(blooms, { opacity: 1, duration: 0.05 }, 3.24)
+      .to(blooms, { opacity: 0.3, duration: 0.06 }, 3.32)
+      .to(blooms, { opacity: 0.85, duration: 0.4 }, 3.44)
+      .to("#litHeadlights", { "--hw": "9%", "--hh": "6.5%", duration: 1.4, ease: "power2.inOut" }, 3.3)
+      // 4. The header takes over from the intro logo
+      .fromTo("#siteHeader", { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55 }, 3.75)
+      .to(logo, { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, 3.95)
+      // 5. Studio ceiling lights flick on and the whole scene is illuminated
+      .to("#litCeiling", { opacity: 1, duration: 0.06 }, 4.2)
+      .to("#litCeiling", { opacity: 0.2, duration: 0.06 }, 4.3)
+      .to("#litCeiling", { opacity: 1, duration: 0.3 }, 4.42)
+      .to("#dark", { opacity: 0, duration: 2.4, ease: "power1.inOut" }, 4.5)
+      .to("#litHeadlights", { "--hw": "16%", "--hh": "12%", duration: 2.4, ease: "power1.inOut" }, 4.5)
+      .to(blooms, { opacity: 0.45, duration: 2 }, 5)
+      // 6. Copy and the interactive panel
+      .to("#copy", { autoAlpha: 1, duration: 0.01 }, 5.2)
+      .to(".hero__title .line > span", { yPercent: 0, duration: 1, stagger: 0.12, ease: "power4.out" }, 5.25)
+      .fromTo([".hero__eyebrow", "#treatmentDescription", "#location", "#heroActions"], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09 }, 5.45)
+      .fromTo("#experiencePanel", { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.85, ease: "power3.out" }, 5.6);
+    // Visitors who start scrolling or clicking don't have to wait for the full introduction.
+    var hurry = function () { if (intro.progress() < 1) intro.timeScale(4); };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (type) { window.addEventListener(type, hurry, { once: true, passive: true }); });
   }
 
   /* Booking */
@@ -212,14 +258,36 @@
     document.getElementById("bookingSubmit").hidden = currentStep !== steps.length - 1;
     if (currentStep === steps.length - 1) updateSummary();
   }
-  function openBooking() {
+  var configurationField = form.querySelector('[name="configuration"]');
+  function applyPreset(preset) {
+    var holder = form.querySelector(".booking__choices--services");
+    var previous = holder.querySelector("[data-config-choice]");
+    if (previous) previous.remove();
+    configurationField.value = preset ? preset.details : "";
+    if (!preset) return;
+    $$('[name="services"]', form).forEach(function (input) { input.checked = false; });
+    var label = document.createElement("label"); label.setAttribute("data-config-choice", "");
+    var input = document.createElement("input"); input.type = "checkbox"; input.name = "services"; input.value = preset.service; input.checked = true;
+    var span = document.createElement("span");
+    var image = document.createElement("img"); image.src = preset.image || "images/revive-hero.webp"; image.alt = ""; image.loading = "lazy";
+    var title = document.createElement("b"); title.textContent = preset.service;
+    var small = document.createElement("small"); small.textContent = preset.summary || ""; title.appendChild(small);
+    span.append(image, title); label.append(input, span); holder.prepend(label);
+    if (preset.vehicleType) {
+      var radio = form.querySelector('[name="vehicle_type"][value="' + preset.vehicleType.replace(/"/g, '\\"') + '"]');
+      if (radio) radio.checked = true;
+    }
+  }
+  function openBooking(preset) {
+    if (preset && preset.target) preset = null;
     lastFocused = document.activeElement; modal.hidden = false; document.body.classList.add("booking-open");
+    applyPreset(preset || null);
     document.getElementById("bookingSuccess").hidden = true;
     document.querySelector(".booking__actions").hidden = false;
     document.getElementById("bookingSubmit").disabled = false;
     document.getElementById("bookingStatus").textContent = "";
     setStep(0);
-    if (state.tab === "services") {
+    if (!preset && state.tab === "services") {
       var selected = data.services[state.index].title;
       var checkbox = form.querySelector('[name="services"][value="' + selected.replace(/"/g, '\\"') + '"]');
       if (checkbox) checkbox.checked = true;
@@ -252,6 +320,7 @@
       ["Preferenza", values.get("preferred_date") + " · " + values.get("preferred_time")],
       ["Cliente", values.get("full_name")], ["Contatti", values.get("phone") + " · " + values.get("email")]
     ];
+    if (values.get("configuration")) rows.splice(2, 0, ["Configurazione", values.get("configuration")]);
     var summary = document.getElementById("bookingSummary"); summary.replaceChildren();
     rows.forEach(function (row) { var dt = document.createElement("dt"); var dd = document.createElement("dd"); dt.textContent = row[0]; dd.textContent = row[1]; summary.append(dt, dd); });
   }
@@ -266,7 +335,7 @@
     var payload = {
       language: "fr", full_name: values.get("full_name"), company: "REVIVE — " + [values.get("vehicle_type"), values.get("vehicle_brand"), values.get("vehicle_model")].filter(Boolean).join(" · "),
       email: values.get("email"), country: "Italia", phone: values.get("phone"), service: "Richiesta appuntamento REVIVE — " + services.join(", "),
-      message: ["Data preferita: " + values.get("preferred_date"), "Ora preferita: " + values.get("preferred_time"), values.get("address") ? "Indirizzo: " + values.get("address") : "", values.get("notes") ? "Note: " + values.get("notes") : ""].filter(Boolean).join("\n"),
+      message: [values.get("configuration") ? "Configurazione:\n" + values.get("configuration") + "\n" : "", "Data preferita: " + values.get("preferred_date"), "Ora preferita: " + values.get("preferred_time"), values.get("address") ? "Indirizzo: " + values.get("address") : "", values.get("notes") ? "Note: " + values.get("notes") : ""].filter(Boolean).join("\n"),
       source_page: window.location.pathname, privacy_consent: true
     };
     submit.disabled = true; status.textContent = "Invio in corso…";

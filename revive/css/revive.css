@@ -226,18 +226,28 @@ body {
 .site-header__nav a:hover,.site-header__nav a:focus-visible { color: #fff; }
 .site-header__nav .site-header__cta { padding: 13px 20px; border: 1px solid rgba(255,255,255,.75); border-radius: 999px; color: #fff; }
 .site-header__nav .site-header__cta:hover { background: #fff; color: #050505; }
-.official-logo { display: block; overflow: hidden; aspect-ratio: 2 / 1; background: #000; }
+.official-logo { display: block; overflow: hidden; aspect-ratio: 2 / 1; background: transparent; }
 .official-logo img { display: block; width: 100%; height: auto; }
 .official-logo--header { width: clamp(128px, 11vw, 176px); flex: none; }
 .logo {
-  position: absolute; z-index: 5;
+  position: absolute; z-index: 9;
   top: 50%; left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   text-align: center; pointer-events: none;
+  opacity: 0; visibility: hidden;
 }
-.logo__mark {
-  opacity: 0;
+.logo__mark { position: relative; }
+/* Light sweep across the official logo during the introduction */
+.logo__mark::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  background-position: var(--sweep, 120%) 0;
+  -webkit-mask: url("../images/revive-logo.webp") center / 100% 100% no-repeat;
+          mask: url("../images/revive-logo.webp") center / 100% 100% no-repeat;
+  opacity: 0; pointer-events: none;
 }
+.logo__mark.is-sweeping::after { opacity: 1; }
 .official-logo--intro { width: clamp(280px, 32vw, 520px); }
 .logo__sub { display: none; }
 
@@ -290,6 +300,8 @@ body {
 .hero__button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 1px solid rgba(255,255,255,.72); border-radius: 999px; color: #fff; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; transition: background .25s ease,color .25s ease,border-color .25s ease; }
 .hero__button--primary { background: #fff; color: #080808; }
 .hero__button--primary:hover { background: #d7d7d5; border-color: #d7d7d5; }
+.hero__button--secondary { background: rgba(10,10,11,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.hero__button { font-family: inherit; }
 .hero__button--secondary:hover { background: rgba(255,255,255,.12); border-color: #fff; }
 .hero__location b { font-weight: 400; color: rgba(255,255,255,.35); padding: 0 .3em; }
 .flag { display: inline-flex; flex: none; }
@@ -409,7 +421,7 @@ body {
 }
 .lance img { display: block; width: 100%; height: 100%; }
 
-.jet { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; mix-blend-mode: screen; }
+.jet { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
 .jet__cone { fill: url(#g-jet); }
 .jet__core { stroke: url(#g-jet-core); stroke-width: 1.6; stroke-linecap: round; }
 

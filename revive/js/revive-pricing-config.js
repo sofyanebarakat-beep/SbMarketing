@@ -34,15 +34,28 @@ window.REVIVE_PRICING = {
       { id: "engine", title: "Vano motore", description: "Pulizia protetta a motore freddo.", private: [50,55,60,65], dealer: [35,40,45,50] },
       { id: "headlights", title: "Ripristino fari", description: "Lucidatura e protezione anti-UV.", private: [150,150,170,170], dealer: [110,110,130,130] },
       { id: "roof", title: "Cura capote", description: "Pulizia e protezione idrorepellente.", private: [170,170,170,170], dealer: [130,130,130,130] },
-      { id: "wheels", title: "Protezione ceramica cerchi", description: "Decontaminazione e coating dedicato.", private: [80,80,100,100], dealer: [60,60,75,75] }
+      { id: "wheels", title: "Protezione ceramica cerchi", description: "Decontaminazione e coating dedicato. Prezzo maggiorato dai 20\".", private: [80,80,100,100], dealer: [60,60,75,75] }
     ]},
     cabin: { label: "Extra cabina", subtitle: "Sedili, cuccetta, vani e igienizzazione", image: "images/revive-interior.webp", items: [
       { id: "cabin-fabric", title: "Sedili in tessuto", description: "Iniezione-estrazione e igienizzazione.", heavy: [100,100,100] },
-      { id: "mattress", title: "Materasso cuccetta", description: "Pulizia profonda della zona riposo.", heavy: [0,130,150] },
+      { id: "mattress", title: "Materasso cuccetta", description: "Pulizia profonda della zona riposo (cabine con cuccetta).", heavy: [0,130,150] },
       { id: "cabin-leather", title: "Sedili in pelle", description: "Detersione e trattamento nutriente.", heavy: [65,65,65] },
       { id: "storage", title: "Frigorifero e vani", description: "Svuotamento, pulizia e igienizzazione.", heavy: [55,55,55] },
       { id: "cabin-ozone", title: "Trattamento ozono", description: "Trattamento cabina e condotti.", heavy: [100,100,100] }
     ]}
   },
-  experience: { title: "Esperienza REVIVE", private: [450,560,670,780], dealer: [360,440,515,600] }
+  experience: { title: "Esperienza REVIVE", image: "images/revive-ceramic.webp", includedExtras: 4, private: [450,560,670,780], dealer: [360,440,515,600] },
+  business: {
+    /* Per-intervention price of scheduled fleet maintenance, by cabin size (heavy) or car size. */
+    maintenance: { heavy: [130,150,170], dealer: null, private: null },
+    /* Volume discount by vehicles per month: the highest matching tier applies. "custom" means a dedicated quote. */
+    volumeDiscounts: [
+      { from: 1, discount: 0, label: "1–2 veicoli" },
+      { from: 3, discount: 10, label: "3–5 veicoli" },
+      { from: 6, discount: 20, label: "6 veicoli" },
+      { from: 7, custom: true, label: "Oltre 6" }
+    ]
+  },
+  /* Booking channel. Leave whatsapp empty to route every request through the REVIVE booking form. */
+  contact: { whatsapp: "" }
 };
