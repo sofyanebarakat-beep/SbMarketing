@@ -6,79 +6,298 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#171717">
-  <title>Connexion — Fidélité digitale | Stamup</title>
+  <title>Connexion — Stamup</title>
   <link rel="icon" type="image/svg+xml" href="/images/stamup-brand/icons/favicon.svg">
   <link rel="icon" href="/images/stamup-favicon.png">
   <link rel="apple-touch-icon" href="/images/stamup-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="/loyalty/assets/app.css?v=22">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-config.js"></script>
-  <script defer src="/loyalty/assets/auth.js?v=3"></script>
+  <script defer src="/loyalty/assets/auth.js?v=4"></script>
   <style>
-    /* Stamup Butterfly Bloom visual identity */
-    body{background:#F8F7F2;color:#171717;font-family:Inter,system-ui,-apple-system,sans-serif}
-    h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif}
-    .lp-login-art{background:radial-gradient(circle at 25% 15%,rgba(241,202,75,.2),transparent 30rem),#171717}
-    .lp-login-art:after{background:#F1CA4B;opacity:.14}
-    .lp-brand img{display:block;height:2.4rem;width:auto}
-    .lp-login-copy small{color:#F1CA4B;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-    .lp-login-card-wrap{background:#F8F7F2}
-    .lp-login-card{background:#FFFFFF;border:1px solid #ECEAE2}
-    .lp-link-button{color:#C79D18}
-    .lp-primary{background:#171717;color:#FFFFFF}
-    .lp-primary:hover{background:#2b2b2b}
-    .lp-field input:focus{border-color:#F1CA4B;box-shadow:0 0 0 4px rgba(241,202,75,.25)}
+    :root{
+      --yellow:#F1CA4B;
+      --gold:#C79D18;
+      --black:#171717;
+      --cream:#F8F7F2;
+      --soft:#FFF8DF;
+      --white:#FFFFFF;
+      --border:#E9E6DC;
+      --muted:#6B675C;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100%}
+    body{
+      min-height:100dvh;
+      background:
+        radial-gradient(circle at 50% -10%,rgba(241,202,75,.22),transparent 42%),
+        var(--cream);
+      color:var(--black);
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
 
-    /* Wing-by-wing Butterfly Bloom Intro Overlay (Web + Mobile) */
-    .bloom-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(241,202,75,.24),transparent 58%),#171717;color:#FFFFFF;transition:opacity .45s ease,visibility .45s ease;cursor:pointer}
+    /* Wing-by-wing Butterfly Bloom Animated Splash Intro (Web + Android + iOS) */
+    .bloom-intro{
+      position:fixed;inset:0;z-index:9999;
+      display:grid;place-items:center;
+      padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 50% 42%,rgba(241,202,75,.24),transparent 56%),
+        var(--black);
+      color:var(--white);
+      transition:opacity .48s cubic-bezier(.4,0,.2,1),visibility .48s ease;
+      cursor:pointer;
+    }
     .bloom-intro.is-done{opacity:0;visibility:hidden;pointer-events:none}
-    .bloom-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px;max-width:340px}
-    .bloom-stage{position:relative;width:128px;height:128px;display:grid;place-items:center}
-    .bloom-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(241,202,75,.36),transparent 68%);opacity:0;animation:bGlow 1.5s .15s ease-out forwards}
-    .bloom-svg{width:96px;height:72px;overflow:visible;filter:drop-shadow(0 10px 24px rgba(241,202,75,.35))}
-    .bloom-svg .wing{fill:#F1CA4B;opacity:0;transform-box:fill-box}
+    .bloom-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;max-width:320px}
+    .bloom-stage{position:relative;width:132px;height:132px;display:grid;place-items:center}
+    .bloom-glow{
+      position:absolute;inset:0;border-radius:50%;
+      background:radial-gradient(circle,rgba(241,202,75,.38),transparent 68%);
+      opacity:0;animation:bGlow 1.5s .12s ease-out forwards;
+    }
+    .bloom-svg{width:96px;height:72px;overflow:visible;filter:drop-shadow(0 12px 26px rgba(241,202,75,.34))}
+    .bloom-svg .wing{fill:var(--yellow);opacity:0;transform-box:fill-box}
     .bloom-svg .w1{transform-origin:100% 100%;animation:wingIn .48s .10s cubic-bezier(.22,1.25,.36,1) forwards}
     .bloom-svg .w2{transform-origin:0% 100%;animation:wingIn .48s .32s cubic-bezier(.22,1.25,.36,1) forwards}
     .bloom-svg .w3{transform-origin:100% 0%;animation:wingIn .48s .54s cubic-bezier(.22,1.25,.36,1) forwards}
     .bloom-svg .w4{transform-origin:0% 0%;animation:wingIn .48s .76s cubic-bezier(.22,1.25,.36,1) forwards}
-    .bloom-wordmark{margin:4px 0 0;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:34px;font-weight:800;letter-spacing:-.03em;color:#FFFFFF;opacity:0;transform:translateY(10px);animation:bRise .45s .98s ease forwards}
-    .bloom-wordmark span{color:#F1CA4B}
-    .bloom-tag{margin:0;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#F1CA4B;opacity:0;transform:translateY(8px);animation:bRise .45s 1.16s ease forwards}
-    .bloom-sub{margin:0;font-size:13px;color:rgba(255,255,255,.72);opacity:0;transform:translateY(8px);animation:bRise .45s 1.32s ease forwards}
-    @keyframes wingIn{0%{opacity:0;transform:scale(.18) rotate(-12deg)}70%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
-    @keyframes bGlow{0%{opacity:0;transform:scale(.55)}60%{opacity:1;transform:scale(1.22)}100%{opacity:.55;transform:scale(1.38)}}
+    .bloom-logo{height:34px;width:auto;margin-top:4px;opacity:0;transform:translateY(10px);animation:bRise .45s .98s ease forwards}
+    .bloom-tag{
+      margin:0;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--yellow);opacity:0;transform:translateY(8px);animation:bRise .45s 1.16s ease forwards;
+    }
+    .bloom-sub{
+      margin:0;font-size:13px;color:rgba(255,255,255,.72);line-height:1.45;
+      opacity:0;transform:translateY(8px);animation:bRise .45s 1.32s ease forwards;
+    }
+    @keyframes wingIn{
+      0%{opacity:0;transform:scale(.18) rotate(-12deg)}
+      70%{opacity:1;transform:scale(1.08) rotate(2deg)}
+      100%{opacity:1;transform:scale(1) rotate(0)}
+    }
+    @keyframes bGlow{
+      0%{opacity:0;transform:scale(.55)}
+      60%{opacity:1;transform:scale(1.22)}
+      100%{opacity:.55;transform:scale(1.4)}
+    }
     @keyframes bRise{to{opacity:1;transform:translateY(0)}}
 
-    /* Auth Tabs */
-    .lp-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#F3F1EA;margin:0 0 18px}
-    .lp-auth-tabs button{border:0;border-radius:9px;padding:10px 12px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#5E5A50;background:transparent;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
-    .lp-auth-tabs button[aria-selected="true"]{background:#171717;color:#F1CA4B;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-    .lp-auth-pane[hidden]{display:none}
+    /* Single-Column Centered Authentication Shell */
+    .auth-shell{
+      min-height:100dvh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
+    }
+    .auth-container{
+      width:100%;
+      max-width:440px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      animation:cardIn .5s .05s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
-    /* Country Flag Phone Picker */
+    .auth-brand{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      margin-bottom:22px;
+      text-decoration:none;
+    }
+    .auth-brand img{display:block;height:38px;width:auto}
+    .auth-brand span{
+      margin-top:8px;
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:var(--gold);
+    }
+
+    .auth-card{
+      width:100%;
+      background:var(--white);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:28px 26px 24px;
+      box-shadow:0 18px 48px rgba(23,23,23,.06),0 2px 8px rgba(23,23,23,.03);
+    }
+
+    .lp-auth-tabs{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:4px;
+      padding:4px;
+      border-radius:14px;
+      background:#F2EFE7;
+      margin:0 0 22px;
+    }
+    .lp-auth-tabs button{
+      border:0;
+      border-radius:10px;
+      padding:11px 10px;
+      font:600 13px/1.2 Inter,system-ui,sans-serif;
+      color:var(--muted);
+      background:transparent;
+      cursor:pointer;
+      transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+    }
+    .lp-auth-tabs button[aria-selected="true"]{
+      background:var(--black);
+      color:var(--yellow);
+      box-shadow:0 3px 10px rgba(23,23,23,.14);
+    }
+
+    .lp-auth-pane[hidden]{display:none}
+    .lp-auth-pane h2{
+      margin:0 0 6px;
+      font-family:"Plus Jakarta Sans",Inter,sans-serif;
+      font-size:23px;
+      font-weight:800;
+      letter-spacing:-.02em;
+      color:var(--black);
+    }
+    .lp-auth-pane > p{
+      margin:0 0 20px;
+      font-size:13.5px;
+      line-height:1.5;
+      color:var(--muted);
+    }
+
+    form{display:flex;flex-direction:column;gap:14px}
+    .lp-field{display:flex;flex-direction:column;gap:6px}
+    .lp-field > span{font-size:12.5px;font-weight:600;color:#2E2C26}
+    .lp-field input{
+      width:100%;
+      height:46px;
+      padding:0 14px;
+      border:1px solid #DFDCD3;
+      border-radius:12px;
+      background:#FCFBF8;
+      color:var(--black);
+      font:500 14.5px/1.2 Inter,system-ui,sans-serif;
+      transition:border-color .15s,box-shadow .15s,background .15s;
+    }
+    .lp-field input:focus{
+      outline:none;
+      background:var(--white);
+      border-color:var(--yellow);
+      box-shadow:0 0 0 4px rgba(241,202,75,.28);
+    }
+    .lp-field input::placeholder{color:#9C978B;font-weight:400}
+
+    .lp-primary{
+      width:100%;
+      height:48px;
+      margin-top:4px;
+      border:0;
+      border-radius:13px;
+      background:var(--black);
+      color:var(--white);
+      font:700 14.5px/1 Inter,system-ui,sans-serif;
+      letter-spacing:-.01em;
+      cursor:pointer;
+      transition:transform .12s ease,background .15s ease,box-shadow .15s ease;
+    }
+    .lp-primary:hover{background:#2A2A2A;box-shadow:0 8px 20px rgba(23,23,23,.16)}
+    .lp-primary:active{transform:scale(.99)}
+    .lp-primary:disabled{opacity:.65;cursor:wait}
+
+    .lp-link-button{
+      align-self:center;
+      border:0;
+      background:transparent;
+      padding:4px 6px;
+      color:var(--gold);
+      font:600 13px/1.2 Inter,system-ui,sans-serif;
+      cursor:pointer;
+    }
+    .lp-link-button:hover{text-decoration:underline}
+
+    .lp-message{
+      margin:2px 0 0;
+      min-height:18px;
+      font-size:13px;
+      font-weight:500;
+      color:#C53939;
+      text-align:center;
+    }
+
+    /* Searchable Country Flag Phone Picker */
     .lp-phone-wrap{position:relative;display:flex;gap:8px;align-items:stretch}
-    .lp-country-btn{display:inline-flex;align-items:center;gap:6px;padding:0 11px;border:1px solid #DFDCD3;border-radius:12px;background:#FAF9F5;color:#171717;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0}
-    .lp-country-btn:hover{border-color:#C79D18;background:#FFF8DF}
+    .lp-country-btn{
+      display:inline-flex;align-items:center;gap:6px;
+      height:46px;padding:0 11px;
+      border:1px solid #DFDCD3;border-radius:12px;
+      background:#FAF9F5;color:var(--black);
+      font:600 13px/1 Inter,system-ui,sans-serif;
+      cursor:pointer;white-space:nowrap;flex-shrink:0;
+      transition:border-color .15s,background .15s;
+    }
+    .lp-country-btn:hover{border-color:var(--gold);background:var(--soft)}
     .lp-country-btn .flag{font-size:17px;line-height:1}
     .lp-phone-wrap input[type="tel"]{flex:1;min-width:0}
-    .lp-country-pop{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:50;background:#FFFFFF;border:1px solid #DFDCD3;border-radius:14px;box-shadow:0 14px 32px rgba(23,23,23,.14);padding:8px}
+    .lp-country-pop{
+      position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:50;
+      background:var(--white);border:1px solid #DFDCD3;border-radius:14px;
+      box-shadow:0 16px 36px rgba(23,23,23,.14);padding:8px;
+    }
     .lp-country-pop[hidden]{display:none}
-    .lp-country-search{width:100%;padding:9px 11px;border:1px solid #E5E2D9;border-radius:10px;font:inherit;font-size:13px;margin-bottom:6px;background:#FAF9F5}
-    .lp-country-list{max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-    .lp-country-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#171717;font:500 13px/1.2 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
-    .lp-country-item:hover,.lp-country-item.is-active{background:#FFF8DF}
+    .lp-country-search{
+      width:100%;height:38px;padding:0 11px;
+      border:1px solid #E5E2D9;border-radius:10px;
+      font:inherit;font-size:13px;margin-bottom:6px;background:#FAF9F5;
+    }
+    .lp-country-list{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+    .lp-country-item{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      width:100%;padding:8px 10px;border:0;border-radius:8px;
+      background:transparent;color:var(--black);
+      font:500 13px/1.2 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;
+    }
+    .lp-country-item:hover,.lp-country-item.is-active{background:var(--soft)}
     .lp-country-item span{display:inline-flex;align-items:center;gap:8px}
-    .lp-country-item b{color:#6E6A5E;font-weight:600;font-size:12px}
+    .lp-country-item b{color:var(--muted);font-weight:600;font-size:12px}
 
-    /* Location Detect Row */
+    /* Location Auto-Detect */
     .lp-loc-wrap{display:flex;gap:8px;align-items:stretch}
     .lp-loc-wrap input{flex:1;min-width:0}
-    .lp-loc-btn{display:inline-flex;align-items:center;gap:5px;padding:0 12px;border:1px solid #DFDCD3;border-radius:12px;background:#FFF8DF;color:#171717;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0}
-    .lp-loc-btn:hover{border-color:#C79D18;background:#F1CA4B}
+    .lp-loc-btn{
+      display:inline-flex;align-items:center;gap:5px;
+      height:46px;padding:0 12px;
+      border:1px solid #DFDCD3;border-radius:12px;
+      background:var(--soft);color:var(--black);
+      font:600 12.5px/1 Inter,system-ui,sans-serif;
+      cursor:pointer;white-space:nowrap;flex-shrink:0;
+      transition:border-color .15s,background .15s;
+    }
+    .lp-loc-btn:hover{border-color:var(--gold);background:var(--yellow)}
     .lp-loc-btn:disabled{opacity:.6;cursor:wait}
+
+    .auth-foot{
+      margin:18px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+      line-height:1.45;
+    }
+
+    @media (max-width:480px){
+      .auth-card{padding:24px 18px 20px;border-radius:20px}
+      .lp-auth-pane h2{font-size:21px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .bloom-svg .wing,.bloom-glow,.bloom-logo,.bloom-tag,.bloom-sub,.auth-container{animation:none!important;opacity:1!important;transform:none!important}
+    }
   </style>
 </head>
 <body>
@@ -94,24 +313,21 @@
           <path class="wing w4" d="M84 64C135 58 144 92 123 105C101 118 84 86 84 64Z"/>
         </svg>
       </div>
-      <h1 class="bloom-wordmark">stamup<span>.</span></h1>
+      <img class="bloom-logo" src="/images/stamup-brand/logos/stamup-yellow.svg" alt="stamup." width="146" height="38">
       <p class="bloom-tag">Stamp. Bloom. Grow.</p>
-      <p class="bloom-sub">Chaque tampon fait grandir votre commerce.</p>
+      <p class="bloom-sub">Every stamp grows your business.</p>
     </div>
   </div>
 
-  <main class="lp-login">
-    <section class="lp-login-art">
-      <a class="lp-brand" href="/carte-fidelite-digitale/"><img src="/images/stamup-brand/logos/stamup-yellow.svg" alt="stamup." width="160" height="44"></a>
-      <div class="lp-login-copy">
-        <small>Stamp. Bloom. Grow.</small>
-        <h1>Chaque tampon fait grandir votre commerce.</h1>
-        <p>Votre carte digitale, vos clients, vos avis Google et vos outils marketing réunis dans un seul espace.</p>
+  <!-- Single-Column Centered SaaS Authentication -->
+  <main class="auth-shell">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <img src="/images/stamup-brand/logos/stamup-black.svg" alt="stamup." width="146" height="38">
+        <span>Stamp. Bloom. Grow.</span>
       </div>
-    </section>
-    <section class="lp-login-card-wrap">
-      <div class="lp-login-card">
-        <small>Espace sécurisé · stamup.</small>
+
+      <section class="auth-card" aria-label="Authentification Stamup">
         <div class="lp-auth-tabs" role="tablist" aria-label="Connexion ou inscription commerce">
           <button type="button" role="tab" aria-selected="true" data-auth-tab="login">Connexion</button>
           <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Inscrire mon commerce</button>
@@ -119,10 +335,16 @@
 
         <div class="lp-auth-pane" data-auth-pane="login">
           <h2>Bienvenue</h2>
-          <p>Connectez-vous pour accéder à votre espace Stamup.</p>
+          <p>Connectez-vous à votre espace Stamup.</p>
           <form data-login-form>
-            <label class="lp-field"><span>Adresse e-mail</span><input name="email" type="email" autocomplete="username" required></label>
-            <label class="lp-field"><span>Mot de passe</span><input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+            <label class="lp-field">
+              <span>Adresse e-mail</span>
+              <input name="email" type="email" autocomplete="username" placeholder="vous@commerce.fr" required>
+            </label>
+            <label class="lp-field">
+              <span>Mot de passe</span>
+              <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="6">
+            </label>
             <button class="lp-primary" type="submit">Accéder à mon espace</button>
             <button class="lp-link-button" type="button" data-reset>Mot de passe oublié ?</button>
             <p class="lp-message" data-message aria-live="polite"></p>
@@ -131,10 +353,16 @@
 
         <div class="lp-auth-pane" data-auth-pane="register" hidden>
           <h2>Inscrire mon commerce</h2>
-          <p>Créez votre espace en 20 secondes — vous choisirez votre mot de passe directement sur le tableau de bord.</p>
+          <p>Créez votre compte en quelques secondes — vous choisirez votre mot de passe sur le tableau de bord.</p>
           <form data-register-form>
-            <label class="lp-field"><span>Nom du commerce *</span><input name="business_name" required minlength="2" maxlength="120" placeholder="Ex. Boulangerie du Port"></label>
-            <label class="lp-field"><span>Adresse e-mail *</span><input name="email" type="email" required autocomplete="email" placeholder="contact@moncommerce.fr"></label>
+            <label class="lp-field">
+              <span>Nom du commerce *</span>
+              <input name="business_name" required minlength="2" maxlength="120" placeholder="Ex. Boulangerie du Port">
+            </label>
+            <label class="lp-field">
+              <span>Adresse e-mail *</span>
+              <input name="email" type="email" required autocomplete="email" placeholder="contact@moncommerce.fr">
+            </label>
             <div class="lp-field">
               <span>Téléphone *</span>
               <div class="lp-phone-wrap" data-phone-wrap>
@@ -161,10 +389,10 @@
             <p class="lp-message" data-register-message aria-live="polite"></p>
           </form>
         </div>
+      </section>
 
-        <p class="lp-login-foot">Votre session reste enregistrée automatiquement sur cet appareil.</p>
-      </div>
-    </section>
+      <p class="auth-foot">Session sécurisée · enregistrée automatiquement sur cet appareil.</p>
+    </div>
   </main>
 </body>
 </html>
