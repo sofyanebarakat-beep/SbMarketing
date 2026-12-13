@@ -68,9 +68,10 @@ window.StamupAdminWorkspace = (function () {
       ['google_reviews', 'Avis Google'],
       ['ads', 'Publicité'],
       ['team', 'Équipe'],
+      ['support_chat', 'Messagerie'],
     ];
     var rows = (state.profiles || []).map(function (p) {
-      var f = byClient[p.id] || { loyalty: true, analytics: false, seo_geo: false, social_media: false, content_calendar: false, credits: false, google_reviews: false, ads: false, team: false };
+      var f = byClient[p.id] || { loyalty: true, analytics: false, seo_geo: false, social_media: false, content_calendar: false, credits: false, google_reviews: false, ads: false, team: false, support_chat: false };
       return '<tr data-client-id="' + e(p.id) + '"><td><strong>' + e(p.business_name || 'Commerce') + '</strong><br><small>' + e(p.city || p.contact_name || p.id.slice(0, 8)) + '</small></td>' +
         cols.map(function (c) {
           var on = c[0] === 'loyalty' ? f.loyalty !== false : !!f[c[0]];
@@ -82,7 +83,7 @@ window.StamupAdminWorkspace = (function () {
     box.innerHTML = ctx.head('ACCÈS CLIENTS', 'Client features', 'Activez ou désactivez chaque module par client. Les permissions sont appliquées côté base de données (RLS).') +
       '<section class="panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Client</th>' +
       cols.map(function (c) { return '<th style="text-align:center">' + e(c[1]) + '</th>'; }).join('') +
-      '<th>Statut</th></tr></thead><tbody>' + (rows || '<tr><td colspan="11"><div class="empty-state">Aucun client.</div></td></tr>') + '</tbody></table></div></section>';
+      '<th>Statut</th></tr></thead><tbody>' + (rows || '<tr><td colspan="12"><div class="empty-state">Aucun client.</div></td></tr>') + '</tbody></table></div></section>';
 
     box.querySelectorAll('tr[data-client-id]').forEach(function (tr) {
       tr.addEventListener('change', async function () {
@@ -810,5 +811,88 @@ window.StamupAdminWorkspace = (function () {
     });
   }
 
-  return { features: renderFeatures, content: renderContent, reports: renderReports, credits: renderCredits };
+  // ---------- 5. Super Admin Direct Messaging (Support / Chat) ----------
+  var chatState = { client: '' };
+
+  function renderChat(ctx) {
+    var box = ctx.box, db = ctx.db, state = ctx.state;
+    var allMsgs = state.chatMessages || [];
+    var byClient = {};
+    allMsgs.forEach(function (m) {
+      if (!byClient[m.client_id]) byClient[m.client_id] = [];
+      byClient[m.client_id].push(m);
+    });
+    var clients = (state.profiles || []).slice().sort(function (a, b) {
+      var ma = byClient[a.id] || [], mb = byClient[b.id] || [];
+      var ua = ma.filter(function (x) { return x.sender_role === 'client' && !x.read_by_admin; }).length;
+      var ub = mb.filter(function (x) { return x.sender_role === 'client' && !x.read_by_admin; }).length;
+      if (ub !== ua) return ub - ua;
+      var ta = ma.length ? new Date(ma[ma.length - 1].created_at).getTime() : 0;
+      var tb = mb.length ? new Date(mb[mb.length - 1].created_at).getTime() : 0;
+      return tb - ta;
+    });
+    if (!chatState.client && clients[0]) chatState.client = clients[0].id;
+    var activeShop = clients.find(function (p) { return p.id === chatState.client; }) || clients[0] || null;
+    var msgs = activeShop ? (byClient[activeShop.id] || []) : [];
+
+    var unreadActive = msgs.filter(function (x) { return x.sender_role === 'client' && !x.read_by_admin; });
+    if (activeShop && unreadActive.length) {
+      db.rpc('mark_support_messages_read', { p_client_id: activeShop.id }).then(function () {
+        unreadActive.forEach(function (x) { x.read_by_admin = true; });
+        var rem = allMsgs.filter(function (x) { return x.sender_role === 'client' && !x.read_by_admin; }).length;
+        document.querySelectorAll('[data-admin-chat-count]').forEach(function (c) { c.textContent = rem; c.hidden = !rem; });
+      });
+    }
+
+    var threadsHtml = clients.map(function (p) {
+      var list = byClient[p.id] || [];
+      var last = list[list.length - 1];
+      var unread = list.filter(function (x) { return x.sender_role === 'client' && !x.read_by_admin; }).length;
+      return '<button type="button" class="ws-chat-thread' + (activeShop && activeShop.id === p.id ? ' is-active' : '') + '" data-chat-client="' + e(p.id) + '">' +
+        '<span><strong>' + e(p.business_name || 'Client') + '</strong><small>' + e(last ? last.body : 'Aucun message') + '</small></span>' +
+        (unread ? '<span class="ws-chat-badge">' + unread + '</span>' : '') + '</button>';
+    }).join('');
+
+    var quickReplies = ['Bien reçu, notre équipe s’en occupe !', 'C’est mis en ligne, pouvez-vous vérifier ?', 'On peut s’appeler aujourd’hui si vous voulez en discuter.'];
+    var msgsHtml = msgs.length ? msgs.map(function (m) {
+      var me = m.sender_role === 'admin';
+      return '<div class="ws-msg ' + (me ? 'is-me' : 'is-them') + '"><div class="ws-msg-meta"><strong>' + e(me ? 'Équipe Stamup' : (m.sender_name || (activeShop && activeShop.business_name) || 'Client')) + '</strong><span>' + fmtDate(m.created_at) + '</span></div><div>' + e(m.body).replace(/\n/g, '<br>') + '</div></div>';
+    }).join('') : '<div class="empty-state">Aucun message avec ce client. Envoyez un message de bienvenue !</div>';
+
+    box.innerHTML = ctx.head('MESSAGERIE DIRECTE', 'Support & Chat clients', 'Un fil de conversation unique avec chaque client directement dans Stamup.') +
+      '<div class="ws-chat-inbox">' +
+        '<section class="panel"><div class="panel-head"><div><h2>Conversations</h2></div></div><div class="ws-chat-threads">' + (threadsHtml || '<div class="empty-state">Aucun client.</div>') + '</div></section>' +
+        (activeShop ? '<section class="panel ws-chat-box"><div class="panel-head"><div><h2>' + e(activeShop.business_name || 'Client') + '</h2><p>' + e(activeShop.city || 'Fil direct client') + '</p></div></div>' +
+          '<div class="ws-chat-list" data-admin-chat-list>' + msgsHtml + '</div>' +
+          '<div class="ws-chips" style="margin-bottom:10px">' + quickReplies.map(function (q, i) { return '<button type="button" class="small-btn" data-admin-quick="' + i + '">' + e(q) + '</button>'; }).join('') + '</div>' +
+          '<form class="ws-chat-form" data-admin-chat-form><textarea name="body" rows="2" required maxlength="4000" placeholder="Répondre au client… (Entrée pour envoyer)"></textarea><button class="lp-primary green" type="submit">Envoyer</button></form>' +
+          '<p class="lp-message" data-admin-chat-msg></p></section>' : '<section class="panel"><div class="empty-state">Sélectionnez un client.</div></section>') +
+      '</div>';
+
+    box.querySelectorAll('[data-chat-client]').forEach(function (b) {
+      b.onclick = function () { chatState.client = b.dataset.chatClient; renderChat(ctx); };
+    });
+    var listEl = box.querySelector('[data-admin-chat-list]');
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
+    var form = box.querySelector('[data-admin-chat-form]');
+    if (form && activeShop) {
+      var ta = form.elements.body, msgEl = box.querySelector('[data-admin-chat-msg]');
+      box.querySelectorAll('[data-admin-quick]').forEach(function (b) {
+        b.onclick = function () { ta.value = quickReplies[Number(b.dataset.adminQuick)]; ta.focus(); };
+      });
+      ta.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); } });
+      form.onsubmit = async function (ev) {
+        ev.preventDefault();
+        var text = ta.value.trim(); if (!text) return;
+        var btn = form.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = '…'; msgEl.textContent = '';
+        var r = await db.rpc('send_support_message', { p_body: text, p_client_id: activeShop.id });
+        btn.disabled = false; btn.textContent = 'Envoyer';
+        if (r.error) { msgEl.style.color = '#c53939'; msgEl.textContent = 'Erreur : ' + r.error.message; return; }
+        ta.value = '';
+        await ctx.reload();
+      };
+    }
+  }
+
+  return { features: renderFeatures, content: renderContent, reports: renderReports, credits: renderCredits, chat: renderChat };
 })();

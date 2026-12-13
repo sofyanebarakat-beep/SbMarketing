@@ -109,3 +109,18 @@ test('reviews, ads, and team migration + UI + client-team Edge Function are wire
     assert.ok(fn.includes(token), `missing ${token} in client-team`);
   }
 });
+
+test('support_chat migration enforces RLS and wires Messagerie Directe in Client and Super Admin', async () => {
+  const sql = await file('supabase/migrations/20261213035000_client_support_chat.sql');
+  assert.match(sql, /add column if not exists support_chat boolean/);
+  assert.match(sql, /create table if not exists public\.client_support_messages/);
+  assert.match(sql, /alter table public\.client_support_messages enable row level security/);
+  assert.match(sql, /function public\.send_support_message/);
+  assert.match(sql, /function public\.mark_support_messages_read/);
+  assert.doesNotMatch(sql, /sof\.barakat@gmail\.com/i);
+
+  const clientJs = await file('loyalty/assets/client.js');
+  assert.ok(clientJs.includes('chatView') && clientJs.includes('send_support_message'));
+  const wsJs = await file('loyalty/assets/admin-workspace.js');
+  assert.ok(wsJs.includes('renderChat') && wsJs.includes('support_chat'));
+});

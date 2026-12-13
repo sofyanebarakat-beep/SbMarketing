@@ -58,3 +58,21 @@
 .ws-qr-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .ws-qr-box{padding:10px;border-radius:14px;background:#FFFFFF;border:1px solid #EAE6DC;display:inline-flex}
 .ws-qr-actions{flex:1;min-width:200px}
+.ws-chat-inbox{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.ws-chat-inbox{grid-template-columns:1fr}}
+.ws-chat-threads{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow-y:auto}
+.ws-chat-thread{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:11px 12px;border:1px solid #EAE6DC;border-radius:12px;background:#FAF9F5;cursor:pointer;font:inherit}
+.ws-chat-thread:hover{background:#FFF8DF}
+.ws-chat-thread.is-active{background:#171717;color:#FFFFFF;border-color:#171717}
+.ws-chat-thread strong{display:block;font-size:14px}
+.ws-chat-thread small{display:block;font-size:12px;color:#6E6A5E;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.ws-chat-thread.is-active small{color:#D4D0C5}
+.ws-chat-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#F1CA4B;color:#171717;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.ws-chat-box{display:flex;flex-direction:column;min-height:460px;max-height:620px}
+.ws-chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:#FAF9F5;border:1px solid #EAE6DC;border-radius:14px;margin-bottom:12px}
+.ws-msg{max-width:78%;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word}
+.ws-msg.is-them{align-self:flex-start;background:#FFFFFF;border:1px solid #EAE6DC;color:#171717;border-bottom-left-radius:4px}
+.ws-msg.is-me{align-self:flex-end;background:#171717;color:#FFFFFF;border-bottom-right-radius:4px}
+.ws-msg-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;margin-bottom:4px;opacity:.72}
+.ws-chat-form{display:flex;gap:8px;align-items:flex-end}
+.ws-chat-form textarea{flex:1;min-height:44px;max-height:140px;padding:10px 12px;border:1px solid #DDD8CB;border-radius:12px;font:inherit;font-size:14px;resize:vertical;background:#FFFFFF}
