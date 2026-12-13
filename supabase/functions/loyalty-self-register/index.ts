@@ -33,15 +33,15 @@ Deno.serve(async (req) => {
   const business = clean(body.business_name, 120);
   const email = clean(body.email, 160).toLowerCase();
   const phone = clean(body.phone, 40);
-  const location = clean(body.location, 160);
+  const location = clean(body.location, 100);
   const source = clean(body.source, 80) || 'self_register';
   const lat = typeof body.latitude === 'number' && Math.abs(body.latitude) <= 90 ? Number(body.latitude.toFixed(6)) : null;
   const lng = typeof body.longitude === 'number' && Math.abs(body.longitude) <= 180 ? Number(body.longitude.toFixed(6)) : null;
 
-  if (business.length < 2) return json({ error: 'Veuillez indiquer le nom de votre commerce.' }, 400);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Adresse e-mail invalide.' }, 400);
-  if (phone.length < 6) return json({ error: 'Numéro de téléphone invalide.' }, 400);
-  if (location.length < 2) return json({ error: 'Veuillez indiquer votre ville ou localisation.' }, 400);
+  if (business.length < 2) return json({ ok: false, error: 'Veuillez indiquer le nom de votre commerce.' }, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'Adresse e-mail invalide.' }, 200);
+  if (phone.length < 6) return json({ ok: false, error: 'Numéro de téléphone invalide.' }, 200);
+  if (location.length < 2) return json({ ok: false, error: 'Veuillez indiquer votre ville ou localisation.' }, 200);
 
   // Create merchant account with must_change_password = true so they set their password once on first dashboard open.
   const { data: created, error: createErr } = await admin.auth.admin.createUser({
@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
     user_metadata: {
       role: 'client',
       business_name: business,
+      city: location,
       must_change_password: true,
     },
   });
@@ -58,12 +59,14 @@ Deno.serve(async (req) => {
   if (createErr || !created?.user) {
     const msg = String(createErr?.message || '');
     if (/already|registered|exists/i.test(msg)) {
-      return json({ error: 'Un compte existe déjà avec cet e-mail. Connectez-vous dans l’onglet Connexion.' }, 409);
+      return json({ ok: false, error: 'Un compte existe déjà avec cet e-mail. Connectez-vous dans l’onglet Connexion.' }, 200);
     }
-    return json({ error: msg || 'Création du compte impossible.' }, 400);
+    return json({ ok: false, error: msg || 'Création du compte impossible.' }, 200);
   }
 
   const userId = created.user.id;
+  const baseSlug = business.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'commerce';
+  const uniqueSlug = `${baseSlug.slice(0, 60)}-${userId.slice(0, 6)}`;
 
   const profilePayload: Record<string, unknown> = {
     id: userId,
@@ -71,7 +74,8 @@ Deno.serve(async (req) => {
     contact_name: business,
     city: location,
     phone,
-    category: 'Commerce local',
+    slug: uniqueSlug,
+    category: 'Boucherie traditionnelle',
   };
   if (lat !== null && lng !== null) {
     profilePayload.latitude = lat;
@@ -81,7 +85,7 @@ Deno.serve(async (req) => {
   const { error: profileErr } = await admin.from('butcher_profiles').upsert(profilePayload, { onConflict: 'id' });
   if (profileErr) {
     await admin.auth.admin.deleteUser(userId);
-    return json({ error: 'Création du profil impossible : ' + profileErr.message }, 500);
+    return json({ ok: false, error: 'Création du profil impossible : ' + profileErr.message }, 200);
   }
 
   await admin.from('client_feature_access').upsert(
