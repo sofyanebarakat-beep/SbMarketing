@@ -221,3 +221,53 @@ body.booking-open .quote-bar{opacity:0;visibility:hidden}
 .revive-footer__mark { display: block; width: 100%; height: auto; margin: 0 auto clamp(48px, 6vw, 90px); opacity: 1; }
 .revive-footer__inner { justify-content: space-between; }
 .revive-footer img.revive-footer__mark { width: 100%; max-width: none; height: auto; object-fit: initial; mix-blend-mode: normal; }
+
+/* ---------- Hero: light passing across the text, soft focus behind it ---------- */
+.hero__copy::before {
+  content: ""; position: absolute; z-index: -1; left: -14%; right: -18%; top: -22%; bottom: -24%;
+  background: radial-gradient(ellipse at 30% 60%, rgba(10,10,10,.62), rgba(10,10,10,.28) 45%, transparent 72%);
+  filter: blur(10px); pointer-events: none;
+}
+.hero__title .line > span,
+.hero__eyebrow {
+  background-image: linear-gradient(100deg, currentColor 0%, currentColor 42%, #fffaf0 48%, #e9cf9c 50%, #fffaf0 52%, currentColor 58%, currentColor 100%);
+  background-size: 260% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: reviveTextLight 7s cubic-bezier(.45,0,.25,1) 3.4s infinite;
+}
+.hero__title .line > span { color: #F5F3EF; filter: drop-shadow(0 6px 26px rgba(0,0,0,.45)); }
+.hero__title .line:nth-child(2) > span { animation-delay: 3.6s; }
+.hero__eyebrow { animation-delay: 3.2s; }
+@keyframes reviveTextLight {
+  0% { background-position: 120% 0; }
+  32%, 100% { background-position: -20% 0; }
+}
+.hero__button { position: relative; overflow: hidden; isolation: isolate; }
+.hero__button::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: skewX(-18deg); animation: reviveButtonLight 7s cubic-bezier(.45,0,.25,1) 3.9s infinite;
+  pointer-events: none;
+}
+.hero__button--primary::after { z-index: 0; mix-blend-mode: soft-light; }
+@keyframes reviveButtonLight { 0% { left: -60%; } 22%, 100% { left: 130%; } }
+
+/* ---------- Footer logo animation ---------- */
+.revive-footer__brand { position: relative; margin: 0 auto clamp(48px, 6vw, 90px); transform-origin: 50% 100%; }
+.revive-footer__brand .revive-footer__mark { margin: 0; }
+.revive-footer__brand::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent 38%, rgba(233,207,156,.95) 49%, #fffaf0 50%, rgba(233,207,156,.95) 51%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0;
+  -webkit-mask: url("../images/revive-logo-wide.webp") center / 100% 100% no-repeat;
+          mask: url("../images/revive-logo-wide.webp") center / 100% 100% no-repeat;
+}
+.revive-footer__brand.is-shining::after { opacity: 1; animation: reviveLogoLight 6s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes reviveLogoLight { 0% { background-position: 130% 0; } 38%, 100% { background-position: -30% 0; } }
+.revive-footer__brand:hover::after { animation-duration: 2.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__title .line > span, .hero__eyebrow, .hero__button::after, .revive-footer__brand.is-shining::after { animation: none; }
+}

@@ -491,6 +491,14 @@
     .to(".hero__stage", { scale: 0.9, borderRadius: 28, ease: "none" }, 0)
     .to(".hero__stage", { opacity: 0.35, ease: "power1.in" }, 0)
     .to("#copy, #experiencePanel", { y: -60, ease: "none" }, 0);
+  /* Footer logo: wipes in from the left, sharpens, then a gold light keeps passing across it */
+  var footerBrand = byId("footerBrand");
+  if (footerBrand) {
+    gsap.timeline({ scrollTrigger: { trigger: footerBrand, start: "top 88%", once: true }, onComplete: function () { footerBrand.classList.add("is-shining"); } })
+      .fromTo(".revive-footer__mark", { clipPath: "inset(0 100% 0 0)", filter: "blur(10px)", opacity: 0.2 }, { clipPath: "inset(0 0% 0 0)", filter: "blur(0px)", opacity: 1, duration: 1.6, ease: "power3.inOut" })
+      .fromTo(footerBrand, { y: 40 }, { y: 0, duration: 1.6, ease: "power3.out" }, 0);
+    gsap.fromTo(footerBrand, { scale: 0.96 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".revive-footer", start: "top bottom", end: "bottom bottom", scrub: true } });
+  }
   gsap.fromTo(".pricing-section__glow", { opacity: 0.2, scale: 1.15 }, { opacity: 1, scale: 1, ease: "none", scrollTrigger: { trigger: "#prezzi", start: "top bottom", end: "top 20%", scrub: true } });
   sections.forEach(function (section) {
     gsap.to(section, { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: section, start: "top 82%", once: true } });
