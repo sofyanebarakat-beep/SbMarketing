@@ -1,0 +1,210 @@
+/* REVIVE brand palette — loaded last; changes colours only (no layout, motion or content).
+   Black #0A0A0A · Champagne Gold #C6A46A · Ivory White #F5F3EF · Charcoal #1C1C1C · Grey #A0A0A0 */
+:root {
+  --brand-black: #0A0A0A;
+  --brand-gold: #C6A46A;
+  --brand-gold-soft: rgba(198, 164, 106, .16);
+  --brand-gold-line: rgba(198, 164, 106, .45);
+  --brand-gold-hover: #D4B680;
+  --brand-ivory: #F5F3EF;
+  --brand-charcoal: #1C1C1C;
+  --brand-grey: #A0A0A0;
+  --brand-line: rgba(245, 243, 239, .1);
+
+  --ink: var(--brand-ivory);
+  --silver: var(--brand-grey);
+  --muted: var(--brand-grey);
+  --rev-bg: var(--brand-black);
+  --rev-panel: var(--brand-charcoal);
+  --rev-line: var(--brand-line);
+  --rev-soft: var(--brand-grey);
+}
+::selection { background: var(--brand-gold); color: var(--brand-black); }
+
+/* ---------- Base ---------- */
+html, body, .hero, .hero__stage, .revive-main { background: var(--brand-black); color: var(--brand-ivory); }
+.dark { background: var(--brand-black); }
+.hero__fade { background: linear-gradient(to bottom, rgba(10,10,10,0), var(--brand-black) 96%); }
+
+/* ---------- Header and hero ---------- */
+.site-header__nav a { color: var(--brand-ivory); }
+.site-header__nav a:hover, .site-header__nav a:focus-visible { color: var(--brand-gold); }
+.site-header__nav .site-header__cta { border-color: var(--brand-gold); color: var(--brand-gold); }
+.site-header__nav .site-header__cta:hover { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); }
+.site-header__menu span { background: var(--brand-ivory); }
+.hero__eyebrow { color: var(--brand-gold); }
+.hero__eyebrow b { color: var(--brand-grey); }
+.hero__title { color: var(--brand-ivory); }
+.hero__interaction-hint { color: var(--brand-grey); }
+.hero__button--primary { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); }
+.hero__button--primary:hover { background: var(--brand-gold-hover); border-color: var(--brand-gold-hover); }
+.hero__button--secondary { border-color: rgba(245,243,239,.5); color: var(--brand-ivory); }
+.hero__button--secondary:hover { background: var(--brand-gold-soft); border-color: var(--brand-gold); color: var(--brand-gold); }
+.hero__scroll { color: var(--brand-grey); }
+.hero__scroll:hover { color: var(--brand-gold); }
+.hero__scroll i::after { background: var(--brand-gold); }
+
+/* Experience panel */
+.experience-panel { background: rgba(28,28,28,.62); border-color: rgba(245,243,239,.12); }
+.experience-panel__intro p, .experience-panel__toggle small { color: var(--brand-gold); }
+.experience-panel__intro h2, .experience-panel__toggle { color: var(--brand-ivory); }
+.experience-panel__tabs { background: rgba(245,243,239,.06); }
+.experience-panel__tabs button { color: var(--brand-grey); }
+.experience-panel__tabs button[aria-selected="true"] { color: var(--brand-black); }
+.experience-panel__indicator { background: var(--brand-gold); }
+.experience-panel__toggle-icon { border-color: var(--brand-gold-line); }
+.experience-panel__toggle-icon::before, .experience-panel__toggle-icon::after { background: var(--brand-gold); }
+.experience-item { color: var(--brand-ivory); }
+.experience-item:hover { background: var(--brand-gold-soft); }
+.experience-item__copy span { color: var(--brand-grey); }
+.experience-item.is-active { background: var(--brand-gold); color: var(--brand-black); }
+.experience-item.is-active .experience-item__copy span { color: rgba(10,10,10,.65); }
+.experience-item__progress { background: var(--brand-black); opacity: .5; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .experience-panel { background: rgba(10,10,10,.7); }
+  .experience-item { background: rgba(28,28,28,.8); }
+}
+
+/* Before / after slider */
+.comparison__handle { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); }
+.comparison__line { background: var(--brand-gold); }
+.comparison__label { background: rgba(10,10,10,.62); border-color: var(--brand-gold-line); color: var(--brand-ivory); }
+
+/* ---------- Shared section elements ---------- */
+.section-kicker { color: var(--brand-gold); }
+.section-heading h2, .extras-intro h2, .experience-package h2, .contact-inner h2 { color: var(--brand-ivory); }
+.section-heading > p, .extras-intro > p:not(.section-kicker), .pricing-context { color: var(--brand-grey); }
+.revive-request { background: var(--brand-gold); color: var(--brand-black); transition: background .25s ease; }
+.revive-request:hover { background: var(--brand-gold-hover); }
+.revive-request span { background: var(--brand-black); color: var(--brand-gold); }
+.revive-request--ghost { background: transparent; border-color: var(--brand-gold); color: var(--brand-gold); }
+.revive-request--ghost:hover { background: var(--brand-gold-soft); }
+.revive-request--ghost span { background: var(--brand-gold); color: var(--brand-black); }
+.service-card button:focus-visible, .pricing-choice button:focus-visible, .extra-group__head:focus-visible,
+.revive-request:focus-visible, .method-grid article:focus-visible, .experience-item:focus-visible,
+.experience-panel__tabs button:focus-visible, .comparison__handle:focus-visible { outline-color: var(--brand-gold); }
+
+/* ---------- Prezzi ---------- */
+.pricing-section { background: var(--brand-black); }
+.pricing-choice { background: var(--brand-charcoal); border-color: var(--brand-line); }
+.pricing-choice button { color: var(--brand-grey); }
+.pricing-choice button:not([aria-checked=true]):hover { color: var(--brand-gold); background: var(--brand-gold-soft); }
+.pricing-choice button[aria-checked=true] { background: var(--brand-gold); color: var(--brand-black); }
+.service-card { background: var(--brand-charcoal); border-color: var(--brand-line); color: var(--brand-ivory); }
+.service-card::after { background: linear-gradient(180deg, rgba(10,10,10,.2), rgba(10,10,10,.55) 42%, rgba(10,10,10,.96) 85%); }
+.service-card:hover { border-color: var(--brand-gold-line); }
+.service-card.is-selected { border-color: var(--brand-gold); box-shadow: 0 0 0 1px var(--brand-gold), 0 30px 70px rgba(0,0,0,.55); }
+.service-card__tag { border-color: var(--brand-gold-line); color: var(--brand-ivory); }
+.service-card.is-recommended .service-card__tag { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); }
+.service-card p { color: var(--brand-grey); }
+.service-card ul { color: var(--brand-ivory); }
+.service-card li { border-color: var(--brand-line); }
+.service-card li::before { content: "—"; margin-right: 8px; color: var(--brand-gold); }
+.service-card__price small { color: var(--brand-grey); }
+.service-card__price strong { color: var(--brand-gold); }
+.service-card button, .business-grid button { border-color: var(--brand-gold-line); background: transparent; color: var(--brand-ivory); transition: background .25s ease, color .25s ease, border-color .25s ease; }
+.service-card button:hover, .business-grid button:hover { border-color: var(--brand-gold); color: var(--brand-gold); }
+.service-card .service-card__select[aria-pressed=true] { border-color: var(--brand-gold); background: var(--brand-gold-soft); color: var(--brand-gold); }
+.service-card .service-card__request { border-color: var(--brand-gold); background: var(--brand-gold); color: var(--brand-black); }
+.service-card .service-card__request:hover { background: var(--brand-gold-hover); color: var(--brand-black); }
+.pricing-notice { border-color: var(--brand-gold-line); background: var(--brand-charcoal); color: var(--brand-grey); }
+.pricing-notice strong { color: var(--brand-gold); }
+
+/* ---------- Business ---------- */
+.business-section { background: var(--brand-charcoal); }
+.business-grid { border-color: var(--brand-line); }
+.business-grid article { border-color: var(--brand-line); transition: background .3s ease; }
+.business-grid article:hover { background: rgba(10,10,10,.35); }
+.business-grid span { color: var(--brand-gold); }
+.business-grid h3 { color: var(--brand-ivory); }
+.business-grid p { color: var(--brand-grey); }
+.business-price { color: var(--brand-gold) !important; }
+.volume-calculator { background: var(--brand-black); border-color: var(--brand-line); }
+.volume-calculator__intro p:last-child, .volume-calculator__control label, .volume-calculator__result span { color: var(--brand-grey); }
+.volume-calculator__control output { color: var(--brand-ivory); }
+.volume-calculator input[type=range] { background: linear-gradient(90deg, var(--brand-gold) var(--fill), rgba(245,243,239,.14) var(--fill)); }
+.volume-calculator input[type=range]::-webkit-slider-thumb { background: var(--brand-gold); box-shadow: 0 0 0 6px var(--brand-gold-soft); }
+.volume-calculator input[type=range]::-moz-range-thumb { background: var(--brand-gold); }
+.volume-tiers li { border-color: var(--brand-line); color: var(--brand-grey); }
+.volume-tiers li b { color: var(--brand-ivory); }
+.volume-tiers li.is-active { background: var(--brand-gold); border-color: var(--brand-gold); color: rgba(10,10,10,.7); }
+.volume-tiers li.is-active b { color: var(--brand-black); }
+.volume-calculator__result strong, .volume-calculator__result b { color: var(--brand-gold); }
+
+/* ---------- Extra ---------- */
+.extras-section { background: var(--brand-black); }
+.quote-total { background: var(--brand-charcoal); border-color: var(--brand-gold-line); }
+.quote-total span, .quote-total small { color: var(--brand-grey); }
+.quote-total strong { color: var(--brand-gold); }
+.extra-group { background: var(--brand-charcoal); border-color: var(--brand-line); transition: border-color .3s ease; }
+.extra-group:hover { border-color: var(--brand-gold-line); }
+.extra-group__head { color: var(--brand-ivory); }
+.extra-group__head small { color: var(--brand-grey); }
+.extra-group__count { color: var(--brand-gold); }
+.extra-group__plus { border-color: var(--brand-gold-line); }
+.extra-group__plus::before, .extra-group__plus::after { background: var(--brand-gold); }
+.extra-item { border-color: var(--brand-line); }
+.extra-item:hover { background: var(--brand-gold-soft); }
+.extra-item small { color: var(--brand-grey); }
+.extra-item b { color: var(--brand-gold); }
+.extra-item input { accent-color: var(--brand-gold); }
+
+/* ---------- Esperienza REVIVE ---------- */
+.experience-section { background: var(--brand-black); }
+.experience-package { border-color: var(--brand-gold-line); }
+.experience-package__shade { background: linear-gradient(90deg, rgba(10,10,10,.9), rgba(10,10,10,.18) 55%, rgba(10,10,10,.76)), linear-gradient(0deg, rgba(10,10,10,.82), transparent 60%); }
+.experience-package__copy p:last-child { color: var(--brand-grey); }
+.experience-package__details { background: rgba(28,28,28,.7); border-color: var(--brand-gold-line); }
+.experience-package__details > strong { color: var(--brand-gold); }
+.experience-package__details li { border-color: var(--brand-line); color: var(--brand-ivory); }
+.experience-package__details li::before { content: "—"; margin-right: 8px; color: var(--brand-gold); }
+.experience-package__price { border-color: var(--brand-line); }
+.experience-package__price small, .approval-note { color: var(--brand-grey); }
+.experience-package__price strong { color: var(--brand-gold); }
+@media (max-width: 600px) { .experience-package__shade { background: linear-gradient(0deg, rgba(10,10,10,.95), rgba(10,10,10,.15) 70%); } }
+
+/* ---------- Come lavoriamo ---------- */
+.method-section { background: var(--brand-charcoal); }
+.method-grid article { border-color: var(--brand-line); transition: flex .65s cubic-bezier(.22,.61,.36,1), border-color .3s ease; }
+.method-grid article.is-active { border-color: var(--brand-gold-line); }
+.method-grid article::after { background: linear-gradient(0deg, rgba(10,10,10,.9), transparent 65%); }
+.method-grid span { color: var(--brand-gold); }
+.method-grid h3 { color: var(--brand-ivory); }
+.method-grid p { color: var(--brand-grey); }
+
+/* ---------- Contatti and footer ---------- */
+.contact-section { background: radial-gradient(circle at 50% 25%, var(--brand-charcoal), var(--brand-black) 60%); }
+.contact-inner h2 span { color: var(--brand-gold); }
+.contact-inner > p:not(.section-kicker) { color: var(--brand-grey); }
+.revive-footer { background: var(--brand-black); border-top: 1px solid var(--brand-line); color: var(--brand-grey); }
+
+/* ---------- Floating estimate ---------- */
+.quote-bar { background: rgba(28,28,28,.86); border-color: var(--brand-gold-line); }
+.quote-bar__summary small { color: var(--brand-grey); }
+.quote-bar__summary strong { color: var(--brand-gold); }
+
+/* ---------- Booking ---------- */
+.booking__backdrop { background: rgba(10,10,10,.86); }
+.booking__dialog { background: var(--brand-charcoal); border-color: var(--brand-gold-line); color: var(--brand-ivory); }
+.booking__header p, .booking__success > p:first-child { color: var(--brand-gold); }
+.booking__close { border-color: var(--brand-gold-line); color: var(--brand-gold); }
+.booking__close:hover { background: var(--brand-gold); color: var(--brand-black); }
+.booking__progress b { background: var(--brand-gold); }
+.booking__choices label > span { background: var(--brand-black); border-color: var(--brand-line); color: var(--brand-ivory); }
+.booking__choices label:hover > span { border-color: var(--brand-gold-line); }
+.booking__choices input:checked + span { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); }
+.booking__choices input:focus-visible + span { outline-color: var(--brand-gold); }
+.booking__fields input, .booking__fields textarea { background: var(--brand-black); border-color: var(--brand-line); color: var(--brand-ivory); }
+.booking__fields input:focus, .booking__fields textarea:focus { border-color: var(--brand-gold); outline: none; }
+.booking__consent input { accent-color: var(--brand-gold); }
+.booking__summary dd { color: var(--brand-ivory); }
+.booking__actions button { border-color: var(--brand-gold-line); color: var(--brand-ivory); }
+.booking__actions button:hover { border-color: var(--brand-gold); color: var(--brand-gold); }
+.booking__actions .booking__next, .booking__actions .booking__submit { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); }
+.booking__actions .booking__next:hover, .booking__actions .booking__submit:hover { background: var(--brand-gold-hover); color: var(--brand-black); }
+.booking__error, .booking__status { color: var(--brand-gold) !important; }
+
+/* Mobile menu */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .site-header__nav { background: rgba(10,10,10,.94); border-color: var(--brand-gold-line); }
+}
