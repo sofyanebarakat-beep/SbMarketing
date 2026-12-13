@@ -25,8 +25,8 @@ base64 -i stamup-release.keystore | pbcopy
 Add these **4 GitHub Repository Secrets** in `SbMarketing` → **Settings → Secrets and variables → Actions → New repository secret**:
 - `ANDROID_KEYSTORE_BASE64`: the Base64 string copied above
 - `ANDROID_KEYSTORE_PASSWORD`: your keystore password
-- `KEY_ALIAS`: `stamup`
-- `KEY_PASSWORD`: your key password
+- `ANDROID_KEY_ALIAS`: `stamup`
+- `ANDROID_KEY_PASSWORD`: your key password (same as the keystore password if you used the same one)
 
 ---
 
