@@ -11,9 +11,9 @@
   <meta property="og:title" content="REVIVE Car Detailing Studio | Modena">
   <meta property="og:description" content="La cura dell'auto senza compromessi. Modena · Motor Valley · Italia.">
   <meta property="og:url" content="https://www.sbmarketing.fr/revive/">
-  <meta property="og:image" content="https://www.sbmarketing.fr/revive/images/revive-hero-approved.png">
+  <meta property="og:image" content="https://www.sbmarketing.fr/revive/images/revive-hero.webp">
   <meta name="theme-color" content="#000000">
-  <link rel="preload" as="image" href="images/revive-hero-approved.png">
+  <link rel="preload" as="image" type="image/webp" href="images/revive-hero.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
@@ -29,8 +29,8 @@
       <div class="camera" id="camera">
         <!-- Frame keeps the photo's aspect ratio so the light masks line up with the car -->
         <div class="frame" id="frame">
-          <img class="shot shot--base" data-revive-background
-               src="images/revive-hero-approved.png"
+          <img class="shot shot--base"
+               src="images/revive-hero.webp"
                width="1672" height="941" alt="Ferrari 296 GTB nera nello studio di detailing REVIVE" fetchpriority="high">
 
           <!-- Darkness that lifts as the studio is illuminated -->
@@ -38,12 +38,12 @@
 
           <!-- Masked lighting: studio ceiling lights -->
           <div class="lit lit--ceiling" id="litCeiling" aria-hidden="true">
-            <img class="shot" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="">
+            <img class="shot" src="images/revive-hero.webp" width="1672" height="941" alt="">
           </div>
 
           <!-- Masked lighting: headlights -->
           <div class="lit lit--headlights" id="litHeadlights" aria-hidden="true">
-            <img class="shot" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="">
+            <img class="shot" src="images/revive-hero.webp" width="1672" height="941" alt="">
           </div>
           <!-- Scroll stage 1: aligned dirty-car layer, revealed through a mask -->
           <div class="dirty" id="dirty" aria-hidden="true">
@@ -84,9 +84,9 @@
 
             <!-- Scroll stage 3: pressure rinse. Clean photo revealed right → left behind the jet -->
             <div class="rinse" id="rinse">
-              <img class="shot" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="" decoding="async">
+              <img class="shot" src="images/revive-hero.webp" width="1672" height="941" alt="" decoding="async">
               <!-- metallic reflections: the clean photo screened over itself -->
-              <img class="shot rinse__gloss" id="rinseGloss" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="" decoding="async">
+              <img class="shot rinse__gloss" id="rinseGloss" src="images/revive-hero.webp" width="1672" height="941" alt="" decoding="async">
               <span class="rinse__sheen" id="rinseSheen"></span>
               <!-- water running down the bodywork -->
               <svg class="water__flow" id="waterFlow" viewBox="0 0 1672 941" preserveAspectRatio="none"></svg>
@@ -113,6 +113,10 @@
             </svg>
             <div class="splash" id="splash"><span class="splash__mist"></span></div>
             <div class="water__mist" id="waterMist"><span></span><span></span></div>
+          </div>
+          <div class="experience-backgrounds" id="experienceBackgrounds" aria-hidden="true">
+            <img class="experience-background is-active" src="images/revive-hero.webp" width="1672" height="941" alt="">
+            <img class="experience-background" width="1672" height="941" alt="">
           </div>
         </div>
       </div>
@@ -151,6 +155,7 @@
           <span class="line"><span>La cura dell'auto</span></span>
           <span class="line"><span>senza compromessi.</span></span>
         </h1>
+        <p class="hero__treatment-description" id="treatmentDescription">Cura artigianale, precisione tecnica e protezione senza compromessi.</p>
         <p class="hero__location" id="location">
           <span>Modena <b>·</b> Motor Valley <b>·</b> Italia</span>
         </p>

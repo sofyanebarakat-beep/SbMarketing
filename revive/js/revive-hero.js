@@ -29,32 +29,79 @@
   /* ---------------- Experience panel ---------------- */
   var experienceData = {
     process: [
-      { title: "Prima e dopo", description: "La trasformazione", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Prima e dopo.", "La trasformazione."] },
-      { title: "Snow Foam", description: "Prelavaggio professionale", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Snow Foam.", "Prelavaggio professionale."] },
-      { title: "Decontaminazione", description: "Rimozione delle impurità", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Decontaminazione.", "Purezza assoluta."] },
-      { title: "Lucidatura", description: "Correzione della vernice", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Lucidatura.", "Perfezione della vernice."] },
-      { title: "Protezione ceramica", description: "Protezione e brillantezza", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Protezione ceramica.", "Brillantezza duratura."] }
+      { title: "Prima e dopo", description: "La trasformazione", heroDescription: "Dallo sporco alla brillantezza: una trasformazione completa, visibile in ogni dettaglio.", thumbnail: "images/revive-before-after.webp", background: "images/revive-before-after.webp", headline: ["Prima e dopo.", "La trasformazione."], positionDesktop: "52% center", positionMobile: "57% center" },
+      { title: "Snow Foam", description: "Prelavaggio professionale", heroDescription: "Una schiuma densa avvolge la carrozzeria e solleva lo sporco senza aggredire la vernice.", thumbnail: "images/revive-snow-foam.webp", background: "images/revive-snow-foam.webp", headline: ["Snow Foam.", "Prelavaggio professionale."], positionDesktop: "54% center", positionMobile: "59% center" },
+      { title: "Decontaminazione", description: "Rimozione delle impurità", heroDescription: "Eliminiamo residui e contaminazioni per restituire alla superficie una purezza impeccabile.", thumbnail: "images/revive-decontamination.webp", background: "images/revive-decontamination.webp", headline: ["Decontaminazione.", "Purezza assoluta."], positionDesktop: "56% center", positionMobile: "55% center" },
+      { title: "Lucidatura", description: "Correzione della vernice", heroDescription: "Correggiamo imperfezioni e micrograffi per rivelare profondità, riflessi e brillantezza.", thumbnail: "images/revive-polishing.webp", background: "images/revive-polishing.webp", headline: ["Lucidatura.", "Perfezione della vernice."], positionDesktop: "56% center", positionMobile: "58% center" },
+      { title: "Protezione ceramica", description: "Protezione e brillantezza", heroDescription: "Una barriera idrofobica evoluta protegge la vernice e mantiene la brillantezza più a lungo.", thumbnail: "images/revive-ceramic.webp", background: "images/revive-ceramic.webp", headline: ["Protezione ceramica.", "Brillantezza duratura."], positionDesktop: "56% center", positionMobile: "58% center" }
     ],
     services: [
-      { title: "Protezione ceramica", description: "Protezione e brillantezza", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Protezione ceramica.", "Brillantezza duratura."] },
-      { title: "Pellicola protettiva PPF", description: "Difesa invisibile della carrozzeria", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Pellicola PPF.", "Protezione invisibile."] },
-      { title: "Detailing interni", description: "Cura completa dell'abitacolo", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Detailing interni.", "Comfort senza compromessi."] },
-      { title: "Cerchi e pinze", description: "Pulizia e finitura specializzata", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Cerchi e pinze.", "Precisione in ogni dettaglio."] }
+      { title: "Protezione ceramica", description: "Protezione e brillantezza", heroDescription: "Protezione avanzata contro agenti esterni, contaminazioni e perdita di brillantezza.", thumbnail: "images/revive-ceramic.webp", background: "images/revive-ceramic.webp", headline: ["Protezione ceramica.", "Brillantezza duratura."], positionDesktop: "56% center", positionMobile: "58% center" },
+      { title: "Pellicola protettiva PPF", description: "Difesa invisibile della carrozzeria", heroDescription: "Una protezione trasparente preserva le superfici più esposte senza alterare il design dell'auto.", thumbnail: "images/revive-hero.webp", background: "images/revive-hero.webp", headline: ["Pellicola PPF.", "Protezione invisibile."], positionDesktop: "58% center", positionMobile: "61% center" },
+      { title: "Detailing interni", description: "Cura completa dell'abitacolo", heroDescription: "Pulizia, nutrimento e finitura dei materiali per un abitacolo curato in ogni particolare.", thumbnail: "images/revive-interior.webp", background: "images/revive-interior.webp", headline: ["Detailing interni.", "Comfort senza compromessi."], positionDesktop: "48% center", positionMobile: "42% center" },
+      { title: "Cerchi e pinze", description: "Pulizia e finitura specializzata", heroDescription: "Rimuoviamo residui ostinati e valorizziamo cerchi e pinze con una finitura precisa e profonda.", thumbnail: "images/revive-wheel-finish.webp", background: "images/revive-wheel-finish.webp", headline: ["Cerchi e pinze.", "Precisione in ogni dettaglio."], positionDesktop: "51% center", positionMobile: "52% center" }
     ]
   };
   var experienceItems = document.getElementById("experienceItems");
   var experiencePanel = document.getElementById("experiencePanel");
   var experienceToggle = document.getElementById("experiencePanelToggle");
+  var experienceLayers = $$(".experience-background");
+  var treatmentDescription = document.getElementById("treatmentDescription");
   var activeExperienceTab = "process";
   var activeExperienceIndex = 0;
+  var activeExperienceLayer = 0;
+  var experienceSwitchToken = 0;
+
+  function updateExperienceCopy(item) {
+    var lines = $$(".hero__title .line > span");
+    if (reduced) {
+      lines.forEach(function (line, index) { line.textContent = item.headline[index] || ""; });
+      treatmentDescription.textContent = item.heroDescription;
+      return;
+    }
+    gsap.timeline()
+      .to(lines.concat(treatmentDescription), { opacity: 0, y: -8, duration: 0.18, ease: "power1.in" })
+      .add(function () {
+        lines.forEach(function (line, index) { line.textContent = item.headline[index] || ""; });
+        treatmentDescription.textContent = item.heroDescription;
+      })
+      .fromTo(lines, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: "power3.out" })
+      .fromTo(treatmentDescription, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, "-=0.38");
+  }
 
   function updateExperienceHero(item) {
-    var lines = $$(".hero__title .line > span");
-    lines.forEach(function (line, index) { line.textContent = item.headline[index] || ""; });
-    $$('[data-revive-background]').forEach(function (image) {
-      if (image.getAttribute("src") !== item.background) image.setAttribute("src", item.background);
+    var token = ++experienceSwitchToken;
+    var nextLayerIndex = activeExperienceLayer === 0 ? 1 : 0;
+    var currentLayer = experienceLayers[activeExperienceLayer];
+    var nextLayer = experienceLayers[nextLayerIndex];
+    nextLayer.style.setProperty("--position-desktop", item.positionDesktop);
+    nextLayer.style.setProperty("--position-mobile", item.positionMobile);
+    nextLayer.src = item.background;
+    var ready = nextLayer.decode ? nextLayer.decode().catch(function () {}) : Promise.resolve();
+    ready.then(function () {
+      if (token !== experienceSwitchToken) return;
+      updateExperienceCopy(item);
+      if (reduced) {
+        currentLayer.classList.remove("is-active");
+        nextLayer.classList.add("is-active");
+        gsap.set(currentLayer, { opacity: 0, scale: 1 });
+        gsap.set(nextLayer, { opacity: 1, scale: 1 });
+        activeExperienceLayer = nextLayerIndex;
+        return;
+      }
+      gsap.killTweensOf(experienceLayers);
+      gsap.set(nextLayer, { opacity: 0, scale: 1 });
+      gsap.timeline({
+        onComplete: function () {
+          currentLayer.classList.remove("is-active");
+          nextLayer.classList.add("is-active");
+          gsap.set(currentLayer, { opacity: 0, scale: 1 });
+          activeExperienceLayer = nextLayerIndex;
+        }
+      })
+        .to(currentLayer, { opacity: 0, duration: 0.8, ease: "power1.inOut" }, 0)
+        .to(nextLayer, { opacity: 1, scale: 1.04, duration: 0.8, ease: "power1.inOut" }, 0);
     });
-    if (!reduced) gsap.fromTo(lines, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: "power3.out" });
   }
 
   function makeExperienceItem(item, index) {
@@ -151,9 +198,11 @@
     .addLabel("copy", "studio+=2.8")
     .to(titleLines, { y: "0%", duration: 1.4, stagger: 0.15, ease: "power4.out" }, "copy")
     .to(".hero__eyebrow", { opacity: 1, duration: 1 }, "copy+=0.2")
+    .to("#treatmentDescription", { opacity: 1, duration: 1 }, "copy+=0.5")
     .to("#location", { opacity: 1, duration: 1.1 }, "copy+=0.7")
     .to("#heroActions", { opacity: 1, duration: 1 }, "copy+=0.85")
     .to("#siteHeader", { autoAlpha: 1, duration: 1 }, "copy+=0.75")
+    .to("#experienceBackgrounds", { autoAlpha: 1, duration: 0.8 }, "copy+=0.7")
     .to("#experiencePanel", { autoAlpha: 1, duration: 1 }, "copy+=0.9")
     .to("#scrollCue", { opacity: 1, duration: 1 }, "copy+=1.1");
 
@@ -208,6 +257,7 @@
     .addLabel("zoom")
     .fromTo("#copy", { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.6, immediateRender: false }, "zoom")
     .fromTo("#experiencePanel", { opacity: 1 }, { opacity: 0, duration: 0.45, immediateRender: false }, "zoom")
+    .fromTo("#experienceBackgrounds", { opacity: 1 }, { opacity: 0, duration: 0.45, immediateRender: false }, "zoom")
     .fromTo("#scrollCue", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, "zoom")
     .to(camera, { scale: zoomTo, duration: 3.2, ease: "power1.inOut" }, "zoom")
 

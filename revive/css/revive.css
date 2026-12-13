@@ -50,6 +50,21 @@ body {
   object-fit: cover;
   user-select: none; pointer-events: none;
 }
+.experience-backgrounds {
+  position: absolute; z-index: 1; inset: 0;
+  overflow: hidden; background: #000;
+  opacity: 0; visibility: hidden;
+}
+.experience-background {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: var(--position-desktop, center center);
+  opacity: 0; transform: scale(1);
+  will-change: opacity, transform;
+  user-select: none; pointer-events: none;
+}
+.experience-background.is-active { opacity: 1; }
 
 .dark { position: absolute; inset: 0; background: #000; }
 
@@ -204,6 +219,13 @@ body {
   letter-spacing: .38em; text-transform: uppercase;
   color: var(--silver); opacity: 0;
 }
+.hero__treatment-description {
+  max-width: 42rem; margin: 18px 0 0;
+  color: rgba(255,255,255,.72);
+  font-size: clamp(13px, 1vw, 16px); font-weight: 300;
+  line-height: 1.55; letter-spacing: .01em;
+  opacity: 0;
+}
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; opacity: 0; }
 .hero__button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 1px solid rgba(255,255,255,.72); border-radius: 999px; color: #fff; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; transition: background .25s ease,color .25s ease,border-color .25s ease; }
 .hero__button--primary { background: #fff; color: #080808; }
@@ -264,13 +286,18 @@ body {
 .experience-panel__tabs button[aria-selected="true"] { background: rgba(255,255,255,.14); color: #fff; }
 .experience-panel__items { display: grid; gap: 6px; }
 .experience-item {
-  display: grid; grid-template-columns: 74px 1fr;
+  display: grid; grid-template-columns: 74px 1fr 14px;
   gap: 12px; align-items: center;
   width: 100%; min-height: 66px; padding: 8px;
   border: 0; border-radius: 10px;
   background: transparent; color: #fff;
   font: inherit; text-align: left; cursor: pointer;
   transition: background .28s var(--ease),color .28s var(--ease),transform .28s var(--ease);
+}
+.experience-item::after {
+  content: ""; width: 7px; height: 7px;
+  border-top: 1px solid currentColor; border-right: 1px solid currentColor;
+  transform: rotate(45deg); opacity: .58;
 }
 .experience-item:hover { background: rgba(255,255,255,.08); }
 .experience-item.is-active { background: #fff; color: #101113; }
@@ -448,6 +475,7 @@ body {
             mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent 100%);
   }
   .shot { object-position: 58% center; }
+  .experience-background { object-position: var(--position-mobile, 58% center); }
   .hero__copy {
     left: 20px; right: 20px;
     top: auto;
@@ -458,6 +486,7 @@ body {
   }
   .hero__eyebrow { margin-bottom: 12px; letter-spacing: .22em; }
   .hero__title { font-size: clamp(29px, 8.6vw, 44px); }
+  .hero__treatment-description { max-width: 29rem; margin-top: 12px; font-size: 12px; line-height: 1.4; }
   .hero__detail { top: 17%; bottom: auto; padding: 0 7vw; }
   .detail__title { font-size: clamp(30px, 9vw, 46px); }
   .detail__sub { font-size: 14px; max-width: 22em; margin-left: auto; margin-right: auto; }
@@ -501,7 +530,7 @@ body {
   }
   .experience-panel__intro { display: none; }
   .experience-panel__tabs { position: sticky; top: 0; z-index: 1; margin-top: 0; background: rgba(20,20,21,.94); }
-  .experience-item { grid-template-columns: 70px 1fr; }
+  .experience-item { grid-template-columns: 70px 1fr 14px; }
   .logo__sub { letter-spacing: .32em; padding-left: .32em; }
   .lance { top: 34svh; width: 46vw; }
   .scroll-cue { display: none; }
