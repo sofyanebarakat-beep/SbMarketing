@@ -392,6 +392,7 @@ window.StamupAdminWorkspace = (function () {
       return [c.platform || 'Instagram', c.title || '', c.metric || ''].join(' | ');
     }).join('\n');
     var rev = (state.googleReviews || []).find(function (x) { return x.client_id === repState.client && x.report_month === repState.month; }) || {};
+    var curShop = (state.profiles || []).find(function (p) { return p.id === repState.client; }) || {};
     var clientAds = (state.ads || []).filter(function (x) { return x.client_id === repState.client; }).slice(0, 12);
     var adsRows = clientAds.map(function (x) {
       return '<tr><td>' + e(x.entry_date) + '</td><td>' + (x.platform === 'meta_ads' ? 'Meta Ads' : 'Google Ads') + '</td><td><strong>' + e(x.campaign_name) + '</strong></td><td>' + e(x.spend_eur) + ' €</td><td>' + (x.clicks || 0) + '</td><td>' + (x.leads || 0) + '</td><td><button type="button" class="small-btn danger" data-del-ads="' + e(x.id) + '">×</button></td></tr>';
@@ -444,8 +445,9 @@ window.StamupAdminWorkspace = (function () {
         '</div><div class="form-actions"><button class="lp-primary" type="submit">Enregistrer Social Media</button></div><p class="lp-message" data-social-msg></p></form></section>' +
       '</div>' +
       '<div class="ws-two" style="margin-top:16px">' +
-        '<section class="panel"><div class="panel-head"><div><h2>Avis Google · Réputation</h2><p>Note moyenne, total avis et croissance mensuelle.</p></div></div>' +
+        '<section class="panel"><div class="panel-head"><div><h2>Avis Google · Réputation</h2><p>Note moyenne, total avis, croissance mensuelle et lien Google Business Profile.</p></div></div>' +
         '<form data-reviews-form><div class="form-grid">' +
+          '<label class="lp-field wide"><span>Lien d’avis Google (Google Business Profile)</span><input type="url" name="google_review_url" placeholder="https://g.page/r/…/review" value="' + e(curShop.google_review_url || '') + '"></label>' +
           '<label class="lp-field"><span>Note Google (sur 5)</span><input type="number" step="0.1" min="0" max="5" name="rating" value="' + e(rev.rating || 4.8) + '"></label>' +
           '<label class="lp-field"><span>Total avis Google</span><input type="number" min="0" name="total_reviews" value="' + e(rev.total_reviews || 0) + '"></label>' +
           '<label class="lp-field"><span>Nouveaux avis ce mois</span><input type="number" min="0" name="new_reviews_month" value="' + e(rev.new_reviews_month || 0) + '"></label>' +
@@ -625,6 +627,9 @@ window.StamupAdminWorkspace = (function () {
       ev.preventDefault();
       var f = ev.currentTarget, fd = new FormData(f), msg = f.querySelector('[data-rev-msg]');
       var sess = (await db.auth.getSession()).data.session;
+      var urlVal = String(fd.get('google_review_url') || '').trim();
+      var rUrl = await db.rpc('admin_set_google_review_url', { p_client_id: repState.client, p_url: urlVal });
+      if (rUrl.error) { msg.style.color = '#c53939'; msg.textContent = 'Erreur lien : ' + rUrl.error.message; return; }
       var r = await db.from('client_google_reviews_metrics').upsert({
         client_id: repState.client,
         report_month: repState.month,
