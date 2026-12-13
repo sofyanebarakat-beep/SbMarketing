@@ -232,7 +232,12 @@
   var menuButton = document.getElementById("mobileMenuToggle");
   var navigation = document.getElementById("primaryNavigation");
   function closeMenu() { document.body.classList.remove("is-menu-open"); menuButton.setAttribute("aria-expanded", "false"); }
-  menuButton.addEventListener("click", function () { var open = document.body.classList.toggle("is-menu-open"); menuButton.setAttribute("aria-expanded", String(open)); });
+  menuButton.addEventListener("click", function () {
+    var open = document.body.classList.toggle("is-menu-open");
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Chiudi il menu" : "Apri il menu");
+    if (open && !reduced) gsap.fromTo($$("a, .site-header__cta, .site-header__menu-meta", navigation), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: "power3.out", delay: 0.1 });
+  });
   $$("a", navigation).forEach(function (link) { link.addEventListener("click", closeMenu); });
 
   /* The original introduction remains the opening act: the official logo is revealed at the
@@ -260,6 +265,7 @@
   gsap.set("#frame", { xPercent: -50, yPercent: -50, x: 0, y: 0 });
   if (reduced) {
     gsap.set(["#siteHeader", "#copy", "#experiencePanel"], { autoAlpha: 1, x: 0 });
+    gsap.set("#siteHeader", { clearProps: "transform" });
     gsap.set(".hero__eyebrow", { opacity: 1 });
     gsap.set(".hero__title .line > span", { y: 0, yPercent: 0 });
     gsap.set(logo, { autoAlpha: 0 });
@@ -289,7 +295,7 @@
       .to("#litCeiling", { opacity: 1, duration: 0.25 }, 1.92)
       .to("#dark", { opacity: 0, duration: 1.2, ease: "power1.inOut" }, 1.8)
       .to(blooms, { opacity: 0.45, duration: 1.2 }, 2.1)
-      .fromTo("#siteHeader", { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 2.3)
+      .fromTo("#siteHeader", { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, clearProps: "transform" }, 2.3)
       .to(logo, { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, 2.45)
       // 3. Title and the interactive panel
       .to("#copy", { autoAlpha: 1, duration: 0.01 }, 2.2)
@@ -302,107 +308,109 @@
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (type) { window.addEventListener(type, hurry, { once: true, passive: true }); });
   }
 
-  /* Booking */
+  /* Booking: name, phone (Italy detected by default) and city, then straight to WhatsApp.
+     The request is also saved for the REVIVE team. */
+  var contact = (window.REVIVE_PRICING && window.REVIVE_PRICING.contact) || {};
+  var whatsappNumber = String(contact.whatsapp || "").replace(/\D/g, "");
   var modal = document.getElementById("bookingModal");
   var form = document.getElementById("bookingForm");
-  var steps = $$("[data-booking-step]");
-  var currentStep = 0;
+  var phoneInput = form.querySelector('[name="phone"]');
+  var prefix = document.getElementById("phonePrefix");
+  var errorBox = document.getElementById("bookingError");
   var lastFocused;
-  function setStep(index) {
-    currentStep = Math.max(0, Math.min(steps.length - 1, index));
-    steps.forEach(function (step, position) { step.classList.toggle("is-active", position === currentStep); });
-    document.getElementById("bookingProgressText").textContent = "Passaggio " + (currentStep + 1) + " di " + steps.length;
-    document.getElementById("bookingProgressBar").style.width = ((currentStep + 1) / steps.length * 100) + "%";
-    document.getElementById("bookingPrevious").hidden = currentStep === 0;
-    document.getElementById("bookingNext").hidden = currentStep === steps.length - 1;
-    document.getElementById("bookingSubmit").hidden = currentStep !== steps.length - 1;
-    if (currentStep === steps.length - 1) updateSummary();
-  }
-  var configurationField = form.querySelector('[name="configuration"]');
-  function applyPreset(preset) {
-    var holder = form.querySelector(".booking__choices--services");
-    var previous = holder.querySelector("[data-config-choice]");
-    if (previous) previous.remove();
-    configurationField.value = preset ? preset.details : "";
-    if (!preset) return;
-    $$('[name="services"]', form).forEach(function (input) { input.checked = false; });
-    var label = document.createElement("label"); label.setAttribute("data-config-choice", "");
-    var input = document.createElement("input"); input.type = "checkbox"; input.name = "services"; input.value = preset.service; input.checked = true;
-    var span = document.createElement("span");
-    var image = document.createElement("img"); image.src = preset.image || "images/revive-hero.webp"; image.alt = ""; image.loading = "lazy";
-    var title = document.createElement("b"); title.textContent = preset.service;
-    var small = document.createElement("small"); small.textContent = preset.summary || ""; title.appendChild(small);
-    span.append(image, title); label.append(input, span); holder.prepend(label);
-    if (preset.vehicleType) {
-      var radio = form.querySelector('[name="vehicle_type"][value="' + preset.vehicleType.replace(/"/g, '\\"') + '"]');
-      if (radio) radio.checked = true;
+  var COUNTRIES = [["377", "🇲🇨"], ["378", "🇸🇲"], ["355", "🇦🇱"], ["212", "🇲🇦"], ["39", "🇮🇹"], ["33", "🇫🇷"], ["41", "🇨🇭"], ["43", "🇦🇹"], ["44", "🇬🇧"], ["49", "🇩🇪"], ["34", "🇪🇸"], ["32", "🇧🇪"], ["31", "🇳🇱"], ["40", "🇷🇴"], ["1", "🇺🇸"]];
+  function phoneInfo(raw) {
+    var value = String(raw || "").trim().replace(/[^\d+]/g, "");
+    if (value.indexOf("00") === 0) value = "+" + value.slice(2);
+    if (value.charAt(0) === "+") {
+      var digits = value.slice(1).replace(/\D/g, "");
+      var match = COUNTRIES.filter(function (country) { return digits.indexOf(country[0]) === 0; })[0];
+      return { international: true, flag: match ? match[1] : "🌍", code: match ? match[0] : "", digits: digits, e164: "+" + digits };
     }
+    var national = value.replace(/\D/g, "");
+    return { international: false, flag: "🇮🇹", code: "39", digits: "39" + national, e164: "+39" + national, national: national };
+  }
+  function updatePrefix() {
+    var info = phoneInfo(phoneInput.value);
+    prefix.querySelector("b").textContent = info.flag;
+    prefix.querySelector("span").textContent = info.international ? (info.code ? "+" + info.code : "") : "+39";
+    prefix.classList.toggle("is-detected", info.international);
+  }
+  phoneInput.addEventListener("input", updatePrefix);
+  function validPhone(info) {
+    if (info.international) return info.digits.length >= 8 && info.digits.length <= 15;
+    return info.national.length >= 8 && info.national.length <= 11;
+  }
+
+  function applyPreset(preset) {
+    var box = document.getElementById("bookingPreset");
+    form.querySelector('[name="configuration"]').value = preset ? preset.details || "" : "";
+    form.querySelector('[name="service"]').value = preset ? preset.service || "" : "";
+    box.hidden = !preset;
+    if (!preset) return;
+    document.getElementById("bookingPresetTitle").textContent = preset.service || "";
+    document.getElementById("bookingPresetSummary").textContent = preset.summary || "";
   }
   function openBooking(preset) {
     if (preset && preset.target) preset = null;
     lastFocused = document.activeElement; modal.hidden = false; document.body.classList.add("booking-open"); stopProgress();
     applyPreset(preset || null);
     document.getElementById("bookingSuccess").hidden = true;
-    document.querySelector(".booking__actions").hidden = false;
+    form.hidden = false;
+    errorBox.textContent = "";
     document.getElementById("bookingSubmit").disabled = false;
-    document.getElementById("bookingStatus").textContent = "";
-    setStep(0);
-    if (!preset && state.tab === "services") {
-      var selected = data.services[state.index].title;
-      var checkbox = form.querySelector('[name="services"][value="' + selected.replace(/"/g, '\\"') + '"]');
-      if (checkbox) checkbox.checked = true;
-    }
-    requestAnimationFrame(function () { modal.classList.add("is-open"); modal.querySelector(".booking__close").focus(); });
+    requestAnimationFrame(function () { modal.classList.add("is-open"); var first = form.querySelector('[name="full_name"]'); (first.value ? phoneInput : first).focus({ preventScroll: true }); });
   }
   function closeBooking() {
     modal.classList.remove("is-open"); document.body.classList.remove("booking-open");
     window.setTimeout(scheduleNext, 400);
-    window.setTimeout(function () { modal.hidden = true; if (lastFocused) lastFocused.focus(); }, reduced ? 0 : 250);
+    window.setTimeout(function () { modal.hidden = true; if (lastFocused) lastFocused.focus({ preventScroll: true }); }, reduced ? 0 : 250);
   }
   $$('[data-booking-open]').forEach(function (button) { button.addEventListener("click", function () { closeMenu(); openBooking(); }); });
   $$('[data-booking-close]').forEach(function (button) { button.addEventListener("click", closeBooking); });
-  function validStep() {
-    var controls = $$('input, textarea, select', steps[currentStep]);
-    if (currentStep === 1 && !form.querySelector('[name="services"]:checked')) {
-      document.getElementById("serviceError").textContent = "Seleziona almeno un servizio."; return false;
-    }
-    document.getElementById("serviceError").textContent = "";
-    for (var i = 0; i < controls.length; i += 1) if (!controls[i].checkValidity()) { controls[i].reportValidity(); return false; }
-    return true;
-  }
-  document.getElementById("bookingNext").addEventListener("click", function () { if (validStep()) setStep(currentStep + 1); });
-  document.getElementById("bookingPrevious").addEventListener("click", function () { setStep(currentStep - 1); });
-  function formValues() { return new FormData(form); }
-  function updateSummary() {
-    var values = formValues();
-    var rows = [
-      ["Veicolo", [values.get("vehicle_type"), values.get("vehicle_brand"), values.get("vehicle_model")].filter(Boolean).join(" · ")],
-      ["Servizi", values.getAll("services").join(", ")],
-      ["Preferenza", values.get("preferred_date") + " · " + values.get("preferred_time")],
-      ["Cliente", values.get("full_name")], ["Contatti", values.get("phone") + " · " + values.get("email")]
-    ];
-    if (values.get("configuration")) rows.splice(2, 0, ["Configurazione", values.get("configuration")]);
-    var summary = document.getElementById("bookingSummary"); summary.replaceChildren();
-    rows.forEach(function (row) { var dt = document.createElement("dt"); var dd = document.createElement("dd"); dt.textContent = row[0]; dd.textContent = row[1]; summary.append(dt, dd); });
-  }
-  form.querySelector('[name="preferred_date"]').min = new Date().toISOString().slice(0, 10);
-  form.addEventListener("submit", function (event) {
-    event.preventDefault(); if (!validStep()) return;
+
+  function saveRequest(values, phone) {
     var config = window.SB_SUPABASE;
-    var status = document.getElementById("bookingStatus"); var submit = document.getElementById("bookingSubmit");
     var publicKey = config && (config.anonKey || config.key);
-    if (!config || !config.url || !publicKey) { status.textContent = "Il servizio non è disponibile. Riprova più tardi."; return; }
-    var values = formValues(); var services = values.getAll("services");
+    if (!config || !config.url || !publicKey) return;
     var payload = {
-      language: "fr", full_name: values.get("full_name"), company: "REVIVE — " + [values.get("vehicle_type"), values.get("vehicle_brand"), values.get("vehicle_model")].filter(Boolean).join(" · "),
-      email: values.get("email"), country: "Italia", phone: values.get("phone"), service: "Richiesta appuntamento REVIVE — " + services.join(", "),
-      message: [values.get("configuration") ? "Configurazione:\n" + values.get("configuration") + "\n" : "", "Data preferita: " + values.get("preferred_date"), "Ora preferita: " + values.get("preferred_time"), values.get("address") ? "Indirizzo: " + values.get("address") : "", values.get("notes") ? "Note: " + values.get("notes") : ""].filter(Boolean).join("\n"),
+      language: "fr", full_name: values.name, company: "REVIVE — " + values.city,
+      email: "whatsapp@revive.local", country: "Italia", phone: phone,
+      service: ("Richiesta REVIVE (WhatsApp)" + (values.service ? " — " + values.service : "")).slice(0, 120),
+      message: ["Città: " + values.city, values.configuration ? "Configurazione:\n" + values.configuration : ""].filter(Boolean).join("\n"),
       source_page: window.location.pathname, privacy_consent: true
     };
-    submit.disabled = true; status.textContent = "Invio in corso…";
-    fetch(config.url + "/rest/v1/contact_submissions", { method: "POST", headers: { apikey: publicKey, Authorization: "Bearer " + publicKey, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) })
-      .then(function (response) { if (!response.ok) throw new Error("submit_failed"); document.getElementById("bookingSuccess").hidden = false; steps[currentStep].classList.remove("is-active"); document.querySelector(".booking__actions").hidden = true; status.textContent = ""; })
-      .catch(function () { status.textContent = "Non è stato possibile inviare la richiesta. Controlla i dati e riprova."; submit.disabled = false; });
+    try {
+      fetch(config.url + "/rest/v1/contact_submissions", { method: "POST", keepalive: true, headers: { apikey: publicKey, Authorization: "Bearer " + publicKey, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) }).catch(function () {});
+    } catch (error) { /* WhatsApp remains the main channel */ }
+  }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var name = form.querySelector('[name="full_name"]').value.trim();
+    var city = form.querySelector('[name="city"]').value.trim();
+    var info = phoneInfo(phoneInput.value);
+    if (name.length < 2) { errorBox.textContent = "Inserisci nome e cognome."; form.querySelector('[name="full_name"]').focus(); return; }
+    if (!validPhone(info)) { errorBox.textContent = "Inserisci un numero di telefono valido."; phoneInput.focus(); return; }
+    if (city.length < 2) { errorBox.textContent = "Inserisci la tua città."; form.querySelector('[name="city"]').focus(); return; }
+    errorBox.textContent = "";
+    var values = { name: name, city: city, service: form.querySelector('[name="service"]').value, configuration: form.querySelector('[name="configuration"]').value };
+    var lines = ["Ciao REVIVE! Sono " + name + " da " + city + "."];
+    if (values.service) lines.push("Vorrei richiedere: " + values.service + (values.configuration ? "\n\n" + values.configuration : ""));
+    else lines.push("Vorrei prenotare un trattamento.");
+    lines.push("", "Il mio numero: " + info.e164);
+    saveRequest(values, info.e164);
+    var successText = document.getElementById("bookingSuccessText");
+    if (whatsappNumber) {
+      var url = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(lines.join("\n"));
+      document.getElementById("bookingWhatsappLink").href = url;
+      successText.textContent = "Se WhatsApp non si è aperto, tocca il pulsante qui sotto.";
+      var opened = window.open(url, "_blank", "noopener");
+      if (!opened && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) window.location.href = url;
+    } else {
+      successText.textContent = "Abbiamo ricevuto la tua richiesta: ti contatteremo a breve.";
+    }
+    form.hidden = true;
+    document.getElementById("bookingSuccess").hidden = false;
   });
   document.addEventListener("keydown", function (event) { if (event.key === "Escape") { if (!modal.hidden) closeBooking(); else closeMenu(); } });
 

@@ -208,3 +208,20 @@ html, body, .hero, .hero__stage, .revive-main { background: var(--brand-black); 
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
   .site-header__nav { background: rgba(10,10,10,.94); border-color: var(--brand-gold-line); }
 }
+
+/* ---------- Display type (Inter Display optical size, heavy, like the reference) ---------- */
+.hero__title, .section-heading h2, .extras-intro h2, .experience-package h2, .contact-title,
+.service-card h3, .business-grid h3, .method-grid h3, .volume-calculator h3, .booking__header h2,
+.booking__success h3, .site-header__nav a:not(.site-header__cta), .contact-phone {
+  font-family: "Inter", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 32;
+}
+.hero__title { font-weight: 800; letter-spacing: -.05em; }
+.section-heading h2, .extras-intro h2, .experience-package h2 { font-weight: 800; letter-spacing: -.055em; line-height: .95; }
+.service-card h3, .business-grid h3, .method-grid h3, .volume-calculator h3 { font-weight: 700; letter-spacing: -.03em; }
+.booking__header h2, .booking__success h3 { font-weight: 800; letter-spacing: -.04em; }
+
+/* ---------- Header CTA in gold ---------- */
+.site-header__nav .site-header__cta { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-black); font-weight: 600; }
+.site-header__nav .site-header__cta:hover { background: var(--brand-gold-hover); border-color: var(--brand-gold-hover); color: var(--brand-black); }

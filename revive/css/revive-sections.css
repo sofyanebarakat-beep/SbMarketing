@@ -91,3 +91,128 @@ body.booking-open .quote-bar{opacity:0;visibility:hidden}
 .service-card h3,.business-grid h3,.method-grid h3,.volume-calculator h3,.extra-group__head strong{font-weight:600}
 .quote-total strong,.service-card__price strong,.experience-package__price strong,.experience-package__details>strong,.volume-calculator__result strong,.volume-calculator__control output{font-weight:500}
 .section-kicker{font-weight:600}
+
+/* ---------- Hero → Prezzi hand-off ---------- */
+.hero__stage { transform-origin: 50% 100%; will-change: transform, opacity; }
+.hero__fade { height: 40%; }
+.pricing-section { position: relative; isolation: isolate; margin-top: -1px; }
+.pricing-section__glow {
+  position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 520px;
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(198,164,106,.16), transparent 70%),
+    linear-gradient(to bottom, rgba(10,10,10,.2), var(--brand-black, #0A0A0A) 92%),
+    url("../images/revive-hero.webp") center 70% / cover no-repeat;
+  filter: blur(30px) saturate(.9);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  opacity: .2; pointer-events: none;
+}
+.pricing-section::after {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 50%;
+  width: min(720px, 70vw); height: 1px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--brand-gold, #C6A46A), transparent); opacity: .55;
+}
+
+/* ---------- Short booking dialog ---------- */
+.booking__dialog--quick { width: min(520px, 100%); padding: 30px; }
+.booking__lead { margin: 14px 0 22px; color: var(--brand-grey, #A0A0A0); font-size: 14px; line-height: 1.6; }
+.booking__preset { display: grid; gap: 3px; margin-bottom: 20px; padding: 14px 16px; border: 1px solid var(--brand-gold-line, rgba(198,164,106,.45)); border-radius: 12px; background: rgba(198,164,106,.08); }
+.booking__preset span { color: var(--brand-gold, #C6A46A); font-size: 9px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.booking__preset strong { font-size: 16px; font-weight: 600; }
+.booking__preset small { color: var(--brand-grey, #A0A0A0); font-size: 12px; }
+.booking__preset[hidden], #bookingForm[hidden], .booking__success[hidden] { display: none; }
+#bookingForm { display: grid; gap: 14px; }
+.booking__field { display: grid; gap: 8px; color: var(--brand-grey, #A0A0A0); font-size: 11px; letter-spacing: .06em; }
+.booking__field input { width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid var(--brand-line, rgba(245,243,239,.1)); border-radius: 12px; background: var(--brand-black, #0A0A0A); color: var(--brand-ivory, #F5F3EF); font: 400 16px/1.2 Inter, sans-serif; letter-spacing: 0; transition: border-color .2s ease; }
+.booking__field input::placeholder { color: rgba(160,160,160,.55); }
+.booking__field input:focus { border-color: var(--brand-gold, #C6A46A); outline: none; }
+.booking__phone { display: flex; align-items: stretch; border: 1px solid var(--brand-line, rgba(245,243,239,.1)); border-radius: 12px; background: var(--brand-black, #0A0A0A); transition: border-color .2s ease; }
+.booking__phone:focus-within { border-color: var(--brand-gold, #C6A46A); }
+.booking__phone input { min-width: 0; border: 0; border-radius: 0 12px 12px 0; background: transparent; }
+.booking__phone input:focus { border: 0; }
+.booking__prefix { display: flex; flex: none; align-items: center; gap: 7px; padding: 0 12px 0 14px; border-right: 1px solid var(--brand-line, rgba(245,243,239,.1)); color: var(--brand-ivory, #F5F3EF); font-size: 15px; letter-spacing: 0; }
+.booking__prefix b { font-size: 18px; font-weight: 400; }
+.booking__prefix.is-detected span { color: var(--brand-gold, #C6A46A); }
+.booking__whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 4px; border: 0; border-radius: 999px; background: var(--brand-gold, #C6A46A); color: var(--brand-black, #0A0A0A); font: 600 13px/1 Inter, sans-serif; letter-spacing: .04em; text-decoration: none; cursor: pointer; transition: background .25s ease, transform .25s ease; }
+.booking__whatsapp:hover { background: var(--brand-gold-hover, #D4B680); transform: translateY(-1px); }
+.booking__note { margin: 0; color: rgba(160,160,160,.8); font-size: 10px; line-height: 1.5; text-align: center; }
+.booking__error { min-height: 0 !important; margin: 0 !important; }
+.booking__error:empty { display: none; }
+.booking__success { padding: 26px 0 4px; }
+.booking__success .booking__whatsapp { margin-top: 10px; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .booking__dialog--quick { padding: 24px 18px max(22px, env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Mobile: full-page menu ---------- */
+.site-header__menu-meta { display: none; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .site-header__brand, .site-header__menu { position: relative; z-index: 3; }
+  .site-header__nav {
+    position: fixed; z-index: 2; inset: 0; top: 0; right: 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0;
+    padding: 110px 28px max(32px, env(safe-area-inset-bottom));
+    border: 0; border-radius: 0;
+    background:
+      radial-gradient(80% 50% at 50% 0%, rgba(198,164,106,.14), transparent 70%),
+      var(--brand-black, #0A0A0A);
+    transform: none; clip-path: inset(0 0 100% 0);
+    transition: clip-path .55s cubic-bezier(.77,0,.18,1), opacity .2s ease, visibility .55s;
+  }
+  .is-menu-open .site-header__nav { clip-path: inset(0 0 0 0); transform: none; }
+  .site-header__nav a:not(.site-header__cta) {
+    display: block; padding: 14px 0; border-bottom: 1px solid var(--brand-line, rgba(245,243,239,.1));
+    color: var(--brand-ivory, #F5F3EF); font-size: clamp(30px, 9vw, 44px); font-weight: 800; letter-spacing: -.04em; text-transform: none;
+  }
+  .site-header__nav a:not(.site-header__cta):hover, .site-header__nav a:not(.site-header__cta):focus-visible { color: var(--brand-gold, #C6A46A); }
+  .site-header__nav .site-header__cta { margin-top: 26px; min-height: 56px; padding: 0 22px; font-size: 12px; }
+  .site-header__menu-meta { display: grid; gap: 12px; margin-top: auto; padding-top: 28px; }
+  .site-header__menu-meta a { display: inline-flex !important; align-items: center; gap: 10px; padding: 0 !important; border: 0 !important; color: var(--brand-ivory, #F5F3EF) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+  .site-header__menu-meta svg { color: var(--brand-gold, #C6A46A); }
+  .site-header__menu-meta small { color: var(--brand-grey, #A0A0A0); font-size: 11px; letter-spacing: .08em; }
+  body.is-menu-open { overflow: hidden; }
+  .is-menu-open .experience-panel, .is-menu-open .hero__copy { visibility: hidden; }
+}
+
+/* ---------- Contact (reference layout, REVIVE brand) ---------- */
+.contact-section { position: relative; display: block; min-height: 0; padding: clamp(110px, 13vw, 190px) 0 clamp(80px, 9vw, 130px) !important; overflow: hidden; text-align: left; background: var(--brand-black, #0A0A0A); isolation: isolate; }
+.contact-stars { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.contact-grid { display: grid; grid-template-columns: 1.15fr .85fr; grid-template-areas: "title title" "copy side" "info side"; column-gap: clamp(40px, 8vw, 140px); row-gap: 28px; align-items: end; }
+.contact-title { grid-area: title; display: grid; margin: 0 0 clamp(36px, 6vw, 80px); color: var(--brand-ivory, #F5F3EF); font-size: clamp(58px, 10.5vw, 168px); font-weight: 900; line-height: .9; letter-spacing: -.06em; }
+.contact-title__line.is-gold { color: var(--brand-gold, #C6A46A); }
+.contact-copy { grid-area: copy; max-width: 470px; margin: 0; color: var(--brand-grey, #A0A0A0); font-size: clamp(15px, 1.25vw, 19px); line-height: 1.65; }
+.contact-side { grid-area: side; display: grid; justify-items: start; gap: 22px; align-self: end; }
+.contact-phone { color: var(--brand-ivory, #F5F3EF); font-size: clamp(32px, 3.6vw, 56px); font-weight: 800; letter-spacing: -.035em; text-decoration: none; transition: color .25s ease; }
+.contact-phone:hover { color: var(--brand-gold, #C6A46A); }
+.contact-whatsapp { min-height: 62px; padding-left: 28px; font-size: 13px; letter-spacing: .02em; text-transform: none; text-decoration: none; }
+.contact-whatsapp span { width: 46px; height: 46px; }
+.contact-social { display: flex; flex-wrap: wrap; gap: 10px; }
+.contact-pill { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 20px; border: 1px solid var(--brand-line, rgba(245,243,239,.12)); border-radius: 999px; background: var(--brand-charcoal, #1C1C1C); color: var(--brand-ivory, #F5F3EF); font: 500 14px/1 Inter, sans-serif; text-decoration: none; cursor: pointer; transition: border-color .25s ease, color .25s ease; }
+.contact-pill svg { color: var(--brand-gold, #C6A46A); }
+.contact-pill:hover { border-color: var(--brand-gold, #C6A46A); color: var(--brand-gold, #C6A46A); }
+.contact-info { grid-area: info; display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 10px 0 0; }
+.contact-info dt { margin-bottom: 4px; color: var(--brand-gold, #C6A46A); font-size: 9px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+.contact-info dd { margin: 0; color: var(--brand-ivory, #F5F3EF); font-size: 13px; }
+
+/* ---------- Footer with the full REVIVE logo behind ---------- */
+.revive-footer { position: relative; display: block; overflow: hidden; padding: clamp(120px, 18vw, 300px) 0 34px; text-align: left; isolation: isolate; }
+.revive-footer__watermark { position: absolute; z-index: -1; left: 50%; bottom: -6%; width: min(1500px, 104vw); height: auto; transform: translateX(-50%); opacity: .07; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%); mask-image: linear-gradient(to bottom, #000 30%, transparent 95%); }
+.revive-footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; padding-top: 26px; border-top: 1px solid var(--brand-line, rgba(245,243,239,.1)); }
+.revive-footer .revive-footer__logo { width: 120px; height: auto; mix-blend-mode: normal; }
+.revive-footer nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+.revive-footer nav a { color: var(--brand-grey, #A0A0A0); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-decoration: none; text-transform: uppercase; transition: color .2s ease; }
+.revive-footer nav a:hover { color: var(--brand-gold, #C6A46A); }
+.revive-footer small { color: var(--brand-grey, #A0A0A0); font-size: 11px; letter-spacing: .06em; text-transform: none; }
+@media (max-width: 900px) {
+  .contact-grid { grid-template-columns: 1fr; grid-template-areas: "title" "copy" "side" "info"; }
+  .contact-side { margin-top: 18px; }
+  .revive-footer__inner { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 600px) {
+  .contact-whatsapp { width: 100%; }
+  .contact-info { display: grid; gap: 16px; }
+}
+/* Text instead of an amount ("Su preventivo") */
+.service-card__price strong.is-text, .experience-package__price strong.is-text, .volume-calculator__result b.is-text, .quote-bar__summary strong.is-text { font-size: 17px !important; font-weight: 600 !important; letter-spacing: 0 !important; white-space: nowrap; }
+.quote-total strong.is-text { font-size: 30px !important; letter-spacing: -.02em !important; }
+.extra-item b.is-text { font-size: 11px; font-weight: 500; letter-spacing: .04em; color: var(--brand-grey, #A0A0A0); }

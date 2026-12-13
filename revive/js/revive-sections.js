@@ -30,7 +30,7 @@
     var row = item && item[state.customer];
     if (!row) return null;
     var value = row[state.size];
-    return typeof value === "number" && value > 0 ? value : null;
+    return typeof value === "number" && value >= 0 ? value : null;
   }
   function groupIds() { return isHeavy() ? ["cabin"] : ["interior", "exterior"]; }
   function currentPackage() {
@@ -55,7 +55,9 @@
   /* Smoothly counts a price element from its current value to the next one. */
   function setPrice(node, value, fallback) {
     if (!node) return;
-    if (value === null || value === undefined) { node.textContent = fallback || "Su richiesta"; node.dataset.value = ""; return; }
+    node.classList.toggle("is-text", !value);
+    if (value === null || value === undefined) { node.textContent = fallback || "Su preventivo"; node.dataset.value = ""; return; }
+    if (value === 0) { node.textContent = "Su preventivo"; node.dataset.value = ""; return; }
     var from = parseFloat(node.dataset.value);
     node.dataset.value = String(value);
     if (!animate || isNaN(from) || from === value) { node.textContent = euro(value); return; }
@@ -268,6 +270,8 @@
     setPrice(byId("quoteTotal"), total);
     setPrice(byId("quoteBarTotal"), total);
     var extrasCount = selectedExtras().length;
+    var summary = byId("quoteSummary");
+    if (summary) summary.textContent = pkg.title + (extrasCount ? " + " + extrasCount + " extra" : "") + " · " + (isHeavy() ? "cabina " : "taglia ") + sizeLabel() + ". Prezzo comunicato su WhatsApp dopo la valutazione.";
     byId("quoteBarLabel").textContent = pkg.title + (extrasCount ? " + " + extrasCount + " extra" : "") + " · " + P.customers[state.customer].label + " · " + sizeLabel();
     updateExperience();
     updateVolume();
@@ -308,7 +312,7 @@
     var tier = volumeTier(count);
     var unit = estimate();
     byId("volumeCount").textContent = count;
-    byId("volumeBase").textContent = "Calcolato su " + currentPackage().title + (selectedExtras().length ? " con extra" : "") + " · " + (isHeavy() ? "cabina " : "taglia ") + sizeLabel() + " (" + euro(unit) + " a veicolo).";
+    byId("volumeBase").textContent = "Calcolato su " + currentPackage().title + (selectedExtras().length ? " con extra" : "") + " · " + (isHeavy() ? "cabina " : "taglia ") + sizeLabel() + (unit ? " (" + euro(unit) + " a veicolo)." : ".");
     byId("volumeDiscount").textContent = tier.custom ? "Su misura" : (tier.discount ? "−" + tier.discount + "%" : "—");
     if (tier.custom) setPrice(byId("volumeTotal"), null, "Preventivo dedicato");
     else setPrice(byId("volumeTotal"), unit * count * (1 - (tier.discount || 0) / 100));
@@ -350,25 +354,16 @@
       "Servizio: " + service.title + (pkgPrice ? " — " + euro(pkgPrice) : "")
     ];
     var extras = selectedExtras();
-    if (extras.length) lines.push("Extra: " + extras.map(function (extra) { return extra.item.title + " (" + euro(extra.price) + ")"; }).join(", "));
+    if (extras.length) lines.push("Extra: " + extras.map(function (extra) { return extra.item.title + (extra.price ? " (" + euro(extra.price) + ")" : ""); }).join(", "));
     (extraLines || []).forEach(function (line) { lines.push(line); });
     var total = (pkgPrice || 0) + extras.reduce(function (sum, extra) { return sum + extra.price; }, 0);
     if (total) lines.push("Totale stimato: " + euro(total));
-    if (P.approvalRequired) lines.push("Stima indicativa, da confermare dopo l'ispezione del veicolo.");
+
     return lines;
   }
   function sendRequest(service, details, summary, image) {
-    var number = P.contact && P.contact.whatsapp ? String(P.contact.whatsapp).replace(/[^\d]/g, "") : "";
-    if (number) {
-      var text = "Ciao REVIVE, vorrei richiedere:\n" + details;
-      window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(text), "_blank", "noopener");
-      return;
-    }
     if (window.REVIVE && window.REVIVE.openBooking) {
-      window.REVIVE.openBooking({
-        service: service, summary: summary, details: details, image: image,
-        vehicleType: isHeavy() ? "Mezzo pesante" : VEHICLE_TYPE[sizeLabel()]
-      });
+      window.REVIVE.openBooking({ service: service, summary: summary, details: details, image: image });
     }
   }
   function requestConfiguration(item) {
@@ -376,7 +371,7 @@
     var lines = configurationLines(service);
     var extras = selectedExtras().length;
     var total = (priceOf(service) || 0) + selectedExtras().reduce(function (sum, extra) { return sum + extra.price; }, 0);
-    sendRequest(service.title, lines.join("\n"), (extras ? extras + " extra · " : "") + "Stima " + euro(total), service.image);
+    sendRequest(service.title, lines.join("\n"), P.customers[state.customer].label + " · " + (isHeavy() ? "cabina " : "taglia ") + sizeLabel() + (extras ? " · " + extras + " extra" : "") + (total ? " · Stima " + euro(total) : ""), service.image);
   }
   byId("requestSelection").addEventListener("click", function () { requestConfiguration(); });
   byId("quoteBarRequest").addEventListener("click", function () { requestConfiguration(); });
@@ -387,11 +382,10 @@
       var lines = [
         "Profilo: " + P.customers[state.customer].label,
         (isHeavy() ? "Cabina: " : "Taglia: ") + sizeLabel(),
-        "Pacchetto: " + P.experience.title + (price ? " — " + euro(price) : " (da valutare)"),
+        "Pacchetto: " + P.experience.title + (price ? " — " + euro(price) : ""),
         "Inclusi: interni completi, correzione esterna, " + P.experience.includedExtras + " extra a scelta, report fotografico",
-        "Stima indicativa, inclusioni e prezzo da confermare con REVIVE."
       ];
-      sendRequest(P.experience.title, lines.join("\n"), price ? "Stima " + euro(price) : "Prezzo su valutazione", P.experience.image);
+      sendRequest(P.experience.title, lines.join("\n"), price ? "Stima " + euro(price) : "Interni, esterni, 4 extra e report fotografico", P.experience.image);
     });
   });
   $$("[data-business-request]").forEach(function (button) {
@@ -409,20 +403,15 @@
   byId("volumeRequest").addEventListener("click", function () {
     var tier = volumeTier(state.volume);
     var monthly = tier.custom ? null : estimate() * state.volume * (1 - (tier.discount || 0) / 100);
+    if (!monthly) monthly = null;
     var lines = configurationLines(currentPackage(), [
       "Veicoli al mese: " + state.volume,
       "Sconto volume: " + (tier.custom ? "su misura" : (tier.discount || 0) + "%"),
-      monthly ? "Stima mensile: " + euro(monthly) : "Stima mensile: preventivo dedicato"
+      monthly ? "Stima mensile: " + euro(monthly) : "Preventivo mensile su misura"
     ]);
     sendRequest("Piano volumi · " + currentPackage().title, lines.join("\n"), state.volume + " veicoli al mese", currentPackage().image);
   });
   byId("volumeRange").addEventListener("input", function (event) { state.volume = Number(event.target.value); updateVolume(); });
-
-  var whatsappLink = byId("whatsappLink");
-  if (whatsappLink && P.contact && P.contact.whatsapp) {
-    whatsappLink.href = "https://wa.me/" + String(P.contact.whatsapp).replace(/[^\d]/g, "") + "?text=" + encodeURIComponent("Ciao REVIVE, vorrei un preventivo.");
-    whatsappLink.hidden = false;
-  }
 
   /* ---------- Come lavoriamo: expanding cards ---------- */
   $$(".method-grid article").forEach(function (card, index, cards) {
@@ -432,6 +421,50 @@
     card.addEventListener("focus", activate);
     card.addEventListener("click", activate);
   });
+
+  /* ---------- Contact: slow drifting particles ---------- */
+  (function stars() {
+    var canvas = byId("contactStars");
+    if (!canvas || !canvas.getContext) return;
+    var context = canvas.getContext("2d");
+    var dots = [];
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    var width = 0, height = 0, running = false, frame = 0;
+    function resize() {
+      var box = canvas.getBoundingClientRect();
+      width = box.width; height = box.height;
+      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      var count = Math.round(Math.min(140, width * height / 9000));
+      dots = [];
+      for (var i = 0; i < count; i += 1) {
+        dots.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.55 + 0.15, vx: (Math.random() - 0.5) * 0.08, vy: -(Math.random() * 0.12 + 0.02), gold: Math.random() < 0.28, t: Math.random() * Math.PI * 2 });
+      }
+      draw(0);
+    }
+    function draw(step) {
+      context.clearRect(0, 0, width, height);
+      dots.forEach(function (dot) {
+        dot.x += dot.vx * step; dot.y += dot.vy * step; dot.t += 0.02 * step;
+        if (dot.y < -4) { dot.y = height + 4; dot.x = Math.random() * width; }
+        if (dot.x < -4) dot.x = width + 4; else if (dot.x > width + 4) dot.x = -4;
+        var alpha = dot.a * (0.7 + Math.sin(dot.t) * 0.3);
+        context.beginPath();
+        context.fillStyle = dot.gold ? "rgba(198,164,106," + alpha + ")" : "rgba(245,243,239," + alpha + ")";
+        context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+        context.fill();
+      });
+    }
+    function loop() { if (!running) return; draw(1); frame = window.requestAnimationFrame(loop); }
+    resize();
+    window.addEventListener("resize", function () { window.clearTimeout(frame); resize(); });
+    if (reduced || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      var visible = entries[0].isIntersecting;
+      if (visible && !running) { running = true; loop(); }
+      else if (!visible) { running = false; window.cancelAnimationFrame(frame); }
+    }).observe(canvas);
+  }());
 
   /* ---------- Initial render ---------- */
   state.open[groupIds()[0]] = true;
@@ -452,6 +485,13 @@
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
+  /* Hero → Prezzi: the cinematic stage recedes into a rounded frame and dims while the
+     price section, lit by a soft echo of the hero photo, rises over it. */
+  gsap.timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 } })
+    .to(".hero__stage", { scale: 0.9, borderRadius: 28, ease: "none" }, 0)
+    .to(".hero__stage", { opacity: 0.35, ease: "power1.in" }, 0)
+    .to("#copy, #experiencePanel", { y: -60, ease: "none" }, 0);
+  gsap.fromTo(".pricing-section__glow", { opacity: 0.2, scale: 1.15 }, { opacity: 1, scale: 1, ease: "none", scrollTrigger: { trigger: "#prezzi", start: "top bottom", end: "top 20%", scrub: true } });
   sections.forEach(function (section) {
     gsap.to(section, { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: section, start: "top 82%", once: true } });
     var heading = section.querySelector(".section-heading h2, .extras-intro h2, .experience-package h2, .contact-inner h2");
