@@ -26,6 +26,92 @@
   var blooms = $$(".bloom");
   var titleLines = $$(".hero__title .line > span");
 
+  /* ---------------- Experience panel ---------------- */
+  var experienceData = {
+    process: [
+      { title: "Prima e dopo", description: "La trasformazione", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Prima e dopo.", "La trasformazione."] },
+      { title: "Snow Foam", description: "Prelavaggio professionale", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Snow Foam.", "Prelavaggio professionale."] },
+      { title: "Decontaminazione", description: "Rimozione delle impurità", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Decontaminazione.", "Purezza assoluta."] },
+      { title: "Lucidatura", description: "Correzione della vernice", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Lucidatura.", "Perfezione della vernice."] },
+      { title: "Protezione ceramica", description: "Protezione e brillantezza", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Protezione ceramica.", "Brillantezza duratura."] }
+    ],
+    services: [
+      { title: "Protezione ceramica", description: "Protezione e brillantezza", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Protezione ceramica.", "Brillantezza duratura."] },
+      { title: "Pellicola protettiva PPF", description: "Difesa invisibile della carrozzeria", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Pellicola PPF.", "Protezione invisibile."] },
+      { title: "Detailing interni", description: "Cura completa dell'abitacolo", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Detailing interni.", "Comfort senza compromessi."] },
+      { title: "Cerchi e pinze", description: "Pulizia e finitura specializzata", thumbnail: "images/revive-hero-approved.png", background: "images/revive-hero-approved.png", headline: ["Cerchi e pinze.", "Precisione in ogni dettaglio."] }
+    ]
+  };
+  var experienceItems = document.getElementById("experienceItems");
+  var experiencePanel = document.getElementById("experiencePanel");
+  var experienceToggle = document.getElementById("experiencePanelToggle");
+  var activeExperienceTab = "process";
+  var activeExperienceIndex = 0;
+
+  function updateExperienceHero(item) {
+    var lines = $$(".hero__title .line > span");
+    lines.forEach(function (line, index) { line.textContent = item.headline[index] || ""; });
+    $$('[data-revive-background]').forEach(function (image) {
+      if (image.getAttribute("src") !== item.background) image.setAttribute("src", item.background);
+    });
+    if (!reduced) gsap.fromTo(lines, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, ease: "power3.out" });
+  }
+
+  function makeExperienceItem(item, index) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "experience-item" + (index === activeExperienceIndex ? " is-active" : "");
+    button.setAttribute("aria-pressed", index === activeExperienceIndex ? "true" : "false");
+
+    var thumb = document.createElement("span");
+    thumb.className = "experience-item__thumb";
+    var image = document.createElement("img");
+    image.src = item.thumbnail;
+    image.alt = "";
+    image.loading = "lazy";
+    thumb.appendChild(image);
+
+    var copy = document.createElement("span");
+    copy.className = "experience-item__copy";
+    var title = document.createElement("strong");
+    title.textContent = item.title;
+    var description = document.createElement("span");
+    description.textContent = item.description;
+    copy.append(title, description);
+    button.append(thumb, copy);
+    button.addEventListener("click", function () {
+      activeExperienceIndex = index;
+      renderExperienceItems(true);
+      updateExperienceHero(item);
+    });
+    return button;
+  }
+
+  function renderExperienceItems(animate) {
+    experienceItems.replaceChildren();
+    experienceData[activeExperienceTab].forEach(function (item, index) {
+      experienceItems.appendChild(makeExperienceItem(item, index));
+    });
+    if (animate && !reduced) gsap.fromTo(experienceItems.children, { opacity: 0, x: 10 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.035, ease: "power2.out" });
+  }
+
+  $$('[data-revive-tab]').forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      activeExperienceTab = tab.dataset.reviveTab;
+      activeExperienceIndex = 0;
+      $$('[data-revive-tab]').forEach(function (candidate) {
+        candidate.setAttribute("aria-selected", candidate === tab ? "true" : "false");
+      });
+      renderExperienceItems(true);
+      updateExperienceHero(experienceData[activeExperienceTab][0]);
+    });
+  });
+  experienceToggle.addEventListener("click", function () {
+    var open = experiencePanel.classList.toggle("is-open");
+    experienceToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  renderExperienceItems(false);
+
   function logoCentreOffset() {
     var r = logo.getBoundingClientRect();
     return window.innerHeight / 2 - (r.top + r.height / 2);
@@ -68,6 +154,7 @@
     .to("#location", { opacity: 1, duration: 1.1 }, "copy+=0.7")
     .to("#heroActions", { opacity: 1, duration: 1 }, "copy+=0.85")
     .to("#siteHeader", { autoAlpha: 1, duration: 1 }, "copy+=0.75")
+    .to("#experiencePanel", { autoAlpha: 1, duration: 1 }, "copy+=0.9")
     .to("#scrollCue", { opacity: 1, duration: 1 }, "copy+=1.1");
 
   /* ---------------- 2. Camera ---------------- */
@@ -120,6 +207,7 @@
     // Stage 0 — intro copy leaves, slow push-in towards the Ferrari
     .addLabel("zoom")
     .fromTo("#copy", { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.6, immediateRender: false }, "zoom")
+    .fromTo("#experiencePanel", { opacity: 1 }, { opacity: 0, duration: 0.45, immediateRender: false }, "zoom")
     .fromTo("#scrollCue", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, "zoom")
     .to(camera, { scale: zoomTo, duration: 3.2, ease: "power1.inOut" }, "zoom")
 
@@ -365,5 +453,5 @@
   ]);
   ready.then(start);
 
-  window.REVIVE = { intro: intro, scrollTl: scrollTl, addStage: addStage };
+  window.REVIVE = { intro: intro, scrollTl: scrollTl, addStage: addStage, experience: experienceData };
 })();

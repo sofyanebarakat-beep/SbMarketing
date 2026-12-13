@@ -11,11 +11,9 @@
   <meta property="og:title" content="REVIVE Car Detailing Studio | Modena">
   <meta property="og:description" content="La cura dell'auto senza compromessi. Modena · Motor Valley · Italia.">
   <meta property="og:url" content="https://www.sbmarketing.fr/revive/">
-  <meta property="og:image" content="https://www.sbmarketing.fr/revive/images/ferrari-296-studio-1672.webp">
+  <meta property="og:image" content="https://www.sbmarketing.fr/revive/images/revive-hero-approved.png">
   <meta name="theme-color" content="#000000">
-  <link rel="preload" as="image" type="image/webp"
-        imagesrcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
-        imagesizes="(max-aspect-ratio: 1/1) 165vw, 100vw">
+  <link rel="preload" as="image" href="images/revive-hero-approved.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
@@ -31,10 +29,8 @@
       <div class="camera" id="camera">
         <!-- Frame keeps the photo's aspect ratio so the light masks line up with the car -->
         <div class="frame" id="frame">
-          <img class="shot shot--base"
-               src="images/ferrari-296-studio-1672.webp"
-               srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
-               sizes="(max-aspect-ratio: 1/1) 165vw, 100vw"
+          <img class="shot shot--base" data-revive-background
+               src="images/revive-hero-approved.png"
                width="1672" height="941" alt="Ferrari 296 GTB nera nello studio di detailing REVIVE" fetchpriority="high">
 
           <!-- Darkness that lifts as the studio is illuminated -->
@@ -42,16 +38,12 @@
 
           <!-- Masked lighting: studio ceiling lights -->
           <div class="lit lit--ceiling" id="litCeiling" aria-hidden="true">
-            <img class="shot" src="images/ferrari-296-studio-1672.webp"
-                 srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
-                 sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="">
+            <img class="shot" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="">
           </div>
 
           <!-- Masked lighting: headlights -->
           <div class="lit lit--headlights" id="litHeadlights" aria-hidden="true">
-            <img class="shot" src="images/ferrari-296-studio-1672.webp"
-                 srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
-                 sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="">
+            <img class="shot" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="">
           </div>
           <!-- Scroll stage 1: aligned dirty-car layer, revealed through a mask -->
           <div class="dirty" id="dirty" aria-hidden="true">
@@ -92,13 +84,9 @@
 
             <!-- Scroll stage 3: pressure rinse. Clean photo revealed right → left behind the jet -->
             <div class="rinse" id="rinse">
-              <img class="shot" src="images/ferrari-296-studio-1672.webp"
-                   srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
-                   sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="" decoding="async">
+              <img class="shot" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="" decoding="async">
               <!-- metallic reflections: the clean photo screened over itself -->
-              <img class="shot rinse__gloss" id="rinseGloss" src="images/ferrari-296-studio-1672.webp"
-                   srcset="images/ferrari-296-studio-1000.webp 1000w, images/ferrari-296-studio-1672.webp 1672w"
-                   sizes="(max-aspect-ratio: 1/1) 165vw, 100vw" width="1672" height="941" alt="" decoding="async">
+              <img class="shot rinse__gloss" id="rinseGloss" data-revive-background src="images/revive-hero-approved.png" width="1672" height="941" alt="" decoding="async">
               <span class="rinse__sheen" id="rinseSheen"></span>
               <!-- water running down the bodywork -->
               <svg class="water__flow" id="waterFlow" viewBox="0 0 1672 941" preserveAspectRatio="none"></svg>
@@ -171,6 +159,24 @@
           <a class="hero__button hero__button--secondary" href="#after-hero">Scopri i servizi</a>
         </div>
       </div>
+
+      <aside class="experience-panel" id="experiencePanel" aria-label="Esplora REVIVE">
+        <button class="experience-panel__toggle" id="experiencePanelToggle" type="button" aria-expanded="false" aria-controls="experiencePanelBody">
+          <span><small>Esplora REVIVE</small> Scopri l'esperienza</span>
+          <span class="experience-panel__toggle-icon" aria-hidden="true"></span>
+        </button>
+        <div class="experience-panel__body" id="experiencePanelBody">
+          <div class="experience-panel__intro">
+            <p>Esplora REVIVE</p>
+            <h2>Scopri l'esperienza</h2>
+          </div>
+          <div class="experience-panel__tabs" role="tablist" aria-label="Esperienza REVIVE">
+            <button type="button" role="tab" aria-selected="true" data-revive-tab="process">Il processo</button>
+            <button type="button" role="tab" aria-selected="false" data-revive-tab="services">Servizi</button>
+          </div>
+          <div class="experience-panel__items" id="experienceItems" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </aside>
 
       <!-- Scroll stage 1 headline -->
       <div class="hero__detail" id="detail">
