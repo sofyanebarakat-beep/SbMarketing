@@ -60,6 +60,10 @@
 
   if (/bot|crawl|spider|slurp|google-|googleother|lighthouse|facebookexternalhit|whatsapp|preview|embed|-user\//i.test(navigator.userAgent)) return;
 
+  // Stamup (stamup.app) never switches language on its own: https://stamup.app/ is its main page.
+  // Visitors change language with the links in the footer.
+  if (/(^|\.)stamup\.app$/i.test(window.location.hostname)) return;
+
   // A saved language this page does not exist in (Spanish on a French-only page) falls back to the browser's.
   var preferred = saved && (saved === current || pathFor(saved)) ? saved : detect();
   var target = preferred !== current && pathFor(preferred);
