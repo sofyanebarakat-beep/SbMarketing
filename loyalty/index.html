@@ -14,7 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="/js/supabase-config.js"></script>
+  <script defer src="/loyalty/assets/stamup-animated-logo.js?v=1"></script>
   <script defer src="/loyalty/assets/auth.js?v=4"></script>
   <style>
     :root{
@@ -39,53 +41,6 @@
       -webkit-font-smoothing:antialiased;
     }
 
-    /* Wing-by-wing Butterfly Bloom Animated Splash Intro (Web + Android + iOS) */
-    .bloom-intro{
-      position:fixed;inset:0;z-index:9999;
-      display:grid;place-items:center;
-      padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
-      background:
-        radial-gradient(circle at 50% 42%,rgba(241,202,75,.24),transparent 56%),
-        var(--black);
-      color:var(--white);
-      transition:opacity .48s cubic-bezier(.4,0,.2,1),visibility .48s ease;
-      cursor:pointer;
-    }
-    .bloom-intro.is-done{opacity:0;visibility:hidden;pointer-events:none}
-    .bloom-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;max-width:320px}
-    .bloom-stage{position:relative;width:132px;height:132px;display:grid;place-items:center}
-    .bloom-glow{
-      position:absolute;inset:0;border-radius:50%;
-      background:radial-gradient(circle,rgba(241,202,75,.38),transparent 68%);
-      opacity:0;animation:bGlow 1.5s .12s ease-out forwards;
-    }
-    .bloom-svg{width:96px;height:72px;overflow:visible;filter:drop-shadow(0 12px 26px rgba(241,202,75,.34))}
-    .bloom-svg .wing{fill:var(--yellow);opacity:0;transform-box:fill-box}
-    .bloom-svg .w1{transform-origin:100% 100%;animation:wingIn .48s .10s cubic-bezier(.22,1.25,.36,1) forwards}
-    .bloom-svg .w2{transform-origin:0% 100%;animation:wingIn .48s .32s cubic-bezier(.22,1.25,.36,1) forwards}
-    .bloom-svg .w3{transform-origin:100% 0%;animation:wingIn .48s .54s cubic-bezier(.22,1.25,.36,1) forwards}
-    .bloom-svg .w4{transform-origin:0% 0%;animation:wingIn .48s .76s cubic-bezier(.22,1.25,.36,1) forwards}
-    .bloom-logo{height:34px;width:auto;margin-top:4px;opacity:0;transform:translateY(10px);animation:bRise .45s .98s ease forwards}
-    .bloom-tag{
-      margin:0;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-      color:var(--yellow);opacity:0;transform:translateY(8px);animation:bRise .45s 1.16s ease forwards;
-    }
-    .bloom-sub{
-      margin:0;font-size:13px;color:rgba(255,255,255,.72);line-height:1.45;
-      opacity:0;transform:translateY(8px);animation:bRise .45s 1.32s ease forwards;
-    }
-    @keyframes wingIn{
-      0%{opacity:0;transform:scale(.18) rotate(-12deg)}
-      70%{opacity:1;transform:scale(1.08) rotate(2deg)}
-      100%{opacity:1;transform:scale(1) rotate(0)}
-    }
-    @keyframes bGlow{
-      0%{opacity:0;transform:scale(.55)}
-      60%{opacity:1;transform:scale(1.22)}
-      100%{opacity:.55;transform:scale(1.4)}
-    }
-    @keyframes bRise{to{opacity:1;transform:translateY(0)}}
-
     /* Single-Column Centered Authentication Shell */
     .auth-shell{
       min-height:100dvh;
@@ -106,21 +61,14 @@
     @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
     .auth-brand{
+      width:100%;
+      min-height:148px;
       display:flex;
       flex-direction:column;
       align-items:center;
+      justify-content:center;
       text-align:center;
-      margin-bottom:22px;
-      text-decoration:none;
-    }
-    .auth-brand img{display:block;height:38px;width:auto}
-    .auth-brand span{
-      margin-top:8px;
-      font-size:11px;
-      font-weight:700;
-      letter-spacing:.18em;
-      text-transform:uppercase;
-      color:var(--gold);
+      margin-bottom:16px;
     }
 
     .auth-card{
@@ -296,36 +244,15 @@
       .lp-auth-pane h2{font-size:21px}
     }
     @media (prefers-reduced-motion:reduce){
-      .bloom-svg .wing,.bloom-glow,.bloom-logo,.bloom-tag,.bloom-sub,.auth-container{animation:none!important;opacity:1!important;transform:none!important}
+      .auth-container{animation:none!important;opacity:1!important;transform:none!important}
     }
   </style>
 </head>
 <body>
-  <!-- Wing-by-wing Butterfly Bloom Intro -->
-  <div class="bloom-intro" data-bloom-intro aria-label="Stamup — Stamp. Bloom. Grow.">
-    <div class="bloom-box">
-      <div class="bloom-stage">
-        <div class="bloom-glow" aria-hidden="true"></div>
-        <svg class="bloom-svg" viewBox="0 0 160 120" role="img" aria-label="stamup.">
-          <path class="wing w1" d="M76 57C25 57 8 25 25 10C46 -8 76 20 76 57Z"/>
-          <path class="wing w2" d="M84 57C135 57 152 25 135 10C114 -8 84 20 84 57Z"/>
-          <path class="wing w3" d="M76 64C25 58 16 92 37 105C59 118 76 86 76 64Z"/>
-          <path class="wing w4" d="M84 64C135 58 144 92 123 105C101 118 84 86 84 64Z"/>
-        </svg>
-      </div>
-      <img class="bloom-logo" src="/images/stamup-brand/logos/stamup-yellow.svg" alt="stamup." width="146" height="38">
-      <p class="bloom-tag">Stamp. Bloom. Grow.</p>
-      <p class="bloom-sub">Every stamp grows your business.</p>
-    </div>
-  </div>
-
   <!-- Single-Column Centered SaaS Authentication -->
   <main class="auth-shell">
     <div class="auth-container">
-      <div class="auth-brand">
-        <img src="/images/stamup-brand/logos/stamup-black.svg" alt="stamup." width="146" height="38">
-        <span>Stamp. Bloom. Grow.</span>
-      </div>
+      <div class="auth-brand" data-stamup-animated-logo></div>
 
       <section class="auth-card" aria-label="Authentification Stamup">
         <div class="lp-auth-tabs" role="tablist" aria-label="Connexion ou inscription commerce">
