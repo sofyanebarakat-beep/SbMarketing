@@ -38,7 +38,7 @@ jobs:
           git config --global user.name "Stamup Bot"
           git config --global user.email "bot@sbmarketing.fr"
 
-      - name: Sync Web & Mobile OTA bundle to stamup.sbmarketing.fr
+      - name: Sync Web & Mobile OTA bundle to stamup.app
         env:
           STAMUP_DEPLOY_TOKEN: ${{ secrets.STAMUP_DEPLOY_TOKEN }}
         run: |

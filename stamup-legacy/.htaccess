@@ -1,0 +1,12 @@
+# stamup.sbmarketing.fr moved to https://stamup.app (December 2026).
+# Every old address (printed QR codes, e-mails, Google results, installed apps) is sent
+# permanently to the same path and query on the new domain.
+Options -Indexes
+<IfModule mod_headers.c>
+  # The mobile apps fetch /app-update/latest.json from the old address: let the redirect pass CORS.
+  Header always set Access-Control-Allow-Origin "*"
+</IfModule>
+RewriteEngine On
+# Let the hosting renew this subdomain's SSL certificate.
+RewriteRule ^\.well-known/ - [L]
+RewriteRule ^ https://stamup.app%{REQUEST_URI} [R=301,L,NE]

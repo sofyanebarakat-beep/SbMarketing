@@ -2,7 +2,7 @@
 
 Slogan: Every stamp grows your business.
 Secondary: Stamp. Bloom. Grow.
-Domain: stamup.sbmarketing.fr
+Domain: stamup.app
 
 Palette: #F1CA4B yellow, #171717 black, #C79D18 gold, #FFF8DF soft yellow, #F8F7F2 warm white, #FFFFFF white.
 Typography: Plus Jakarta Sans headings, Inter body. SVG wordmarks use Arial fallback; outline final approved typography before printing.

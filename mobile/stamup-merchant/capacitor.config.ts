@@ -10,6 +10,7 @@ const config: CapacitorConfig = {
     cleartext: false,
     allowNavigation: [
       '*.supabase.co',
+      'stamup.app',
       'stamup.sbmarketing.fr',
     ],
   },

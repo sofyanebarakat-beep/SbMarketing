@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
       ok: true,
       staff: row,
       temporary_password: created?.user ? tempPassword : null,
-      login_url: 'https://stamup.sbmarketing.fr/loyalty/',
+      login_url: 'https://stamup.app/loyalty/',
     });
   }
 

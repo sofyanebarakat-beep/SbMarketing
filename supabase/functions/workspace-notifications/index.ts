@@ -16,7 +16,7 @@ const esc = (v: unknown) =>
 
 const FROM = "Stamup <admin@partners.sbmarketing.fr>";
 const ADMIN_EMAIL = "sofyanebarakat@gmail.com";
-const SITE = "https://stamup.sbmarketing.fr";
+const SITE = "https://stamup.app";
 
 async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
   const key = Deno.env.get("RESEND_API_KEY");

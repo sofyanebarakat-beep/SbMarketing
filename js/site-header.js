@@ -37,7 +37,7 @@
   };
   var languageNames = { fr: "Français", en: "English", es: "Español", it: "Italiano", de: "Deutsch" };
   var currentPath = window.location.pathname.replace(/index\.html$/, "");
-  // Stamup (stamup.sbmarketing.fr) serves the same pages: its home page is the French loyalty landing page.
+  // Stamup (stamup.app) serves the same pages: its home page is the French loyalty landing page.
   var stamupHost = /^stamup\./.test(window.location.hostname);
   // Its short French paths stand for the long ones: "/", "/tarifs/" and "/inscription/".
   var stamupPaths = { "/": "/carte-fidelite-digitale/", "/tarifs/": "/carte-fidelite-digitale/tarifs/", "/inscription/": "/carte-fidelite-digitale/inscription/" };

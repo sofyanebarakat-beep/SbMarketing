@@ -1,6 +1,6 @@
 # Stamup Business — Google Play Console Upload Guide
 
-This Android app (`fr.sbmarketing.stamup.merchant`) is a **merchant-only** app for shop owners using [https://stamup.sbmarketing.fr/](https://stamup.sbmarketing.fr/). It opens directly into `/connexion/` → `/dashboard/`, blocks `/admin/`, and opens external links in the system browser.
+This Android app (`fr.sbmarketing.stamup.merchant`) is a **merchant-only** app for shop owners using [https://stamup.app/](https://stamup.app/). It opens directly into `/connexion/` → `/dashboard/`, blocks `/admin/`, and opens external links in the system browser.
 
 ---
 
@@ -49,7 +49,7 @@ Add these **4 GitHub Repository Secrets** in `SbMarketing` → **Settings → Se
 - **Free or paid:** Free
 - **Category:** Business (Professionnel)
 - **Contact email:** `contact@sbmarketing.fr`
-- **Website:** `https://stamup.sbmarketing.fr/`
+- **Website:** `https://stamup.app/`
 
 ### Store Listing — French (`fr-FR`)
 - **Short description (78 / 80 chars):**
@@ -67,7 +67,7 @@ Add these **4 GitHub Repository Secrets** in `SbMarketing` → **Settings → Se
   > • Surveillez la protection anti-fraude et enregistrez la position de votre commerce
   >
   > Cette application est réservée aux commerçants disposant d’un compte Stamup.
-  > Pour créer votre accès commerçant, rendez-vous sur https://stamup.sbmarketing.fr/
+  > Pour créer votre accès commerçant, rendez-vous sur https://stamup.app/
 
 ### Store Listing — English (`en-US`, optional)
 - **Short description (76 / 80 chars):**
@@ -82,12 +82,12 @@ Add these **4 GitHub Repository Secrets** in `SbMarketing` → **Settings → Se
   > • Send push notifications and promotions to opted-in customers
   > • Access your printable QR code posters and anti-fraud settings
   >
-  > Every stamp grows your business. Merchant account required (https://stamup.sbmarketing.fr/).
+  > Every stamp grows your business. Merchant account required (https://stamup.app/).
 
 ### Graphics (Ready to Upload)
 - **App icon (512 × 512 PNG):** `mobile/stamup-merchant/play-store-assets/app-icon-512.png`
 - **Feature graphic (1024 × 500 PNG):** `mobile/stamup-merchant/play-store-assets/feature-graphic-1024x500.png`
-- **Phone screenshots (at least 2 required, 16:9 or 9:16):** Install `app-debug.apk` on your phone (or open `https://stamup.sbmarketing.fr/dashboard/` in Chrome mobile view 412×915) and take 3–4 screenshots: Login screen, Overview dashboard, Loyalty card editor, Customers/Visits list.
+- **Phone screenshots (at least 2 required, 16:9 or 9:16):** Install `app-debug.apk` on your phone (or open `https://stamup.app/dashboard/` in Chrome mobile view 412×915) and take 3–4 screenshots: Login screen, Overview dashboard, Loyalty card editor, Customers/Visits list.
 
 ---
 

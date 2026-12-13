@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Stamup site (stamup.sbmarketing.fr) from this repo and publish it.
+"""Build the Stamup site (stamup.app) from this repo and publish it.
 
 Stamup is the loyalty card product: the landing pages (5 languages), the shop dashboard, the customer card
 and the super admin. This repo stays the source of truth: the pages keep their paths here and on
@@ -16,7 +16,7 @@ from urllib.parse import urljoin
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _TOKEN = os.environ.get("STAMUP_DEPLOY_TOKEN", "").strip()
 REPO = f"https://x-access-token:{_TOKEN}@github.com/sofyanebarakat-beep/stamup.git" if _TOKEN else "https://github.com/sofyanebarakat-beep/stamup.git"
-WWW, HOME = "https://www.sbmarketing.fr", "https://stamup.sbmarketing.fr"
+WWW, HOME = "https://www.sbmarketing.fr", "https://stamup.app"
 
 # Directories copied as they are.
 DIRS = ["loyalty", "carte-fidelite-digitale", "en/digital-loyalty-card", "es/tarjeta-fidelizacion-digital",

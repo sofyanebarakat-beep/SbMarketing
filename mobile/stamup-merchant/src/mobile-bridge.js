@@ -10,7 +10,7 @@
   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
   var Plugins = cap.Plugins || {};
   var platform = cap.getPlatform ? cap.getPlatform() : 'android';
-  var OTA_MANIFEST = 'https://stamup.sbmarketing.fr/app-update/latest.json';
+  var OTA_MANIFEST = 'https://stamup.app/app-update/latest.json';
   var otaChecking = false;
   var pushRegistered = false;
 
@@ -208,7 +208,7 @@
 
     if (href.indexOf('/carte-fidelite-digitale') === 0 || href.indexOf('/en/') === 0) {
       ev.preventDefault();
-      var target = 'https://stamup.sbmarketing.fr' + (href === '/carte-fidelite-digitale/' ? '/' : href);
+      var target = 'https://stamup.app' + (href === '/carte-fidelite-digitale/' ? '/' : href);
       if (Plugins.Browser) Plugins.Browser.open({ url: target }).catch(function () { window.open(target, '_blank'); });
       else window.open(target, '_blank');
       return;

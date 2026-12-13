@@ -2,7 +2,7 @@
   "name": "stamup-merchant-mobile",
   "version": "1.0.0",
   "private": true,
-  "description": "Stamup native Android & iOS merchant app (Capacitor) for https://stamup.sbmarketing.fr/",
+  "description": "Stamup native Android & iOS merchant app (Capacitor) for https://stamup.app/",
   "scripts": {
     "build": "node scripts/build-web.mjs",
     "build:ota": "node scripts/build-ota.mjs",

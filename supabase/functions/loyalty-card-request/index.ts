@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const { data: shop } = await admin.from("butcher_profiles").select("business_name,contact_name,phone,city").eq("id", user.id).maybeSingle();
     const rows = [["Contact", shop?.contact_name], ["E-mail", user.email], ["Téléphone", shop?.phone], ["Ville", shop?.city], ["Fichier envoyé", claimed[0].asset_name], ["Message", claimed[0].notes]]
       .filter(([, v]) => v).map(([k, v]) => `<p style="margin:6px 0"><strong>${k} :</strong> ${esc(v)}</p>`).join("");
-    const link = `https://www.sbmarketing.fr/loyalty/admin/#edit/${user.id}`;
+    const link = `https://stamup.app/loyalty/admin/#edit/${user.id}`;
     const html = `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#f3f5f9;font-family:Arial,sans-serif;color:#041021"><div style="max-width:560px;margin:auto;padding:32px;border-radius:18px;background:#fff"><h1 style="margin-top:0;font-size:24px">${esc(shop?.business_name || "Un commerce")} demande sa carte de fidélité</h1>${rows}<p style="margin:28px 0 0"><a href="${link}" style="display:inline-block;padding:14px 20px;border-radius:10px;background:#041021;color:#fff;text-decoration:none;font-weight:bold">Préparer la carte</a></p></div></body></html>`;
     const subject = `Carte de fidélité à préparer : ${String(shop?.business_name || "commerce").replace(/[\r\n]+/g, " ")}`;
     const r = await fetch("https://api.resend.com/emails", {

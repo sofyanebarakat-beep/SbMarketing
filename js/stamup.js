@@ -1,11 +1,11 @@
-// Stamup moved the loyalty card to https://stamup.sbmarketing.fr. Loaded first in <head> of every loyalty page.
+// Stamup moved the loyalty card to https://stamup.app. Loaded first in <head> of every loyalty page.
 // On www.sbmarketing.fr it sends visitors to the same page on Stamup, once Stamup answers (checked in the
 // background and remembered). Printed QR codes, installed home-screen cards and old e-mails keep working.
 // A customer's card is saved in this site's storage: its member code goes along (&m=) so the card opens signed in.
-// On stamup.sbmarketing.fr itself it does nothing.
+// On stamup.app itself it does nothing.
 (function () {
   "use strict";
-  var HOME = "https://stamup.sbmarketing.fr", KEY = "stamup-live", DAY = 864e5;
+  var HOME = "https://stamup.app", KEY = "stamup-app-live", DAY = 864e5;
   var SB = "https://juoyoqcmpqkcwsdtanhv.supabase.co", PK = "sb_publishable_Wn1V8FZCZ1C05UdtYopqvA_K5PpKPEN";
   if (!/^(www\.)?sbmarketing\.fr$/.test(location.hostname)) return;
 

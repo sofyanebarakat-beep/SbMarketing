@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds the self-hosted Capacitor OTA update bundle (bundle.zip + latest.json)
-// into stamup/app-update/ so sync-stamup.py publishes it to https://stamup.sbmarketing.fr/app-update/.
+// into stamup/app-update/ so sync-stamup.py publishes it to https://stamup.app/app-update/.
 import { execSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -39,7 +39,7 @@ with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as z:
 // 4. Write latest.json manifest consumed by installed Android & iOS apps.
 const manifest = {
   version,
-  url: 'https://stamup.sbmarketing.fr/app-update/bundle.zip',
+  url: 'https://stamup.app/app-update/bundle.zip',
   builtAt: new Date().toISOString(),
 };
 writeFileSync(join(OUT, 'latest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');

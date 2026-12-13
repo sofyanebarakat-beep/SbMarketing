@@ -84,15 +84,15 @@ for (const page of ['loyalty/index.html', 'loyalty/dashboard/index.html']) {
   );
   js = js.replace(
     "redirectTo: location.origin + '/loyalty/'",
-    "redirectTo: 'https://stamup.sbmarketing.fr/connexion/'"
+    "redirectTo: 'https://stamup.app/connexion/'"
   );
   js = js.replace(
     "emailRedirectTo: location.origin + '/loyalty/dashboard/'",
-    "emailRedirectTo: 'https://stamup.sbmarketing.fr/loyalty/dashboard/'"
+    "emailRedirectTo: 'https://stamup.app/loyalty/dashboard/'"
   );
   js = js.replace(
     "redirectTo: location.origin + '/loyalty/dashboard/'",
-    "redirectTo: 'https://stamup.sbmarketing.fr/loyalty/dashboard/'"
+    "redirectTo: 'https://stamup.app/loyalty/dashboard/'"
   );
   writeFileSync(authPath, js, 'utf8');
 }
