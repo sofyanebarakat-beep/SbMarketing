@@ -17,7 +17,7 @@ const file = (language, kind) => path.join(root, locales[language][kinds[kind]].
 // Text that stays the same in every language (brand names, numbers, symbols).
 const untranslated = new Set([
   "XAR", "Pitaya", "Blog", "FAQ", "1", "10", "&", "↗", "→", "✓", "SB", "● ● ● ● ○", "0/5", "*",
-  "SB Marketing", "Sb Marketing", "SB MARKETING SOLUTIONS LTD", "contact@sbmarketing.fr", "2026 © SB Marketing", "Cookies",
+  "SB Marketing", "Sb Marketing", "SB MARKETING SOLUTIONS LTD", "Stamup", "2026 © Stamup", "contact@sbmarketing.fr", "2026 © SB Marketing", "Cookies",
   "Facebook", "Instagram", "Behance",
   // Example business logos
   "Boucherie de la Gare", "Boucherie Walima", "Intermarché", "Monoprix", "O'Tacos", "Ange", "Feuillette", "La Mie Câline", "BCHEF",
@@ -120,11 +120,11 @@ function syncLanguageLinks(html, language, kind) {
   if (!/<div class="lc-footer__languages"[^>]*>[\s\S]*?<\/div>/.test(html)) throw new Error(`No footer language switcher in ${language} ${kind}.`);
   return html
     .replace(/<div class="lc-footer__languages"[^>]*>[\s\S]*?<\/div>/, footerLanguages(language, kind))
-    .replace(/\/js\/language-auto\.js(?:\?v=\d+)?/g, "/js/language-auto.js?v=2")
-    .replace(/\/js\/site-header\.js(?:\?v=\d+)?/g, "/js/site-header.js?v=6")
+    .replace(/\/js\/language-auto\.js(?:\?v=\d+)?/g, "/js/language-auto.js?v=3")
+    .replace(/\/js\/site-header\.js(?:\?v=\d+)?/g, "/js/site-header.js?v=7")
     .replace(/\/js\/loyalty-video\.js(?:\?v=\d+)?/g, "/js/loyalty-video.js?v=2")
     .replace(/\/js\/loyalty-analytics\.js(?:\?v=\d+)?/g, "/js/loyalty-analytics.js?v=2")
-    .replace(/\/css\/site-header\.css(?:\?v=\d+)?/g, "/css/site-header.css?v=2")
+    .replace(/\/css\/site-header\.css(?:\?v=\d+)?/g, "/css/site-header.css?v=3")
     .replace(/\/carte-fidelite-digitale\/css\/loyalty-shell\.css(?:\?v=\d+)?/g, "/carte-fidelite-digitale/css/loyalty-shell.css?v=4");
 }
 
