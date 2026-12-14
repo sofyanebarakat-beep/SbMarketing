@@ -87,7 +87,7 @@
     ["Content creation", "/en/blog/gestion-reseaux-sociaux-croissance-entreprise/", "spark", "creative"],
     ["Web design", "/en/projets/", "screen", "creative"],
     ["Digital presence package", "/en/pack-presence-digitale-nice/", "grid", "creative"],
-    ["Free digital loyalty card", "/en/digital-loyalty-card/", "card", "growth"]
+    ["Free digital loyalty card", "https://stamup.app/en/digital-loyalty-card/", "card", "growth"]
   ] : [
     ["Génération de leads", "/outreach/", "target", "growth"],
     ["Meta & Google Ads", "/blog/quest-ce-que-la-publicite-meta/", "chart", "growth"],
@@ -95,7 +95,7 @@
     ["Création de contenu", "/blog/gestion-reseaux-sociaux-croissance-entreprise/", "spark", "creative"],
     ["Design web", "/projets/", "screen", "creative"],
     ["Pack présence digitale", "/pack-presence-digitale-nice/", "grid", "creative"],
-    ["Carte de fidélité digitale", "/carte-fidelite-digitale/", "card", "growth"]
+    ["Carte de fidélité digitale", "https://stamup.app/", "card", "growth"]
   ];
 
   var icons = {

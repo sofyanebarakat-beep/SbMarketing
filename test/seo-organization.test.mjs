@@ -35,10 +35,14 @@ test("both homepages define the organisation they refer to", () => {
   }
 });
 
-test("loyalty sign-up pages stay out of Google", () => {
+test("old Stamup pages send visitors and Google to stamup.app and stay out of the sitemap", () => {
   const sitemap = fs.readFileSync("sitemap.xml", "utf8");
-  for (const route of ["carte-fidelite-digitale/inscription/", "en/digital-loyalty-card/signup/"]) {
-    assert.match(fs.readFileSync(`${route}index.html`, "utf8"), /<meta name="robots" content="noindex,follow">/, route);
-    assert.ok(!sitemap.includes(route), route);
+  for (const route of ["carte-fidelite-digitale/", "carte-fidelite-digitale/tarifs/", "carte-fidelite-digitale/inscription/",
+    "en/digital-loyalty-card/", "en/digital-loyalty-card/pricing/", "es/tarjeta-fidelizacion-digital/", "it/carta-fedelta-digitale/",
+    "de/digitale-kundenkarte/", "loyalty/", "loyalty/card/", "loyalty/dashboard/"]) {
+    const html = fs.readFileSync(`${route}index.html`, "utf8");
+    assert.match(html, /<link rel="canonical" href="https:\/\/stamup\.app\//, route);
+    assert.match(html, /<script src="\/js\/stamup\.js"><\/script>/, route);
+    assert.ok(!sitemap.includes(`https://www.sbmarketing.fr/${route}<`), route);
   }
 });

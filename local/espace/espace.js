@@ -510,9 +510,9 @@
     };
   }
 
-  /* ---------- Digital loyalty card (SB Marketing's other product, same login) ---------- */
-  const LOYALTY_APP = "https://www.sbmarketing.fr/loyalty/dashboard/";
-  const LOYALTY_INFO = "https://www.sbmarketing.fr/loyalty/";
+  /* ---------- Digital loyalty card (Stamup, stamup.app: SB Marketing's other product, same login) ---------- */
+  const LOYALTY_APP = "https://stamup.app/loyalty/dashboard/";
+  const LOYALTY_INFO = "https://stamup.app/";
 
   function loyaltyCard(name) {
     const stamps = Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? "on" : ""}">${i < 6 ? I.check : ""}</i>`).join("");

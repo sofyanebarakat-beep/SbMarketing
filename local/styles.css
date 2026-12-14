@@ -1,5 +1,5 @@
 /* SB Local — public directory on the SB Marketing dashboard design system.
-   Loads after /loyalty/assets/dashboard.css and only adds directory-specific pieces, using its tokens. */
+   Loads after /css/loyalty-dashboard.css (copy of the Stamup dashboard styles) and only adds directory-specific pieces, using its tokens. */
 
 /* Top bar product tag next to the logo */
 .sbl-product{padding:2px 8px;border-radius:var(--r-btn);background:var(--brand);color:var(--text);font-size:12px;font-weight:600;line-height:18px}
