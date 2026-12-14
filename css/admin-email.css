@@ -219,10 +219,10 @@ button.em-tpl--pick:hover{background:#fff;color:inherit;border-color:var(--main)
 .em-paper__inbox strong{color:var(--n800)}
 .em-paper__inbox span{color:var(--n500);overflow:hidden;text-overflow:ellipsis}
 .em-paper__email{margin:0 auto;overflow:hidden;box-shadow:0 10px 30px rgba(4,16,33,.08);transition:max-width .25s}
-.em-paper__header{padding:24px 32px;cursor:pointer}
-.em-paper__header img{display:block;height:28px;width:auto}
+.em-paper__header{padding:0;cursor:pointer}
+.em-paper__header img{display:block;height:44px;width:auto;margin:0 auto}
 .em-paper__blocks{padding:26px 0 10px;min-height:120px}
-.em-paper__footer{padding:16px 32px;background:#f7f7f8;border-top:1px solid #ececec;color:#9ca3af;font-size:12px;cursor:pointer}
+.em-paper__footer{padding:0;cursor:pointer}
 /* The admin's global table/heading styles must not leak into the email preview. */
 .em-paper__email table{width:100%;min-width:0;border-collapse:separate;font-size:inherit;background:transparent}
 .em-paper__email td,.em-paper__email th{border:0;vertical-align:top;text-align:inherit;color:inherit;font-size:inherit}
