@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { locales, languageOrder, counterCard, translations } from "./loyalty-translations.mjs";
+import { pointHeadAtStamup } from "./stamup-seo.mjs";
 
 const root = process.cwd();
 const site = "https://www.sbmarketing.fr";
@@ -151,7 +152,7 @@ for (const kind of Object.keys(kinds)) {
     const output = file(language, kind);
     const source = ["fr", "en"].includes(language) ? fs.readFileSync(output, "utf8") : localize(english, language, kind, missing);
     fs.mkdirSync(path.dirname(output), { recursive: true });
-    fs.writeFileSync(output, syncLanguageLinks(source, language, kind));
+    fs.writeFileSync(output, pointHeadAtStamup(syncLanguageLinks(source, language, kind)));
   }
 }
 

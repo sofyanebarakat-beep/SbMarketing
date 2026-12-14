@@ -10,7 +10,7 @@ language links at Stamup, and sends links to SB Marketing pages (blog, contact, 
 
 Usage: python3 scripts/sync-stamup.py [--no-push] [checkout-dir]
 """
-import os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 from urllib.parse import urljoin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -72,6 +72,55 @@ def rewrite_html(html, page):
         return f'href="{WWW}{url}"'
     html = re.sub(r'href="(/[^"/][^"]*|/)"', lambda m: link(m) if not m.group(1).startswith("//") else m.group(0), html)
     return html
+
+
+def fix_structured_data(html):
+    """JSON-LD of a public Stamup page: breadcrumbs stay on stamup.app, and the page belongs to the Stamup website."""
+    def fix(m):
+        data = json.loads(m.group(2))
+        graph = data.get("@graph")
+        if not isinstance(graph, list):
+            return m.group(0)
+        out = []
+        for node in graph:
+            if node.get("@type") == "BreadcrumbList":
+                items = [i for i in node.get("itemListElement", []) if str(i.get("item", "")).startswith(HOME)]
+                if len(items) < 2:
+                    continue
+                for n, item in enumerate(items, 1):
+                    item["position"] = n
+                node["itemListElement"] = items
+            if node.get("@type") == "WebPage":
+                node["isPartOf"] = {"@id": HOME + "/#website"}
+            out.append(node)
+        if not any(n.get("@type") == "WebSite" for n in out):
+            lang = next((n.get("inLanguage") for n in out if n.get("inLanguage")), "fr")
+            out.insert(0, {"@type": "WebSite", "@id": HOME + "/#website", "url": HOME + "/", "name": "Stamup",
+                           "inLanguage": lang, "publisher": {"@id": WWW + "/#organization"}})
+        data["@graph"] = out
+        return m.group(1) + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + m.group(3)
+    return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', fix, html, flags=re.S)
+
+
+def sitemap(dest):
+    """Indexable pages only (no noindex), with their language versions and the date their source last changed."""
+    source = {short: long for long, short in SHORT.items()}
+    rows = []
+    for p in PAGES:
+        f = os.path.join(dest, p.strip("/"), "index.html")
+        if not os.path.isfile(f):
+            continue
+        html = open(f, encoding="utf-8").read()
+        robots = re.search(r'<meta name="robots" content="([^"]*)"', html)
+        if robots and "noindex" in robots.group(1):
+            continue
+        src = os.path.join(ROOT, source.get(p, p).strip("/"), "index.html")
+        day = subprocess.run(["git", "log", "-1", "--format=%cs", "--", src], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        links = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>'
+                        for lang, href in re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', html))
+        rows.append(f"  <url>\n    <loc>{HOME}{p}</loc>" + (f"\n    <lastmod>{day}</lastmod>" if day else "") + links + "\n  </url>\n")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(rows) + "</urlset>\n")
 
 
 def main():
@@ -156,9 +205,15 @@ def main():
             '<meta http-equiv="refresh" content="0;url=/loyalty/?lang=en#register"></head><body></body></html>\n'
         )
 
-    urls = "".join(f"  <url><loc>{HOME}{p}</loc></url>\n" for p in PAGES)
-    open(os.path.join(dest, "sitemap.xml"), "w").write(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    # Search engine data of the public pages, then the sitemap built from them.
+    for p in PAGES:
+        f = os.path.join(dest, p.strip("/"), "index.html")
+        if os.path.isfile(f):
+            html = open(f, encoding="utf-8").read()
+            new = fix_structured_data(html)
+            if new != html:
+                open(f, "w", encoding="utf-8").write(new)
+    open(os.path.join(dest, "sitemap.xml"), "w").write(sitemap(dest))
 
     run("git", "add", "-A", cwd=dest)
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=dest).returncode == 0:

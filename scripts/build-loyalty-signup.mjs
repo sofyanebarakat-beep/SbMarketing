@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pointHeadAtStamup } from "./stamup-seo.mjs";
 
 const root = process.cwd();
 
@@ -118,5 +119,5 @@ function page(language, copy) {
 for (const [language, copy] of Object.entries(languages)) {
   const output = path.join(root, copy.output);
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  fs.writeFileSync(output, page(language, copy).replace(/[ \t]+$/gm, ""));
+  fs.writeFileSync(output, pointHeadAtStamup(page(language, copy)).replace(/[ \t]+$/gm, ""));
 }
