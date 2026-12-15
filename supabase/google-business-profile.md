@@ -1,6 +1,6 @@
 # Google Business Profile: database and security (step 2)
 
-Status: tested locally, **not deployed**. The Google sign-in is in `google-oauth-setup.md`.
+Status: installed on the SBMarketing project on 15 December 2026. The Google sign-in is in `google-oauth-setup.md`.
 
 | File | Role |
 |---|---|

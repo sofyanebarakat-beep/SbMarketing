@@ -1,6 +1,6 @@
 # Google sign-in for Avis Google (step 3)
 
-Status: written and tested locally with a simulated Google, **not deployed**. Until the three Google settings exist, both dashboards show "Configuration requise".
+Status: database and five functions installed on the SBMarketing project on 15 December 2026, at the owner's request. The website part is **not published** and the Google settings are missing. The real Google has not been tested yet. Until the three Google settings exist, both dashboards show "Configuration requise".
 
 ## Addresses
 
@@ -81,6 +81,8 @@ On the website side, change the URL and key in `docs/js/supabase-config.js` **on
 
 ## 4. Installing in production (after your approval)
 
+Steps 1 to 3 are done, except the secrets. Both migrations were applied as one transaction and recorded by hand: do not use `supabase db push`, because `20261215120000` is live but was never recorded, so it would run again. If the CLI hangs at "Initialising login role", the network blocks the database port: version 3 works over HTTPS with `supabase db query --remote`.
+
 1. Follow "Before production" in `google-business-profile.md`.
 2. `supabase link --project-ref juoyoqcmpqkcwsdtanhv`, then `supabase db push --dry-run`: only `20261216090000` and `20261217090000` should be listed.
 3. Apply, deploy the five functions, add the secrets.
@@ -111,7 +113,7 @@ All the rules are in `functions/_shared/google-oauth.ts`. The next step will cal
 
 - "Ouvrir l'espace" signs the Super Admin in as the shop, so the server cannot tell them apart. The connection buttons are disabled on screen in that mode.
 - Google refuses its sign-in page inside mobile apps. In the Stamup app, the panel asks the shop to use a browser.
-- Not tested yet: the real Google, the real Vault and the real `pg_cron`.
+- Not tested yet: the real Google. Vault was checked on the real project, in a transaction that was cancelled.
 
 ## Tests
 
