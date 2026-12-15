@@ -1,12 +1,12 @@
 # Google Business Profile: database and security (step 2)
 
-Status: tested locally, **not deployed**. No Google account is connected and no Google call exists yet.
+Status: tested locally, **not deployed**. The Google sign-in is in `google-oauth-setup.md`.
 
 | File | Role |
 |---|---|
 | `migrations/20261216090000_google_business_profile.sql` | Tables, security, functions, daily cleanup |
 | `rollback/20261216090000_google_business_profile.down.sql` | Undoes the migration; never runs by itself |
-| `../test/db/` | 21 tests on a local copy of the database: `npm install`, then `npm run test:db` |
+| `../test/db/` | Tests on a local copy of the database: `npm install`, then `npm run test:db` |
 
 ## Tables created
 
@@ -84,10 +84,9 @@ The 7-day delay replaces the immediate deletion planned in step 1: a switch clic
 5. Run `supabase db push --dry-run`: only `20261216090000` should be listed.
 6. Apply, then check that the `google-business-retention` job exists and that an ordinary shop account reads zero rows.
 
-No secret is needed for this step. Google's client ID and secret belong to the OAuth step.
+No secret is needed for this step. The Google sign-in (step 3) is described in `google-oauth-setup.md`.
 
 ## Known limits
 
 - "Ouvrir l'espace" signs the Super Admin in as the shop, so the database cannot tell them apart. The screens must disable connection and sharing in that mode.
-- Revoking the token at Google needs an Edge Function, planned with OAuth.
 - The same Google business can be connected by two Stamup shops. Each has its own separate copy.

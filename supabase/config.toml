@@ -441,3 +441,15 @@ verify_jwt = false
 # Public card endpoint: validates both secret card tokens before creating a Google Wallet pass.
 [functions.loyalty-wallet]
 verify_jwt = false
+
+# Google Business Profile: each function checks the Stamup session itself (google-token-refresh also accepts the hourly job).
+[functions.google-oauth-start]
+verify_jwt = false
+[functions.google-oauth-callback]
+verify_jwt = false
+[functions.google-token-refresh]
+verify_jwt = false
+[functions.google-connection-status]
+verify_jwt = false
+[functions.google-disconnect]
+verify_jwt = false

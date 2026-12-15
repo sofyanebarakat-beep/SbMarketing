@@ -1,0 +1,118 @@
+# Google sign-in for Avis Google (step 3)
+
+Status: written and tested locally with a simulated Google, **not deployed**. Until the three Google settings exist, both dashboards show "Configuration requise".
+
+## Addresses
+
+| Use | Production | Test |
+|---|---|---|
+| **Authorized redirect URI** (Google) and `GOOGLE_REDIRECT_URI` | `https://stamup.app/loyalty/google/callback/` | `http://localhost:5173/loyalty/google/callback/` |
+| Function called by that page | `https://juoyoqcmpqkcwsdtanhv.supabase.co/functions/v1/google-oauth-callback` | `https://obedbyrpqxcagfenecbz.supabase.co/functions/v1/google-oauth-callback` |
+
+Copy the redirect URI exactly, including the last `/`. Do not give the Supabase address to Google. There are two reasons for using a page on `stamup.app`:
+
+- **Security.** The page sends Google's answer with the shop's Stamup session, so the server can check that the person who comes back is the one who started. A direct return to Supabase has no session.
+- **Google's review.** Google asks for proof that you own the domain. You own `stamup.app`, not `supabase.co`.
+
+## 1. Google Cloud, step by step
+
+Create two separate projects, `Stamup` and `Stamup Test`. Revoking an access at Google ends it for the whole project, so tests must not share the production one.
+
+1. **Project:** open [console.cloud.google.com](https://console.cloud.google.com), then New project.
+2. **API access request** (production project): fill in the [Business Profile API form](https://support.google.com/business/contact/api_default), choosing "Application for Basic API Access". You need the project number, the website, and the e-mail of an owner or manager of a Business Profile verified for at least 60 days.
+3. **Branding** (Google Auth Platform → Branding): name `Stamup`, support e-mail, logo, home page `https://stamup.app`, privacy policy and terms links, authorized domain `stamup.app`, developer e-mail.
+4. **Audience:** External. Keep "Testing" at first and add the Google addresses used for the tests as test users.
+5. **Data Access:** add `openid`, `.../auth/userinfo.email` and `https://www.googleapis.com/auth/business.manage`.
+6. **Clients** → Create client → Web application: add the redirect URI above. "Authorized JavaScript origins" stays empty. Copy the client ID and the secret straight into Supabase (section 2).
+7. **APIs & Services → Library:** once access is approved, enable My Business Account Management, My Business Business Information, Business Profile Performance and Google My Business API.
+8. **Quotas:** APIs & Services → each API → Quotas. 0 requests per minute means not approved yet; 300 means approved. Do not ask for more before real use requires it.
+
+The connection itself can be tested before the API approval. Reading reviews cannot.
+
+### Before opening to clients
+
+| Item | Why |
+|---|---|
+| Publish the app (Audience → Publish) | In "Testing", each authorization expires after 7 days |
+| Google verification | Without it, shops see a warning page, and 100 people at most can connect. It needs a demonstration video, the domain verified in Search Console, and the pages below |
+| Privacy policy | Must say what Stamup reads from Google, why, how long (30 days at most) and how to remove access. The current page does not |
+| Terms of service page | `stamup.app` does not have one |
+
+## 2. Supabase settings
+
+Dashboard → Edge Functions → Secrets. Never put these values in the code: both repositories are public.
+
+| Secret | Value |
+|---|---|
+| `GOOGLE_CLIENT_ID` | Ends with `.apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_SECRET` | From the same client |
+| `GOOGLE_REDIRECT_URI` | The address from the table above |
+| `GOOGLE_CRON_SECRET` | A random value of at least 20 characters, for example from `openssl rand -hex 32` |
+
+For the hourly check, run once in the SQL editor. Without these two lines the job does nothing.
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co/functions/v1', 'google_functions_url');
+select vault.create_secret('<same value as GOOGLE_CRON_SECRET>', 'google_cron_secret');
+```
+
+## 3. Installing on the test project
+
+The project `obedbyrpqxcagfenecbz` must be visible to the Supabase account used by the CLI.
+
+```sh
+supabase link --project-ref obedbyrpqxcagfenecbz
+supabase db push
+```
+
+**Immediately afterwards**, run this in the test project's SQL editor. Older migrations schedule jobs that call the production functions by their address:
+
+```sql
+select cron.unschedule(jobid) from cron.job where jobname not like 'google-%';
+```
+
+Then deploy the functions:
+
+```sh
+supabase functions deploy google-oauth-start google-oauth-callback google-token-refresh google-connection-status google-disconnect --project-ref obedbyrpqxcagfenecbz
+```
+
+On the website side, change the URL and key in `docs/js/supabase-config.js` **on your computer only, without committing**, then run `npm run dev` and open `http://localhost:5173/loyalty/`.
+
+## 4. Installing in production (after your approval)
+
+1. Follow "Before production" in `google-business-profile.md`.
+2. `supabase link --project-ref juoyoqcmpqkcwsdtanhv`, then `supabase db push --dry-run`: only `20261216090000` and `20261217090000` should be listed.
+3. Apply, deploy the five functions, add the secrets.
+4. Publish the website **last**. Otherwise the panel shows "Indisponible" instead of "Configuration requise".
+
+Undo: `rollback/20261217090000_google_oauth.down.sql`, then the one of step 2.
+
+## How it works
+
+| Function | Called by | Does |
+|---|---|---|
+| `google-oauth-start` | "Connecter" or "Reconnecter" | Prepares `state` and PKCE, returns Google's address |
+| `google-oauth-callback` | The return page | Checks `state`, exchanges the code, saves the connection |
+| `google-connection-status` | Both dashboards | State of the shop's connection. For the Super Admin: names of the missing settings |
+| `google-token-refresh` | Hourly job, or a shop for itself | Asks Google for a new access token to check that the access works |
+| `google-disconnect` | "Déconnecter" | Revokes at Google, then deletes connection, data and token |
+
+All the rules are in `functions/_shared/google-oauth.ts`. The next step will call its `accessToken()`, which gets a new access token each time one is needed.
+
+- **Every call checks** the Stamup session, that the account owns a shop (team members are refused), and `client_feature_access.google_reviews`. The shop always comes from the session, never from the request.
+- **`state`**: random, stored as a hash, linked to the shop, valid 10 minutes, used once. The PKCE verifier stays in a table that no API role can read.
+- **Tokens**: the refresh token is only in Supabase Vault. Access tokens are never saved. No answer or log contains one, including for the Super Admin.
+- **Same Google account in two shops**: disconnecting one does not revoke at Google, because that would cut the other.
+- **Google unreachable during a disconnection**: everything is deleted at Stamup, and the shop is told where to remove the access itself.
+- **An access removed at Google** appears when the shop opens the page (checked once an hour at most) or through the hourly job, which checks each shop once a day.
+
+## Limits
+
+- "Ouvrir l'espace" signs the Super Admin in as the shop, so the server cannot tell them apart. The connection buttons are disabled on screen in that mode.
+- Google refuses its sign-in page inside mobile apps. In the Stamup app, the panel asks the shop to use a browser.
+- Not tested yet: the real Google, the real Vault and the real `pg_cron`.
+
+## Tests
+
+`npm install`, then `npm run test:db`: 40 tests, 19 of them for this step in `test/db/google-oauth.test.mjs`.
