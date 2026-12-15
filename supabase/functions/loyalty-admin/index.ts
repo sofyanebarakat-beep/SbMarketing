@@ -1,10 +1,11 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { accessEmail } from "./email.ts";
 
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
 const clean=(v:unknown,max=200)=>typeof v==="string"?v.trim().slice(0,max):"";
-const SITE="https://www.sbmarketing.fr";
-const FROM="SB Marketing <admin@partners.sbmarketing.fr>";
+const SITE="https://stamup.app";
+const FROM="Stamup <admin@partners.sbmarketing.fr>";
 
 async function getClient(admin:SupabaseClient,id:string){
   const {data:profile,error}=await admin.from("butcher_profiles").select("id,business_name,contact_name").eq("id",id).maybeSingle();
@@ -22,8 +23,7 @@ async function magic(admin:SupabaseClient,email:string){
 const accessUrl=(token:string)=>`${SITE}/loyalty/dashboard/#access=${encodeURIComponent(token)}`;
 async function emailAccess(to:string,business:string,contact:string,url:string,welcome=false){
   const key=Deno.env.get("RESEND_API_KEY");if(!key)throw new Error("RESEND_API_KEY non configurée");
-  const subject=welcome?`Votre carte de fidélité digitale ${business} est prête`:`Votre accès fidélité digitale — ${business}`;
-  const html=`<!doctype html><html><body style="margin:0;background:#f3f5f1;font-family:Arial,sans-serif;color:#07110d"><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:36px 16px"><table width="600" align="center" style="max-width:600px;background:#fff;border-radius:20px;overflow:hidden"><tr><td style="padding:26px 32px;background:#07110d;color:#fff;font-size:22px;font-weight:bold">SB <span style="color:#8dfb79">Marketing</span></td></tr><tr><td style="padding:36px 32px"><p>Bonjour ${contact||business},</p><h1 style="font-size:30px;line-height:1.1">${welcome?"Votre espace fidélité est prêt":"Votre lien d’accès sécurisé"}</h1><p style="line-height:1.7;color:#526058">Configurez votre carte digitale, suivez vos clients, leurs visites et les récompenses depuis un tableau de bord simple.</p><p style="margin:30px 0"><a href="${url}" style="display:inline-block;padding:16px 22px;border-radius:10px;background:#8dfb79;color:#07110d;text-decoration:none;font-weight:bold">Accéder à mon tableau de bord</a></p><p style="font-size:12px;color:#7a837e">Ce lien est personnel. Si vous n’avez pas demandé cet accès, ignorez cet e-mail.</p></td></tr></table></td></tr></table></body></html>`;
+  const {subject,html}=accessEmail({business,contact,url,welcome});
   const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({from:FROM,to:[to],reply_to:["contact@sbmarketing.fr"],subject,html})});
   const out=await r.json().catch(()=>({}));if(!r.ok)throw new Error(out.message||`Envoi impossible (${r.status})`);return out;
 }
@@ -55,7 +55,12 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
     }
     if(body.action==="send_access"||body.action==="open_dashboard"){
       const client=await getClient(admin,clean(body.client_id,50)),p=await magic(admin,client.email);
-      if(body.action==="send_access"){const verify=accessUrl(p.hashed_token);await emailAccess(client.email,client.business_name,client.contact_name||"",verify);return json({ok:true})}
+      if(body.action==="send_access"){
+        // Welcome e-mail until the shop's card is online, then the short one.
+        const {data:program}=await admin.from("loyalty_programs").select("status").eq("establishment_id",client.id).maybeSingle();
+        await emailAccess(client.email,client.business_name,client.contact_name||"",accessUrl(p.hashed_token),program?.status!=="active");
+        return json({ok:true,email:client.email});
+      }
       return json({ok:true,hashed_token:p.hashed_token});
     }
     return json({error:"Action inconnue"},400);
