@@ -127,9 +127,9 @@ All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a
 
 ## Limits
 
-- "Ouvrir l'espace" signs the Super Admin in as the shop. Since `20261219090000`, the dashboard marks that session (`mark_admin_view()`) before reading anything: the database then hides reviews and statistics unless the shop agreed to share them, and refuses to change that agreement. The mark comes from the Stamup dashboard, so it does not stop somebody with full access to the database. The connection buttons are only disabled on screen. The sharing choice does not limit what Stamup's Google account sees directly on Google.
+- "Ouvrir l'espace" signs the Super Admin in as the shop. Since `20261219090000`, the dashboard marks that session (`mark_admin_view()`) before reading anything: the database then hides reviews and statistics unless the shop agreed to share them, and refuses to change that agreement. A shop that belongs to the Super Admin's own account is not restricted (`20261223090000`). The mark comes from the Stamup dashboard, so it does not stop somebody with full access to the database. The connection buttons are only disabled on screen. The sharing choice does not limit what Stamup's Google account sees directly on Google.
 - Google refuses its sign-in page inside mobile apps. In the Stamup app, the panel asks the shop to use a browser.
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 64 tests, 43 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 66 tests, 45 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.

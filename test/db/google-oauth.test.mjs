@@ -605,3 +605,23 @@ test('step 8 migration: runs twice and its rollback restores the previous functi
   await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
   assert.deepEqual(await picture(), old);
 });
+
+test('a shop of the Super Admin’s own account: its opened space shows and shares its data; other shops still decide themselves', async () => {
+  google.businesses = { 'acc-x': { 'accounts/1': [place(11, 'Boucherie')] }, 'acc-a': { 'accounts/2': [place(12, 'Bar')] } };
+  google.reviews = { 'locations/11': [opinion(1)], 'locations/12': [opinion(2)] };
+  await feature(ADMIN, true); await connect(ADMIN, 'acc-x'); await run('locations', ADMIN); await connect(A, 'acc-a'); await run('locations', A);
+  const mine = { ...ADMIN, session_id: id(904) }, theirs = { ...A, session_id: id(905) };
+  for (const who of [mine, theirs]) await as(pg, who, 'select public.mark_admin_view()');
+  assert.deepEqual(await reviewsOf(mine), ['Avis 1']); await as(pg, mine, 'select public.save_my_google_sharing(true)');
+  assert.deepEqual(await reviewsOf(theirs), []); await assert.rejects(as(pg, theirs, 'select public.save_my_google_sharing(true)'), /admin_view/);
+  await feature(ADMIN, false);
+});
+
+test('step 9 migration: runs twice and its rollback restores the previous function', async () => {
+  const name = '20261223090000_google_own_shop.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
+});
