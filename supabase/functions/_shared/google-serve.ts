@@ -21,6 +21,7 @@ export function serve(action: (d: Deps) => Promise<unknown>) {
       return json(await action({
         env: (name) => Deno.env.get(name), fetch: (u, init) => fetch(u, init), userId: user?.id ?? null, cronSecret: req.headers.get("x-cron-secret"),
         body: body && typeof body === "object" ? body : {},
+        mayRead: async () => (await caller.rpc("_google_may_read")).data === true,
         isAdmin: async () => (await caller.rpc("is_platform_admin")).data === true,
         rpc: async (name, args) => { const { data, error } = await server.rpc(name, args); if (error) throw new Error(error.message); return data; },
       }));

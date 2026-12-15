@@ -109,6 +109,7 @@ Undo: `rollback/20261217090000_google_oauth.down.sql`, then the one of step 2.
 | `google-connection-status` | Both dashboards | State of the shop's connection. For the Super Admin: names of the missing settings |
 | `google-token-refresh` | Hourly job, or a shop for itself | Asks Google for a new access token to check that the access works |
 | `google-locations` | After connecting, "Actualiser", or the Super Admin's "Synchroniser" | Reads the businesses of the account, then the reviews, rating and statistics of the main one. At most every 15 minutes, 1 minute after a failure |
+| `google-statistics` | The chart in Avis Google | Reads 18 months of daily statistics live from Google. Never saved: storage is limited to 30 days |
 | `google-disconnect` | "Déconnecter", in both dashboards | Revokes at Google, then deletes connection, data and token |
 
 All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a new access token each time one is needed.
@@ -132,4 +133,4 @@ All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 66 tests, 45 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 68 tests, 47 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.

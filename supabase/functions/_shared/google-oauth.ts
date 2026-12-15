@@ -19,6 +19,7 @@ export type Deps = {
   fetch: (url: string, init: RequestInit) => Promise<Response>;
   rpc: (name: string, args: Record<string, unknown>) => Promise<any>; // with the service role
   isAdmin: () => Promise<boolean>;
+  mayRead: () => Promise<boolean>; // false in "Ouvrir l'espace" when the shop does not share its figures
   userId: string | null; // checked by Supabase Auth, never read from the request body
   cronSecret: string | null;
   body: Record<string, unknown>;
@@ -254,28 +255,48 @@ async function readReviews(d: Deps, token: string, job: any, count: { calls: num
   if (total === 0 || average >= 1) await d.rpc("google_server_save_reputation", { p_location_id: job.location_id, p_average_rating: total ? average : null, p_total_reviews: total });
   return rows.length;
 }
-async function readMetrics(d: Deps, token: string, job: any, count: { calls: number }) {
-  const url = new URL(`${METRICS_URL}/${job.location}:fetchMultiDailyMetricsTimeSeries`), now = Date.parse(job.started_at);
+// Only the days Google really knows: nothing before its first figure, nor after its last one.
+async function metrics(d: Deps, token: string, location: string, now: number, days: number, count: { calls: number }) {
+  const url = new URL(`${METRICS_URL}/${location}:fetchMultiDailyMetricsTimeSeries`);
   for (const m of METRICS) url.searchParams.append("dailyMetrics", m);
-  for (const [side, days] of [["start_date", 29], ["end_date", 0]] as const) {
-    const day = new Date(now - days * 864e5);
+  for (const [side, ago] of [["start_date", days - 1], ["end_date", 0]] as const) {
+    const day = new Date(now - ago * 864e5);
     url.searchParams.set(`dailyRange.${side}.year`, String(day.getUTCFullYear())); url.searchParams.set(`dailyRange.${side}.month`, String(day.getUTCMonth() + 1)); url.searchParams.set(`dailyRange.${side}.day`, String(day.getUTCDate()));
   }
   const data = await get(d, token, url, count), rows: { metric_date: string; metric: string; value: number }[] = [];
-  let last = ""; // latest day for which Google has any figure
+  let first = "9", last = "";
   for (const group of data.multiDailyMetricTimeSeries ?? []) for (const series of group.dailyMetricTimeSeries ?? []) {
     if (!METRICS.includes(series.dailyMetric)) continue;
     for (const { date, value } of series.timeSeries?.datedValues ?? []) {
       const day = [date?.year, String(date?.month).padStart(2, "0"), String(date?.day).padStart(2, "0")].join("-");
       if (!/^\d{4}-\d\d-\d\d$/.test(day)) continue;
-      if (value != null && day > last) last = day;
+      if (value != null) { if (day > last) last = day; if (day < first) first = day; }
       rows.push({ metric_date: day, metric: series.dailyMetric, value: Number(value ?? 0) }); // Google leaves the value out when it is 0
     }
   }
+  return { rows, first, last };
+}
+async function readMetrics(d: Deps, token: string, job: any, count: { calls: number }) {
+  const { rows, last } = await metrics(d, token, job.location, Date.parse(job.started_at), 30, count);
   // Google publishes a few days late: the empty days at the end are not known yet, they are not zeros.
   const known = rows.filter((x) => x.metric_date <= last);
   if (known.length) await d.rpc("google_server_save_metrics", { p_location_id: job.location_id, p_metrics: known });
   return known.length;
+}
+// ---------- google-statistics ----------
+// 18 months, the most Google keeps. One line per day: date, views, calls, website clicks, direction requests.
+export async function statistics(d: Deps) {
+  const clientId = await owner(d);
+  if (!await d.mayRead()) throw new Refused("not_shared", 403);
+  const location = await d.rpc("google_server_main_location", { p_client_id: clientId });
+  if (!location) throw new Refused("location_required", 409);
+  const { rows, first, last } = await metrics(d, await accessToken(d, clientId), location, Date.now(), 548, { calls: 0 }), days = new Map<string, number[]>();
+  for (const x of rows) {
+    if (x.metric_date < first || x.metric_date > last) continue;
+    const line = days.get(x.metric_date) ?? [0, 0, 0, 0], i = ["CALL_CLICKS", "WEBSITE_CLICKS", "BUSINESS_DIRECTION_REQUESTS"].indexOf(x.metric) + 1;
+    line[i] += x.value; days.set(x.metric_date, line); // the four kinds of views are added together
+  }
+  return { days: [...days].sort(([a], [b]) => a < b ? -1 : 1).map(([day, line]) => [day, ...line]) };
 }
 // Two separate Google services: one can fail without the other.
 async function syncData(d: Deps, clientId: string, source: "manual" | "schedule"): Promise<boolean> {

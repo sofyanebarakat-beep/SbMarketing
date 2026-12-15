@@ -78,7 +78,7 @@ const rpc = async (name, args) => {
   return name.endsWith('_to_check') ? rows : rows[0].r;
 };
 const run = async (action, who, body = {}, cronSecret = null) => {
-  try { return await oauth[action]({ env: (k) => env[k], fetch: google.fetch, rpc, userId: who?.sub ?? null, isAdmin: async () => who === ADMIN, cronSecret, body }); }
+  try { return await oauth[action]({ mayRead: async () => (await as(pg, who, 'select public._google_may_read() r'))[0].r, env: (k) => env[k], fetch: google.fetch, rpc, userId: who?.sub ?? null, isAdmin: async () => who === ADMIN, cronSecret, body }); }
   catch (error) { return { error: oauth.refusal(error).code, http: oauth.refusal(error).status }; }
 };
 const connect = async (who, account, options) => run('callback', who, google.authorize((await run('start', who)).url, account, options));
@@ -282,14 +282,14 @@ test('settings missing: "configuration_required", and only the Super Admin learn
 
 test('browsers cannot call the server functions; each Edge Function runs the tested code', async () => {
   const fns = (await pg.query("select oid::regprocedure::text f from pg_proc where pronamespace = 'public'::regnamespace and proname like 'google\\_server\\_%'")).rows;
-  assert.ok(fns.length === 22);
+  assert.ok(fns.length === 23);
   for (const { f } of fns) for (const role of ['anon', 'authenticated']) assert.equal((await pg.query('select has_function_privilege($1, $2, $3) x', [role, f, 'execute'])).rows[0].x, false, `${role} ${f}`);
   const dir = new URL('../../supabase/functions/', import.meta.url), config = await readFile(new URL('../config.toml', dir), 'utf8');
-  for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect', 'google-locations': 'locations' })) {
+  for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect', 'google-locations': 'locations', 'google-statistics': 'statistics' })) {
     assert.ok((await readFile(new URL(`${name}/index.ts`, dir), 'utf8')).includes(`serve(${action});`), name);
     assert.ok(config.includes(`[functions.${name}]\nverify_jwt = false`), name);
   }
-  assert.equal((await readdir(dir)).filter((f) => f.startsWith('google-')).length, 6);
+  assert.equal((await readdir(dir)).filter((f) => f.startsWith('google-')).length, 7);
 });
 
 test('migration: changes only its own objects, runs twice, and its rollback restores the previous database', async () => {
@@ -619,6 +619,30 @@ test('a shop of the Super Admin’s own account: its opened space shows and shar
 
 test('step 9 migration: runs twice and its rollback restores the previous function', async () => {
   const name = '20261223090000_google_own_shop.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
+});
+
+test('statistics chart: 18 months read live, views added together, only known days, nothing saved, same access rules', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } };
+  google.metrics = { 'locations/11': { BUSINESS_IMPRESSIONS_MOBILE_MAPS: [day(500), day(400, 5), day(399), day(3, 2), day(1)], BUSINESS_IMPRESSIONS_DESKTOP_SEARCH: [day(400, 1), day(3, 4)], CALL_CLICKS: [day(399, 7)], BUSINESS_DIRECTION_REQUESTS: [day(3, 1)] } };
+  await connect(A, 'acc-a'); assert.equal((await run('statistics', A)).error, 'location_required'); await run('locations', A);
+  const before = (await pg.query('select count(*)::int n from public.client_google_metrics_daily')).rows[0].n, r = await run('statistics', A);
+  const date = (ago) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
+  assert.deepEqual(r.days, [[date(400), 6, 0, 0, 0], [date(399), 0, 7, 0, 0], [date(3), 6, 0, 0, 1]]);
+  const start = new URL(google.calls.at(-1).url).searchParams; assert.ok(Date.now() - Date.UTC(start.get('dailyRange.start_date.year'), start.get('dailyRange.start_date.month') - 1, start.get('dailyRange.start_date.day')) > 540 * 864e5);
+  assert.equal((await pg.query('select count(*)::int n from public.client_google_metrics_daily')).rows[0].n, before);
+  const opened = { ...A, session_id: id(906) }; await as(pg, opened, 'select public.mark_admin_view()');
+  assert.equal((await run('statistics', opened)).error, 'not_shared'); await as(pg, A, 'select public.save_my_google_sharing(true)'); assert.equal((await run('statistics', opened)).days.length, 3);
+  assert.equal((await run('statistics', STAFF)).error, 'owner_required'); assert.equal((await run('statistics', OFF)).error, 'feature_not_enabled'); assert.equal((await run('statistics', null)).error, 'auth_required');
+  assert.equal((await run('statistics', B, { client_id: A.sub })).error, 'location_required', 'never another shop');
+});
+
+test('step 10 migration: runs twice and its rollback removes only its own function', async () => {
+  const name = '20261224090000_google_statistics.sql', db = await openDatabase({ until: name });
   const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
   const old = await picture(), sql = await migration(name);
   await db.exec(sql); await db.exec(sql);
