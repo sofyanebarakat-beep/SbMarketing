@@ -489,7 +489,6 @@ test('a shop can replace Stamup’s connection with its own account, and Stamup 
   const s = await run('locations', A); assert.deepEqual(titles(s), ['Boucherie A']); assert.equal(s.account_email, 'own@gmail.test'); assert.equal(s.locations[0].is_primary, true);
   assert.equal((await run('refresh', B)).status, 'connected', 'the other shop keeps Stamup’s account');
   assert.equal((await run('start', ADMIN, { client_id: A.sub })).error, 'connected_by_shop');
-  await assert.rejects(choose(A, s.locations[0].id), /not_managed_by_stamup/);
 });
 
 test('step 6 migration: runs twice, its rollback restores the previous rules and refuses while Stamup connections exist', async () => {
@@ -503,5 +502,28 @@ test('step 6 migration: runs twice, its rollback restores the previous rules and
   await db.query("insert into public.client_google_connections (client_id, google_account_id, connected_by_stamup) values ($1, 'agency', true)", [A.sub]);
   await assert.rejects(db.exec(down), /Disconnect the shops/);
   await db.exec('delete from public.client_google_connections'); await db.exec(down);
+  assert.deepEqual(await picture(), old);
+});
+
+test('Super Admin chooses the business of a shop connected with its own account, in both places, but never one used by another shop', async () => {
+  google.businesses = { own: { 'accounts/1': [place(11, 'Boucherie A'), place(12, 'Bar B')] } };
+  await connect(A, 'own'); await connect(B, 'own');
+  const ids = async (who) => Object.fromEntries((await run('locations', who)).locations.map((l) => [l.title, l.id])), a = await ids(A), b = await ids(B);
+  const main = async (who) => (await pg.query('select title from public.client_google_locations where client_id = $1 and is_primary', [who.sub])).rows[0]?.title;
+  const opened = { ...B, session_id: id(903) }, save = (who, x) => as(pg, who, 'select public.save_my_google_locations($1, $2)', [[x], x]);
+  await as(pg, opened, 'select public.mark_admin_view()');
+  await choose(A, a['Boucherie A']); assert.equal(await main(A), 'Boucherie A');
+  await assert.rejects(choose(B, b['Boucherie A']), /location_already_used/); await assert.rejects(save(opened, b['Boucherie A']), /location_already_used/);
+  await save(opened, b['Bar B']); assert.equal(await main(B), 'Bar B');
+  await assert.rejects(choose(A, b['Bar B']), /location_not_found/); await assert.rejects(as(pg, B, 'select public.admin_save_google_location($1, $2)', [A.sub, a['Bar B']]), /Forbidden/);
+  await save(B, b['Boucherie A']); assert.equal(await main(B), 'Boucherie A', 'the shop itself stays free to choose');
+});
+
+test('step 7 migration: runs twice and its rollback restores the previous functions', async () => {
+  const name = '20261221090000_google_admin_choice.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
   assert.deepEqual(await picture(), old);
 });
