@@ -453,6 +453,8 @@ verify_jwt = false
 verify_jwt = false
 [functions.google-disconnect]
 verify_jwt = false
+[functions.google-locations]
+verify_jwt = false
 
 # Private link + known merchant phone number; returns a session without sending e-mail or SMS.
 [functions.loyalty-legacy-access]

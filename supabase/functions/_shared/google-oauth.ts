@@ -5,6 +5,10 @@ export const SCOPE = "https://www.googleapis.com/auth/business.manage";
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
+const ACCOUNTS_URL = "https://mybusinessaccountmanagement.googleapis.com/v1/accounts";
+const LOCATIONS_URL = "https://mybusinessbusinessinformation.googleapis.com/v1";
+// The return page is the only accepted address: a Supabase address or a missing final "/" is reported as a wrong setting.
+const REDIRECT = /^(https:\/\/stamup\.app|http:\/\/localhost(:\d+)?)\/loyalty\/google\/callback\/$/;
 
 export type Deps = {
   env: (name: string) => string | undefined;
@@ -27,7 +31,7 @@ export function config(env: Deps["env"]) {
   const missing: string[] = [];
   if (!id.endsWith(".apps.googleusercontent.com")) missing.push("GOOGLE_CLIENT_ID");
   if (!secret) missing.push("GOOGLE_CLIENT_SECRET");
-  if (!/^(https:\/\/|http:\/\/localhost(:\d+)?\/)/.test(redirect)) missing.push("GOOGLE_REDIRECT_URI");
+  if (!REDIRECT.test(redirect)) missing.push("GOOGLE_REDIRECT_URI");
   return { id, secret, redirect, missing, ready: !missing.length };
 }
 function ready(d: Deps) {
@@ -47,6 +51,12 @@ async function owner(d: Deps): Promise<string> {
   if (!d.userId) throw new Refused("auth_required", 401);
   await d.rpc("google_server_authorize", { p_client_id: d.userId }); // owner of the shop, paid module on
   return d.userId;
+}
+// The Super Admin may name a shop. For anybody else the shop always comes from the session, whatever the request says.
+async function target(d: Deps): Promise<string> {
+  const id = d.body.client_id;
+  if (typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) && d.userId && await d.isAdmin()) return id;
+  return owner(d);
 }
 async function post(d: Deps, url: string, form: Record<string, string>): Promise<{ ok: boolean; status: number; data: any }> {
   try {
@@ -138,17 +148,94 @@ export async function accessToken(d: Deps, clientId: string): Promise<string> {
   return r.data.access_token;
 }
 
+// ---------- Businesses of the Google account ----------
+// Why Google refused, as a code. Before Google approves Stamup's access request, the quota is 0: that is neither the shop's
+// fault nor a passing overload, so it has its own code.
+export function apiFailure(status: number, data: any): string {
+  const details: any[] = Array.isArray(data?.error?.details) ? data.error.details : [];
+  const reasons = details.map((x) => x?.reason);
+  if (reasons.includes("SERVICE_DISABLED")) return "api_disabled";
+  if (reasons.includes("ACCESS_TOKEN_SCOPE_INSUFFICIENT")) return "scope_missing";
+  if (status === 429) return details.some((x) => String(x?.metadata?.quota_limit_value) === "0") ? "api_approval_pending" : "google_rate_limited";
+  if (status === 403) return "permission_denied";
+  return status === 0 || status >= 500 ? "google_unavailable" : "google_error";
+}
+async function pages(d: Deps, token: string, address: string, key: string, count: { calls: number }) {
+  const items: any[] = [];
+  let next = "";
+  do {
+    if (count.calls >= 60) return { items, complete: false }; // a very large account: nothing is deleted from a partial list
+    const url = new URL(address); if (next) url.searchParams.set("pageToken", next);
+    count.calls++;
+    let status = 0, data: any = {};
+    try {
+      const r = await d.fetch(url.href, { method: "GET", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
+      data = await r.json().catch(() => ({})); status = r.status;
+    } catch { /* status 0: no answer */ }
+    if (status !== 200) throw new Refused(apiFailure(status, data), 502);
+    items.push(...(Array.isArray(data[key]) ? data[key] : []));
+    next = typeof data.nextPageToken === "string" ? data.nextPageToken : "";
+  } while (next);
+  return { items, complete: true };
+}
+const line = (parts: unknown[]) => parts.filter(Boolean).join(", ") || null;
+function business(account: string, x: any) {
+  return {
+    google_account_name: account, google_location_name: x.name, title: x.title ?? null,
+    address: line([...(x.storefrontAddress?.addressLines ?? []), [x.storefrontAddress?.postalCode, x.storefrontAddress?.locality].filter(Boolean).join(" ")]),
+    is_service_area: x.serviceArea?.businessType === "CUSTOMER_LOCATION_ONLY",
+    service_area: line((x.serviceArea?.places?.placeInfos ?? []).map((p: any) => p.placeName)),
+    phone: x.phoneNumbers?.primaryPhone ?? null, website_url: x.websiteUri ?? null, category: x.categories?.primaryCategory?.displayName ?? null,
+    place_id: x.metadata?.placeId ?? null, maps_url: x.metadata?.mapsUri ?? null, review_url: x.metadata?.newReviewUri ?? null,
+    is_verified: x.metadata?.hasVoiceOfMerchant === true,
+  };
+}
+// Only Google decides which businesses a shop gets: the list is asked with that shop's own token and saved under that shop.
+async function syncLocations(d: Deps, clientId: string, source: "manual" | "schedule"): Promise<boolean> {
+  const sync = await d.rpc("google_server_locations_begin", { p_client_id: clientId, p_source: source });
+  if (!sync) return false; // too soon
+  const count = { calls: 0 };
+  try {
+    const token = await accessToken(d, clientId), found = new Map<string, unknown>();
+    const accounts = await pages(d, token, `${ACCOUNTS_URL}?pageSize=20`, "accounts", count);
+    let complete = accounts.complete;
+    for (const { name } of accounts.items) {
+      if (!/^accounts\/\d+$/.test(name)) continue;
+      const list = await pages(d, token, `${LOCATIONS_URL}/${name}/locations?pageSize=100&readMask=name,title,storefrontAddress,serviceArea,phoneNumbers,websiteUri,categories,metadata`, "locations", count);
+      complete = complete && list.complete;
+      for (const x of list.items) if (/^locations\/\d+$/.test(x?.name) && !found.has(x.name)) found.set(x.name, business(name, x));
+    }
+    await d.rpc("google_server_locations_save", { p_client_id: clientId, p_connected_at: sync.connected_at, p_log_id: sync.log_id, p_locations: [...found.values()], p_complete: complete, p_api_calls: count.calls });
+  } catch (error) {
+    let code = error instanceof Refused ? error.code : "server_error";
+    if (code === "invalid_grant") code = "token_refused"; // accessToken() already marked this authorization, and only this one
+    await d.rpc("google_server_finish_sync", { p_log_id: sync.log_id, p_items: 0, p_api_calls: count.calls, p_error_code: code });
+    if (code === "scope_missing") await d.rpc("google_server_token_checked", { p_client_id: clientId, p_connected_at: sync.connected_at, p_error_code: code });
+    if (!(error instanceof Refused)) console.error("google locations", error instanceof Error ? error.message : "");
+  }
+  return true;
+}
+// ---------- google-locations ----------
+export async function locations(d: Deps) {
+  const clientId = await target(d);
+  ready(d);
+  if (!await syncLocations(d, clientId, "manual")) throw new Refused("sync_too_soon", 429);
+  return view(d, clientId); // a refusal by Google is in sync_error, with the businesses already known
+}
+
 // ---------- google-connection-status ----------
 async function view(d: Deps, clientId: string) {
   const con = await d.rpc("google_server_connection", { p_client_id: clientId });
   if (!con || con.status === "revoke_pending") return { status: "not_connected" };
-  return { status: con.status, account_email: con.account_email, connected_at: con.connected_at, last_error_code: con.last_error_code };
+  return { status: con.status, account_email: con.account_email, connected_at: con.connected_at, last_error_code: con.last_error_code,
+    ...await d.rpc("google_server_locations_state", { p_client_id: clientId }) };
 }
 export async function status(d: Deps) {
-  if (d.body.scope === "admin") { // is the platform configured? Names of missing settings only, never a value
+  if (d.body.scope === "admin") { // is the platform configured? Names of missing settings, never the secret
     if (!d.userId || !await d.isAdmin()) throw new Refused("forbidden", 403);
     const c = config(d.env);
-    return { configured: c.ready, missing: c.missing };
+    // Both are public (they are in the address of Google's page). They let the Super Admin compare with Google Cloud.
+    return { configured: c.ready, missing: c.missing, project_number: /^(\d+)-/.exec(c.id)?.[1] ?? null, redirect_uri: REDIRECT.test(c.redirect) ? c.redirect : null };
   }
   const clientId = await owner(d);
   if (!config(d.env).ready) return { status: "configuration_required" };
@@ -174,7 +261,7 @@ export async function refresh(d: Deps) {
   for (const row of await d.rpc("google_server_connections_to_check", { p_limit: 50 })) {
     try {
       if (row.status === "revoke_pending") { if ((await end(d, row.client_id)) !== "failed") done.revoked++; else done.failed++; }
-      else { await accessToken(d, row.client_id); done.checked++; }
+      else { await accessToken(d, row.client_id); done.checked++; await syncLocations(d, row.client_id, "schedule"); }
     } catch { done.failed++; } // recorded on the connection; the next shops continue
   }
   return done;
@@ -189,10 +276,10 @@ async function end(d: Deps, clientId: string, force = false) {
   return result;
 }
 export async function disconnect(d: Deps) {
-  const clientId = await owner(d), existed = await d.rpc("google_server_connection", { p_client_id: clientId });
+  const clientId = await target(d), existed = await d.rpc("google_server_connection", { p_client_id: clientId });
   // Google unreachable: the token and the data are deleted here anyway, and the shop is told where to remove the access itself.
   const result = await end(d, clientId, true);
-  if (existed) await d.rpc("google_server_log", { p_client_id: clientId, p_actor: clientId, p_event: "google_disconnected" });
+  if (existed) await d.rpc("google_server_log", { p_client_id: clientId, p_actor: d.userId, p_event: "google_disconnected" });
   return { result: "disconnected", google_access: result };
 }
 
@@ -201,6 +288,6 @@ export function refusal(error: unknown): { code: string; status: number } {
   if (error instanceof Refused) return { code: error.code, status: error.status };
   const message = error instanceof Error ? error.message : "";
   if (message === "owner_required" || message === "feature_not_enabled") return { code: message, status: 403 };
-  if (message === "google_not_connected" || message === "google_access_not_active") return { code: message, status: 409 };
+  if (message === "google_not_connected" || message === "google_access_not_active" || message === "google_connection_changed") return { code: message, status: 409 };
   return { code: "server_error", status: 500 };
 }

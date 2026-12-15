@@ -1,4 +1,4 @@
-// Connects the five google-* functions to Supabase. The rules are in google-oauth.ts.
+// Connects the google-* functions to Supabase. The rules are in google-oauth.ts.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type Deps, refusal } from "./google-oauth.ts";
 

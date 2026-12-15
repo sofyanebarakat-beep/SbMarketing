@@ -16,14 +16,28 @@ let pg, env, google;
 
 // ---------- Simulated Google: checks PKCE, secret, address, single use; a revocation ends every token of the account ----------
 function fakeGoogle() {
-  const g = { codes: new Map(), tokens: new Map(), calls: [], down: false, n: 0 };
+  const g = { codes: new Map(), tokens: new Map(), access: new Map(), businesses: {}, apiError: null, calls: [], down: false, n: 0 };
+  const access = (account) => { const t = `access-${++g.n}`; g.access.set(t, account); return t; };
   g.authorize = (url, account, { scope, email = `${account}@gmail.test` } = {}) => {
     const q = new URL(url).searchParams, code = `code-${++g.n}`;
     g.codes.set(code, { account, email, challenge: q.get('code_challenge'), redirect: q.get('redirect_uri'), scope: scope ?? q.get('scope') });
     return { state: q.get('state'), code };
   };
   g.revokeAccount = (account) => { for (const [t, v] of g.tokens) if (v.account === account) g.tokens.delete(t); };
+  // Business Profile: each access token lists the businesses of its own Google account, one per page.
+  const api = (url, init) => {
+    const answer = (data, status = 200) => new Response(JSON.stringify(data), { status }), u = new URL(url);
+    const account = g.access.get(init.headers.Authorization.replace('Bearer ', ''));
+    g.calls.push({ url });
+    if (g.down) throw new TypeError('network');
+    if (g.apiError) return answer({ error: { code: g.apiError[0], details: g.apiError[1] } }, g.apiError[0]);
+    const groups = g.businesses[account] ?? {}, name = u.pathname.match(/^\/v1\/(accounts\/\d+)\/locations$/)?.[1];
+    const all = name ? groups[name] : Object.keys(groups).map((n) => ({ name: n })), page = Number(u.searchParams.get('pageToken') || 0);
+    if (!all) return answer({ error: { code: 403 } }, 403);
+    return answer({ [name ? 'locations' : 'accounts']: all.length ? [all[page]] : undefined, ...(page + 1 < all.length ? { nextPageToken: String(page + 1) } : {}) });
+  };
   g.fetch = async (url, init) => {
+    if (init.method === 'GET') return api(url, init);
     const f = Object.fromEntries(init.body), answer = (data, status = 200) => new Response(JSON.stringify(data), { status });
     g.calls.push({ url, ...f });
     if (g.down) throw new TypeError('network');
@@ -32,7 +46,7 @@ function fakeGoogle() {
       g.revokeAccount(t.account); return answer({});
     }
     if (f.client_secret !== ENV.GOOGLE_CLIENT_SECRET) return answer({ error: 'invalid_client' }, 401);
-    if (f.grant_type === 'refresh_token') return g.tokens.has(f.refresh_token) ? answer({ access_token: `access-${++g.n}`, expires_in: 3599, scope: g.tokens.get(f.refresh_token).scope }) : answer({ error: 'invalid_grant' }, 400);
+    if (f.grant_type === 'refresh_token') return g.tokens.has(f.refresh_token) ? answer({ access_token: access(g.tokens.get(f.refresh_token).account), expires_in: 3599, scope: g.tokens.get(f.refresh_token).scope }) : answer({ error: 'invalid_grant' }, 400);
     const c = g.codes.get(f.code); g.codes.delete(f.code);
     if (!c || c.redirect !== f.redirect_uri || createHash('sha256').update(f.code_verifier).digest('base64url') !== c.challenge) return answer({ error: 'invalid_grant' }, 400);
     const refresh_token = `refresh-${++g.n}`; g.tokens.set(refresh_token, c);
@@ -90,7 +104,7 @@ test('successful authorization: right address, PKCE, token only in Vault, visibl
 test('no answer ever contains a token, a code, the verifier or the secret', async () => {
   const answers = [await run('start', A)];
   answers.push(await run('callback', A, google.authorize(answers[0].url, 'acc-a')));
-  for (const a of ['status', 'refresh', 'disconnect']) answers.push(await run(a, A));
+  for (const a of ['status', 'refresh', 'locations', 'disconnect']) answers.push(await run(a, A));
   answers.push(await run('status', ADMIN, { scope: 'admin' }), await run('refresh', null, {}, ENV.GOOGLE_CRON_SECRET), await run('callback', A, { state: 'x', code: 'y' }));
   assert.doesNotMatch(JSON.stringify(answers), /refresh-\d|access-\d|code-\d|client-secret|cron-secret|verifier/);
 });
@@ -133,7 +147,7 @@ test('merchant isolation: another shop cannot finish, see or end a connection', 
 });
 
 test('paid module, owner and sign-in are checked by every function', async () => {
-  for (const action of ['start', 'callback', 'status', 'refresh', 'disconnect']) {
+  for (const action of ['start', 'callback', 'status', 'refresh', 'locations', 'disconnect']) {
     assert.deepEqual(await run(action, OFF), { error: 'feature_not_enabled', http: 403 }, action);
     assert.deepEqual(await run(action, STAFF), { error: 'owner_required', http: 403 }, action);
     assert.deepEqual(await run(action, null), { error: 'auth_required', http: 401 }, action);
@@ -242,10 +256,10 @@ test('settings missing: "configuration_required", and only the Super Admin learn
     env = { ...ENV, [name]: ' ' };
     assert.deepEqual(await run('status', A), { status: 'configuration_required' });
     assert.equal((await run('start', A)).error, 'configuration_required');
-    assert.deepEqual(await run('status', ADMIN, { scope: 'admin' }), { configured: false, missing: [name] });
+    assert.deepEqual(await run('status', ADMIN, { scope: 'admin' }), { configured: false, missing: [name], project_number: null, redirect_uri: name === 'GOOGLE_REDIRECT_URI' ? null : ENV.GOOGLE_REDIRECT_URI });
   }
   env = { ...ENV };
-  assert.deepEqual(await run('status', ADMIN, { scope: 'admin' }), { configured: true, missing: [] });
+  assert.deepEqual(await run('status', ADMIN, { scope: 'admin' }), { configured: true, missing: [], project_number: null, redirect_uri: ENV.GOOGLE_REDIRECT_URI });
   assert.equal((await run('status', A, { scope: 'admin' })).error, 'forbidden');
   env.GOOGLE_REDIRECT_URI = 'http://stamup.app/loyalty/google/callback/'; assert.equal((await run('start', A)).error, 'configuration_required', 'https only');
   assert.equal(google.calls.length, 0);
@@ -253,14 +267,14 @@ test('settings missing: "configuration_required", and only the Super Admin learn
 
 test('browsers cannot call the server functions; each Edge Function runs the tested code', async () => {
   const fns = (await pg.query("select oid::regprocedure::text f from pg_proc where pronamespace = 'public'::regnamespace and proname like 'google\\_server\\_%'")).rows;
-  assert.ok(fns.length === 17);
+  assert.ok(fns.length === 20);
   for (const { f } of fns) for (const role of ['anon', 'authenticated']) assert.equal((await pg.query('select has_function_privilege($1, $2, $3) x', [role, f, 'execute'])).rows[0].x, false, `${role} ${f}`);
   const dir = new URL('../../supabase/functions/', import.meta.url), config = await readFile(new URL('../config.toml', dir), 'utf8');
-  for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect' })) {
+  for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect', 'google-locations': 'locations' })) {
     assert.ok((await readFile(new URL(`${name}/index.ts`, dir), 'utf8')).includes(`serve(${action});`), name);
     assert.ok(config.includes(`[functions.${name}]\nverify_jwt = false`), name);
   }
-  assert.equal((await readdir(dir)).filter((f) => f.startsWith('google-')).length, 5);
+  assert.equal((await readdir(dir)).filter((f) => f.startsWith('google-')).length, 6);
 });
 
 test('migration: changes only its own objects, runs twice, and its rollback restores the previous database', async () => {
@@ -276,4 +290,110 @@ test('migration: changes only its own objects, runs twice, and its rollback rest
   assert.deepEqual(await picture(), old);
   await db.exec(sql); await db.exec(await down(FILE)); await db.exec(await down(STEP2)); // both, in order
   assert.equal((await db.query("select count(*)::int n from pg_proc where pronamespace = 'public'::regnamespace and proname like '%google\\_server%'")).rows[0].n, 0);
+});
+
+// ---------- Businesses of the Google account ----------
+const place = (n, title, extra = {}) => ({ name: `locations/${n}`, title, storefrontAddress: { addressLines: ['1 rue de France'], postalCode: '06000', locality: 'Nice' }, metadata: { hasVoiceOfMerchant: true, placeId: `p${n}` }, ...extra });
+const QUOTA_ZERO = [429, [{ '@type': 'type.googleapis.com/google.rpc.ErrorInfo', reason: 'RATE_LIMIT_EXCEEDED', metadata: { quota_limit_value: '0' } }]];
+const later = () => pg.exec("update public.client_google_sync_logs set started_at = started_at - interval '20 minutes'; update public.client_google_connections set connected_at = connected_at - interval '30 minutes'");
+const titles = (s) => s.locations.map((l) => l.title);
+
+test('businesses: every account and page is read, a single one is chosen automatically, several wait for a choice', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] }, 'acc-b': { 'accounts/2': [place(21, 'Bar'), place(22, 'Café')], 'accounts/3': [place(22, 'Café'), place(23, 'Traiteur', { storefrontAddress: undefined, metadata: {}, serviceArea: { businessType: 'CUSTOMER_LOCATION_ONLY', places: { placeInfos: [{ placeName: 'Nice' }, { placeName: 'Cannes' }] } } })] } };
+  await connect(A, 'acc-a'); await connect(B, 'acc-b');
+  assert.equal((await run('status', A)).synced_at, null, 'nothing is invented before the first synchronization');
+  const a = await run('locations', A), b = await run('locations', B);
+  assert.deepEqual(titles(a), ['Boucherie']); assert.ok(a.synced_at); assert.equal(a.sync_error, null);
+  assert.equal(a.locations[0].address, '1 rue de France, 06000 Nice'); assert.ok(a.locations[0].is_primary && a.locations[0].is_verified);
+  assert.deepEqual(titles(b), ['Bar', 'Café', 'Traiteur']); assert.ok(b.locations.every((l) => !l.is_selected));
+  assert.equal(b.locations[2].address, 'Nice, Cannes'); assert.equal(b.locations[2].is_verified, false);
+  await as(pg, B, 'select public.save_my_google_locations($1, $2)', [[b.locations[1].id], b.locations[1].id]);
+  assert.deepEqual((await run('status', B)).locations.filter((l) => l.is_primary).map((l) => l.title), ['Café']);
+});
+
+test('businesses: a shop can neither see, choose nor refresh those of another shop', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] }, 'acc-b': { 'accounts/2': [place(21, 'Bar')] } };
+  await connect(A, 'acc-a'); await connect(B, 'acc-b');
+  const a = await run('locations', A);
+  assert.deepEqual(titles(await run('locations', B, { client_id: A.sub })), ['Bar'], 'the shop named in the request is ignored');
+  await assert.rejects(as(pg, B, 'select public.save_my_google_locations($1, $2)', [[a.locations[0].id], a.locations[0].id]), /location_not_found/);
+  assert.deepEqual((await as(pg, B, 'select title from public.client_google_locations')).map((r) => r.title), ['Bar']);
+  for (const who of [A, 'anon']) await assert.rejects(as(pg, who, 'select * from public.admin_google_locations()'), /Forbidden|permission denied/);
+});
+
+test('API approval pending, API off, no permission, overload, silence: each has its own code and the connection stays', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } };
+  await connect(A, 'acc-a'); await run('locations', A);
+  for (const [error, code] of [[QUOTA_ZERO, 'api_approval_pending'], [[429, [{ reason: 'RATE_LIMIT_EXCEEDED', metadata: { quota_limit_value: '300' } }]], 'google_rate_limited'],
+    [[403, [{ reason: 'SERVICE_DISABLED' }]], 'api_disabled'], [[403, []], 'permission_denied'], [[503, []], 'google_unavailable']]) {
+    await later(); google.apiError = error;
+    const s = await run('locations', A);
+    assert.equal(s.sync_error, code); assert.equal(s.status, 'connected'); assert.deepEqual(titles(s), ['Boucherie'], 'what was known stays'); assert.ok(s.synced_at);
+  }
+  await later(); google.apiError = null;
+  assert.equal((await run('locations', A)).sync_error, null);
+});
+
+test('permission missing at Google: the shop must connect again', async () => {
+  await connect(A, 'acc-a'); google.apiError = [403, [{ reason: 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' }]];
+  assert.equal((await run('locations', A)).status, 'reconnect_required');
+  assert.deepEqual(await run('locations', A), { error: 'google_access_not_active', http: 409 });
+});
+
+test('synchronization: not more than every 15 minutes, 1 minute after a failure, and never for a shop without connection', async () => {
+  assert.deepEqual(await run('locations', A), { error: 'google_not_connected', http: 409 });
+  google.businesses = { 'acc-a': { 'accounts/1': [] } }; await connect(A, 'acc-a');
+  const empty = await run('locations', A); assert.deepEqual(empty.locations, []); assert.ok(empty.synced_at);
+  const calls = google.calls.length;
+  assert.deepEqual(await run('locations', A), { error: 'sync_too_soon', http: 429 }); assert.equal(google.calls.length, calls);
+  await later(); google.apiError = QUOTA_ZERO; await run('locations', A);
+  assert.equal((await run('locations', A)).error, 'sync_too_soon');
+});
+
+test('another Google account connected during a synchronization: the old answer is thrown away', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] }, 'acc-b': { 'accounts/2': [place(21, 'Bar')] } };
+  await connect(A, 'acc-a');
+  const real = google.fetch; let once = true;
+  google.fetch = async (...x) => { const r = await real(...x); if (once && x[0].includes('/locations')) { once = false; await connect(A, 'acc-b'); } return r; };
+  await run('locations', A);
+  assert.deepEqual((await run('status', A)).locations, []);
+  assert.deepEqual(titles(await run('locations', A)), ['Bar']);
+});
+
+test('Super Admin: sees the state of each shop, can refresh and disconnect it, but never connect it', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } };
+  await connect(A, 'acc-a');
+  assert.deepEqual(titles(await run('locations', ADMIN, { client_id: A.sub })), ['Boucherie']);
+  const seen = (await as(pg, ADMIN, 'select * from public.admin_google_locations()')).find((r) => r.client_id === A.sub).state;
+  assert.deepEqual(titles(seen), ['Boucherie']); assert.ok(seen.synced_at);
+  assert.equal((await run('start', ADMIN, { client_id: A.sub })).error, 'feature_not_enabled', 'the request is read as the admin’s own account, never as the shop');
+  assert.equal((await run('disconnect', ADMIN, { client_id: A.sub })).google_access, 'revoked');
+  assert.equal(await row(A), undefined); assert.equal(google.tokens.size, 0); assert.deepEqual(await secrets(), []);
+  assert.equal((await pg.query("select actor_id from public.loyalty_audit_logs where event_type = 'google_disconnected' order by created_at desc limit 1")).rows[0].actor_id, ADMIN.sub);
+});
+
+test('hourly job: also refreshes the businesses, and a pending approval does not count as a broken connection', async () => {
+  await connect(A, 'acc-a'); await connect(B, 'acc-b'); google.apiError = QUOTA_ZERO;
+  await pg.exec("update public.client_google_connections set connected_at = now() - interval '2 days'");
+  assert.deepEqual(await run('refresh', null, {}, ENV.GOOGLE_CRON_SECRET), { checked: 2, failed: 0, revoked: 0 });
+  assert.equal((await run('status', A)).sync_error, 'api_approval_pending');
+});
+
+test('settings: only the exact return page is accepted, and the project number is shown to the Super Admin', async () => {
+  for (const wrong of ['https://stamup.app/loyalty/google/callback', 'https://www.stamup.app/loyalty/google/callback/', 'https://x.supabase.co/functions/v1/google-oauth-callback']) {
+    env.GOOGLE_REDIRECT_URI = wrong; assert.deepEqual((await run('status', ADMIN, { scope: 'admin' })).missing, ['GOOGLE_REDIRECT_URI'], wrong);
+  }
+  env = { ...ENV, GOOGLE_CLIENT_ID: '182613437691-abc.apps.googleusercontent.com' };
+  assert.equal((await run('status', ADMIN, { scope: 'admin' })).project_number, '182613437691');
+});
+
+test('step 4 migration: runs twice and its rollback removes only its own functions', async () => {
+  const name = '20261218090000_google_locations.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  const now = new Map((await picture()).map((r) => [r.n, r.v])); assert.equal(now.size, old.length + 4);
+  for (const r of old) assert.equal(now.get(r.n), r.v, r.n);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
 });

@@ -2,6 +2,12 @@
 
 Status: database and five functions installed on the SBMarketing project on 15 December 2026, at the owner's request. The website part is **not published** and the Google settings are missing. The real Google has not been tested yet. Until the three Google settings exist, both dashboards show "Configuration requise".
 
+**Step 4 (businesses of the account)** is written and tested locally, **not deployed**: migration `20261218090000_google_locations.sql`, the new function `google-locations`, and changes in `_shared/google-oauth.ts`.
+
+Checked on 15 December 2026: the credentials are saved in Supabase as `Client ID` and `Client secret`. The functions do not read these names. Create the secrets of section 2 with the exact names, then delete the two others.
+
+Google Cloud project: `stumup`, number `182613437691`. The client ID must start with this number. The Super Admin panel shows both the number and the redirect URI in use.
+
 ## Addresses
 
 | Use | Production | Test |
@@ -81,6 +87,10 @@ On the website side, change the URL and key in `docs/js/supabase-config.js` **on
 
 ## 4. Installing in production (after your approval)
 
+**Step 4, in this order:** migration `20261218090000` → `supabase functions deploy google-oauth-start google-oauth-callback google-token-refresh google-connection-status google-disconnect google-locations` → website. Functions deployed before the migration answer `server_error` for connected shops. Undo: `rollback/20261218090000_google_locations.down.sql`, after putting the previous functions back.
+
+Steps 2 and 3, already done:
+
 Steps 1 to 3 are done, except the secrets. Both migrations were applied as one transaction and recorded by hand: do not use `supabase db push`, because `20261215120000` is live but was never recorded, so it would run again. If the CLI hangs at "Initialising login role", the network blocks the database port: version 3 works over HTTPS with `supabase db query --remote`.
 
 1. Follow "Before production" in `google-business-profile.md`.
@@ -98,11 +108,14 @@ Undo: `rollback/20261217090000_google_oauth.down.sql`, then the one of step 2.
 | `google-oauth-callback` | The return page | Checks `state`, exchanges the code, saves the connection |
 | `google-connection-status` | Both dashboards | State of the shop's connection. For the Super Admin: names of the missing settings |
 | `google-token-refresh` | Hourly job, or a shop for itself | Asks Google for a new access token to check that the access works |
-| `google-disconnect` | "Déconnecter" | Revokes at Google, then deletes connection, data and token |
+| `google-locations` | After connecting, "Actualiser", or the Super Admin's "Synchroniser" | Reads the businesses of the account. At most every 15 minutes, 1 minute after a failure |
+| `google-disconnect` | "Déconnecter", in both dashboards | Revokes at Google, then deletes connection, data and token |
 
 All the rules are in `functions/_shared/google-oauth.ts`. The next step will call its `accessToken()`, which gets a new access token each time one is needed.
 
 - **Every call checks** the Stamup session, that the account owns a shop (team members are refused), and `client_feature_access.google_reviews`. The shop always comes from the session, never from the request.
+- **The Super Admin** can refresh or disconnect a shop, never connect it: Google gives access to the account that signs in, which would be Stamup's. The button copies a message for the shop.
+- **Refusals by Google** are saved as a code, and the connection stays: `api_approval_pending` (quota 0), `api_disabled`, `permission_denied`, `google_rate_limited`, `google_unavailable`. `scope_missing` asks the shop to connect again.
 - **`state`**: random, stored as a hash, linked to the shop, valid 10 minutes, used once. The PKCE verifier stays in a table that no API role can read.
 - **Tokens**: the refresh token is only in Supabase Vault. Access tokens are never saved. No answer or log contains one, including for the Super Admin.
 - **Same Google account in two shops**: disconnecting one does not revoke at Google, because that would cut the other.
@@ -117,4 +130,4 @@ All the rules are in `functions/_shared/google-oauth.ts`. The next step will cal
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 40 tests, 19 of them for this step in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 50 tests, 29 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
