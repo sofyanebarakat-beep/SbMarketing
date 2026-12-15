@@ -416,7 +416,7 @@
   .sb-mega-services__goals { border-color: rgba(255, 255, 255, 0.12); }
   .sb-mega-services__goals strong { color: rgba(255, 255, 255, 0.65); width: 100%; }
   .sb-mega-services__goals a { background: rgba(255, 255, 255, 0.09); }
-  .sb-site-header__mobile-meta { display: grid; gap: 0.5rem; grid-template-columns: 1fr 1fr; margin-top: 0.4rem; }
+  .sb-site-header__mobile-meta { display: grid; gap: 0.5rem; margin-top: 0.4rem; }
   .sb-lang { display: none; }
   .sb-site-header__mobile-languages { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); margin-top: 0.4rem; }
   .sb-site-header__mobile-languages a { border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 0.65rem; color: #fff; font-weight: 800; padding: 0.7rem; text-align: center; text-decoration: none; }

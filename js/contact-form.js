@@ -59,7 +59,7 @@
     if(!saved){
       track('contact_form_error');
       button.disabled=false;button.textContent=lang==='en'?'Send message':'Envoyer le message';
-      status.textContent=lang==='en'?'Something went wrong. Please try again or call us on +33 7 45 11 53 91.':'Une erreur est survenue. Réessayez ou appelez-nous au 07 45 11 53 91.';
+      status.textContent=lang==='en'?'Something went wrong. Please try again or email us at contact@sbmarketing.fr.':'Une erreur est survenue. Réessayez ou écrivez-nous à contact@sbmarketing.fr.';
       return;
     }
     track('contact_form_submit',{service:payload.service,lead_source:attribution.utm_source||'direct'});

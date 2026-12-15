@@ -7,7 +7,6 @@
   var lang = (document.documentElement.lang || "fr").toLowerCase().slice(0, 2);
   var english = lang !== "fr";
   var prefix = english ? "/en" : "";
-  var phone = "+33745115391";
   var labels = english ? {
     home: "Home", work: "Our work", blog: "Blog", services: "Services", contact: "Book a free call",
     menu: "Open menu", close: "Close menu", available: "Available for new projects",
@@ -169,7 +168,7 @@
         '</div>' +
       '</div>') +
       '<div class="sb-site-header__mobile-languages" role="group" aria-label="' + ui.language + '">' + languageLinks("") + '</div>' +
-      '<div class="sb-site-header__mobile-meta">' + (loyalty ? '' : '<a data-header-track="phone" href="tel:' + phone + '">' + labels.call + '</a>') + '<a data-header-track="email" href="mailto:contact@sbmarketing.fr">' + labels.email + '</a></div>' +
+      '<div class="sb-site-header__mobile-meta">' + '<a data-header-track="email" href="mailto:contact@sbmarketing.fr">' + labels.email + '</a></div>' +
       '<a class="sb-site-header__mobile-cta" data-header-track="mobile-cta" href="' + ctaHref("menu") + '">' + labels.contact + '</a>' +
     '</nav>' +
     '<div class="navbar2_button-wrapper sb-site-header__actions">' +
