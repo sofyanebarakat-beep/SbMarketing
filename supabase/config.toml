@@ -419,6 +419,10 @@ verify_jwt = false
 [functions.butcher-loyalty-automation]
 verify_jwt = false
 
+# Public: links of the loyalty e-mails (Google review, unsubscribe). The random id of the e-mail is the key.
+[functions.loyalty-email-link]
+verify_jwt = false
+
 # Public: e-mails a one-time code so a customer can restore their loyalty card on a new phone.
 [functions.loyalty-card-recovery]
 verify_jwt = false
