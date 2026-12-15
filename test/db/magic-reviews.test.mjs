@@ -12,6 +12,7 @@ const q = async (sql, args) => (await pg.query(sql, args)).rows;
 const save = (who, o = {}) => { const x = { on: true, url: URL_OK, visits: 1, email: true, days: 1, text: null, ...o }; return as(pg, who, 'select public.save_my_magic_reviews($1,$2,$3,$4,$5,$6) r', [x.on, x.url, x.visits, x.email, x.days, x.text]); };
 const token = async () => (await q('select public_token t from public.loyalty_programs where establishment_id = $1', [SHOP.sub]))[0].t;
 const enroll = async (agrees) => { n++; return (await as(pg, 'anon', 'select public.public_enroll_loyalty($1,$2,$3,p_email_marketing => $4) r', [await token(), 'Marie', `c${n}@test.local`, agrees]))[0].r; };
+const emailOnly = () => q('update public.loyalty_automation_settings set review_push_enabled = false where establishment_id = $1', [SHOP.sub]); // these tests are about the e-mail
 const planned = () => q("select e.* from public.loyalty_email_events e join public.loyalty_memberships m on m.id = e.membership_id where m.email = $1 and event_type = 'google_review'", [`c${n}@test.local`]);
 
 before(async () => {
@@ -30,7 +31,7 @@ test('settings: checked, and a Google link is required to switch it on', async (
 });
 
 test('one e-mail the day after the scan, only for a customer who agreed, once per card', async () => {
-  await save(SHOP); await enroll(false); assert.equal((await planned()).length, 0, 'no agreement, no e-mail');
+  await save(SHOP); await emailOnly(); await enroll(false); assert.equal((await planned()).length, 0, 'no agreement, no e-mail');
   const card = await enroll(true), [e] = await planned(); assert.ok(e, 'planned after the first scan');
   const hours = (new Date(e.send_after) - Date.now()) / 36e5; assert.ok(hours > 23.9 && hours < 24.1, String(hours)); assert.equal(card.google_review_url, URL_OK);
   await pg.query('update public.loyalty_memberships set points_balance = points_balance + 1 where id = $1', [e.membership_id]); assert.equal((await planned()).length, 1);

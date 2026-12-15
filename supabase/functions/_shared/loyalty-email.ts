@@ -29,3 +29,15 @@ export function loyaltyEmail(x: Mail) {
   return { from: `${shop} <${SENDER}>`, subject: c[0], html, headers: { "List-Unsubscribe": `<${review}&a=stop>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
 }
 export const defaultMessage = (shop: string) => `Merci pour votre visite chez ${shop}. Votre avis compte beaucoup pour nous et aide les prochains clients. Il ne prend qu’une minute.`;
+
+// Magic Avis on the phone: opens the review page of the card.
+export function reviewPush(x: { shop: string; publicToken: string; event: string; icons: string }) {
+  const token = encodeURIComponent(x.publicToken);
+  return { title: "Merci pour votre visite !", body: "Votre avis compte pour nous. Une minute sur Google suffit.", shop: x.shop, tag: `review-${x.event}`,
+    url: `${SITE}/loyalty/card/?token=${token}&view=1&open=review`, icon: `${x.icons}?icon=1&token=${token}&s=192`, badge: `${SITE}/images/loyalty-badge.png` };
+}
+// To the shop: customers wrote from their card. The messages themselves stay in Stamup.
+export function messageAlert(shop: string, total: number) {
+  const title = total > 1 ? `${total} nouveaux messages de vos clients` : "Nouveau message d’un client";
+  return { from: `Stamup <${SENDER}>`, subject: `${title} | Stamup`, html: `<!doctype html><html lang="fr"><body style="margin:0;padding:32px 14px;background:#F8F7F2;font-family:Inter,Arial,sans-serif;color:#171717"><div style="max-width:540px;margin:auto;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #E7E4DA"><div style="height:8px;background:#F1CA4B"></div><div style="padding:32px"><h1 style="margin:0 0 16px;font-size:22px">${title}</h1><p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#444440">Bonjour ${esc(shop)}, ${total > 1 ? "des clients vous ont écrit" : "un client vous a écrit"} depuis sa carte de fidélité. Répondez vite : c’est souvent une question simple.</p><a href="${SITE}/loyalty/dashboard/#magic" style="display:inline-block;padding:13px 22px;border-radius:999px;background:#171717;color:#fff;text-decoration:none;font-weight:700;font-size:14px">Lire dans Stamup</a></div></div></body></html>`.replace("vous ont écrit depuis sa", "vous ont écrit depuis leur") };
+}

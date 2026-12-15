@@ -134,4 +134,4 @@ All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 81 tests, 53 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 86 tests, 53 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
