@@ -108,16 +108,17 @@ Undo: `rollback/20261217090000_google_oauth.down.sql`, then the one of step 2.
 | `google-oauth-callback` | The return page | Checks `state`, exchanges the code, saves the connection |
 | `google-connection-status` | Both dashboards | State of the shop's connection. For the Super Admin: names of the missing settings |
 | `google-token-refresh` | Hourly job, or a shop for itself | Asks Google for a new access token to check that the access works |
-| `google-locations` | After connecting, "Actualiser", or the Super Admin's "Synchroniser" | Reads the businesses of the account. At most every 15 minutes, 1 minute after a failure |
+| `google-locations` | After connecting, "Actualiser", or the Super Admin's "Synchroniser" | Reads the businesses of the account, then the reviews, rating and statistics of the main one. At most every 15 minutes, 1 minute after a failure |
 | `google-disconnect` | "Déconnecter", in both dashboards | Revokes at Google, then deletes connection, data and token |
 
-All the rules are in `functions/_shared/google-oauth.ts`. The next step will call its `accessToken()`, which gets a new access token each time one is needed.
+All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a new access token each time one is needed.
 
 - **Every call checks** the Stamup session, that the account owns a shop (team members are refused), and `client_feature_access.google_reviews`. For a shop, it always comes from the session, never from the request. Only the Super Admin can name a shop.
 - **The Super Admin** can refresh, disconnect or connect a shop. "Connecter avec mon compte" uses Stamup's Google account, which must be a manager of the shop's profile. "Demander au client" copies a message for the shop. The Super Admin cannot replace a working connection made by the shop (`connected_by_shop`); the shop can always replace Stamup's.
 - **Connected by Stamup** (`connected_by_stamup`, since `20261220090000`): that Google account manages several shops, so the shop sees neither the other businesses nor the account's address. No business is chosen automatically. Only the Super Admin chooses, with `admin_save_google_location()`.
 - **Choice of the business**: since `20261221090000` the Super Admin can choose for every connected shop, in "Connexions Google" or after "Ouvrir l'espace". A business followed for another shop is refused.
 - **Refusals by Google** are saved as a code, and the connection stays: `api_approval_pending` (quota 0), `api_disabled`, `permission_denied`, `google_rate_limited`, `google_unavailable`. `scope_missing` asks the shop to connect again.
+- **Reviews and statistics** (since `20261222090000`): two Google services, each with its own log line (`reviews_full`, `metrics`), so one can fail without the other. Read after a choice, with "Actualiser", and once a day by the hourly job. On 15 December 2026 the statistics worked with the real Google; the reviews answered `api_disabled` until "Google My Business API" (`mybusiness.googleapis.com`) is enabled in Google Cloud.
 - **`state`**: random, stored as a hash, linked to the shop, valid 10 minutes, used once. The PKCE verifier stays in a table that no API role can read.
 - **Tokens**: the refresh token is only in Supabase Vault. Access tokens are never saved. No answer or log contains one, including for the Super Admin.
 - **Same Google account in two shops**: disconnecting one does not revoke at Google, because that would cut the other.
@@ -131,4 +132,4 @@ All the rules are in `functions/_shared/google-oauth.ts`. The next step will cal
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 59 tests, 38 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 64 tests, 43 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.

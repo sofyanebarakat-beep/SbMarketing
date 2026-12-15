@@ -7,6 +7,10 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const ACCOUNTS_URL = "https://mybusinessaccountmanagement.googleapis.com/v1/accounts";
 const LOCATIONS_URL = "https://mybusinessbusinessinformation.googleapis.com/v1";
+const REVIEWS_URL = "https://mybusiness.googleapis.com/v4";
+const METRICS_URL = "https://businessprofileperformance.googleapis.com/v1";
+const METRICS = ["BUSINESS_IMPRESSIONS_DESKTOP_MAPS", "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH", "BUSINESS_IMPRESSIONS_MOBILE_MAPS", "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
+  "CALL_CLICKS", "WEBSITE_CLICKS", "BUSINESS_DIRECTION_REQUESTS"];
 // The return page is the only accepted address: a Supabase address or a missing final "/" is reported as a wrong setting.
 const REDIRECT = /^(https:\/\/stamup\.app|http:\/\/localhost(:\d+)?)\/loyalty\/google\/callback\/$/;
 
@@ -168,23 +172,28 @@ export function apiFailure(status: number, data: any): string {
   if (status === 403) return "permission_denied";
   return status === 0 || status >= 500 ? "google_unavailable" : "google_error";
 }
+async function get(d: Deps, token: string, url: URL, count: { calls: number }): Promise<any> {
+  count.calls++;
+  let status = 0, data: any = {};
+  try {
+    const r = await d.fetch(url.href, { method: "GET", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
+    data = await r.json().catch(() => ({})); status = r.status;
+  } catch { /* status 0: no answer */ }
+  if (status !== 200) throw new Refused(apiFailure(status, data), 502);
+  return data;
+}
 async function pages(d: Deps, token: string, address: string, key: string, count: { calls: number }) {
   const items: any[] = [];
-  let next = "";
+  let next = "", first: any = null;
   do {
-    if (count.calls >= 60) return { items, complete: false }; // a very large account: nothing is deleted from a partial list
+    if (count.calls >= 60) return { items, first, complete: false }; // a very large account: nothing is deleted from a partial list
     const url = new URL(address); if (next) url.searchParams.set("pageToken", next);
-    count.calls++;
-    let status = 0, data: any = {};
-    try {
-      const r = await d.fetch(url.href, { method: "GET", headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
-      data = await r.json().catch(() => ({})); status = r.status;
-    } catch { /* status 0: no answer */ }
-    if (status !== 200) throw new Refused(apiFailure(status, data), 502);
+    const data = await get(d, token, url, count);
+    first ??= data;
     items.push(...(Array.isArray(data[key]) ? data[key] : []));
     next = typeof data.nextPageToken === "string" ? data.nextPageToken : "";
   } while (next);
-  return { items, complete: true };
+  return { items, first, complete: true };
 }
 const line = (parts: unknown[]) => parts.filter(Boolean).join(", ") || null;
 function business(account: string, x: any) {
@@ -199,9 +208,9 @@ function business(account: string, x: any) {
   };
 }
 // Only Google decides which businesses a shop gets: the list is asked with that shop's own token and saved under that shop.
-async function syncLocations(d: Deps, clientId: string, source: "manual" | "schedule"): Promise<boolean> {
+async function syncLocations(d: Deps, clientId: string, source: "manual" | "schedule"): Promise<"done" | "failed" | "too_soon"> {
   const sync = await d.rpc("google_server_locations_begin", { p_client_id: clientId, p_source: source });
-  if (!sync) return false; // too soon
+  if (!sync) return "too_soon";
   const count = { calls: 0 };
   try {
     const token = await accessToken(d, clientId), found = new Map<string, unknown>();
@@ -220,6 +229,69 @@ async function syncLocations(d: Deps, clientId: string, source: "manual" | "sche
     await d.rpc("google_server_finish_sync", { p_log_id: sync.log_id, p_items: 0, p_api_calls: count.calls, p_error_code: code });
     if (code === "scope_missing") await d.rpc("google_server_token_checked", { p_client_id: clientId, p_connected_at: sync.connected_at, p_error_code: code });
     if (!(error instanceof Refused)) console.error("google locations", error instanceof Error ? error.message : "");
+    return "failed";
+  }
+  return "done";
+}
+
+// ---------- Reviews, rating and statistics of the main business ----------
+const STARS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+function review(x: any) {
+  const state = String(x.reviewReply?.reviewReplyState ?? "").toLowerCase();
+  return {
+    google_review_id: x.reviewId, reviewer_name: x.reviewer?.displayName ?? null, is_anonymous: x.reviewer?.isAnonymous === true,
+    star_rating: STARS[x.starRating], comment: x.comment ?? null, review_created_at: x.createTime, review_updated_at: x.updateTime ?? x.createTime,
+    reply_comment: x.reviewReply?.comment ?? null, reply_updated_at: x.reviewReply?.updateTime ?? null, reply_status: ["pending", "approved", "rejected"].includes(state) ? state : null,
+  };
+}
+async function readReviews(d: Deps, token: string, job: any, count: { calls: number }) {
+  const list = await pages(d, token, `${REVIEWS_URL}/${job.account}/${job.location}/reviews?pageSize=50`, "reviews", count);
+  const rows = list.items.filter((x) => x?.reviewId && STARS[x.starRating] && x.createTime).map(review);
+  if (rows.length) await d.rpc("google_server_save_reviews", { p_location_id: job.location_id, p_reviews: rows });
+  if (list.complete) await d.rpc("google_server_remove_missing_reviews", { p_location_id: job.location_id, p_full_sync_started_at: job.started_at });
+  const total = Number(list.first?.totalReviewCount ?? 0), average = Number(list.first?.averageRating ?? 0);
+  // Rating and total exactly as Google gives them, never calculated here.
+  if (total === 0 || average >= 1) await d.rpc("google_server_save_reputation", { p_location_id: job.location_id, p_average_rating: total ? average : null, p_total_reviews: total });
+  return rows.length;
+}
+async function readMetrics(d: Deps, token: string, job: any, count: { calls: number }) {
+  const url = new URL(`${METRICS_URL}/${job.location}:fetchMultiDailyMetricsTimeSeries`), now = Date.parse(job.started_at);
+  for (const m of METRICS) url.searchParams.append("dailyMetrics", m);
+  for (const [side, days] of [["start_date", 29], ["end_date", 0]] as const) {
+    const day = new Date(now - days * 864e5);
+    url.searchParams.set(`dailyRange.${side}.year`, String(day.getUTCFullYear())); url.searchParams.set(`dailyRange.${side}.month`, String(day.getUTCMonth() + 1)); url.searchParams.set(`dailyRange.${side}.day`, String(day.getUTCDate()));
+  }
+  const data = await get(d, token, url, count), rows: { metric_date: string; metric: string; value: number }[] = [];
+  let last = ""; // latest day for which Google has any figure
+  for (const group of data.multiDailyMetricTimeSeries ?? []) for (const series of group.dailyMetricTimeSeries ?? []) {
+    if (!METRICS.includes(series.dailyMetric)) continue;
+    for (const { date, value } of series.timeSeries?.datedValues ?? []) {
+      const day = [date?.year, String(date?.month).padStart(2, "0"), String(date?.day).padStart(2, "0")].join("-");
+      if (!/^\d{4}-\d\d-\d\d$/.test(day)) continue;
+      if (value != null && day > last) last = day;
+      rows.push({ metric_date: day, metric: series.dailyMetric, value: Number(value ?? 0) }); // Google leaves the value out when it is 0
+    }
+  }
+  // Google publishes a few days late: the empty days at the end are not known yet, they are not zeros.
+  const known = rows.filter((x) => x.metric_date <= last);
+  if (known.length) await d.rpc("google_server_save_metrics", { p_location_id: job.location_id, p_metrics: known });
+  return known.length;
+}
+// Two separate Google services: one can fail without the other.
+async function syncData(d: Deps, clientId: string, source: "manual" | "schedule"): Promise<boolean> {
+  const job = await d.rpc("google_server_data_begin", { p_client_id: clientId, p_source: source });
+  if (!job) return false;
+  let token = "", refused: unknown = null;
+  try { token = await accessToken(d, clientId); } catch (error) { refused = error; }
+  for (const [log, read] of [[job.reviews_log, readReviews], [job.metrics_log, readMetrics]] as const) {
+    const count = { calls: 0 };
+    let items = 0, code: string | null = null;
+    try { if (refused) throw refused; items = await read(d, token, job, count); } catch (error) {
+      code = error instanceof Refused ? error.code : "server_error";
+      if (code === "invalid_grant") code = "token_refused"; // accessToken() already marked this authorization
+      if (!(error instanceof Refused)) console.error("google data", error instanceof Error ? error.message : "");
+    }
+    await d.rpc("google_server_finish_sync", { p_log_id: log, p_items: items, p_api_calls: count.calls, p_error_code: code });
   }
   return true;
 }
@@ -227,7 +299,8 @@ async function syncLocations(d: Deps, clientId: string, source: "manual" | "sche
 export async function locations(d: Deps) {
   const clientId = await target(d);
   ready(d);
-  if (!await syncLocations(d, clientId, "manual")) throw new Refused("sync_too_soon", 429);
+  const places = await syncLocations(d, clientId, "manual"), data = places !== "failed" && await syncData(d, clientId, "manual");
+  if (places === "too_soon" && !data) throw new Refused("sync_too_soon", 429);
   return view(d, clientId); // a refusal by Google is in sync_error, with the businesses already known
 }
 
@@ -271,7 +344,7 @@ export async function refresh(d: Deps) {
   for (const row of await d.rpc("google_server_connections_to_check", { p_limit: 50 })) {
     try {
       if (row.status === "revoke_pending") { if ((await end(d, row.client_id)) !== "failed") done.revoked++; else done.failed++; }
-      else { await accessToken(d, row.client_id); done.checked++; await syncLocations(d, row.client_id, "schedule"); }
+      else { await accessToken(d, row.client_id); done.checked++; if (await syncLocations(d, row.client_id, "schedule") !== "failed") await syncData(d, row.client_id, "schedule"); }
     } catch { done.failed++; } // recorded on the connection; the next shops continue
   }
   return done;

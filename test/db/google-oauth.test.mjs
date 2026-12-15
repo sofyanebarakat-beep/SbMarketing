@@ -16,7 +16,7 @@ let pg, env, google;
 
 // ---------- Simulated Google: checks PKCE, secret, address, single use; a revocation ends every token of the account ----------
 function fakeGoogle() {
-  const g = { codes: new Map(), tokens: new Map(), access: new Map(), businesses: {}, apiError: null, calls: [], down: false, n: 0 };
+  const g = { codes: new Map(), tokens: new Map(), access: new Map(), businesses: {}, reviews: {}, metrics: {}, apiError: null, reviewsError: null, metricsError: null, calls: [], down: false, n: 0 };
   const access = (account) => { const t = `access-${++g.n}`; g.access.set(t, account); return t; };
   g.authorize = (url, account, { scope, email = `${account}@gmail.test` } = {}) => {
     const q = new URL(url).searchParams, code = `code-${++g.n}`;
@@ -31,6 +31,21 @@ function fakeGoogle() {
     g.calls.push({ url });
     if (g.down) throw new TypeError('network');
     if (g.apiError) return answer({ error: { code: g.apiError[0], details: g.apiError[1] } }, g.apiError[0]);
+    const owns = (place) => Object.values(g.businesses[account] ?? {}).flat().some((l) => l.name === place);
+    if (u.host === 'mybusiness.googleapis.com') {
+      const [, parent, place] = u.pathname.match(/^\/v4\/(accounts\/\d+)\/(locations\/\d+)\/reviews$/);
+      if (g.reviewsError) return answer({ error: { code: g.reviewsError[0], details: g.reviewsError[1] } }, g.reviewsError[0]);
+      if (!owns(place) || !g.businesses[account][parent]) return answer({ error: { code: 403 } }, 403);
+      const list = g.reviews[place] ?? [], from = Number(u.searchParams.get('pageToken') || 0);
+      return answer(list.length ? { reviews: list.slice(from, from + 2), averageRating: 4.5, totalReviewCount: list.length, ...(from + 2 < list.length ? { nextPageToken: String(from + 2) } : {}) } : {});
+    }
+    if (u.host === 'businessprofileperformance.googleapis.com') {
+      const place = u.pathname.match(/^\/v1\/(locations\/\d+):fetchMultiDailyMetricsTimeSeries$/)[1];
+      assert.equal(u.searchParams.getAll('dailyMetrics').length, 7); assert.ok(u.searchParams.get('dailyRange.start_date.year') && u.searchParams.get('dailyRange.end_date.day'));
+      if (g.metricsError) return answer({ error: { code: g.metricsError[0], details: g.metricsError[1] } }, g.metricsError[0]);
+      if (!owns(place)) return answer({ error: { code: 403 } }, 403);
+      return answer({ multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: Object.entries(g.metrics[place] ?? {}).map(([dailyMetric, datedValues]) => ({ dailyMetric, timeSeries: { datedValues } })) }] });
+    }
     const groups = g.businesses[account] ?? {}, name = u.pathname.match(/^\/v1\/(accounts\/\d+)\/locations$/)?.[1];
     const all = name ? groups[name] : Object.keys(groups).map((n) => ({ name: n })), page = Number(u.searchParams.get('pageToken') || 0);
     if (!all) return answer({ error: { code: 403 } }, 403);
@@ -267,7 +282,7 @@ test('settings missing: "configuration_required", and only the Super Admin learn
 
 test('browsers cannot call the server functions; each Edge Function runs the tested code', async () => {
   const fns = (await pg.query("select oid::regprocedure::text f from pg_proc where pronamespace = 'public'::regnamespace and proname like 'google\\_server\\_%'")).rows;
-  assert.ok(fns.length === 21);
+  assert.ok(fns.length === 22);
   for (const { f } of fns) for (const role of ['anon', 'authenticated']) assert.equal((await pg.query('select has_function_privilege($1, $2, $3) x', [role, f, 'execute'])).rows[0].x, false, `${role} ${f}`);
   const dir = new URL('../../supabase/functions/', import.meta.url), config = await readFile(new URL('../config.toml', dir), 'utf8');
   for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect', 'google-locations': 'locations' })) {
@@ -521,6 +536,69 @@ test('Super Admin chooses the business of a shop connected with its own account,
 
 test('step 7 migration: runs twice and its rollback restores the previous functions', async () => {
   const name = '20261221090000_google_admin_choice.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
+});
+
+// ---------- Reviews, rating and statistics ----------
+const opinion = (n, starRating = 'FIVE', extra = {}) => ({ reviewId: `r${n}`, reviewer: { displayName: `Client ${n}` }, starRating, comment: `Avis ${n}`, createTime: `2026-12-0${n}T10:00:00Z`, updateTime: `2026-12-0${n}T10:00:00Z`, ...extra });
+const day = (ago, value) => { const x = new Date(Date.now() - ago * 864e5); return { date: { year: x.getUTCFullYear(), month: x.getUTCMonth() + 1, day: x.getUTCDate() }, ...(value == null ? {} : { value: String(value) }) }; };
+const summary = async (who) => (await as(pg, who, 'select public.google_reputation_summary() s'))[0].s;
+const reviewsOf = async (who) => (await as(pg, who, 'select * from public.google_reviews_page()')).map((r) => r.comment);
+
+test('reviews and statistics: every page is read, figures are Google’s own, and days not published yet are not zeros', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } };
+  google.reviews = { 'locations/11': [opinion(1, 'FIVE', { reviewReply: { comment: 'Merci', updateTime: '2026-12-02T10:00:00Z' } }), opinion(2, 'FOUR'), opinion(3, 'ONE', { reviewer: { displayName: 'Caché', isAnonymous: true }, comment: undefined })] };
+  google.metrics = { 'locations/11': { CALL_CLICKS: [day(6, 3), day(5), day(4, 2), day(2), day(1)], WEBSITE_CLICKS: [day(6), day(4, 1), day(2)], OTHER: [day(6, 9)] } };
+  await connect(A, 'acc-a'); const s = await run('locations', A);
+  assert.equal(s.reviews.error, null); assert.ok(s.reviews.synced_at && s.metrics.synced_at);
+  const x = await summary(A); assert.equal(x.source, 'google'); assert.equal(x.average_rating, 4.5); assert.equal(x.total_reviews, 3); assert.equal(x.unanswered, 2);
+  assert.deepEqual(await reviewsOf(A), [null, 'Avis 2', 'Avis 1']); assert.equal((await as(pg, A, 'select * from public.google_reviews_page()'))[0].reviewer_name, null);
+  const m = (await as(pg, A, 'select metric, value::int v from public.client_google_metrics_daily order by metric, metric_date'));
+  assert.deepEqual(m.map((r) => [r.metric, r.v]), [['CALL_CLICKS', 3], ['CALL_CLICKS', 0], ['CALL_CLICKS', 2], ['WEBSITE_CLICKS', 0], ['WEBSITE_CLICKS', 1]]);
+  assert.deepEqual(await reviewsOf(B), []); assert.deepEqual(await as(pg, ADMIN, 'select * from public.client_google_reviews'), [], 'the Super Admin needs the shop’s agreement');
+  google.reviews['locations/11'].shift(); await later(); await run('locations', A);
+  assert.deepEqual(await reviewsOf(A), [null, 'Avis 2'], 'a review deleted at Google disappears');
+  assert.equal((await run('locations', A)).error, 'sync_too_soon');
+});
+
+test('reviews and statistics: one service refused does not stop the other, and nothing is invented', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } }; google.reviews = { 'locations/11': [opinion(1)] }; google.metrics = { 'locations/11': { CALL_CLICKS: [day(4, 2)] } };
+  google.reviewsError = [403, [{ reason: 'SERVICE_DISABLED' }]];
+  await connect(A, 'acc-a'); let s = await run('locations', A);
+  assert.equal(s.status, 'connected'); assert.equal(s.reviews.error, 'api_disabled'); assert.equal(s.metrics.error, null);
+  const x = await summary(A); assert.equal(x.average_rating, null); assert.equal(x.total_reviews, null); assert.deepEqual(await reviewsOf(A), []);
+  google.reviewsError = null; google.metricsError = QUOTA_ZERO; await later(); s = await run('locations', A);
+  assert.equal(s.reviews.error, null); assert.equal(s.metrics.error, 'api_approval_pending'); assert.equal((await reviewsOf(A)).length, 1);
+  assert.equal((await as(pg, A, 'select count(*)::int n from public.client_google_metrics_daily'))[0].n, 1, 'figures already received stay');
+});
+
+test('reviews follow the chosen business: none before the choice, read at once after it, replaced when it changes', async () => {
+  google.businesses = { agency: { 'accounts/1': [place(11, 'Boucherie A'), place(12, 'Bar B')] } };
+  google.reviews = { 'locations/11': [opinion(1)], 'locations/12': [opinion(2)] };
+  await connectFor(A); const list = (await run('locations', ADMIN, { client_id: A.sub })).locations, find = (t) => list.find((l) => l.title === t).id;
+  assert.ok(!google.calls.some((c) => c.url.includes('/reviews')));
+  await choose(A, find('Boucherie A')); assert.equal((await run('locations', ADMIN, { client_id: A.sub })).reviews.error, null);
+  assert.deepEqual(await reviewsOf(A), ['Avis 1']);
+  await choose(A, find('Bar B')); assert.deepEqual(await reviewsOf(A), []);
+  await run('locations', ADMIN, { client_id: A.sub }); assert.deepEqual(await reviewsOf(A), ['Avis 2']);
+});
+
+test('hourly job: reads a newly chosen business, then every shop once a day even when its page is open all day', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } }; google.reviews = { 'locations/11': [opinion(1)] };
+  const job = () => run('refresh', null, {}, ENV.GOOGLE_CRON_SECRET);
+  await connect(A, 'acc-a'); assert.equal((await job()).checked, 0, 'nothing chosen yet: the page does the first reading');
+  await run('locations', A); assert.equal((await job()).checked, 0);
+  await pg.exec("update public.client_google_sync_logs set started_at = started_at - interval '25 hours'; update public.client_google_connections set connected_at = connected_at - interval '26 hours', last_checked_at = now()");
+  google.reviews['locations/11'].push(opinion(2));
+  assert.equal((await job()).checked, 1); assert.deepEqual(await reviewsOf(A), ['Avis 2', 'Avis 1']); assert.equal((await job()).checked, 0);
+});
+
+test('step 8 migration: runs twice and its rollback restores the previous functions', async () => {
+  const name = '20261222090000_google_data_sync.sql', db = await openDatabase({ until: name });
   const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
   const old = await picture(), sql = await migration(name);
   await db.exec(sql); await db.exec(sql);
