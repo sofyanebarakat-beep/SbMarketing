@@ -1,10 +1,10 @@
 # Google sign-in for Avis Google (step 3)
 
-Status: database and five functions installed on the SBMarketing project on 15 December 2026, at the owner's request. The website part is **not published** and the Google settings are missing. The real Google has not been tested yet. Until the three Google settings exist, both dashboards show "Configuration requise".
+Status: installed and published on 15 December 2026, at the owner's request. A connection with the real Google has not been tested yet. When a Google setting is missing, both dashboards show "Configuration requise".
 
-**Step 4 (businesses of the account)** is written and tested locally, **not deployed**: migration `20261218090000_google_locations.sql`, the new function `google-locations`, and changes in `_shared/google-oauth.ts`.
+**Step 4 (businesses of the account)** was installed on 15 December 2026: migration `20261218090000`, the six functions, `GOOGLE_REDIRECT_URI`, `GOOGLE_CRON_SECRET` and the two Vault entries of the hourly check. The website is published.
 
-Checked on 15 December 2026: the credentials are saved in Supabase as `Client ID` and `Client secret`. The functions do not read these names. Create the secrets of section 2 with the exact names, then delete the two others.
+The credentials are still saved as `Client ID` and `Client secret`. The functions accept these names as a fallback. Once the secrets exist as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, delete the two others and the fallback in `config()`.
 
 Google Cloud project: `stumup`, number `182613437691`. The client ID must start with this number. The Super Admin panel shows both the number and the redirect URI in use.
 
@@ -87,7 +87,7 @@ On the website side, change the URL and key in `docs/js/supabase-config.js` **on
 
 ## 4. Installing in production (after your approval)
 
-**Step 4, in this order:** migration `20261218090000` → `supabase functions deploy google-oauth-start google-oauth-callback google-token-refresh google-connection-status google-disconnect google-locations` → website. Functions deployed before the migration answer `server_error` for connected shops. Undo: `rollback/20261218090000_google_locations.down.sql`, after putting the previous functions back.
+**Step 4 (done), in this order:** migration `20261218090000` → `supabase functions deploy google-oauth-start google-oauth-callback google-token-refresh google-connection-status google-disconnect google-locations` → website. Functions deployed before the migration answer `server_error` for connected shops. Undo: `rollback/20261218090000_google_locations.down.sql`, after putting the previous functions back.
 
 Steps 2 and 3, already done:
 

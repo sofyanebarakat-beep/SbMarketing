@@ -383,6 +383,8 @@ test('settings: only the exact return page is accepted, and the project number i
   for (const wrong of ['https://stamup.app/loyalty/google/callback', 'https://www.stamup.app/loyalty/google/callback/', 'https://x.supabase.co/functions/v1/google-oauth-callback']) {
     env.GOOGLE_REDIRECT_URI = wrong; assert.deepEqual((await run('status', ADMIN, { scope: 'admin' })).missing, ['GOOGLE_REDIRECT_URI'], wrong);
   }
+  env = { 'Client ID': ENV.GOOGLE_CLIENT_ID, 'Client secret': ENV.GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI: ENV.GOOGLE_REDIRECT_URI };
+  assert.equal((await run('status', ADMIN, { scope: 'admin' })).configured, true, 'names first used in Supabase');
   env = { ...ENV, GOOGLE_CLIENT_ID: '182613437691-abc.apps.googleusercontent.com' };
   assert.equal((await run('status', ADMIN, { scope: 'admin' })).project_number, '182613437691');
 });

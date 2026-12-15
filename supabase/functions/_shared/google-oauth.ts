@@ -27,7 +27,8 @@ export class Refused extends Error {
 // ---------- Configuration ----------
 export function config(env: Deps["env"]) {
   const value = (name: string) => (env(name) || "").trim();
-  const id = value("GOOGLE_CLIENT_ID"), secret = value("GOOGLE_CLIENT_SECRET"), redirect = value("GOOGLE_REDIRECT_URI");
+  // "Client ID" and "Client secret": the names first used in Supabase. Accepted until the secrets are created again with the right names.
+  const id = value("GOOGLE_CLIENT_ID") || value("Client ID"), secret = value("GOOGLE_CLIENT_SECRET") || value("Client secret"), redirect = value("GOOGLE_REDIRECT_URI");
   const missing: string[] = [];
   if (!id.endsWith(".apps.googleusercontent.com")) missing.push("GOOGLE_CLIENT_ID");
   if (!secret) missing.push("GOOGLE_CLIENT_SECRET");
