@@ -1,0 +1,19 @@
+/* Home page hero: Stamup product card (replaces the promo video). Animated by js/stamup-card.js;
+   without JavaScript or with reduced motion it shows the finished logo. */
+.stamup-card{background-color:#F1CA4B;min-height:21rem;color:#171717}
+.stamup-card__link{position:absolute;inset:0;z-index:3;border-radius:2.5rem}
+.stamup-card__link:focus-visible{outline:3px solid #171717;outline-offset:-8px}
+.stamup-card__top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 1.25rem 0 1.5rem;font-size:1rem;font-weight:700;line-height:1.3}
+.stamup-card__arrow{display:grid;flex:none;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:#171717;color:#F1CA4B;transition:transform .2s ease}
+.stamup-card__arrow svg{width:1.125rem;height:1.125rem}
+.stamup-card:hover .stamup-card__arrow{transform:translate(2px,-2px)}
+.stamup-card__stage{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:0 1.25rem 5rem;text-align:center}
+.stamup-card__logo{display:block;width:7rem;height:5.25rem;overflow:visible}
+.stamup-card__logo path{fill:#171717}
+.stamup-card__logo circle{fill:none;stroke:#171717;stroke-width:2;opacity:0}
+.stamup-card__text{position:relative;width:100%;margin-top:.625rem}
+.stamup-card__step{position:absolute;inset:.25rem 0 auto;margin:0;font-size:1.75rem;font-weight:700;line-height:1.2;letter-spacing:-.02em;opacity:0}
+.stamup-card__name{margin:0;font-size:2.25rem;font-weight:700;line-height:1.1;letter-spacing:-.04em}
+.stamup-card__tagline{margin:.25rem 0 0;font-size:.9375rem;font-weight:500;line-height:1.35}
+.stamup-card .callouts-wrapper{color:#171717;text-align:center;font-weight:500}
+@media (prefers-reduced-motion:reduce){.stamup-card__arrow,.stamup-card .callouts-wrapper{transition:none}}
