@@ -45,8 +45,10 @@ create publication supabase_realtime;
 // pg_cron and pg_net are C extensions that PGlite does not have: their stand-ins are above.
 const clean = (sql) => sql.replace(/create extension if not exists (pg_cron|pg_net)[^;]*;/gi, 'select 1;');
 
+// Figures imported for one real shop: they stop with an error when that shop does not exist, as in this empty database.
+const DATA_IMPORTS = ['20261220230000_boucherie_gare_2026_analytics.sql', '20261220231000_boucherie_gare_2026_page_views.sql'];
 export async function migrationFiles() {
-  return (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
+  return (await readdir(dir)).filter((f) => f.endsWith('.sql') && !DATA_IMPORTS.includes(f)).sort();
 }
 export const migration = async (name) => clean(await readFile(new URL(name, dir), 'utf8'));
 
