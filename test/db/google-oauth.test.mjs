@@ -399,3 +399,32 @@ test('step 4 migration: runs twice and its rollback removes only its own functio
   await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
   assert.deepEqual(await picture(), old);
 });
+
+test('"Ouvrir l’espace": reviews and statistics stay hidden until the shop agrees, and only the shop itself can agree', async () => {
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } };
+  await connect(A, 'acc-a'); const loc = (await run('locations', A)).locations[0].id;
+  await as(pg, 'service_role', 'select public.google_server_save_reviews($1, $2)', [loc, JSON.stringify([{ google_review_id: 'r1', star_rating: 5, review_created_at: '2026-12-01T10:00:00Z' }])]);
+  await as(pg, 'service_role', 'select public.google_server_save_reputation($1, 4.5, 10)', [loc]);
+  await as(pg, 'service_role', "select public.google_server_save_metrics($1, jsonb_build_array(jsonb_build_object('metric_date', current_date - 1, 'metric', 'CALL_CLICKS', 'value', 3)))", [loc]);
+  const own = { ...A, session_id: id(901) }, opened = { ...A, session_id: id(902) };
+  const tables = ['client_google_reviews', 'client_google_metrics_daily', 'client_google_reputation_snapshots'];
+  const sees = async (who) => Promise.all(tables.map(async (t) => (await as(pg, who, `select count(*)::int n from public.${t}`))[0].n));
+  await as(pg, opened, 'select public.mark_admin_view()'); await as(pg, opened, 'select public.mark_admin_view()');
+  assert.deepEqual(await sees(own), [1, 1, 1]); assert.deepEqual(await sees(A), [1, 1, 1]); assert.deepEqual(await sees(opened), [0, 0, 0]);
+  assert.equal((await as(pg, opened, 'select public.google_reputation_summary() s'))[0].s.average_rating, null);
+  await assert.rejects(as(pg, opened, 'select public.save_my_google_sharing(true)'), /admin_view/);
+  await as(pg, own, 'select public.save_my_google_sharing(true)'); assert.deepEqual(await sees(opened), [1, 1, 1]);
+  await as(pg, own, 'select public.save_my_google_sharing(false)'); assert.deepEqual(await sees(opened), [0, 0, 0]);
+  await assert.rejects(as(pg, opened, 'delete from public.client_admin_view_sessions'), /permission denied/);
+  await assert.rejects(as(pg, 'anon', 'select public.mark_admin_view()'), /permission denied/);
+});
+
+test('step 5 migration: runs twice and its rollback restores the previous rules', async () => {
+  const name = '20261219090000_google_admin_view.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query(`select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace
+    union all select tablename || policyname, qual from pg_policies union all select tablename, 'table' from pg_tables where schemaname = 'public' order by 1, 2`)).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
+});

@@ -124,10 +124,10 @@ All the rules are in `functions/_shared/google-oauth.ts`. The next step will cal
 
 ## Limits
 
-- "Ouvrir l'espace" signs the Super Admin in as the shop, so the server cannot tell them apart. The connection buttons are disabled on screen in that mode.
+- "Ouvrir l'espace" signs the Super Admin in as the shop. Since `20261219090000`, the dashboard marks that session (`mark_admin_view()`) before reading anything: the database then hides reviews and statistics unless the shop agreed to share them, and refuses to change that agreement. The mark comes from the Stamup dashboard, so it does not stop somebody with full access to the database. The connection buttons are only disabled on screen.
 - Google refuses its sign-in page inside mobile apps. In the Stamup app, the panel asks the shop to use a browser.
 - Not tested yet: the real Google. Vault was checked on the real project, in a transaction that was cancelled.
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 50 tests, 29 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 52 tests, 31 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
