@@ -19,6 +19,7 @@ export type Deps = {
   fetch: (url: string, init: RequestInit) => Promise<Response>;
   rpc: (name: string, args: Record<string, unknown>) => Promise<any>; // with the service role
   isAdmin: () => Promise<boolean>;
+  email: (to: string, subject: string, heading: string, text: string) => Promise<boolean>;
   mayRead: () => Promise<boolean>; // false in "Ouvrir l'espace" when the shop does not share its figures
   userId: string | null; // checked by Supabase Auth, never read from the request body
   cronSecret: string | null;
@@ -183,11 +184,11 @@ async function get(d: Deps, token: string, url: URL, count: { calls: number }): 
   if (status !== 200) throw new Refused(apiFailure(status, data), 502);
   return data;
 }
-async function pages(d: Deps, token: string, address: string, key: string, count: { calls: number }) {
+async function pages(d: Deps, token: string, address: string, key: string, count: { calls: number }, limit = 60) {
   const items: any[] = [];
   let next = "", first: any = null;
   do {
-    if (count.calls >= 60) return { items, first, complete: false }; // a very large account: nothing is deleted from a partial list
+    if (count.calls >= limit) return { items, first, complete: false }; // a very large account: nothing is deleted from a partial list
     const url = new URL(address); if (next) url.searchParams.set("pageToken", next);
     const data = await get(d, token, url, count);
     first ??= data;
@@ -245,8 +246,9 @@ function review(x: any) {
     reply_comment: x.reviewReply?.comment ?? null, reply_updated_at: x.reviewReply?.updateTime ?? null, reply_status: ["pending", "approved", "rejected"].includes(state) ? state : null,
   };
 }
-async function readReviews(d: Deps, token: string, job: any, count: { calls: number }) {
-  const list = await pages(d, token, `${REVIEWS_URL}/${job.account}/${job.location}/reviews?pageSize=50`, "reviews", count);
+// Google gives the most recently changed first: "latest" reads only the first 50, every hour. Everything is read once a day.
+async function readReviews(d: Deps, token: string, job: any, count: { calls: number }, latest = false) {
+  const list = await pages(d, token, `${REVIEWS_URL}/${job.account}/${job.location}/reviews?pageSize=50`, "reviews", count, latest ? 1 : 60);
   const rows = list.items.filter((x) => x?.reviewId && STARS[x.starRating] && x.createTime).map(review);
   if (rows.length) await d.rpc("google_server_save_reviews", { p_location_id: job.location_id, p_reviews: rows });
   if (list.complete) await d.rpc("google_server_remove_missing_reviews", { p_location_id: job.location_id, p_full_sync_started_at: job.started_at });
@@ -254,6 +256,54 @@ async function readReviews(d: Deps, token: string, job: any, count: { calls: num
   // Rating and total exactly as Google gives them, never calculated here.
   if (total === 0 || average >= 1) await d.rpc("google_server_save_reputation", { p_location_id: job.location_id, p_average_rating: total ? average : null, p_total_reviews: total });
   return rows.length;
+}
+// ---------- New reviews: alert, and automatic reply when the shop asked for it ----------
+// The shop's own text. {prénom} becomes the first name, or disappears when Google gives none that looks like one.
+export function replyText(texts: string[], name: string | null, seed: string) {
+  const text = texts[[...seed].reduce((n, c) => n + c.charCodeAt(0), 0) % texts.length], first = (name ?? "").trim().split(/\s+/)[0];
+  return text.replace(/ ?\{pr[ée]nom\}/gi, /^\p{L}[\p{L}'’-]{1,20}$/u.test(first) ? (m) => (m[0] === " " ? " " : "") + first : "").replace(/ +([,.])/g, "$1").trim().slice(0, 4000);
+}
+async function publish(d: Deps, token: string, job: any, x: any): Promise<boolean> {
+  const address = `${REVIEWS_URL}/${job.account}/${job.location}/reviews/${encodeURIComponent(x.google_review_id)}`;
+  // Read again just before: a reply written on Google in the meantime is never replaced, and a removed or lowered rating gets none.
+  const now = await get(d, token, new URL(address), { calls: 0 });
+  if (now.reviewReply || !(STARS[now.starRating] >= 4)) return false;
+  if (!await d.rpc("google_server_auto_reply_allowed", { p_review_id: x.id })) return false;
+  const comment = replyText(x.texts, x.name, x.google_review_id);
+  const r = await d.fetch(`${address}/reply`, { method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ comment }), signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Refused(apiFailure(r.status, await r.json().catch(() => ({}))), 502);
+  await d.rpc("google_server_auto_reply_saved", { p_review_id: x.id, p_text: comment });
+  return true;
+}
+async function newReviews(d: Deps, token: string, clientId: string, job: any) {
+  const list: any[] = await d.rpc("google_server_take_new_reviews", { p_location_id: job.location_id });
+  if (!list.length) return;
+  let replied = 0, failed = 0;
+  for (const x of list) if (x.auto) {
+    try { if (await publish(d, token, job, x)) replied++; } catch (error) { failed++; console.error("google reply", error instanceof Refused ? error.code : "server_error"); } // one attempt only
+  }
+  const many = list.length > 1, title = many ? `${list.length} nouveaux avis Google` : "Nouvel avis Google";
+  const body = [many ? `Vous avez reçu ${list.length} nouveaux avis sur votre fiche Google.` : "Vous avez reçu un nouvel avis sur votre fiche Google.",
+    replied ? (replied > 1 ? `Stamup a publié ${replied} réponses automatiques avec vos textes.` : "Stamup a publié une réponse automatique avec votre texte.") : "",
+    failed ? `${failed > 1 ? `${failed} réponses automatiques n’ont` : "Une réponse automatique n’a"} pas pu être publiée${failed > 1 ? "s" : ""} : répondez sur Google.` : ""].filter(Boolean).join(" ");
+  const to = await d.rpc("google_server_notify_reviews", { p_client_id: clientId, p_title: title, p_body: body });
+  if (to) await d.email(to, `${title} | Stamup`, title, body).catch(() => false); // never the review itself: e-mails leave Stamup
+}
+// Every hour: the latest reviews only.
+async function syncLatest(d: Deps, clientId: string) {
+  const job = await d.rpc("google_server_reviews_begin", { p_client_id: clientId }), count = { calls: 0 };
+  if (!job) return;
+  let items = 0, code: string | null = null;
+  try {
+    const token = await accessToken(d, clientId);
+    items = await readReviews(d, token, job, count, true);
+    await newReviews(d, token, clientId, job);
+  } catch (error) {
+    code = error instanceof Refused ? error.code : "server_error";
+    if (code === "invalid_grant") code = "token_refused";
+    if (!(error instanceof Refused)) console.error("google latest", error instanceof Error ? error.message : "");
+  }
+  await d.rpc("google_server_finish_sync", { p_log_id: job.log, p_items: items, p_api_calls: count.calls, p_error_code: code });
 }
 // Only the days Google really knows: nothing before its first figure, nor after its last one.
 async function metrics(d: Deps, token: string, location: string, now: number, days: number, count: { calls: number }) {
@@ -307,7 +357,7 @@ async function syncData(d: Deps, clientId: string, source: "manual" | "schedule"
   for (const [log, read] of [[job.reviews_log, readReviews], [job.metrics_log, readMetrics]] as const) {
     const count = { calls: 0 };
     let items = 0, code: string | null = null;
-    try { if (refused) throw refused; items = await read(d, token, job, count); } catch (error) {
+    try { if (refused) throw refused; items = await read(d, token, job, count); if (read === readReviews) await newReviews(d, token, clientId, job); } catch (error) {
       code = error instanceof Refused ? error.code : "server_error";
       if (code === "invalid_grant") code = "token_refused"; // accessToken() already marked this authorization
       if (!(error instanceof Refused)) console.error("google data", error instanceof Error ? error.message : "");
@@ -368,6 +418,7 @@ export async function refresh(d: Deps) {
       else { await accessToken(d, row.client_id); done.checked++; if (await syncLocations(d, row.client_id, "schedule") !== "failed") await syncData(d, row.client_id, "schedule"); }
     } catch { done.failed++; } // recorded on the connection; the next shops continue
   }
+  for (const row of await d.rpc("google_server_reviews_due", { p_limit: 50 })) await syncLatest(d, row).catch(() => {});
   return done;
 }
 

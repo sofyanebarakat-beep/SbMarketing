@@ -120,6 +120,7 @@ All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a
 - **Choice of the business**: since `20261221090000` the Super Admin can choose for every connected shop, in "Connexions Google" or after "Ouvrir l'espace". A business followed for another shop is refused.
 - **Refusals by Google** are saved as a code, and the connection stays: `api_approval_pending` (quota 0), `api_disabled`, `permission_denied`, `google_rate_limited`, `google_unavailable`. `scope_missing` asks the shop to connect again.
 - **Reviews and statistics** (since `20261222090000`): two Google services, each with its own log line (`reviews_full`, `metrics`), so one can fail without the other. Read after a choice, with "Actualiser", and once a day by the hourly job. On 15 December 2026 the statistics worked with the real Google; the reviews answered `api_disabled` until "Google My Business API" (`mybusiness.googleapis.com`) is enabled in Google Cloud.
+- **New reviews** (since `20261225090000`): the hourly job also reads the 50 latest reviews of each connected shop. A new review gives one alert in Stamup and one e-mail (`RESEND_API_KEY`), without the review's content. Automatic replies are off by default: Google requires the user's prior, specific and express consent. Only the shop can switch them on, for one business, with its own texts, for new 4–5 star reviews. Each review gets one attempt at most, and an existing reply is never replaced.
 - **`state`**: random, stored as a hash, linked to the shop, valid 10 minutes, used once. The PKCE verifier stays in a table that no API role can read.
 - **Tokens**: the refresh token is only in Supabase Vault. Access tokens are never saved. No answer or log contains one, including for the Super Admin.
 - **Same Google account in two shops**: disconnecting one does not revoke at Google, because that would cut the other.
@@ -133,4 +134,4 @@ All the rules are in `functions/_shared/google-oauth.ts`. `accessToken()` gets a
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 68 tests, 47 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 74 tests, 53 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.

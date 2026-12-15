@@ -12,11 +12,11 @@ const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const [A, B, OFF, STAFF, ADMIN] = [1, 2, 3, 4, 5].map((n) => ({ sub: id(n), email: `u${n}@test.local` }));
 ADMIN.app_metadata = { role: 'platform_admin' };
 const ENV = { GOOGLE_CLIENT_ID: 'test.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'client-secret-value', GOOGLE_REDIRECT_URI: 'https://stamup.app/loyalty/google/callback/', GOOGLE_CRON_SECRET: 'cron-secret-of-the-test-database' };
-let pg, env, google;
+let pg, env, google, mails;
 
 // ---------- Simulated Google: checks PKCE, secret, address, single use; a revocation ends every token of the account ----------
 function fakeGoogle() {
-  const g = { codes: new Map(), tokens: new Map(), access: new Map(), businesses: {}, reviews: {}, metrics: {}, apiError: null, reviewsError: null, metricsError: null, calls: [], down: false, n: 0 };
+  const g = { codes: new Map(), tokens: new Map(), access: new Map(), businesses: {}, reviews: {}, metrics: {}, apiError: null, reviewsError: null, metricsError: null, puts: [], putError: false, beforeReply: null, calls: [], down: false, n: 0 };
   const access = (account) => { const t = `access-${++g.n}`; g.access.set(t, account); return t; };
   g.authorize = (url, account, { scope, email = `${account}@gmail.test` } = {}) => {
     const q = new URL(url).searchParams, code = `code-${++g.n}`;
@@ -32,6 +32,8 @@ function fakeGoogle() {
     if (g.down) throw new TypeError('network');
     if (g.apiError) return answer({ error: { code: g.apiError[0], details: g.apiError[1] } }, g.apiError[0]);
     const owns = (place) => Object.values(g.businesses[account] ?? {}).flat().some((l) => l.name === place);
+    const single = u.host === 'mybusiness.googleapis.com' && u.pathname.match(/(locations\/\d+)\/reviews\/([^/]+)$/);
+    if (single) { const r = g.reviews[single[1]].find((x) => x.reviewId === single[2]); g.beforeReply?.(r); return r ? answer(r) : answer({}, 404); }
     if (u.host === 'mybusiness.googleapis.com') {
       const [, parent, place] = u.pathname.match(/^\/v4\/(accounts\/\d+)\/(locations\/\d+)\/reviews$/);
       if (g.reviewsError) return answer({ error: { code: g.reviewsError[0], details: g.reviewsError[1] } }, g.reviewsError[0]);
@@ -53,6 +55,13 @@ function fakeGoogle() {
   };
   g.fetch = async (url, init) => {
     if (init.method === 'GET') return api(url, init);
+    if (init.method === 'PUT') {
+      const [, place, id] = url.match(/^https:\/\/mybusiness\.googleapis\.com\/v4\/accounts\/\d+\/(locations\/\d+)\/reviews\/([^/]+)\/reply$/);
+      g.puts.push({ place, id, comment: JSON.parse(init.body).comment });
+      if (g.down || g.putError) return new Response('{}', { status: 500 });
+      g.reviews[place].find((r) => r.reviewId === id).reviewReply = { comment: JSON.parse(init.body).comment, updateTime: new Date().toISOString() };
+      return new Response('{}', { status: 200 });
+    }
     const f = Object.fromEntries(init.body), answer = (data, status = 200) => new Response(JSON.stringify(data), { status });
     g.calls.push({ url, ...f });
     if (g.down) throw new TypeError('network');
@@ -74,11 +83,12 @@ function fakeGoogle() {
 // ---------- The functions as Supabase runs them ----------
 const rpc = async (name, args) => {
   const keys = Object.keys(args), call = `public.${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`;
+  if (name === 'google_server_reviews_due') return (await as(pg, 'service_role', `select * from ${call} r`, Object.values(args))).map((x) => x.r);
   const rows = await as(pg, 'service_role', name.endsWith('_to_check') ? `select * from ${call}` : `select ${call} r`, Object.values(args));
   return name.endsWith('_to_check') ? rows : rows[0].r;
 };
 const run = async (action, who, body = {}, cronSecret = null) => {
-  try { return await oauth[action]({ mayRead: async () => (await as(pg, who, 'select public._google_may_read() r'))[0].r, env: (k) => env[k], fetch: google.fetch, rpc, userId: who?.sub ?? null, isAdmin: async () => who === ADMIN, cronSecret, body }); }
+  try { return await oauth[action]({ email: async (to, subject, heading, text) => { mails.push({ to, subject, heading, text }); return true; }, mayRead: async () => (await as(pg, who, 'select public._google_may_read() r'))[0].r, env: (k) => env[k], fetch: google.fetch, rpc, userId: who?.sub ?? null, isAdmin: async () => who === ADMIN, cronSecret, body }); }
   catch (error) { return { error: oauth.refusal(error).code, http: oauth.refusal(error).status }; }
 };
 const connect = async (who, account, options) => run('callback', who, google.authorize((await run('start', who)).url, account, options));
@@ -93,7 +103,7 @@ before(async () => {
   await pg.query("insert into public.client_staff_members (owner_client_id, staff_user_id, email, full_name, role) values ($1, $2, $3, 'Équipe', 'manager')", [A.sub, STAFF.sub, STAFF.email]);
 });
 beforeEach(async () => {
-  env = { ...ENV }; google = fakeGoogle();
+  env = { ...ENV }; google = fakeGoogle(); mails = [];
   await pg.exec('delete from public.client_google_connections; delete from public.client_google_oauth_states');
   await feature(A, true); await feature(B, true); await feature(OFF, false);
 });
@@ -282,7 +292,7 @@ test('settings missing: "configuration_required", and only the Super Admin learn
 
 test('browsers cannot call the server functions; each Edge Function runs the tested code', async () => {
   const fns = (await pg.query("select oid::regprocedure::text f from pg_proc where pronamespace = 'public'::regnamespace and proname like 'google\\_server\\_%'")).rows;
-  assert.ok(fns.length === 23);
+  assert.ok(fns.length === 29);
   for (const { f } of fns) for (const role of ['anon', 'authenticated']) assert.equal((await pg.query('select has_function_privilege($1, $2, $3) x', [role, f, 'execute'])).rows[0].x, false, `${role} ${f}`);
   const dir = new URL('../../supabase/functions/', import.meta.url), config = await readFile(new URL('../config.toml', dir), 'utf8');
   for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect', 'google-locations': 'locations', 'google-statistics': 'statistics' })) {
@@ -644,6 +654,75 @@ test('statistics chart: 18 months read live, views added together, only known da
 test('step 10 migration: runs twice and its rollback removes only its own function', async () => {
   const name = '20261224090000_google_statistics.sql', db = await openDatabase({ until: name });
   const picture = async () => (await db.query("select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace order by 1")).rows;
+  const old = await picture(), sql = await migration(name);
+  await db.exec(sql); await db.exec(sql);
+  await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
+});
+
+// ---------- Alerts and automatic replies ----------
+const fresh = (n, starRating = 'FIVE', extra = {}) => { const t = new Date(Date.now() + n * 1000).toISOString(); return opinion(n, starRating, { reviewId: `f${n}`, createTime: t, updateTime: t, reviewer: { displayName: 'Marie Dupont' }, ...extra }); };
+const hourly = async () => { await pg.exec("update public.client_google_sync_logs set started_at = started_at - interval '1 hour'"); return run('refresh', null, {}, ENV.GOOGLE_CRON_SECRET); };
+const settings = (who, auto, min = 5, texts = ['Merci {prénom}, à bientôt chez nous.'], notify = true) => as(pg, who, 'select public.save_my_google_review_settings($1, $2, $3, $4) r', [notify, auto, min, texts]);
+const ready = async () => {
+  await pg.exec('delete from public.client_google_review_settings; delete from public.client_notifications');
+  google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } }; google.reviews = { 'locations/11': [opinion(1)] };
+  await connect(A, 'acc-a'); await run('locations', A);
+};
+
+test('new review: one alert within the hour, never for old reviews, never twice, and the e-mail does not contain the review', async () => {
+  await ready(); assert.equal(mails.length, 0, 'the first reading does not alert');
+  google.reviews['locations/11'].unshift(fresh(1, 'TWO')); await hourly();
+  assert.equal(mails.length, 1); assert.equal(mails[0].to, A.email); assert.doesNotMatch(JSON.stringify(mails), /Marie|Avis 1|étoile/);
+  await hourly(); assert.equal(mails.length, 1); assert.equal(google.puts.length, 0, 'automatic replies are off by default');
+  const n = await as(pg, A, "select title, route from public.client_notifications"); assert.deepEqual(n, [{ title: 'Nouvel avis Google', route: '#reviews' }]);
+  await settings(A, false, 5, [], false); google.reviews['locations/11'].unshift(fresh(2)); await hourly();
+  assert.equal(mails.length, 1, 'e-mail switched off'); assert.equal((await as(pg, A, "select count(*)::int n from public.client_notifications"))[0].n, 2);
+});
+
+test('automatic reply: only after the shop’s own agreement, only new 4–5 star reviews, once, and never over an existing reply', async () => {
+  await ready(); await settings(A, true);
+  google.reviews['locations/11'].unshift(fresh(1), fresh(2, 'FOUR'), fresh(3, 'ONE'), fresh(4, 'FIVE', { reviewReply: { comment: 'Déjà répondu' } }), fresh(5, 'FIVE', { reviewer: { isAnonymous: true, displayName: 'X' } })); await pg.exec("update public.client_google_sync_logs set started_at = started_at - interval '2 days'");
+  google.reviews['locations/11'].pop(); await hourly();
+  // Only the first page (2 reviews in the simulated Google) is read each hour.
+  assert.deepEqual(google.puts, [{ place: 'locations/11', id: 'f1', comment: 'Merci Marie, à bientôt chez nous.' }]);
+  await later(); await run('locations', A); assert.deepEqual(google.puts.map((p) => [p.id, p.comment]), [['f1', 'Merci Marie, à bientôt chez nous.'], ['f5', 'Merci, à bientôt chez nous.']]);
+  assert.match(mails.at(-1).text, /réponse automatique/); await hourly(); assert.equal(google.puts.length, 2);
+  assert.equal((await as(pg, A, "select public.google_reputation_summary() s"))[0].s.unanswered, 2);
+  google.reviews['locations/11'].unshift(fresh(6)); google.beforeReply = (r) => { r.reviewReply = { comment: 'Le patron a répondu' }; }; await hourly();
+  assert.equal(google.puts.length, 2, 'the owner answered on Google meanwhile'); google.beforeReply = null;
+  google.reviews['locations/11'].unshift(fresh(7)); google.putError = true; await hourly(); await hourly();
+  assert.equal(google.puts.length, 3, 'a failure is not tried again'); assert.match(mails.at(-1).text, /répondez sur Google/);
+});
+
+test('automatic reply: stops with the switch, the module, another business or a disconnection; the Super Admin cannot agree for a client', async () => {
+  await ready(); const opened = { ...A, session_id: id(907) }; await as(pg, opened, 'select public.mark_admin_view()');
+  await assert.rejects(settings(opened, true), /admin_view/); await settings(opened, false); await assert.rejects(settings(A, true, 3), /check/); await assert.rejects(settings(A, true, 5, []), /text_required/); await assert.rejects(settings(A, true, 5, ['court']), /invalid_text/);
+  await assert.rejects(as(pg, A, 'update public.client_google_review_settings set auto_min_rating = 4'), /permission denied/); assert.deepEqual(await as(pg, B, 'select * from public.client_google_review_settings'), []);
+  const enabled = async () => (await pg.query('select auto_location_id from public.client_google_review_settings where client_id = $1', [A.sub])).rows[0].auto_location_id !== null;
+  await settings(A, true); assert.ok(await enabled()); const consent = (await pg.query('select auto_consent_at from public.client_google_review_settings')).rows[0].auto_consent_at;
+  await settings(A, true, 4); assert.deepEqual((await pg.query('select auto_consent_at from public.client_google_review_settings')).rows[0].auto_consent_at, consent);
+  google.reviews['locations/11'].unshift(fresh(1)); google.beforeReply = () => {}; await settings(A, false); await hourly(); assert.equal(google.puts.length, 0);
+  await settings(A, true); await hourly(); assert.equal(google.puts.length, 0, 'reviews already seen stay without automatic reply');
+  await run('disconnect', A); assert.equal(await enabled(), false); await connect(A, 'acc-a'); await run('locations', A); google.reviews['locations/11'].unshift(fresh(2)); await hourly(); assert.equal(google.puts.length, 0);
+});
+
+test('reviews per month: counted for the main business only, with the same access rules', async () => {
+  await ready(); google.reviews['locations/11'].push(opinion(2, 'ONE'), opinion(3, 'FIVE', { createTime: '2025-11-30T23:30:00Z' })); await later(); await run('locations', A);
+  const months = (who) => as(pg, who, "select month::text, star_rating s, total::int n from public.google_reviews_by_month()");
+  assert.deepEqual(await months(A), [{ month: '2025-12-01', s: 5, n: 1 }, { month: '2026-12-01', s: 1, n: 1 }, { month: '2026-12-01', s: 5, n: 1 }]); assert.deepEqual(await months(B), []);
+  const opened = { ...A, session_id: id(908) }; await as(pg, opened, 'select public.mark_admin_view()'); assert.deepEqual(await months(opened), []);
+});
+
+test('reply text: first name only when it looks like one', () => {
+  const text = (name) => oauth.replyText(['Bonjour {prénom}, merci !'], name, 'x');
+  assert.equal(text('Élodie Martin'), 'Bonjour Élodie, merci !'); for (const n of [null, '', '123', 'J.', '<b>']) assert.equal(text(n), 'Bonjour, merci !');
+});
+
+test('step 11 migration: runs twice and its rollback restores the previous database', async () => {
+  const name = '20261225090000_google_review_replies.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query(`select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace
+    union all select tablename || policyname, qual from pg_policies union all select table_name || '.' || column_name, data_type from information_schema.columns where table_schema = 'public' order by 1, 2`)).rows;
   const old = await picture(), sql = await migration(name);
   await db.exec(sql); await db.exec(sql);
   await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
