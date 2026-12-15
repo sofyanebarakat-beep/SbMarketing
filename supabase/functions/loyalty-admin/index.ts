@@ -21,6 +21,8 @@ async function magic(admin:SupabaseClient,email:string){
 }
 // The dashboard exchanges the one-time token itself, so no Supabase redirect address is involved.
 const accessUrl=(token:string)=>`${SITE}/loyalty/dashboard/#access=${encodeURIComponent(token)}`;
+async function sha256(value:string){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,"0")).join("")}
+function randomToken(){const bytes=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","")}
 async function emailAccess(to:string,business:string,contact:string,url:string,welcome=false){
   const key=Deno.env.get("RESEND_API_KEY");if(!key)throw new Error("RESEND_API_KEY non configurée");
   const {subject,html}=accessEmail({business,contact,url,welcome});
@@ -62,6 +64,15 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
         return json({ok:true,email:client.email});
       }
       return json({ok:true,hashed_token:p.hashed_token});
+    }
+    if(body.action==="create_simple_access"){
+      const client=await getClient(admin,clean(body.client_id,50));
+      const {data:profile,error:profileError}=await admin.from("butcher_profiles").select("phone").eq("id",client.id).maybeSingle();
+      if(profileError||!profile?.phone||String(profile.phone).replace(/\D/g,"").length<9)return json({error:"Ajoutez d’abord un numéro de téléphone valide dans le profil du commerce."},400);
+      const token=randomToken(),expires=new Date(Date.now()+10*365.25*24*60*60*1000).toISOString();
+      const {error}=await admin.from("butcher_access_links").insert({butcher_id:client.id,token_hash:await sha256(token),purpose:"access",redirect_path:"/dashboard/",expires_at:expires,created_by:who.user.id});
+      if(error)throw error;
+      return json({ok:true,url:`${SITE}/loyalty/access/?t=${encodeURIComponent(token)}`,business_name:client.business_name,expires_at:expires});
     }
     return json({error:"Action inconnue"},400);
   }catch(error){return json({error:error instanceof Error?error.message:"Erreur serveur"},500)}
