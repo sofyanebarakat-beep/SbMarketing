@@ -40,7 +40,7 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
       const email=clean(body.email,254).toLowerCase(),business=clean(body.business_name,120),city=clean(body.city,100),contact=clean(body.contact_name,120);
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return json({error:"Adresse e-mail invalide"},400);
       if(business.length<2||contact.length<2||city.length<2)return json({error:"Nom du commerce, contact et ville requis"},400);
-      const {data:created,error}=await admin.auth.admin.createUser({email,email_confirm:true,user_metadata:{business_name:business,category:"Boucherie traditionnelle",city,created_by_admin:true}});
+      const {data:created,error}=await admin.auth.admin.createUser({email,email_confirm:true,app_metadata:{created_by_admin:true},user_metadata:{business_name:business,category:"Boucherie traditionnelle",city,created_by_admin:true}});
       let id=created?.user?.id,reused=false;
       if(error){
         if(!/already/i.test(error.message))return json({error:error.message},400);

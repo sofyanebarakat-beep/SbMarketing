@@ -28,3 +28,16 @@ test('fraud protection and visit-triggered Google reviews exist in the database'
 test('main admin links to the Stamup super admin', async () => {
   assert.match(await file('admin/index.html'), /https:\/\/stamup\.app\/loyalty\/admin\//);
 });
+
+test('only manually created clients can request feature activation', async () => {
+  const [fn, migration] = await Promise.all([
+    file('supabase/functions/workspace-notifications/index.ts'),
+    file('supabase/migrations/20261221100000_client_feature_activation_requests.sql'),
+  ]);
+  assert.match(fn, /feature_activation_requested/);
+  assert.match(fn, /app_metadata\?\.created_by_admin/);
+  assert.match(fn, /ADMIN_NOTIFICATION_EMAIL/);
+  assert.match(migration, /client_feature_activation_requests/);
+  assert.match(migration, /enable row level security/);
+  assert.match(migration, /client_id = auth\.uid\(\)/);
+});

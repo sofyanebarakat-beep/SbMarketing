@@ -57,6 +57,55 @@ Deno.serve(async (req) => {
   const action = String(body.action || "");
 
   try {
+    if (action === "feature_activation_requested") {
+      const { data: { user } } = await caller.auth.getUser();
+      if (!user) return json({ error: "unauthorized" }, 401);
+      if (user.app_metadata?.created_by_admin !== true) return json({ error: "not_available" }, 403);
+
+      const feature = String(body.feature || "");
+      const featureLabels: Record<string, string> = {
+        analytics: "Analytics",
+        seo_geo: "SEO / GEO",
+        social_media: "Social Media",
+        content_calendar: "Content Calendar",
+        credits: "Crédits",
+        google_reviews: "Avis Google",
+        ads: "Publicité (Ads)",
+        team: "Équipe",
+        support_chat: "Messagerie",
+      };
+      if (!featureLabels[feature]) return json({ error: "invalid_feature" }, 400);
+
+      const { data: access } = await db.from("client_feature_access").select(feature).eq("client_id", user.id).maybeSingle();
+      if (access?.[feature] === true) return json({ ok: true, active: true, emailed: false });
+
+      const { data: existing } = await db.from("client_feature_activation_requests")
+        .select("id,status").eq("client_id", user.id).eq("feature", feature).maybeSingle();
+      if (existing?.status === "pending") return json({ ok: true, pending: true, emailed: false });
+
+      const { error: requestError } = await db.from("client_feature_activation_requests").upsert({
+        client_id: user.id,
+        feature,
+        status: "pending",
+        requested_at: new Date().toISOString(),
+        resolved_at: null,
+      }, { onConflict: "client_id,feature" });
+      if (requestError) throw requestError;
+
+      const { data: shop } = await db.from("butcher_profiles").select("business_name").eq("id", user.id).maybeSingle();
+      const business = shop?.business_name || user.email || "Client Stamup";
+      const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL") || ADMIN_EMAIL;
+      const html = renderEmail(
+        "Demande d’activation",
+        `${business} souhaite activer ${featureLabels[feature]}`,
+        `<p>Le client <strong>${esc(business)}</strong> (${esc(user.email || "e-mail inconnu")}) demande l’activation du module <strong>${esc(featureLabels[feature])}</strong>.</p><p>Ouvrez les fonctionnalités clients dans l’administration Stamup pour l’activer.</p>`,
+        "Gérer les fonctionnalités",
+        `${SITE}/loyalty/admin/#features`,
+      );
+      const emailed = await sendEmail(adminEmail, `Activation ${featureLabels[feature]} demandée par ${business} | Stamup`, html);
+      return json({ ok: true, pending: true, emailed });
+    }
+
     if (action === "submitted_for_review") {
       const { data: { user } } = await caller.auth.getUser();
       if (!user) return json({ error: "unauthorized" }, 401);
