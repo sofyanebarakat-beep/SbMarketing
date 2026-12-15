@@ -113,8 +113,9 @@ Undo: `rollback/20261217090000_google_oauth.down.sql`, then the one of step 2.
 
 All the rules are in `functions/_shared/google-oauth.ts`. The next step will call its `accessToken()`, which gets a new access token each time one is needed.
 
-- **Every call checks** the Stamup session, that the account owns a shop (team members are refused), and `client_feature_access.google_reviews`. The shop always comes from the session, never from the request.
-- **The Super Admin** can refresh or disconnect a shop, never connect it: Google gives access to the account that signs in, which would be Stamup's. The button copies a message for the shop.
+- **Every call checks** the Stamup session, that the account owns a shop (team members are refused), and `client_feature_access.google_reviews`. For a shop, it always comes from the session, never from the request. Only the Super Admin can name a shop.
+- **The Super Admin** can refresh, disconnect or connect a shop. "Connecter avec mon compte" uses Stamup's Google account, which must be a manager of the shop's profile. "Demander au client" copies a message for the shop. The Super Admin cannot replace a working connection made by the shop (`connected_by_shop`); the shop can always replace Stamup's.
+- **Connected by Stamup** (`connected_by_stamup`, since `20261220090000`): that Google account manages several shops, so the shop sees neither the other businesses nor the account's address. No business is chosen automatically. Only the Super Admin chooses, with `admin_save_google_location()`, and a business followed for one shop is refused for another.
 - **Refusals by Google** are saved as a code, and the connection stays: `api_approval_pending` (quota 0), `api_disabled`, `permission_denied`, `google_rate_limited`, `google_unavailable`. `scope_missing` asks the shop to connect again.
 - **`state`**: random, stored as a hash, linked to the shop, valid 10 minutes, used once. The PKCE verifier stays in a table that no API role can read.
 - **Tokens**: the refresh token is only in Supabase Vault. Access tokens are never saved. No answer or log contains one, including for the Super Admin.
@@ -124,10 +125,10 @@ All the rules are in `functions/_shared/google-oauth.ts`. The next step will cal
 
 ## Limits
 
-- "Ouvrir l'espace" signs the Super Admin in as the shop. Since `20261219090000`, the dashboard marks that session (`mark_admin_view()`) before reading anything: the database then hides reviews and statistics unless the shop agreed to share them, and refuses to change that agreement. The mark comes from the Stamup dashboard, so it does not stop somebody with full access to the database. The connection buttons are only disabled on screen.
+- "Ouvrir l'espace" signs the Super Admin in as the shop. Since `20261219090000`, the dashboard marks that session (`mark_admin_view()`) before reading anything: the database then hides reviews and statistics unless the shop agreed to share them, and refuses to change that agreement. The mark comes from the Stamup dashboard, so it does not stop somebody with full access to the database. The connection buttons are only disabled on screen. The sharing choice does not limit what Stamup's Google account sees directly on Google.
 - Google refuses its sign-in page inside mobile apps. In the Stamup app, the panel asks the shop to use a browser.
 - Not tested yet: the real Google. Vault was checked on the real project, in a transaction that was cancelled.
 
 ## Tests
 
-`npm install`, then `npm run test:db`: 52 tests, 31 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.
+`npm install`, then `npm run test:db`: 57 tests, 36 of them for sign-in and businesses in `test/db/google-oauth.test.mjs`.

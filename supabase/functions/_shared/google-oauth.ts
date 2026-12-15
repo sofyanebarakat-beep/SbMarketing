@@ -90,8 +90,9 @@ function identity(idToken: unknown, clientId: string): { id: string; email: stri
 
 // ---------- google-oauth-start ----------
 export async function start(d: Deps) {
-  const clientId = await owner(d), c = ready(d), state = random(), verifier = random();
-  await d.rpc("google_server_oauth_begin", { p_client_id: clientId, p_state_hash: hex(await sha256(state)), p_code_verifier: verifier });
+  // The Super Admin may name a shop and use Stamup's own Google account. The module is checked by the database in both cases.
+  const clientId = await target(d), c = ready(d), state = random(), verifier = random();
+  await d.rpc("google_server_oauth_begin", { p_client_id: clientId, p_state_hash: hex(await sha256(state)), p_code_verifier: verifier, p_actor: d.userId });
   const url = new URL(AUTH_URL);
   for (const [key, value] of Object.entries({
     client_id: c.id, redirect_uri: c.redirect, response_type: "code", scope: `openid email ${SCOPE}`, state,
@@ -102,13 +103,19 @@ export async function start(d: Deps) {
 }
 
 // ---------- google-oauth-callback ----------
-// Called by stamup.app/loyalty/google/callback/ with the shop's Stamup session: the account that comes back from Google must be
-// the one that started, so nobody can attach their Google account to another shop, or a victim's account to their own.
+// Called by stamup.app/loyalty/google/callback/ with the Stamup session: the person who comes back from Google must be the one
+// who started, so nobody can attach their Google account to another shop, or a victim's account to their own.
+// A shop finishes for itself; the Super Admin for the shop named when starting, which the database remembers.
 export async function callback(d: Deps) {
-  const clientId = await owner(d), c = ready(d);
+  if (!d.userId) throw new Refused("auth_required", 401);
   const text = (value: unknown) => typeof value === "string" && value.length <= 2048 ? value : "";
   const state = text(d.body.state), code = text(d.body.code);
-  const verifier = state ? await d.rpc("google_server_oauth_consume", { p_client_id: clientId, p_state_hash: hex(await sha256(state)) }) : null;
+  const hash = hex(await sha256(state)), started = state ? await d.rpc("google_server_oauth_client", { p_actor: d.userId, p_state_hash: hash }) : null;
+  const byStamup = started ? started !== d.userId : await d.isAdmin();
+  if (byStamup && !started) throw new Refused("invalid_state");
+  if (byStamup && !await d.isAdmin()) throw new Refused("forbidden", 403); // no longer Super Admin
+  const clientId: string = byStamup ? started : await owner(d), c = ready(d);
+  const verifier = started ? await d.rpc("google_server_oauth_consume", { p_client_id: clientId, p_state_hash: hash }) : null;
   if (!verifier) throw new Refused("invalid_state");
   if (d.body.error === "access_denied") return { result: "cancelled" };
   if (d.body.error || !code) throw new Refused(errorCode(d.body.error));
@@ -124,7 +131,7 @@ export async function callback(d: Deps) {
   const changed = previous && previous.account_id !== account.id;
   const oldToken = changed ? await d.rpc("google_server_refresh_token", { p_client_id: clientId, p_for_revocation: true }) : null;
   try {
-    await d.rpc("google_server_save_connection", { p_client_id: clientId, p_account_id: account.id, p_account_email: account.email, p_scopes: scopes, p_refresh_token: r.data.refresh_token });
+    await d.rpc("google_server_save_connection", { p_client_id: clientId, p_account_id: account.id, p_account_email: account.email, p_scopes: scopes, p_refresh_token: r.data.refresh_token, p_by_stamup: byStamup });
   } catch (error) {
     // Not saved (module switched off meanwhile…): do not leave an access open that nobody can see. A shop already connected
     // with this account keeps it.
@@ -132,7 +139,7 @@ export async function callback(d: Deps) {
     throw error;
   }
   if (changed) await revoke(d, clientId, previous.account_id, oldToken);
-  await d.rpc("google_server_log", { p_client_id: clientId, p_actor: clientId, p_event: "google_connected" });
+  await d.rpc("google_server_log", { p_client_id: clientId, p_actor: d.userId, p_event: "google_connected" });
   return { result: "connected" };
 }
 
@@ -225,11 +232,13 @@ export async function locations(d: Deps) {
 }
 
 // ---------- google-connection-status ----------
+// Stamup's Google account manages several shops: a shop connected with it gets its own business only, and not that account's address.
 async function view(d: Deps, clientId: string) {
   const con = await d.rpc("google_server_connection", { p_client_id: clientId });
   if (!con || con.status === "revoke_pending") return { status: "not_connected" };
-  return { status: con.status, account_email: con.account_email, connected_at: con.connected_at, last_error_code: con.last_error_code,
-    ...await d.rpc("google_server_locations_state", { p_client_id: clientId }) };
+  const state = await d.rpc("google_server_locations_state", { p_client_id: clientId }), hidden = con.by_stamup && d.userId === clientId;
+  return { status: con.status, by_stamup: con.by_stamup, account_email: hidden ? null : con.account_email, connected_at: con.connected_at, last_error_code: con.last_error_code,
+    ...state, locations: hidden ? state.locations.filter((l: any) => l.is_selected) : state.locations };
 }
 export async function status(d: Deps) {
   if (d.body.scope === "admin") { // is the platform configured? Names of missing settings, never the secret
@@ -289,6 +298,6 @@ export function refusal(error: unknown): { code: string; status: number } {
   if (error instanceof Refused) return { code: error.code, status: error.status };
   const message = error instanceof Error ? error.message : "";
   if (message === "owner_required" || message === "feature_not_enabled") return { code: message, status: 403 };
-  if (message === "google_not_connected" || message === "google_access_not_active" || message === "google_connection_changed") return { code: message, status: 409 };
+  if (message === "google_not_connected" || message === "google_access_not_active" || message === "google_connection_changed" || message === "connected_by_shop") return { code: message, status: 409 };
   return { code: "server_error", status: 500 };
 }

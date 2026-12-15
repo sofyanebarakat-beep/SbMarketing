@@ -267,7 +267,7 @@ test('settings missing: "configuration_required", and only the Super Admin learn
 
 test('browsers cannot call the server functions; each Edge Function runs the tested code', async () => {
   const fns = (await pg.query("select oid::regprocedure::text f from pg_proc where pronamespace = 'public'::regnamespace and proname like 'google\\_server\\_%'")).rows;
-  assert.ok(fns.length === 20);
+  assert.ok(fns.length === 21);
   for (const { f } of fns) for (const role of ['anon', 'authenticated']) assert.equal((await pg.query('select has_function_privilege($1, $2, $3) x', [role, f, 'execute'])).rows[0].x, false, `${role} ${f}`);
   const dir = new URL('../../supabase/functions/', import.meta.url), config = await readFile(new URL('../config.toml', dir), 'utf8');
   for (const [name, action] of Object.entries({ 'google-oauth-start': 'start', 'google-oauth-callback': 'callback', 'google-token-refresh': 'refresh', 'google-connection-status': 'status', 'google-disconnect': 'disconnect', 'google-locations': 'locations' })) {
@@ -360,13 +360,13 @@ test('another Google account connected during a synchronization: the old answer 
   assert.deepEqual(titles(await run('locations', A)), ['Bar']);
 });
 
-test('Super Admin: sees the state of each shop, can refresh and disconnect it, but never connect it', async () => {
+test('Super Admin: sees the state of each shop, can refresh and disconnect it, but not replace its own connection', async () => {
   google.businesses = { 'acc-a': { 'accounts/1': [place(11, 'Boucherie')] } };
   await connect(A, 'acc-a');
   assert.deepEqual(titles(await run('locations', ADMIN, { client_id: A.sub })), ['Boucherie']);
   const seen = (await as(pg, ADMIN, 'select * from public.admin_google_locations()')).find((r) => r.client_id === A.sub).state;
   assert.deepEqual(titles(seen), ['Boucherie']); assert.ok(seen.synced_at);
-  assert.equal((await run('start', ADMIN, { client_id: A.sub })).error, 'feature_not_enabled', 'the request is read as the admin’s own account, never as the shop');
+  assert.equal((await run('start', ADMIN, { client_id: A.sub })).error, 'connected_by_shop');
   assert.equal((await run('disconnect', ADMIN, { client_id: A.sub })).google_access, 'revoked');
   assert.equal(await row(A), undefined); assert.equal(google.tokens.size, 0); assert.deepEqual(await secrets(), []);
   assert.equal((await pg.query("select actor_id from public.loyalty_audit_logs where event_type = 'google_disconnected' order by created_at desc limit 1")).rows[0].actor_id, ADMIN.sub);
@@ -426,5 +426,82 @@ test('step 5 migration: runs twice and its rollback restores the previous rules'
   const old = await picture(), sql = await migration(name);
   await db.exec(sql); await db.exec(sql);
   await db.exec(await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8'));
+  assert.deepEqual(await picture(), old);
+});
+
+// ---------- Connected by Stamup, with one Google account that manages several shops ----------
+const connectFor = async (who, account = 'agency') => run('callback', ADMIN, google.authorize((await run('start', ADMIN, { client_id: who.sub })).url, account));
+const choose = (who, location) => as(pg, ADMIN, 'select public.admin_save_google_location($1, $2)', [who.sub, location]);
+
+test('connected by Stamup: the shop never sees the other businesses nor the account, whatever it asks', async () => {
+  google.businesses = { agency: { 'accounts/1': [place(11, 'Boucherie A'), place(12, 'Bar B')] } };
+  assert.deepEqual(await connectFor(A), { result: 'connected' }); assert.equal((await row(A)).connected_by_stamup, true); assert.equal((await row(ADMIN)), undefined);
+  const all = (await run('locations', ADMIN, { client_id: A.sub })).locations; assert.equal(all.length, 2);
+  const [a, b] = ['Boucherie A', 'Bar B'].map((t) => all.find((l) => l.title === t).id);
+  const visible = async () => (await as(pg, A, 'select title from public.client_google_locations')).map((r) => r.title);
+  const answers = async () => { const out = [await run('status', A), await run('refresh', A)]; await later(); out.push(await run('locations', A)); return out; };
+  assert.deepEqual(await visible(), []);
+  for (const s of await answers()) { assert.equal(s.status, 'connected'); assert.equal(s.by_stamup, true); assert.doesNotMatch(JSON.stringify(s), /Bar B|Boucherie A|agency/); }
+  await assert.rejects(as(pg, A, 'select public.save_my_google_locations($1, $2)', [[b], b]), /managed_by_stamup/);
+  await assert.rejects(as(pg, A, 'select public.admin_save_google_location($1, $2)', [A.sub, b]), /Forbidden/);
+  await assert.rejects(as(pg, A, 'select public._google_choose_locations($1, $1, $2, $3)', [A.sub, [b], b]), /permission denied/);
+  await assert.rejects(as(pg, A, 'select google_account_email from public.client_google_connections'), /permission denied/);
+  await choose(A, a);
+  assert.deepEqual(await visible(), ['Boucherie A']);
+  for (const s of await answers()) { assert.deepEqual(titles(s), ['Boucherie A']); assert.doesNotMatch(JSON.stringify(s), /Bar B|agency/); }
+  const state = (await as(pg, ADMIN, 'select * from public.admin_google_locations()')).find((r) => r.client_id === A.sub).state;
+  assert.equal(state.by_stamup, true); assert.equal(state.account_email, 'agency@gmail.test'); assert.equal(state.locations.length, 2);
+  assert.equal((await pg.query("select actor_id from public.loyalty_audit_logs where event_type = 'google_connected' order by created_at desc limit 1")).rows[0].actor_id, ADMIN.sub);
+});
+
+test('connected by Stamup: no automatic choice, and one business is never given to two shops', async () => {
+  google.businesses = { agency: { 'accounts/1': [place(11, 'Boucherie A')] } };
+  await connectFor(A); await connectFor(B);
+  const a = (await run('locations', ADMIN, { client_id: A.sub })).locations[0], b = (await run('locations', ADMIN, { client_id: B.sub })).locations[0];
+  assert.equal(a.is_selected, false, 'the only business of the account may belong to another shop');
+  await assert.rejects(choose(A, b.id), /location_not_found/);
+  await choose(A, a.id); await assert.rejects(choose(B, b.id), /location_already_used/);
+  assert.equal((await run('disconnect', ADMIN, { client_id: A.sub })).google_access, 'kept', 'the other shops keep their access');
+  assert.equal((await run('refresh', B)).status, 'connected'); await choose(B, b.id);
+});
+
+test('connected by Stamup: only the Super Admin who started can finish, and only while the module is on', async () => {
+  const start = async () => google.authorize((await run('start', ADMIN, { client_id: A.sub })).url, 'agency');
+  let answer = await start();
+  for (const who of [A, B]) assert.equal((await run('callback', who, answer)).error, 'invalid_state');
+  assert.equal((await run('callback', ADMIN, { state: 'invented', code: 'x' })).error, 'invalid_state');
+  assert.equal((await run('callback', ADMIN, answer)).result, 'connected'); await run('disconnect', ADMIN, { client_id: A.sub });
+  // A link started by a shop and opened by the Super Admin attaches nothing.
+  assert.equal((await run('callback', ADMIN, google.authorize((await run('start', B)).url, 'agency'))).error, 'invalid_state');
+  // A shop naming another one only ever starts for itself.
+  await run('start', B, { client_id: A.sub });
+  assert.equal((await pg.query('select count(*)::int n from public.client_google_oauth_states where client_id = $1', [A.sub])).rows[0].n, 0);
+  assert.equal((await run('start', ADMIN, { client_id: OFF.sub })).error, 'feature_not_enabled');
+  answer = await start(); await feature(A, false);
+  assert.equal((await run('callback', ADMIN, answer)).error, 'feature_not_enabled'); assert.equal(await row(A), undefined);
+});
+
+test('a shop can replace Stamup’s connection with its own account, and Stamup cannot take it back while it works', async () => {
+  google.businesses = { agency: { 'accounts/1': [place(11, 'Boucherie A'), place(12, 'Bar B')] }, own: { 'accounts/2': [place(11, 'Boucherie A')] } };
+  await connectFor(A); await connectFor(B); await run('locations', ADMIN, { client_id: A.sub });
+  await connect(A, 'own');
+  assert.equal((await row(A)).connected_by_stamup, false); await later();
+  const s = await run('locations', A); assert.deepEqual(titles(s), ['Boucherie A']); assert.equal(s.account_email, 'own@gmail.test'); assert.equal(s.locations[0].is_primary, true);
+  assert.equal((await run('refresh', B)).status, 'connected', 'the other shop keeps Stamup’s account');
+  assert.equal((await run('start', ADMIN, { client_id: A.sub })).error, 'connected_by_shop');
+  await assert.rejects(choose(A, s.locations[0].id), /not_managed_by_stamup/);
+});
+
+test('step 6 migration: runs twice, its rollback restores the previous rules and refuses while Stamup connections exist', async () => {
+  const name = '20261220090000_google_admin_connect.sql', db = await openDatabase({ until: name });
+  const picture = async () => (await db.query(`select p.oid::regprocedure::text n, md5(pg_get_functiondef(p.oid)) || coalesce(p.proacl::text, '') v from pg_proc p where p.pronamespace = 'public'::regnamespace
+    union all select tablename || policyname, qual from pg_policies union all select table_name || '.' || column_name, data_type from information_schema.columns where table_schema = 'public'
+    union all select column_name, grantee from information_schema.column_privileges where table_name = 'client_google_connections' and grantee = 'authenticated' order by 1, 2`)).rows;
+  const old = await picture(), sql = await migration(name), down = await readFile(new URL(`../../supabase/rollback/${name.replace('.sql', '.down.sql')}`, import.meta.url), 'utf8');
+  await db.exec(sql); await db.exec(sql);
+  await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [A.sub, A.email, { business_name: A.email, city: 'Nice' }]);
+  await db.query("insert into public.client_google_connections (client_id, google_account_id, connected_by_stamup) values ($1, 'agency', true)", [A.sub]);
+  await assert.rejects(db.exec(down), /Disconnect the shops/);
+  await db.exec('delete from public.client_google_connections'); await db.exec(down);
   assert.deepEqual(await picture(), old);
 });
