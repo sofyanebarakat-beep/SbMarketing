@@ -419,6 +419,10 @@ verify_jwt = false
 [functions.butcher-loyalty-automation]
 verify_jwt = false
 
+# E-mail marketing: checks the signed-in shop itself.
+[functions.loyalty-email]
+verify_jwt = false
+
 # Public: links of the loyalty e-mails (Google review, unsubscribe). The random id of the e-mail is the key.
 [functions.loyalty-email-link]
 verify_jwt = false

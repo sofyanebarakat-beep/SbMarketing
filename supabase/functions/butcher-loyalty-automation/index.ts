@@ -3,6 +3,7 @@
 // Each e-mail needs the customer's agreement at the moment it leaves, not only when it was planned.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { sendBatches } from "../_shared/email-campaign.ts";
 import { loyaltyEmail, messageAlert, reviewPush } from "../_shared/loyalty-email.ts";
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
@@ -71,5 +72,8 @@ Deno.serve(async (req) => {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${resend}`, "Content-Type": "application/json" }, body: JSON.stringify({ ...messageAlert(a.business_name, Number(a.total)), to: [a.email] }), signal: AbortSignal.timeout(10000) }).catch(() => null);
     if (!r?.ok) console.error("message alert", r?.status ?? "network"); // the alert in Stamup stays
   }
-  return json({ ok: true, processed: (events ?? []).length, sent, failed, cancelled });
+  // E-mail campaigns of the shops that could not leave at once.
+  const campaigns = await sendBatches({ key: resend, links: `${url}/functions/v1/loyalty-email-link`, fetch, rpc: async (name, args) => { const x = await db.rpc(name, args); if (x.error) throw new Error(x.error.message); return x.data; } }, null, 5)
+    .catch((e) => { console.error("email campaigns", e instanceof Error ? e.message : "error"); return null; });
+  return json({ ok: true, processed: (events ?? []).length, sent, failed, cancelled, campaigns });
 });
