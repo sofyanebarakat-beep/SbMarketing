@@ -1,8 +1,7 @@
 // SB Marketing — sends a client email (monthly report, marketing tip, or a
 // custom message) via Resend, all through one branded template shell.
-// Deployed as a standard Supabase Edge Function (verify_jwt: true), so only
-// a signed-in admin session (the same JWT the /admin/ dashboard already
-// holds) can call it. It only sends the email — the caller (admin.js) is
+// Only an administrator can call it: _shared/admin-email.ts checks the session,
+// the content and the sending limit. It only sends the email — the caller (admin.js) is
 // responsible for logging it and patching clients.last_report_sent_at
 // afterwards using its own authenticated session, so this function never
 // needs elevated access.
@@ -20,6 +19,8 @@ import {
   type Referral,
   type EmailExtras,
 } from "../_shared/email-template.ts";
+import { attachment, checkEmail, countEmail, readBody, Refused, requireAdmin } from "../_shared/admin-email.ts";
+import { guard } from "../_shared/admin-email-serve.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -79,7 +80,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const body: RequestBody = await req.json();
+    const g = guard(req, "send-client-report"), adminId = await requireAdmin(g);
+    const body = await readBody(req, 2 * 1024 * 1024) as RequestBody;
+    checkEmail(body);
     const { type, to, business_name, contact_name, language = "fr", branding, client_id } = body || ({} as RequestBody);
 
     if (!type || !["report", "tip", "custom", "html"].includes(type)) {
@@ -187,13 +190,9 @@ Deno.serve(async (req) => {
 
     let attachments: { filename: string; content: string }[] | undefined;
     if (body.attachment?.url && body.attachment?.filename) {
-      const fileRes = await fetch(body.attachment.url);
-      if (!fileRes.ok) throw new Error(`Could not fetch attachment (${fileRes.status})`);
-      const bytes = new Uint8Array(await fileRes.arrayBuffer());
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      attachments = [{ filename: body.attachment.filename, content: btoa(binary) }];
+      attachments = [await attachment(body.attachment)];
     }
+    await countEmail(g, adminId);
 
     const resendRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -222,6 +221,12 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
+    if (e instanceof Refused) {
+      return new Response(JSON.stringify({ error: e.message }), {
+        status: e.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     console.error("send-client-report error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
       status: 500,

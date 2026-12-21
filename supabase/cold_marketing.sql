@@ -81,9 +81,9 @@ alter table public.cm_events enable row level security;
 drop policy if exists cm_contacts_admin on public.cm_contacts;
 drop policy if exists cm_templates_admin on public.cm_templates;
 drop policy if exists cm_events_admin on public.cm_events;
-create policy cm_contacts_admin on public.cm_contacts for all to authenticated using (true) with check (true);
-create policy cm_templates_admin on public.cm_templates for all to authenticated using (true) with check (true);
-create policy cm_events_admin on public.cm_events for all to authenticated using (true) with check (true);
+create policy cm_contacts_admin on public.cm_contacts for all to authenticated using ((select public.is_platform_admin())) with check ((select public.is_platform_admin()));
+create policy cm_templates_admin on public.cm_templates for all to authenticated using ((select public.is_platform_admin())) with check ((select public.is_platform_admin()));
+create policy cm_events_admin on public.cm_events for all to authenticated using ((select public.is_platform_admin())) with check ((select public.is_platform_admin()));
 
 create or replace function public.cm_track_click(target_contact uuid, target_template uuid, target_url text)
 returns jsonb

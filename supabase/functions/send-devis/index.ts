@@ -4,12 +4,13 @@
 // document the admin previewed/downloaded. The email itself reuses the
 // branded "custom message" shell from _shared/email-template.ts.
 //
-// Deployed as a standard Supabase Edge Function (verify_jwt: true), so only
-// a signed-in admin session can call it. Like send-client-report it only
-// sends — admin-devis.js updates the devis row and logs client_emails.
+// Only an administrator can call it: _shared/admin-email.ts checks the session,
+// the content and the sending limit. Like send-client-report it only sends — admin-devis.js updates the devis row and logs client_emails.
 //
 // Pass "preview": true to get back { subject, html } without sending.
 import { renderCustomEmail, type Branding } from "../_shared/email-template.ts";
+import { attachment, checkEmail, checkPdf, countEmail, readBody, Refused, requireAdmin } from "../_shared/admin-email.ts";
+import { guard } from "../_shared/admin-email-serve.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,20 +51,6 @@ interface RequestBody {
 }
 
 const MAX_EXTRA_ATTACHMENTS = 3;
-const MAX_EXTRA_BYTES = 15 * 1024 * 1024;
-
-async function fetchAttachment(file: { filename: string; url: string }) {
-  const url = new URL(file.url);
-  if (url.protocol !== "https:") throw new Error(`Attachment must be an https link: ${file.filename}`);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Could not fetch attachment ${file.filename} (${res.status})`);
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  if (bytes.length > MAX_EXTRA_BYTES) throw new Error(`Attachment too large: ${file.filename}`);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return { filename: file.filename, content: btoa(binary) };
-}
-
 function json(status: number, payload: unknown) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -75,7 +62,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const body: RequestBody = await req.json();
+    const g = guard(req, "send-devis"), adminId = await requireAdmin(g);
+    const body = await readBody(req, 10 * 1024 * 1024) as RequestBody;
+    checkEmail(body);
     const { to, business_name, contact_name, language = "fr", branding } = body || ({} as RequestBody);
 
     if (!body.preview) {
@@ -83,6 +72,7 @@ Deno.serve(async (req) => {
       if (!body.subject || !body.body) return json(400, { error: "Missing subject or body" });
       if (!body.pdf_base64 || !body.filename) return json(400, { error: "Missing the devis PDF" });
       if (body.pdf_base64.length > MAX_PDF_BASE64_LENGTH) return json(400, { error: "The devis PDF is too large" });
+      checkPdf(body.pdf_base64);
     }
 
     const rendered = renderCustomEmail({
@@ -105,7 +95,8 @@ Deno.serve(async (req) => {
     const extras = (body.extra_attachments || [])
       .filter((f) => f?.url && f?.filename)
       .slice(0, MAX_EXTRA_ATTACHMENTS);
-    const extraFiles = await Promise.all(extras.map(fetchAttachment));
+    const extraFiles = await Promise.all(extras.map((f) => attachment(f)));
+    await countEmail(g, adminId);
 
     const resendRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -131,6 +122,7 @@ Deno.serve(async (req) => {
 
     return json(200, { ok: true, id: resendBody?.id, html: rendered.html });
   } catch (e) {
+    if (e instanceof Refused) return json(e.status, { error: e.message });
     console.error("send-devis error:", e);
     return json(500, { error: e instanceof Error ? e.message : "Unknown error" });
   }
