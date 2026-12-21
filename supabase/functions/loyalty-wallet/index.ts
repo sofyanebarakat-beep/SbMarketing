@@ -2,23 +2,37 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { importPKCS8, SignJWT } from "npm:jose@6";
 
-const cors = {
-  "Access-Control-Allow-Origin": "https://www.sbmarketing.fr",
-  "Access-Control-Allow-Headers": "content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+const ALLOWED_ORIGINS = new Set([
+  "https://stamup.app",
+  "https://www.stamup.app",
+  "https://www.sbmarketing.fr",
+  "https://sbmarketing.fr",
+  "capacitor://localhost",
+  "http://localhost",
+]);
+const corsFor = (req: Request) => {
+  const origin = req.headers.get("origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin)
+      ? origin
+      : "https://stamup.app",
+    "Access-Control-Allow-Headers":
+      "content-type, authorization, apikey, x-client-info, x-cron-secret",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
 };
-const json = (data: unknown, status = 200) =>
+const json = (req: Request, data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: {
-      ...cors,
+      ...corsFor(req),
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
     },
   });
-const SITE = "https://www.sbmarketing.fr",
-  API = "https://walletobjects.googleapis.com/walletobjects/v1",
-  PUSH = "https://juoyoqcmpqkcwsdtanhv.supabase.co/functions/v1/loyalty-push";
+const SITE = "https://stamup.app",
+  API = "https://walletobjects.googleapis.com/walletobjects/v1";
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -32,8 +46,10 @@ type QueueItem = {
   attempts: number;
 };
 const safeId = (v: unknown) => String(v || "").replace(/[^A-Za-z0-9._-]/g, "_");
-const color = (v: unknown) =>
-  /^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v) : "#111827";
+const rasterUrl = (v: unknown) => {
+  const s = String(v || "").trim();
+  return /^https:\/\/[^\s]+\.(png|jpe?g|webp)(\?.*)?$/i.test(s) ? s : "";
+};
 
 function credentials(): Credentials {
   const encoded = Deno.env.get("GOOGLE_WALLET_CREDENTIALS_B64") || "";
@@ -80,10 +96,10 @@ async function upsert(
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
+
+
     url = `${API}/${kind}/${encodeURIComponent(id)}`,
-    existing = await fetch(url, { headers }),
-    update = { ...value };
-  delete update.reviewStatus;
+    existing = await fetch(url, { headers });
   const response = existing.status === 404
     ? await fetch(`${API}/${kind}`, {
       method: "POST",
@@ -93,8 +109,9 @@ async function upsert(
     : await fetch(url, {
       method: "PATCH",
       headers,
-      body: JSON.stringify(update),
+      body: JSON.stringify(value),
     });
+
   if (!response.ok) {
     console.error(
       "Google Wallet",
@@ -171,6 +188,8 @@ function resources(data: Awaited<ReturnType<typeof passData>>) {
   const { membership: m, program: p, version: v, rewards } = data,
     profile = (p.butcher_profiles || {}) as {
       business_name?: string;
+      logo_url?: string | null;
+      image_url?: string | null;
       latitude?: number | string | null;
       longitude?: number | string | null;
     },
@@ -186,6 +205,10 @@ function resources(data: Awaited<ReturnType<typeof passData>>) {
     cardUrl = `${SITE}/loyalty/card/?token=${
       encodeURIComponent(p.public_token)
     }&view=1&m=${encodeURIComponent(m.member_token)}`,
+    logoUri = rasterUrl(profile.logo_url) ||
+      `${SITE}/images/stamup-brand/wallet/stamup-wallet-icon.png`,
+    heroUri = rasterUrl(profile.image_url) ||
+      `${SITE}/images/stamup-brand/wallet/stamup-wallet-hero.png`,
     image = (uri: string, description: string) => ({
       sourceUri: { uri },
       contentDescription: {
@@ -197,32 +220,19 @@ function resources(data: Awaited<ReturnType<typeof passData>>) {
       issuerName: business,
       reviewStatus: "UNDER_REVIEW",
       programName: String(p.name || "Carte de fidélité").slice(0, 60),
-      programLogo: image(
-        `${PUSH}?icon=1&token=${encodeURIComponent(p.public_token)}&s=512`,
-        `Logo ${business}`,
-      ),
-      hexBackgroundColor: color(p.primary_color),
+      programLogo: image(logoUri, `Logo ${business}`),
+      hexBackgroundColor: "#171717",
       homepageUri: { uri: cardUrl, description: business },
     },
     fullName = [m.first_name, m.last_name].filter(Boolean).join(" ").trim() ||
       "Client",
-    loyaltyObject: Record<string, unknown> = {
-      id: objectId,
-      classId,
-      state: m.status === "active" ? "ACTIVE" : "INACTIVE",
-      accountId: safeId(m.id),
-      accountName: fullName.slice(0, 60),
-      loyaltyPoints: { label: "Tampons", balance: { string: String(points) } },
-      barcode: {
-        type: "QR_CODE",
-        value: m.member_token,
-        alternateText: `${points} / ${required}`,
-      },
-      textModulesData: [{
+    textModulesData = [
+      {
         id: "progress",
         header: "Votre progression",
         body: `${points} tampon${points > 1 ? "s" : ""} sur ${required}`,
-      }, {
+      },
+      {
         id: "reward",
         header: rewards ? "Récompense disponible" : "Votre récompense",
         body: rewards
@@ -233,15 +243,46 @@ function resources(data: Awaited<ReturnType<typeof passData>>) {
             0,
             500,
           ),
-      }],
-      linksModuleData: {
-        uris: [{
-          id: "card",
-          uri: cardUrl,
-          description: "Ouvrir ma carte Stamup",
-        }],
       },
+    ];
+  if (v?.terms && String(v.terms).trim()) {
+    textModulesData.push({
+      id: "terms",
+      header: "Conditions",
+      body: String(v.terms).trim().slice(0, 500),
+    });
+  }
+  const loyaltyObject: Record<string, unknown> = {
+    id: objectId,
+    classId,
+    state: m.status === "active" ? "ACTIVE" : "INACTIVE",
+    accountId: safeId(m.id),
+    accountName: fullName.slice(0, 60),
+    heroImage: image(heroUri, `Carte de fidélité ${business}`),
+    loyaltyPoints: {
+      label: "Tampons",
+      balance: { string: `${points} / ${required}` },
+    },
+    barcode: {
+      type: "QR_CODE",
+      value: m.member_token,
+      alternateText: `${points} / ${required}`,
+    },
+    textModulesData,
+    linksModuleData: {
+      uris: [{
+        id: "card",
+        uri: cardUrl,
+        description: "Ouvrir ma carte Stamup",
+      }],
+    },
+  };
+  if (rewards > 0) {
+    loyaltyObject.secondaryLoyaltyPoints = {
+      label: "Récompenses disponibles",
+      balance: { string: `${rewards} disponible${rewards > 1 ? "s" : ""}` },
     };
+  }
   if (
     profile.latitude != null && profile.longitude != null &&
     Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
@@ -395,31 +436,31 @@ async function processQueue() {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsFor(req) });
+  if (req.method !== "POST") return json(req, { error: "method_not_allowed" }, 405);
   try {
     const body = await req.json().catch(() => ({}));
     if (body.action === "process") {
       const supplied = req.headers.get("x-cron-secret") || "",
         expected = Deno.env.get("LOYALTY_WALLET_CRON_SECRET") || "";
       if (!expected || supplied !== expected) {
-        return json({ error: "unauthorized" }, 401);
+        return json(req, { error: "unauthorized" }, 401);
       }
-      return json(await processQueue());
+      return json(req, await processQueue());
     }
     const token = String(body.token || ""), member = String(body.member || "");
     if (!/^[\w-]{8,100}$/.test(token) || !/^[\w-]{8,200}$/.test(member)) {
-      return json({ error: "invalid_request" }, 400);
+      return json(req, { error: "invalid_request" }, 400);
     }
     const { data: p } = await db.from("loyalty_programs").select(
       "id,establishment_id",
     ).eq("public_token", token).eq("status", "active").maybeSingle();
-    if (!p) return json({ error: "not_found" }, 404);
+    if (!p) return json(req, { error: "not_found" }, 404);
     const { data: m } = await db.from("loyalty_memberships").select("id").eq(
       "establishment_id",
       p.establishment_id,
     ).eq("member_token", member).eq("status", "active").maybeSingle();
-    if (!m) return json({ error: "not_found" }, 404);
+    if (!m) return json(req, { error: "not_found" }, 404);
     const { data: previousIssue } = await db.from("loyalty_wallet_passes")
       .select("last_issued_at,issued_count").eq("membership_id", m.id)
       .eq("provider", "google").maybeSingle();
@@ -427,13 +468,13 @@ Deno.serve(async (req) => {
       previousIssue?.last_issued_at &&
       Date.now() - new Date(previousIssue.last_issued_at).getTime() < 10000
     ) {
-      return json({ error: "too_many_requests" }, 429);
+      return json(req, { error: "too_many_requests" }, 429);
     }
     const creds = credentials(),
       key = await importPKCS8(creds.private_key, "RS256"),
       googleToken = await accessToken(creds, key),
       out = await syncOne(m.id, "customer_save", false, googleToken);
-    if (out.skipped) return json({ error: "wallet_disabled" }, 403);
+    if (out.skipped) return json(req, { error: "wallet_disabled" }, 403);
     const now = new Date().toISOString();
     await db.from("loyalty_wallet_passes").upsert({
       membership_id: m.id,
@@ -452,17 +493,17 @@ Deno.serve(async (req) => {
       issued = Math.floor(Date.now() / 1000),
       jwt = await new SignJWT({
         typ: "savetowallet",
-        origins: [SITE],
+        origins: [SITE, "https://www.stamup.app"],
         payload: { loyaltyObjects: [built.loyaltyObject] },
       }).setProtectedHeader({ alg: "RS256", typ: "JWT" }).setIssuer(
         creds.client_email,
       ).setAudience("google").setIssuedAt(issued).sign(key);
-    return json({ saveUrl: `https://pay.google.com/gp/v/save/${jwt}` });
+    return json(req, { saveUrl: `https://pay.google.com/gp/v/save/${jwt}` });
   } catch (error) {
     console.error(
       "loyalty-wallet",
       String((error as Error)?.message || error).slice(0, 300),
     );
-    return json({ error: "wallet_unavailable" }, 500);
+    return json(req, { error: "wallet_unavailable" }, 500);
   }
 });
