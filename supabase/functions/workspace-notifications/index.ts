@@ -1,7 +1,7 @@
 // Notifications for the Stamup Content Calendar approval workflow:
 //   - submitted_for_review (Super Admin): creates unread client notification + emails client with direct link
 //   - decision_made (Client): notifies Super Admin by email when client approves, requests changes, or rejects
-//   - remind_due (Super Admin / scheduler): sends one-time reminder for items approaching approval_deadline
+//   - remind_due (Super Admin only): sends one-time reminder for items approaching approval_deadline
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -180,10 +180,9 @@ Deno.serve(async (req) => {
 
     if (action === "remind_due") {
       const { data: { user } } = await caller.auth.getUser();
-      if (user) {
-        const { data: isAdmin } = await caller.rpc("is_platform_admin");
-        if (isAdmin !== true) return json({ error: "forbidden" }, 403);
-      }
+      if (!user) return json({ error: "unauthorized" }, 401);
+      const { data: isAdmin } = await caller.rpc("is_platform_admin");
+      if (isAdmin !== true) return json({ error: "forbidden" }, 403);
       const in24h = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
       const { data: due } = await db
         .from("content_calendar_items")

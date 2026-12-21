@@ -94,3 +94,8 @@ test('attachments: public https files only, also after a redirect', async () => 
   for (const url of ['http://files.test.fr/x', 'https://127.0.0.1/', 'https://localhost/', 'https://[::1]/', 'https://u:p@test.fr/', 'https://test.fr:8443/', 'https://db.internal/', 'file:///etc/passwd', 'nope', 'https://test.fr/r', 'https://test.fr/404']) await assert.rejects(attachment({ filename: 'x', url }, get), { status: 400 }, url);
   assert.ok(!seen.some((u) => u.startsWith('http:')));
 });
+
+test('calendar reminders: a visitor is refused before anything is read or sent', async () => {
+  const code = await readFile(new URL('../../supabase/functions/workspace-notifications/index.ts', import.meta.url), 'utf8'), part = code.slice(code.indexOf('action === "remind_due"'));
+  assert.match(part, /^[^\n]*\n[^\n]*getUser\(\);\s+if \(!user\) return json\([^\n]*401\);\s+const \{ data: isAdmin \}[^\n]*\s+if \(isAdmin !== true\) return json\([^\n]*403\);/);
+});
